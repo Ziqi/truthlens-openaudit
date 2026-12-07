@@ -1,0 +1,282 @@
+{
+  "schema_version": "1.0",
+  "track": "TRACK_A_NAV16_NATURE_2026",
+  "clean_env_attestation": {
+    "schema_version": "1.0",
+    "collected_at_utc": "2026-12-07T13:38:37Z",
+    "collected_at_cst": "2026-12-07T21:38:37+08:00",
+    "doi": "10.1038/s41586-026-10661-x",
+    "article_url": "https://www.nature.com/articles/s41586-026-10661-x",
+    "tls_probes": {
+      "www.nature.com": {
+        "host": "www.nature.com",
+        "resolved_ip": "199.232.112.95",
+        "tls_version": "TLSv1.3",
+        "cipher": "TLS_AES_128_GCM_SHA256"
+      },
+      "static-content.springer.com": {
+        "host": "static-content.springer.com",
+        "resolved_ip": "199.232.112.95",
+        "tls_version": "TLSv1.3",
+        "cipher": "TLS_AES_128_GCM_SHA256"
+      },
+      "data.rcsb.org": {
+        "host": "data.rcsb.org",
+        "resolved_ip": "132.249.213.18",
+        "tls_version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      },
+      "www.ebi.ac.uk": {
+        "host": "www.ebi.ac.uk",
+        "resolved_ip": "193.62.192.80",
+        "tls_version": "TLSv1.3",
+        "cipher": "TLS_AES_128_GCM_SHA256"
+      }
+    },
+    "zero_bypass_declaration": "全程只读请求合法公开页面与公开科研数据库接口，零绕过付费墙、零使用机构代理/Cookie、零绕过验证码。"
+  },
+  "artifacts": [
+    {
+      "kind": "metadata",
+      "filename": "crossref_metadata.json",
+      "rel_path": "raw/crossref_metadata.json",
+      "url": "https://api.crossref.org/works/10.1038/s41586-026-10661-x",
+      "http_status": 200,
+      "size_bytes": 31754,
+      "sha256": "28fb0a487018d124db066d718f2475370a7e772c36859566c7f6c381c72cfd49"
+    },
+    {
+      "kind": "metadata",
+      "filename": "epmc_metadata.json",
+      "rel_path": "raw/epmc_metadata.json",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1038/s41586-026-10661-x&format=json&resultType=core",
+      "http_status": 200,
+      "size_bytes": 10968,
+      "sha256": "43d38b7dc8a93dc7959ff8e5813cb82823b6729ffb9b76b7f3fcd20ae02295cd"
+    },
+    {
+      "kind": "article_landing_html",
+      "filename": "nature_s41586-026-10661-x.html",
+      "rel_path": "raw/nature_s41586-026-10661-x.html",
+      "url": "https://www.nature.com/articles/s41586-026-10661-x",
+      "http_status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "size_bytes": 492294,
+      "sha256": "cce51bcd0a0baf6559094de8dc00d8beb9d534f7c537dac0bcc50b27667721fe"
+    },
+    {
+      "kind": "esm_attachment",
+      "label": "Supplementary Information (download PDF )",
+      "filename": "41586_2026_10661_MOESM1_ESM.pdf",
+      "rel_path": "raw/41586_2026_10661_MOESM1_ESM.pdf",
+      "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-026-10661-x/MediaObjects/41586_2026_10661_MOESM1_ESM.pdf",
+      "http_status": 200,
+      "content_type": "application/pdf",
+      "size_bytes": 2085401,
+      "sha256": "b4f68026ef771b48978ae7ebab2d2e41e1c61a6361267c39e94fc609807680c9"
+    },
+    {
+      "kind": "esm_attachment",
+      "label": "Reporting Summary (download PDF )",
+      "filename": "41586_2026_10661_MOESM2_ESM.pdf",
+      "rel_path": "raw/41586_2026_10661_MOESM2_ESM.pdf",
+      "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-026-10661-x/MediaObjects/41586_2026_10661_MOESM2_ESM.pdf",
+      "http_status": 200,
+      "content_type": "application/pdf",
+      "size_bytes": 1695633,
+      "sha256": "164c543c6ddf41cae9fda3f028f95ab5f4d230fb2aa466d3cb4bd8a1d1a633ab"
+    },
+    {
+      "kind": "esm_attachment",
+      "label": "Supplementary Video 1 (download MP4 )",
+      "filename": "41586_2026_10661_MOESM3_ESM.mp4",
+      "rel_path": "raw/41586_2026_10661_MOESM3_ESM.mp4",
+      "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-026-10661-x/MediaObjects/41586_2026_10661_MOESM3_ESM.mp4",
+      "http_status": 200,
+      "content_type": "application/octet-stream",
+      "size_bytes": 6230588,
+      "sha256": "116e9efa89958d6c3098d1d489ce5ee4f7116704cdc937d9011499863550ddb4"
+    },
+    {
+      "kind": "esm_attachment",
+      "label": "Supplementary Data (download ZIP )",
+      "filename": "41586_2026_10661_MOESM4_ESM.zip",
+      "rel_path": "raw/41586_2026_10661_MOESM4_ESM.zip",
+      "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-026-10661-x/MediaObjects/41586_2026_10661_MOESM4_ESM.zip",
+      "http_status": 200,
+      "content_type": "application/octet-stream",
+      "size_bytes": 110605360,
+      "sha256": "6aa43d48dd21bfd2547e36b476f7720e8483ab70977a15c1de1bd1ab1d58c7fc"
+    },
+    {
+      "kind": "esm_attachment",
+      "label": "Source Data (download XLSX )",
+      "filename": "41586_2026_10661_MOESM5_ESM.xlsx",
+      "rel_path": "raw/41586_2026_10661_MOESM5_ESM.xlsx",
+      "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-026-10661-x/MediaObjects/41586_2026_10661_MOESM5_ESM.xlsx",
+      "http_status": 200,
+      "content_type": "application/octet-stream",
+      "size_bytes": 109077,
+      "sha256": "076948ec1386be27b2ff1c53d2c2357a24f5769f97bde69c302aeaadf58b99ed"
+    },
+    {
+      "kind": "esm_attachment",
+      "label": "Source Data Fig. 1 (download XLSX )",
+      "filename": "41586_2026_10661_MOESM6_ESM.xlsx",
+      "rel_path": "raw/41586_2026_10661_MOESM6_ESM.xlsx",
+      "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-026-10661-x/MediaObjects/41586_2026_10661_MOESM6_ESM.xlsx",
+      "http_status": 200,
+      "content_type": "application/octet-stream",
+      "size_bytes": 120396,
+      "sha256": "f9a27ba3baa52a67a066035a74789700fe558a83cb3cb2493bca81d67802eef9"
+    },
+    {
+      "kind": "esm_attachment",
+      "label": "Source Data Fig. 2 (download XLSX )",
+      "filename": "41586_2026_10661_MOESM7_ESM.xlsx",
+      "rel_path": "raw/41586_2026_10661_MOESM7_ESM.xlsx",
+      "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-026-10661-x/MediaObjects/41586_2026_10661_MOESM7_ESM.xlsx",
+      "http_status": 200,
+      "content_type": "application/octet-stream",
+      "size_bytes": 21001,
+      "sha256": "8303a9192ed252d3a65481f11baf2073cc6bbf80c7c578cd5a3d76a7f5359813"
+    },
+    {
+      "kind": "esm_attachment",
+      "label": "Source Data Fig. 3 (download XLSX )",
+      "filename": "41586_2026_10661_MOESM8_ESM.xlsx",
+      "rel_path": "raw/41586_2026_10661_MOESM8_ESM.xlsx",
+      "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-026-10661-x/MediaObjects/41586_2026_10661_MOESM8_ESM.xlsx",
+      "http_status": 200,
+      "content_type": "application/octet-stream",
+      "size_bytes": 70975,
+      "sha256": "032702f10ec2ef0144a5d6af668d5a21da70758ea1340dae5b3e4086217daa29"
+    },
+    {
+      "kind": "esm_attachment",
+      "label": "Source Data Fig. 4 (download XLSX )",
+      "filename": "41586_2026_10661_MOESM9_ESM.xlsx",
+      "rel_path": "raw/41586_2026_10661_MOESM9_ESM.xlsx",
+      "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-026-10661-x/MediaObjects/41586_2026_10661_MOESM9_ESM.xlsx",
+      "http_status": 200,
+      "content_type": "application/octet-stream",
+      "size_bytes": 11045,
+      "sha256": "e37b52a3f66aaba920d8977390621167f9375423e25e42800c1a806f62000a81"
+    },
+    {
+      "kind": "esm_attachment",
+      "label": "Source Data Extended Data Fig. 1 (download XLSX )",
+      "filename": "41586_2026_10661_MOESM10_ESM.xlsx",
+      "rel_path": "raw/41586_2026_10661_MOESM10_ESM.xlsx",
+      "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-026-10661-x/MediaObjects/41586_2026_10661_MOESM10_ESM.xlsx",
+      "http_status": 200,
+      "content_type": "application/octet-stream",
+      "size_bytes": 22086,
+      "sha256": "17884663a2f3b6cc850b216851d19a5b655da489761fd1f96b1f33ab29df6d54"
+    },
+    {
+      "kind": "esm_attachment",
+      "label": "Source Data Extended Data Fig. 2 (download XLSX )",
+      "filename": "41586_2026_10661_MOESM11_ESM.xlsx",
+      "rel_path": "raw/41586_2026_10661_MOESM11_ESM.xlsx",
+      "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-026-10661-x/MediaObjects/41586_2026_10661_MOESM11_ESM.xlsx",
+      "http_status": 200,
+      "content_type": "application/octet-stream",
+      "size_bytes": 122247,
+      "sha256": "d784579cfc719f48ba81ad81dc0380f7b19e45a1cd9960c3b4b3732e6cad6c3e"
+    },
+    {
+      "kind": "esm_attachment",
+      "label": "Source Data Extended Data Fig. 3 (download XLSX )",
+      "filename": "41586_2026_10661_MOESM12_ESM.xlsx",
+      "rel_path": "raw/41586_2026_10661_MOESM12_ESM.xlsx",
+      "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-026-10661-x/MediaObjects/41586_2026_10661_MOESM12_ESM.xlsx",
+      "http_status": 200,
+      "content_type": "application/octet-stream",
+      "size_bytes": 15676,
+      "sha256": "6766e4ddc98af8b88bf6b4928043a706e33f6770ca47d3b78b2cd10a9ffb1846"
+    },
+    {
+      "kind": "esm_attachment",
+      "label": "Source Data Extended Data Fig. 4 (download XLSX )",
+      "filename": "41586_2026_10661_MOESM13_ESM.xlsx",
+      "rel_path": "raw/41586_2026_10661_MOESM13_ESM.xlsx",
+      "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-026-10661-x/MediaObjects/41586_2026_10661_MOESM13_ESM.xlsx",
+      "http_status": 200,
+      "content_type": "application/octet-stream",
+      "size_bytes": 27850,
+      "sha256": "2eca34d3f41383caf94859bb2ba5ce3bcb700f44f3ba34d0511ed265adc52a69"
+    },
+    {
+      "kind": "esm_attachment",
+      "label": "Source Data Extended Data Fig. 5 (download XLSX )",
+      "filename": "41586_2026_10661_MOESM14_ESM.xlsx",
+      "rel_path": "raw/41586_2026_10661_MOESM14_ESM.xlsx",
+      "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-026-10661-x/MediaObjects/41586_2026_10661_MOESM14_ESM.xlsx",
+      "http_status": 200,
+      "content_type": "application/octet-stream",
+      "size_bytes": 231667,
+      "sha256": "e18b6e9268bf0317033a0553d0d3c5ba616396b1518f7730a9272573b3b7d4f2"
+    },
+    {
+      "kind": "pdb_entry",
+      "pdb_id": "25IH",
+      "filename": "rcsb_25IH.json",
+      "rel_path": "pdb_emdb/rcsb_25IH.json",
+      "url": "https://data.rcsb.org/rest/v1/core/entry/25IH",
+      "http_status": 200,
+      "size_bytes": 12314,
+      "sha256": "48b84aa353b6bcf9084bd1c702cf8e84e00f87d030685d734d098b77477db91f"
+    },
+    {
+      "kind": "pdb_entry",
+      "pdb_id": "25II",
+      "filename": "rcsb_25II.json",
+      "rel_path": "pdb_emdb/rcsb_25II.json",
+      "url": "https://data.rcsb.org/rest/v1/core/entry/25II",
+      "http_status": 200,
+      "size_bytes": 12297,
+      "sha256": "58e01a899e9d819eacf1e7011f9542d8aa63a668178d9aae3eb297864ab5ba68"
+    },
+    {
+      "kind": "pdb_entry",
+      "pdb_id": "25IJ",
+      "filename": "rcsb_25IJ.json",
+      "rel_path": "pdb_emdb/rcsb_25IJ.json",
+      "url": "https://data.rcsb.org/rest/v1/core/entry/25IJ",
+      "http_status": 200,
+      "size_bytes": 11777,
+      "sha256": "5b82efc307b3b55f3374dd66e4746cefa2090aadac73c2cc6d959073ae4602b8"
+    },
+    {
+      "kind": "emdb_entry",
+      "emdb_id": "EMD-80133",
+      "filename": "EMD-80133.json",
+      "rel_path": "pdb_emdb/EMD-80133.json",
+      "url": "https://www.ebi.ac.uk/emdb/api/entry/EMD-80133",
+      "http_status": 200,
+      "size_bytes": 44140,
+      "sha256": "d01096b007aed940ab7f6c3600306b3dbbb29a659cb9d1b2e2d8588ebe7b9bc7"
+    },
+    {
+      "kind": "emdb_entry",
+      "emdb_id": "EMD-80134",
+      "filename": "EMD-80134.json",
+      "rel_path": "pdb_emdb/EMD-80134.json",
+      "url": "https://www.ebi.ac.uk/emdb/api/entry/EMD-80134",
+      "http_status": 200,
+      "size_bytes": 43652,
+      "sha256": "ce85c92e55d1b599d383096579068ee55d37dc66252cbfa525adb163f9f97633"
+    },
+    {
+      "kind": "emdb_entry",
+      "emdb_id": "EMD-80135",
+      "filename": "EMD-80135.json",
+      "rel_path": "pdb_emdb/EMD-80135.json",
+      "url": "https://www.ebi.ac.uk/emdb/api/entry/EMD-80135",
+      "http_status": 200,
+      "size_bytes": 39731,
+      "sha256": "e9fc089bbd28f14fc5dde505617b8fa13a611ca2473236710bdf2cb92bd36224"
+    }
+  ]
+}

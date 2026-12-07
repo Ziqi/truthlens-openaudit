@@ -1,0 +1,42 @@
+{
+  "upload_type": "publication",
+  "publication_type": "technicalnote",
+  "publication_date": "2026-12-07",
+  "title": "TruthLens OpenAudit (v0.1.0): Cross-Sheet Numerical Consistency, OOXML Container Anatomy, and Biophysical Curve-Fit Sensitivity Audit of Publicly Available Source Data",
+  "creators": [
+    {
+      "name": "Xiao, Ziqi",
+      "affiliation": "TruthLens OpenAudit Initiative"
+    }
+  ],
+  "access_right": "open",
+  "license": "mit",
+  "version": "0.1.0",
+  "language": "eng",
+  "keywords": [
+    "Source Data",
+    "OOXML spreadsheet audit",
+    "biophysical curve-fit sensitivity",
+    "Boltzmann refitting",
+    "reproducible research",
+    "RFC 3161 timestamping",
+    "TruthLens OpenAudit"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/Ziqi/truthlens-openaudit",
+      "relation": "isSupplementedBy",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "10.1038/s41586-026-10661-x",
+      "relation": "references",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "10.5281/zenodo.24145804",
+      "relation": "references",
+      "resource_type": "software"
+    }
+  ]
+}

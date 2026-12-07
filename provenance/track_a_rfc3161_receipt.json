@@ -1,0 +1,12 @@
+{
+  "tsa_authority": "DigiCert RFC 3161 TSA (timestamp.digicert.com)",
+  "manifest_sha256": "c68687580a44715ee8089268b42c2e3b2bf65f6964247066e292882c628fa586",
+  "verified": true,
+  "status": "VERIFIED_RFC3161",
+  "tsr_sha256": "755d2c4e74f0b89743512cff3b306d7f4ab46d27119cc67641aef31f347f8f04",
+  "tsr_size_bytes": 5995,
+  "gen_time_gmt": "Dec  7 13:39:45 2026 GMT",
+  "serial_number": "0x3443A0F4BF2B09CF2C23720CFB85F3AB",
+  "policy_oid": "2.16.840.1.114412.7.1",
+  "imprint_matches_manifest": true
+}

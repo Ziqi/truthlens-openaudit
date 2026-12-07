@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you reference this methodological benchmark or reproduction suite, please cite it as below."
+title: "TruthLens OpenAudit (v0.1.0): Cross-Sheet Numerical Consistency, OOXML Container Anatomy, and Biophysical Curve-Fit Sensitivity Audit of Publicly Available Source Data"
+version: "0.1.0"
+doi: "10.5281/zenodo.24943547"
+date-released: "2026-12-07"
+url: "https://github.com/Ziqi/truthlens-openaudit"
+repository-code: "https://github.com/Ziqi/truthlens-openaudit"
+license: MIT
+authors:
+  - family-names: "Xiao"
+    given-names: "Ziqi"
+    affiliation: "TruthLens OpenAudit Initiative"
+keywords:
+  - "scientific data integrity"
+  - "source data"
+  - "OOXML"
+  - "Boltzmann curve fitting"
+  - "reproducibility"
+  - "RFC 3161"
