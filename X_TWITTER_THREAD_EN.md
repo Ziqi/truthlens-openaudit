@@ -87,6 +87,6 @@ Supplementary PDF container & JPEG 8BIM inspection performed with StarShield For
 100% reproducible in ~10s (standard Python 3; zero copyright redistribution; no inference of intent).
 
 Code: github.com/Ziqi/truthlens-openaudit
-Technical Note (Zenodo DOI): https://doi.org/10.5281/zenodo.24943547
+Technical Note (Zenodo DOI): https://zenodo.org/records/24943547
 
 8/8

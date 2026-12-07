@@ -2,7 +2,7 @@
 
 - **署名与利益冲突声明**：Ziqi Xiao — TruthLens OpenAudit Initiative（`Conflict of Interest: None — independent unfunded methodological audit`）
 - **目标公开仓库与旗舰基准案例**：`github.com/Ziqi/truthlens-openaudit` · `Case 01: 2026-nature-nav16-source-data`（DOI `10.1038/s41586-026-10661-x`，*Nature* 656, 250–259, 2026）
-- **日期与永久学术存证**：2026 年 12 月 7 日 · Zenodo DOI `10.5281/zenodo.24943547`（https://doi.org/10.5281/zenodo.24943547；对应英文全文 `TRUTHLENS_OPENAUDIT_TECHNICAL_NOTE_2026_EN.md`）
+- **日期与永久学术存证**：2026 年 12 月 7 日 · Zenodo DOI `10.5281/zenodo.24943547`（https://zenodo.org/records/24943547；对应英文全文 `TRUTHLENS_OPENAUDIT_TECHNICAL_NOTE_2026_EN.md`）
 - **精确归因与免背书声明**：`Supplementary PDF container and JPEG 8BIM inspection performed with StarShield Forensics v0.4.1 (MIT, Linux Foundation OpenSSF Silver #16602, DOI: 10.5281/zenodo.24145804). Spreadsheet consistency, RFC 3161 timestamping, and biophysical curve-fit sensitivity analyses are independently implemented in TruthLens OpenAudit (v0.1.0) by Ziqi Xiao and carry no certification or endorsement from OpenSSF, DigiCert, Zenodo, or external grantmakers.`
 - **开源复现脚本**：`reproduce.py`（纯 Python 3 标准库、零第三方依赖、MIT 协议，内置 `--self-test` 合成阳性灵敏度自检，不二次分发期刊受版权保护文件）
 

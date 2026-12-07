@@ -1,11 +1,11 @@
 # TruthLens OpenAudit (v0.1.0) (`truthlens-openaudit`)
 
-[![DOI](https://img.shields.io/badge/Zenodo_DOI-10.5281%2Fzenodo.24943547-1d4ed8)](https://doi.org/10.5281/zenodo.24943547) [![License: MIT](https://img.shields.io/badge/License-MIT-0d9488.svg)](LICENSE) [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B_stdlib_only-334155.svg)](reproduce.py)
+[![DOI](https://img.shields.io/badge/Zenodo_DOI-10.5281%2Fzenodo.24943547-1d4ed8)](https://zenodo.org/records/24943547) [![License: MIT](https://img.shields.io/badge/License-MIT-0d9488.svg)](LICENSE) [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B_stdlib_only-334155.svg)](reproduce.py)
 
 **Author:** Ziqi Xiao — TruthLens OpenAudit Initiative  
 **Conflict of Interest:** None — independent unfunded methodological audit.  
 **Public Repository:** `https://github.com/Ziqi/truthlens-openaudit`  
-**Zenodo Technical Note DOI:** [`10.5281/zenodo.24943547`](https://doi.org/10.5281/zenodo.24943547) (Concept DOI: `10.5281/zenodo.24943546`)  
+**Zenodo Technical Note DOI:** [`10.5281/zenodo.24943547`](https://zenodo.org/records/24943547) (Concept DOI: `10.5281/zenodo.24943546`)  
 **Built-in Benchmark Case:** `Case 01: 2026-nature-nav16-source-data` (DOI: `10.1038/s41586-026-10661-x`)  
 **License:** MIT License  
 
@@ -73,5 +73,5 @@ No identifying DOIs, author names, or institutional metadata for the 15 uncontes
 
 ## Open-Science Initiative & Citation
 
-- **Citable Preprint / Technical Note:** Ziqi Xiao (2026). *TruthLens OpenAudit (v0.1.0): Cross-Sheet Numerical Consistency, OOXML Container Anatomy, and Biophysical Curve-Fit Sensitivity Audit of Publicly Available Source Data*. Zenodo. [https://doi.org/10.5281/zenodo.24943547](https://doi.org/10.5281/zenodo.24943547)
+- **Citable Preprint / Technical Note:** Ziqi Xiao (2026). *TruthLens OpenAudit (v0.1.0): Cross-Sheet Numerical Consistency, OOXML Container Anatomy, and Biophysical Curve-Fit Sensitivity Audit of Publicly Available Source Data*. Zenodo. [https://zenodo.org/records/24943547](https://zenodo.org/records/24943547)
 - **Open-Science Lab Index:** Maintained as an independent open-science methodological benchmark at [MatrixStone Labs](https://matrixstone.xcore.bot) (`Conflict of Interest: None — independent unfunded methodological audit`).

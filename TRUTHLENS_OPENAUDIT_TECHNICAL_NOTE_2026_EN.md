@@ -4,7 +4,7 @@
 **Conflict of Interest:** None — independent unfunded methodological audit.  
 **Date:** December 7, 2026  
 **Document Type:** Independent Open-Science Technical Note  
-**Zenodo DOI:** `10.5281/zenodo.24943547` (https://doi.org/10.5281/zenodo.24943547; Concept DOI: `10.5281/zenodo.24943546`)  
+**Zenodo DOI:** `10.5281/zenodo.24943547` (https://zenodo.org/records/24943547; Concept DOI: `10.5281/zenodo.24943546`)  
 **Built-in Benchmark Case:** `Case 01: 2026-nature-nav16-source-data` (DOI: `10.1038/s41586-026-10661-x`, *Nature* 656, 250–259, 2026)  
 **Code Repository:** `github.com/Ziqi/truthlens-openaudit` (`reproduce.py`, Python 3 standard library only, MIT License)  
 
