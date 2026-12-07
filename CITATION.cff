@@ -1,9 +1,16 @@
 cff-version: 1.2.0
 message: "If you reference this methodological benchmark or reproduction suite, please cite it as below."
-title: "TruthLens OpenAudit (v0.1.0): Cross-Sheet Numerical Consistency, OOXML Container Anatomy, and Biophysical Curve-Fit Sensitivity Audit of Publicly Available Source Data"
-version: "0.1.0"
+title: "TruthLens OpenAudit (v0.1.1): Cross-Sheet Numerical Consistency, OOXML Container Anatomy, and Biophysical Curve-Fit Sensitivity Audit of Publicly Available Source Data"
+version: "0.1.1"
 doi: "10.5281/zenodo.24943547"
-date-released: "2026-12-07"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24943546"
+    description: "Zenodo Concept DOI (resolves to latest version)"
+  - type: doi
+    value: "10.5281/zenodo.24943547"
+    description: "Zenodo v0.1.0 archival DOI"
+date-released: "2026-12-08"
 url: "https://github.com/Ziqi/truthlens-openaudit"
 repository-code: "https://github.com/Ziqi/truthlens-openaudit"
 license: MIT

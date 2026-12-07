@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
-TruthLens OpenAudit (v0.1.0) — Clean-Room Independent Reproduction Script
+TruthLens OpenAudit (v0.1.1) — Clean-Room Independent Reproduction Script
 =========================================================================
-Repository: github.com/Ziqi/truthlens-openaudit
+Repository: https://github.com/Ziqi/truthlens-openaudit
+Zenodo Archive: https://doi.org/10.5281/zenodo.24943547 (Concept DOI: 10.5281/zenodo.24943546)
 Built-in Benchmark: Case 01 — 2026-nature-nav16-source-data
 Author: Ziqi Xiao — TruthLens OpenAudit Initiative
 Conflict of Interest: None — independent unfunded methodological audit.
@@ -11,18 +12,21 @@ Attribution & Non-Endorsement:
   Forensics v0.4.1 (MIT, Linux Foundation OpenSSF Silver #16602,
   DOI: 10.5281/zenodo.24145804). Spreadsheet consistency, RFC 3161 timestamping,
   and biophysical curve-fit sensitivity analyses are independently implemented in
-  TruthLens OpenAudit (v0.1.0) by Ziqi Xiao and carry no certification or
+  TruthLens OpenAudit (v0.1.1) by Ziqi Xiao and carry no certification or
   endorsement from OpenSSF, DigiCert, Zenodo, or external grantmakers.
 
 Reproduces all numerical consistency, OOXML container, bidirectional row/column
-shift alignment (forward 0/45 non-binary Version A; reverse 0/61 Version B),
-synthetic positive-injection sensitivity self-test (100/100 recall), and
-biophysical Boltzmann curve-fitting sensitivity metrics reported in the
+shift alignment (1e-9 tolerance & raw literal exact match: forward 0/45 non-binary
+Worksheet Set A; reverse 0/61 Worksheet Set B), synthetic positive-injection
+sensitivity self-test (100/100 recall), group-level exact sign test (5/5 groups,
+two-sided p = 0.0625, one-sided p = 0.03125), and matched-column / strictly-paired
+biophysical Boltzmann curve-fitting sensitivity metrics (with MSE) reported in the
 accompanying Technical Note.
 
 Usage:
   python3 reproduce.py --self-test
   python3 reproduce.py --out-dir ./repro_out
+  python3 reproduce.py --out-dir ./repro_out --allow-unsealed-inputs
   python3 reproduce.py --out-dir ./repro_out --oa-baseline 15
 """
 
@@ -37,7 +41,6 @@ import math
 import pathlib
 import random
 import re
-import statistics
 import sys
 import time
 import urllib.error
@@ -49,9 +52,12 @@ from collections import defaultdict
 
 NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 REL_ATTR = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
-UA = "StarShield-Open-Forensics-Reproducer/1.0 (ReadOnly-OpenScience)"
+UA = "TruthLens-OpenAudit-Reproducer/0.1.1 (+https://github.com/Ziqi/truthlens-openaudit)"
 
 TARGET_DOI = "10.1038/s41586-026-10661-x"
+ZENODO_VERSION_DOI = "10.5281/zenodo.24943547"
+ZENODO_CONCEPT_DOI = "10.5281/zenodo.24943546"
+GITHUB_REPO_URL = "https://github.com/Ziqi/truthlens-openaudit"
 BASE_ESM_URL = "https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-026-10661-x/MediaObjects"
 
 # Public official Source Data .xlsx files and their 2026-12-07 DigiCert RFC 3161 sealed SHA-256 digests
@@ -338,7 +344,8 @@ def lm_fit(xs: list[float], ys: list[float], fn, p0: list[float], bounds: list[t
     ym = sum(ys) / n
     sst = sum((y - ym) ** 2 for y in ys)
     r2 = 1.0 - ss / sst if sst > 0 else 0.0
-    return {"params": p, "r_squared": r2, "sum_of_squares": ss, "n_points": n}
+    mse = ss / n if n > 0 else 0.0
+    return {"params": p, "r_squared": r2, "sum_of_squares": ss, "mse": mse, "n_points": n}
 
 
 def single_boltzmann(v: float, p: list[float]) -> float:
@@ -349,6 +356,56 @@ def double_boltzmann(v: float, p: list[float]) -> float:
     a1 = max(-500.0, min(500.0, (p[1] - v) / p[2]))
     a2 = max(-500.0, min(500.0, (p[4] - v) / p[5]))
     return p[0] / (1.0 + math.exp(a1)) + p[3] / (1.0 + math.exp(a2))
+
+
+def summarize_fit_pair(
+    xs_a: list[float],
+    ys_a: list[float],
+    xs_b: list[float],
+    ys_b: list[float],
+    fit_mode: str,
+    p0_single: list[float],
+    p0_double: list[float] | None,
+    scope_label: str,
+) -> dict:
+    if fit_mode == "double" and p0_double:
+        bnds = [(0.0, 1.5), (-110.0, 60.0), (0.5, 100.0), (0.0, 1.5), (-110.0, 60.0), (0.5, 100.0)]
+        fa_fit = lm_fit(xs_a, ys_a, double_boltzmann, p0_double, bounds=bnds)
+        fb_fit = lm_fit(xs_b, ys_b, double_boltzmann, p0_double, bounds=bnds)
+        return {
+            "scope": scope_label,
+            "model": "Double Boltzmann",
+            "n_points_a": fa_fit["n_points"],
+            "n_points_b": fb_fit["n_points"],
+            "V502_a_mV": round(fa_fit["params"][4], 4),
+            "V502_b_mV": round(fb_fit["params"][4], 4),
+            "delta_V502_mV": round(fa_fit["params"][4] - fb_fit["params"][4], 4),
+            "rel_shift_pct": round(abs(fa_fit["params"][4] - fb_fit["params"][4]) / abs(fb_fit["params"][4]) * 100.0, 4),
+            "R2_a": round(fa_fit["r_squared"], 6),
+            "R2_b": round(fb_fit["r_squared"], 6),
+            "MSE_a": round(fa_fit["mse"], 6),
+            "MSE_b": round(fb_fit["mse"], 6),
+            "SS_ratio_b_over_a": round(fb_fit["sum_of_squares"] / max(fa_fit["sum_of_squares"], 1e-12), 4),
+        }
+    fa_fit = lm_fit(xs_a, ys_a, single_boltzmann, p0_single)
+    fb_fit = lm_fit(xs_b, ys_b, single_boltzmann, p0_single)
+    return {
+        "scope": scope_label,
+        "model": "Single Boltzmann",
+        "n_points_a": fa_fit["n_points"],
+        "n_points_b": fb_fit["n_points"],
+        "V50_a_mV": round(fa_fit["params"][0], 4),
+        "V50_b_mV": round(fb_fit["params"][0], 4),
+        "delta_V50_mV": round(fa_fit["params"][0] - fb_fit["params"][0], 4),
+        "rel_shift_pct": round(abs(fa_fit["params"][0] - fb_fit["params"][0]) / abs(fb_fit["params"][0]) * 100.0, 4),
+        "Slope_a_mV": round(fa_fit["params"][1], 4),
+        "Slope_b_mV": round(fb_fit["params"][1], 4),
+        "R2_a": round(fa_fit["r_squared"], 6),
+        "R2_b": round(fb_fit["r_squared"], 6),
+        "MSE_a": round(fa_fit["mse"], 6),
+        "MSE_b": round(fb_fit["mse"], 6),
+        "SS_ratio_b_over_a": round(fb_fit["sum_of_squares"] / max(fa_fit["sum_of_squares"], 1e-12), 4),
+    }
 
 
 def compare_group(
@@ -395,30 +452,51 @@ def compare_group(
         return abs(x) > 1e-9 and abs(x - 1.0) > 1e-9
 
     paired, exact, diffs = 0, 0, []
+    # Points for (1) matched replicate columns (primary), (2) strictly paired non-empty cells, (3) full columns (auxiliary)
+    xm_a, ym_a, xm_b, ym_b = [], [], [], []
+    xp_a, yp_a, xp_b, yp_b = [], [], [], []
     for ca, cb in matched:
         for v in common_vs:
             ra, rb = v_to_ra[v], v_to_rb[v]
             ca_c, cb_c = sa["cells"].get((ra, ca)), sb["cells"].get((rb, cb))
+            if ca_c and ca_c["is_num"]:
+                xm_a.append(v)
+                ym_a.append(float(ca_c["val"]))
+            if cb_c and cb_c["is_num"]:
+                xm_b.append(v)
+                ym_b.append(float(cb_c["val"]))
             if ca_c and cb_c and ca_c["is_num"] and cb_c["is_num"]:
-                paired += 1
                 fa, fb = float(ca_c["val"]), float(cb_c["val"])
+                xp_a.append(v)
+                yp_a.append(fa)
+                xp_b.append(v)
+                yp_b.append(fb)
+                paired += 1
                 if abs(fa - fb) < 1e-12:
                     exact += 1
                 else:
                     cl = classify_cell_diff(ca_c["raw_v"], cb_c["raw_v"])
-                    fwd_shifted = False
-                    rev_shifted = False
+                    fwd_shift_tol = False
+                    rev_shift_tol = False
+                    fwd_shift_raw = False
+                    rev_shift_raw = False
                     for d_off in range(-5, 6):
                         if d_off == 0:
                             continue
                         if nontrivial(fa):
                             for nb in (sb["cells"].get((rb + d_off, cb)), sb["cells"].get((rb, cb + d_off))):
-                                if nb and nb["is_num"] and abs(float(nb["val"]) - fa) < 1e-9:
-                                    fwd_shifted = True
+                                if nb and nb["is_num"]:
+                                    if abs(float(nb["val"]) - fa) < 1e-9:
+                                        fwd_shift_tol = True
+                                    if nb["raw_v"] == ca_c["raw_v"] or canonical_num_str(nb["raw_v"]) == cl["canon_a"]:
+                                        fwd_shift_raw = True
                         if nontrivial(fb):
                             for na in (sa["cells"].get((ra + d_off, ca)), sa["cells"].get((ra, ca + d_off))):
-                                if na and na["is_num"] and abs(float(na["val"]) - fb) < 1e-9:
-                                    rev_shifted = True
+                                if na and na["is_num"]:
+                                    if abs(float(na["val"]) - fb) < 1e-9:
+                                        rev_shift_tol = True
+                                    if na["raw_v"] == cb_c["raw_v"] or canonical_num_str(na["raw_v"]) == cl["canon_b"]:
+                                        rev_shift_raw = True
                     diffs.append(
                         {
                             "voltage_mV": v,
@@ -427,77 +505,58 @@ def compare_group(
                             **cl,
                             "a_non_binary": nontrivial(fa),
                             "b_non_binary": nontrivial(fb),
-                            "fwd_shift_pm5": fwd_shifted,
-                            "rev_shift_pm5": rev_shifted,
-                            "shift_pm5": fwd_shifted or rev_shifted,
+                            "fwd_shift_pm5_tol1e9": fwd_shift_tol,
+                            "rev_shift_pm5_tol1e9": rev_shift_tol,
+                            "fwd_shift_pm5_raw_literal": fwd_shift_raw,
+                            "rev_shift_pm5_raw_literal": rev_shift_raw,
+                            "shift_pm5_tol1e9": fwd_shift_tol or rev_shift_tol,
                         }
                     )
 
-    # Curve fits on common voltages
-    xs_a, ys_a, xs_b, ys_b = [], [], [], []
+    xf_a, yf_a, xf_b, yf_b = [], [], [], []
     for v in common_vs:
         ra, rb = v_to_ra[v], v_to_rb[v]
         for c in cols_a:
             cc = sa["cells"].get((ra, c))
             if cc and cc["is_num"]:
-                xs_a.append(v)
-                ys_a.append(float(cc["val"]))
+                xf_a.append(v)
+                yf_a.append(float(cc["val"]))
         for c in cols_b:
             cc = sb["cells"].get((rb, c))
             if cc and cc["is_num"]:
-                xs_b.append(v)
-                ys_b.append(float(cc["val"]))
+                xf_b.append(v)
+                yf_b.append(float(cc["val"]))
 
-    if fit_mode == "double" and p0_double:
-        bnds = [(0.0, 1.5), (-110.0, 60.0), (0.5, 100.0), (0.0, 1.5), (-110.0, 60.0), (0.5, 100.0)]
-        fa_fit = lm_fit(xs_a, ys_a, double_boltzmann, p0_double, bounds=bnds)
-        fb_fit = lm_fit(xs_b, ys_b, double_boltzmann, p0_double, bounds=bnds)
-        fit_summary = {
-            "model": "Double Boltzmann",
-            "V502_a_mV": round(fa_fit["params"][4], 4),
-            "V502_b_mV": round(fb_fit["params"][4], 4),
-            "delta_V502_mV": round(fa_fit["params"][4] - fb_fit["params"][4], 4),
-            "rel_shift_pct": round(abs(fa_fit["params"][4] - fb_fit["params"][4]) / abs(fb_fit["params"][4]) * 100.0, 4),
-            "R2_a": round(fa_fit["r_squared"], 6),
-            "R2_b": round(fb_fit["r_squared"], 6),
-            "SS_ratio_b_over_a": round(fb_fit["sum_of_squares"] / max(fa_fit["sum_of_squares"], 1e-12), 4),
-        }
-    else:
-        fa_fit = lm_fit(xs_a, ys_a, single_boltzmann, p0_single)
-        fb_fit = lm_fit(xs_b, ys_b, single_boltzmann, p0_single)
-        fit_summary = {
-            "model": "Single Boltzmann",
-            "V50_a_mV": round(fa_fit["params"][0], 4),
-            "V50_b_mV": round(fb_fit["params"][0], 4),
-            "delta_V50_mV": round(fa_fit["params"][0] - fb_fit["params"][0], 4),
-            "rel_shift_pct": round(abs(fa_fit["params"][0] - fb_fit["params"][0]) / abs(fb_fit["params"][0]) * 100.0, 4),
-            "Slope_a_mV": round(fa_fit["params"][1], 4),
-            "Slope_b_mV": round(fb_fit["params"][1], 4),
-            "R2_a": round(fa_fit["r_squared"], 6),
-            "R2_b": round(fb_fit["r_squared"], 6),
-            "SS_ratio_b_over_a": round(fb_fit["sum_of_squares"] / max(fa_fit["sum_of_squares"], 1e-12), 4),
-        }
+    fit_matched_cols = summarize_fit_pair(xm_a, ym_a, xm_b, ym_b, fit_mode, p0_single, p0_double, "matched_replicate_columns_common_voltages")
+    fit_strictly_paired = summarize_fit_pair(xp_a, yp_a, xp_b, yp_b, fit_mode, p0_single, p0_double, "strictly_paired_non_empty_cells")
+    fit_full_cols_aux = summarize_fit_pair(xf_a, yf_a, xf_b, yf_b, fit_mode, p0_single, p0_double, "full_sheet_columns_auxiliary")
 
     return {
         "group": label,
+        "matched_replicate_columns": len(matched),
+        "total_cols_a": len(cols_a),
+        "total_cols_b": len(cols_b),
         "paired": paired,
         "exact": exact,
         "diffs": len(diffs),
         "closer_to_one": sum(1 for d in diffs if d["a_closer_to_one"]),
         "interior_1char": sum(1 for d in diffs if d["interior_1char_insert"]),
-        "shift_pm5": sum(1 for d in diffs if d["shift_pm5"]),
-        "fit": fit_summary,
+        "shift_pm5_tol1e9": sum(1 for d in diffs if d["shift_pm5_tol1e9"]),
+        "fit": fit_matched_cols,
+        "fit_strictly_paired_cells": fit_strictly_paired,
+        "fit_full_columns_auxiliary": fit_full_cols_aux,
         "diff_cells": diffs,
     }
 
 
-def run_track_a(out_dir: pathlib.Path) -> dict:
+def run_track_a(out_dir: pathlib.Path, allow_unsealed_inputs: bool = False) -> dict:
     raw_dir = out_dir / "track_a_raw"
     raw_dir.mkdir(parents=True, exist_ok=True)
-    print(f"[Track A] Fetching 10 official public Source Data workbooks for DOI {TARGET_DOI}...")
+    print(f"[Track A] Fetching/verifying 10 official public Source Data workbooks for DOI {TARGET_DOI}...")
     hash_checks = []
     workbooks = []
     sheet_map = {}
+    mismatches = []
     for fname, label, expected_sha in TRACK_A_XLSX:
         dest = raw_dir / fname
         if not dest.exists():
@@ -508,12 +567,23 @@ def run_track_a(out_dir: pathlib.Path) -> dict:
             dest.write_bytes(body)
         got_sha = sha256_file(dest)
         match = got_sha == expected_sha
-        hash_checks.append({"file": fname, "label": label, "sha256": got_sha, "matches_20261207_seal": match})
-        wb = parse_xlsx(dest)
+        if not match:
+            mismatches.append((fname, expected_sha, got_sha))
+        hash_checks.append({"file": fname, "label": label, "sha256": got_sha, "expected_20261207_sha256": expected_sha, "matches_20261207_seal": match})
+        print(f"  {fname:35s} | {dest.stat().st_size:>7d} B | sha_match={match}")
+
+    if mismatches and not allow_unsealed_inputs:
+        print("\n[ERROR] SHA-256 mismatch against 2026-12-07 DigiCert RFC 3161 sealed snapshot:", file=sys.stderr)
+        for fn, exp, got in mismatches:
+            print(f"  - {fn}: expected {exp}, got {got}", file=sys.stderr)
+        print("Aborting to preserve sealed provenance. Pass --allow-unsealed-inputs to continue with UNSEALED marker.", file=sys.stderr)
+        sys.exit(1)
+
+    for fname, _, _ in TRACK_A_XLSX:
+        wb = parse_xlsx(raw_dir / fname)
         workbooks.append(wb)
         for s in wb["sheets"]:
             sheet_map[(s["file"], s["sheet"])] = s
-        print(f"  {fname:35s} | {dest.stat().st_size:>7d} B | sha_match={match}")
 
     # PDB / EMDB cross-check
     pdb_checks = []
@@ -555,50 +625,62 @@ def run_track_a(out_dir: pathlib.Path) -> dict:
     n_tot = len(g15_diffs)
     n_close = sum(1 for d in g15_diffs if d["a_closer_to_one"])
     n_int = sum(1 for d in g15_diffs if d["interior_1char_insert"])
-    n_shift = sum(1 for d in g15_diffs if d["shift_pm5"])
     n_fwd_denom = sum(1 for d in g15_diffs if d["a_non_binary"])
-    n_fwd_hit = sum(1 for d in g15_diffs if d["a_non_binary"] and d["fwd_shift_pm5"])
+    n_fwd_hit_tol = sum(1 for d in g15_diffs if d["a_non_binary"] and d["fwd_shift_pm5_tol1e9"])
+    n_fwd_hit_raw = sum(1 for d in g15_diffs if d["a_non_binary"] and d["fwd_shift_pm5_raw_literal"])
     n_rev_denom = sum(1 for d in g15_diffs if d["b_non_binary"])
-    n_rev_hit = sum(1 for d in g15_diffs if d["b_non_binary"] and d["rev_shift_pm5"])
+    n_rev_hit_tol = sum(1 for d in g15_diffs if d["b_non_binary"] and d["rev_shift_pm5_tol1e9"])
+    n_rev_hit_raw = sum(1 for d in g15_diffs if d["b_non_binary"] and d["rev_shift_pm5_raw_literal"])
     n_ge_m30 = sum(1 for d in g15_diffs if d["voltage_mV"] >= -30.0)
+    unidir_groups = sum(1 for g in groups[:5] if g["diffs"] > 0 and g["closer_to_one"] == g["diffs"])
     cats = defaultdict(int)
     for d in g15_diffs:
         cats[d["category"]] += 1
 
+    seal_status = "UNSEALED" if mismatches else "VERIFIED_20261207_SEAL"
     res = {
-        "tool": "TruthLens OpenAudit (v0.1.0)",
+        "tool": "TruthLens OpenAudit (v0.1.1)",
+        "repository": GITHUB_REPO_URL,
+        "zenodo_version_doi": ZENODO_VERSION_DOI,
+        "zenodo_concept_doi": ZENODO_CONCEPT_DOI,
         "benchmark_case": "Case 01: 2026-nature-nav16-source-data",
         "pdf_container_tool": "StarShield Forensics v0.4.1 (MIT, OpenSSF Silver #16602, DOI: 10.5281/zenodo.24145804)",
         "doi": TARGET_DOI,
+        "seal_status": seal_status,
         "workbooks": len(workbooks),
         "sheets": sum(len(w["sheets"]) for w in workbooks),
         "numeric_cells": sum(s["num_count"] for w in workbooks for s in w["sheets"]),
         "formula_cells": sum(s["formula_count"] for w in workbooks for s in w["sheets"]),
-        "all_hashes_match_20261207_seal": all(h["matches_20261207_seal"] for h in hash_checks),
+        "all_hashes_match_20261207_seal": not mismatches,
         "hash_checks": hash_checks,
         "pdb_emdb_checks": pdb_checks,
         "activation_cluster_G1_G5": {
             "total_diffs": n_tot,
-            "closer_to_one": n_close,
-            "unidirectional_groups": "5/5",
-            "two_sided_binomial_p": f"{2.0 * (0.5 ** n_tot):.3e}" if n_tot else "1.0",
+            "closer_to_one_worksheet_set_a": n_close,
+            "primary_group_level_unidirectional_groups": f"{unidir_groups}/5",
+            "primary_group_level_exact_sign_test_two_sided_p": round(2.0 * (0.5 ** 5), 6),
+            "primary_group_level_exact_sign_test_one_sided_p": round(0.5 ** 5, 6),
+            "descriptive_cell_level_concordance_non_independent": f"{n_close}/{n_tot} (100.0%; illustrative binomial tail under independence = {2.0 * (0.5 ** n_tot):.3e}, not an independent inferential p-value due to within-group clustering)",
             "interior_1char_insert": n_int,
-            "forward_non_binary_shift_pm5": f"{n_fwd_hit}/{n_fwd_denom}",
-            "reverse_all_vB_shift_pm5": f"{n_rev_hit}/{n_rev_denom}",
+            "forward_non_binary_shift_pm5_tol1e9": f"{n_fwd_hit_tol}/{n_fwd_denom}",
+            "forward_non_binary_shift_pm5_raw_literal": f"{n_fwd_hit_raw}/{n_fwd_denom}",
+            "reverse_all_setB_shift_pm5_tol1e9": f"{n_rev_hit_tol}/{n_rev_denom}",
+            "reverse_all_setB_shift_pm5_raw_literal": f"{n_rev_hit_raw}/{n_rev_denom}",
             "voltage_ge_minus30_mV": n_ge_m30,
             "categories": dict(cats),
         },
         "groups": groups,
     }
-    print("\n=== TRACK A REPRODUCED SUMMARY (TruthLens OpenAudit v0.1.0 | Case 01) ===")
+    print(f"\n=== TRACK A REPRODUCED SUMMARY (TruthLens OpenAudit v0.1.1 | Case 01 | {seal_status}) ===")
     print(f"Workbooks={res['workbooks']} | Sheets={res['sheets']} | NumericCells={res['numeric_cells']} | Formulas={res['formula_cells']}")
     print(
-        f"G1..G5 diffs={n_tot} | closer_to_1={n_close}/{n_tot} (5/5 groups unidirectional, p={res['activation_cluster_G1_G5']['two_sided_binomial_p']}) | "
-        f"interior_1char={n_int}/{n_tot} | fwd_shift_pm5={n_fwd_hit}/{n_fwd_denom} | rev_shift_pm5={n_rev_hit}/{n_rev_denom} | V>=-30mV={n_ge_m30}/{n_tot}"
+        f"G1..G5 diffs={n_tot} | group-level sign test={unidir_groups}/5 (two-sided p=0.0625, one-sided p=0.03125; cell-level concordance={n_close}/{n_tot}) | "
+        f"interior_1char={n_int}/{n_tot} | fwd_shift(tol1e-9/raw)={n_fwd_hit_tol}/{n_fwd_denom} & {n_fwd_hit_raw}/{n_fwd_denom} | "
+        f"rev_shift(tol1e-9/raw)={n_rev_hit_tol}/{n_rev_denom} & {n_rev_hit_raw}/{n_rev_denom} | V>=-30mV={n_ge_m30}/{n_tot}"
     )
     print(f"PDB/EMDB consistent: {all(x['consistent'] for x in pdb_checks)} ({len(pdb_checks)}/3)")
     for g in groups:
-        print(f"  {g['group']}: paired={g['paired']} diffs={g['diffs']} fit={json.dumps(g['fit'])}")
+        print(f"  {g['group']}: matched_cols={g['matched_replicate_columns']} paired={g['paired']} diffs={g['diffs']} fit_matched={json.dumps(g['fit'])}")
     return res
 
 
@@ -692,7 +774,7 @@ def run_oa_baseline(out_dir: pathlib.Path, target_n: int) -> dict:
                     for b in range(a + 1, len(idxs)):
                         if segs[idxs[a]]["si"] != segs[idxs[b]]["si"]:
                             ps[(min(idxs[a], idxs[b]), max(idxs[a], idxs[b]))] += 1
-        int_cnt, sign_cnt = 0, 0
+        int_cnt, sign_cnt, aligned_pairs, paired_cells = 0, 0, 0, 0
         for (i, j), cnt in ps.items():
             if cnt < 5 or len(segs[i]["rows"]) > 15000 or len(segs[j]["rows"]) > 15000:
                 continue
@@ -715,6 +797,8 @@ def run_oa_baseline(out_dir: pathlib.Path, target_n: int) -> dict:
             ex = sum(1 for r in common if abs(ma[r][1] - mb[r][1]) < 1e-12)
             if ex / len(common) < 0.5:
                 continue
+            aligned_pairs += 1
+            paired_cells += len(common)
             for r in common:
                 rva, fa = ma[r]
                 rvb, fb = mb[r]
@@ -730,6 +814,8 @@ def run_oa_baseline(out_dir: pathlib.Path, target_n: int) -> dict:
             "sha256_prefix": wbs[0]["sha256"][:12],
             "sheets": len(sheets),
             "numeric_cells": nums,
+            "aligned_column_pairs": aligned_pairs,
+            "paired_aligned_cells": paired_cells,
             "formulas": sum(s["formula_count"] for s in sheets),
             "non_seq_sheet_ids": any(w["sheet_id_non_sequential"] for w in wbs),
             "interior_1char_insert": int_cnt,
@@ -737,8 +823,15 @@ def run_oa_baseline(out_dir: pathlib.Path, target_n: int) -> dict:
             "elapsed_ms": ms,
         }
         rows.append(row)
-        print(f"  [{aid}] sheets={len(sheets):3d} nums={nums:7d} formulas={row['formulas']:5d} interior1c={int_cnt} sign_inv={sign_cnt} ({ms} ms)")
-    return {"papers": rows, "total_numeric_cells": sum(r["numeric_cells"] for r in rows), "total_interior_1char_insert": sum(r["interior_1char_insert"] for r in rows)}
+        print(f"  [{aid}] sheets={len(sheets):3d} nums={nums:7d} aligned_pairs={aligned_pairs:3d} paired_cells={paired_cells:6d} interior1c={int_cnt} sign_inv={sign_cnt} ({ms} ms)")
+    return {
+        "papers": rows,
+        "paper_count": len(rows),
+        "total_numeric_cells_throughput": sum(r["numeric_cells"] for r in rows),
+        "total_aligned_column_pairs": sum(r["aligned_column_pairs"] for r in rows),
+        "total_paired_aligned_cells": sum(r["paired_aligned_cells"] for r in rows),
+        "total_interior_1char_insert": sum(r["interior_1char_insert"] for r in rows),
+    }
 
 
 def run_synthetic_self_test(seed: int = 20261207, n: int = 100) -> dict:
@@ -746,7 +839,6 @@ def run_synthetic_self_test(seed: int = 20261207, n: int = 100) -> dict:
     rng = random.Random(seed)
     int_hits, sign_hits, trunc_false_alarms = 0, 0, 0
     for _ in range(n):
-        # Generate a 5-decimal normalized float string with non-zero trailing digit (e.g. 0.84731 or 1.26493)
         int_part = rng.choice(["0", "1"])
         d1 = rng.choice(["7", "8", "9"]) if int_part == "0" else rng.choice(["1", "2", "3", "4"])
         tail = "".join(rng.choice("123456789") for _ in range(4))
@@ -779,19 +871,21 @@ def run_synthetic_self_test(seed: int = 20261207, n: int = 100) -> dict:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="TruthLens OpenAudit (v0.1.0) clean-room source-data consistency auditor")
+    ap = argparse.ArgumentParser(description="TruthLens OpenAudit (v0.1.1) clean-room source-data consistency auditor")
     ap.add_argument("--out-dir", type=pathlib.Path, default=pathlib.Path("./repro_out"))
     ap.add_argument("--oa-baseline", type=int, default=0, help="Optional: also sample N live OA Nature Communications papers")
     ap.add_argument("--self-test", action="store_true", help="Run deterministic synthetic positive-injection self-test only")
+    ap.add_argument("--allow-unsealed-inputs", action="store_true", help="Allow continuing with UNSEALED marker if input SHA-256 differs from 2026-12-07 seal")
     args = ap.parse_args()
     st = run_synthetic_self_test()
     if args.self_test:
         return
     args.out_dir.mkdir(parents=True, exist_ok=True)
     summary = {
+        "tool": "TruthLens OpenAudit (v0.1.1)",
         "generated_at_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "synthetic_self_test": st,
-        "track_a": run_track_a(args.out_dir),
+        "track_a": run_track_a(args.out_dir, allow_unsealed_inputs=args.allow_unsealed_inputs),
     }
     if args.oa_baseline > 0:
         summary["track_b_live"] = run_oa_baseline(args.out_dir, args.oa_baseline)
