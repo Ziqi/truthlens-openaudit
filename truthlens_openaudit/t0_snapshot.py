@@ -18,7 +18,7 @@ import json
 import os
 import shutil
 import ssl
-import subprocess
+import subprocess  # nosec B404 - fixed argv invocation for optional local openssl ts -verify only
 import tempfile
 import urllib.error
 import urllib.request
