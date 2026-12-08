@@ -1,0 +1,164 @@
+# SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
+# SPDX-License-Identifier: MIT
+name: Supply-Chain Attestations & SLSA Level 3 Provenance
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag to build from source, verify, and attach SLSA L3 provenance to"
+        required: false
+        default: "v0.2.0"
+        type: string
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      subjects_b64: ${{ steps.subjects.outputs.subjects_b64 }}
+      release_tag: ${{ steps.subjects.outputs.release_tag }}
+      ver: ${{ steps.subjects.outputs.ver }}
+      pyz_sha256: ${{ steps.subjects.outputs.pyz_sha256 }}
+      wheel_sha256: ${{ steps.subjects.outputs.wheel_sha256 }}
+      sdist_sha256: ${{ steps.subjects.outputs.sdist_sha256 }}
+      sbom_sha256: ${{ steps.subjects.outputs.sbom_sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.release_tag || 'v0.2.0' }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build reproducible distributions & verify pinned Ed25519 signature
+        id: subjects
+        env:
+          INPUT_TAG: ${{ inputs.release_tag }}
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          TAG="${EVENT_TAG:-${INPUT_TAG:-v0.2.0}}"
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid release tag format: $TAG" >&2
+            exit 1
+          fi
+          VER="${TAG#v}"
+          BASE_URL="https://github.com/Ziqi/truthlens-openaudit/releases/download/${TAG}"
+          WHL_NAME="truthlens_openaudit-${VER}-py3-none-any.whl"
+          SDIST_NAME="truthlens_openaudit-${VER}.tar.gz"
+          SBOM_NAME="truthlens-openaudit-${VER}.spdx.json"
+
+          mkdir -p dist /tmp/release-sig
+          python scripts/build_reproducible.py --all-dists --dist-dir dist --verify
+          python scripts/generate_spdx_sbom.py \
+            --verify \
+            --verify-pyz dist/openaudit.pyz \
+            --wheel "dist/${WHL_NAME}" \
+            --sdist "dist/${SDIST_NAME}" \
+            --require-dists \
+            --output "dist/${SBOM_NAME}"
+
+          printf '%s\n' '2196305+Ziqi@users.noreply.github.com namespaces="file,git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKz9qGDNELwOsoNnmZIpLKQ+5HOqdE4ilZaTRA/1LR7a' > /tmp/release-sig/pinned_signers.pub
+          curl -fsSL -o /tmp/release-sig/SHA256SUMS "${BASE_URL}/SHA256SUMS"
+          curl -fsSL -o /tmp/release-sig/SHA256SUMS.sig "${BASE_URL}/SHA256SUMS.sig"
+          ssh-keygen -Y verify \
+            -f /tmp/release-sig/pinned_signers.pub \
+            -I "2196305+Ziqi@users.noreply.github.com" \
+            -n file \
+            -s /tmp/release-sig/SHA256SUMS.sig < /tmp/release-sig/SHA256SUMS
+
+          (cd dist && sha256sum -c /tmp/release-sig/SHA256SUMS)
+
+          PYZ_SHA="$(sha256sum dist/openaudit.pyz | awk '{print $1}')"
+          WHL_SHA="$(sha256sum "dist/${WHL_NAME}" | awk '{print $1}')"
+          SDIST_SHA="$(sha256sum "dist/${SDIST_NAME}" | awk '{print $1}')"
+          SBOM_SHA="$(sha256sum "dist/${SBOM_NAME}" | awk '{print $1}')"
+          B64="$(cd dist && sha256sum openaudit.pyz "${WHL_NAME}" "${SDIST_NAME}" "${SBOM_NAME}" | base64 -w0)"
+          {
+            echo "subjects_b64=${B64}"
+            echo "release_tag=${TAG}"
+            echo "ver=${VER}"
+            echo "pyz_sha256=${PYZ_SHA}"
+            echo "wheel_sha256=${WHL_SHA}"
+            echo "sdist_sha256=${SDIST_SHA}"
+            echo "sbom_sha256=${SBOM_SHA}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Upload deterministic SPDX 2.3 SBOM workflow artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: openaudit-spdx-sbom
+          path: dist/truthlens-openaudit-${{ steps.subjects.outputs.ver }}.spdx.json
+          if-no-files-found: error
+          retention-days: 30
+
+  attest-provenance:
+    needs: [build-and-verify]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Fetch release artifacts and enforce runner-built SHA-256 digests
+        env:
+          TAG: ${{ needs.build-and-verify.outputs.release_tag }}
+          VER: ${{ needs.build-and-verify.outputs.ver }}
+          PYZ_SHA: ${{ needs.build-and-verify.outputs.pyz_sha256 }}
+          WHL_SHA: ${{ needs.build-and-verify.outputs.wheel_sha256 }}
+          SDIST_SHA: ${{ needs.build-and-verify.outputs.sdist_sha256 }}
+          SBOM_SHA: ${{ needs.build-and-verify.outputs.sbom_sha256 }}
+        run: |
+          set -euo pipefail
+          BASE_URL="https://github.com/Ziqi/truthlens-openaudit/releases/download/${TAG}"
+          WHL_NAME="truthlens_openaudit-${VER}-py3-none-any.whl"
+          SDIST_NAME="truthlens_openaudit-${VER}.tar.gz"
+          SBOM_NAME="truthlens-openaudit-${VER}.spdx.json"
+          mkdir -p dist
+          curl -fsSL -o dist/openaudit.pyz "${BASE_URL}/openaudit.pyz"
+          curl -fsSL -o "dist/${WHL_NAME}" "${BASE_URL}/${WHL_NAME}"
+          curl -fsSL -o "dist/${SDIST_NAME}" "${BASE_URL}/${SDIST_NAME}"
+          curl -fsSL -o "dist/${SBOM_NAME}" "${BASE_URL}/${SBOM_NAME}"
+          printf '%s  %s\n' \
+            "${PYZ_SHA}" "dist/openaudit.pyz" \
+            "${WHL_SHA}" "dist/${WHL_NAME}" \
+            "${SDIST_SHA}" "dist/${SDIST_NAME}" \
+            "${SBOM_SHA}" "dist/${SBOM_NAME}" | sha256sum -c -
+      - name: Attest build provenance (Sigstore Fulcio + Rekor)
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/openaudit.pyz
+            dist/truthlens_openaudit-${{ needs.build-and-verify.outputs.ver }}-py3-none-any.whl
+            dist/truthlens_openaudit-${{ needs.build-and-verify.outputs.ver }}.tar.gz
+            dist/truthlens-openaudit-${{ needs.build-and-verify.outputs.ver }}.spdx.json
+      - name: Attest SPDX 2.3 SBOM (Sigstore Fulcio + Rekor)
+        uses: actions/attest-sbom@c604332985a26aa8cf1bdc465b92731239ec6b9e # v4.1.0
+        with:
+          subject-path: |
+            dist/openaudit.pyz
+            dist/truthlens_openaudit-${{ needs.build-and-verify.outputs.ver }}-py3-none-any.whl
+            dist/truthlens_openaudit-${{ needs.build-and-verify.outputs.ver }}.tar.gz
+          sbom-path: dist/truthlens-openaudit-${{ needs.build-and-verify.outputs.ver }}.spdx.json
+
+  slsa3-provenance:
+    needs: [build-and-verify, attest-provenance]
+    permissions:
+      actions: read
+      id-token: write
+      contents: write
+    # Upstream SLSA requirement: slsa-github-generator & slsa-verifier strictly require the semantic @v2.1.0 tag and reject commit SHAs (OpenSSF Scorecard exempts this reusable builder).
+    uses: slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@v2.1.0
+    with:
+      base64-subjects: "${{ needs.build-and-verify.outputs.subjects_b64 }}"
+      upload-assets: true
+      upload-tag-name: "${{ needs.build-and-verify.outputs.release_tag }}"
+      provenance-name: "multiple.intoto.jsonl"

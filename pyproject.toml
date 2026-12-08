@@ -1,0 +1,66 @@
+# SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
+# SPDX-License-Identifier: MIT
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "truthlens-openaudit"
+version = "0.2.0"
+description = "Zero-dependency, deterministic scientific source-data verifier: exact 50-digit Decimal GRIM/GRIMMER/SPRITE, ZIP/XXE-hardened OOXML linter, D3 five-class benign reuse suppressor, T0 zero-copyright fingerprint snapshots, post-correction erratum gate, and read-only MCP server."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = []
+authors = [
+  {name = "Ziqi Xiao"}
+]
+keywords = [
+  "scientific-integrity",
+  "source-data",
+  "grim",
+  "grimmer",
+  "sprite",
+  "ooxml",
+  "reproducibility",
+  "pre-submission-linter",
+  "mcp",
+  "model-context-protocol"
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Information Technology",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering",
+  "Topic :: Security"
+]
+
+[project.urls]
+Homepage = "https://github.com/Ziqi/truthlens-openaudit"
+Repository = "https://github.com/Ziqi/truthlens-openaudit"
+
+[project.scripts]
+openaudit = "truthlens_openaudit.cli:main"
+openaudit-mcp = "truthlens_openaudit.mcp_server:main"
+
+[tool.setuptools]
+packages = ["truthlens_openaudit"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
+ignore = ["E501"]
+
+[tool.bandit]
+targets = ["truthlens_openaudit", "scripts"]
+skips = ["B101"]

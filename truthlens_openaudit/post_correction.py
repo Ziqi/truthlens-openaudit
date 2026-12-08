@@ -1,0 +1,282 @@
+# SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
+# SPDX-License-Identifier: MIT
+"""Post-Correction / Erratum Pre-Publication Final Gate (`--post-correction-check`).
+
+Zero-tolerance deterministic checks before publishing an erratum or replacement Source Data workbook:
+  1. Residual Excel formula errors (#DIV/0!, #REF!, #VALUE!, #NAME?, #N/A, #NUM!, #NULL!).
+  2. Formula (<f>) vs cached value (<v>) desynchronization (missing cache OR recomputed value mismatch
+     for SUM, AVERAGE/MEAN, STDEV/STDEV.S, STDEVP/STDEV.P, COUNT, MIN, MAX, and basic binary ops).
+  3. Hardcoded break inside a contiguous formula column (e.g., manual overwrite leaving a non-formula cell
+     embedded in a column of >=3 formula cells).
+  4. Summary-row MEAN / SD arithmetic mismatch against the replicate numeric block directly above it.
+  5. Integration with GRIM / GRIMMER granularity mismatches.
+"""
+
+from __future__ import annotations
+
+import math
+import re
+import statistics
+from typing import Any
+
+from truthlens_openaudit.ooxml import EXCEL_ERROR_TOKENS, col_to_idx, idx_to_col
+
+VERDICT_READY = "READY_FOR_PUBLICATION"
+VERDICT_BLOCKED = "BLOCKED_CORRECTION_ISSUES_FOUND"
+
+_FUNC_RANGE_RE = re.compile(
+    r"^=?\s*(SUM|AVERAGE|MEAN|STDEV(?:\.S|\.P)?|STDEVP|COUNT|MIN|MAX)\s*\(\s*\$?([A-Z]+)\$?(\d+)\s*:\s*\$?([A-Z]+)\$?(\d+)\s*\)\s*$",
+    flags=re.IGNORECASE,
+)
+_BINARY_CELL_RE = re.compile(
+    r"^=?\s*\$?([A-Z]+)\$?(\d+)\s*([\+\-\*/])\s*\$?([A-Z]+)\$?(\d+)\s*$",
+    flags=re.IGNORECASE,
+)
+_MEAN_ROW_LBL_RE = re.compile(r"^(?:mean|average|avg|均值|平均值)$", flags=re.IGNORECASE)
+_SD_ROW_LBL_RE = re.compile(r"^(?:sd|stdev|stdev\.s|std|标准差)$", flags=re.IGNORECASE)
+
+
+def _eval_simple_formula(formula: str, cells: dict[tuple[int, int], dict[str, Any]]) -> float | None:
+    """Evaluate common deterministic spreadsheet formulas directly from worksheet cells."""
+    f = (formula or "").strip()
+    if not f:
+        return None
+
+    m_fn = _FUNC_RANGE_RE.match(f)
+    if m_fn:
+        fn_name = m_fn.group(1).upper()
+        c1, r1 = col_to_idx(m_fn.group(2)), int(m_fn.group(3))
+        c2, r2 = col_to_idx(m_fn.group(4)), int(m_fn.group(5))
+        r_lo, r_hi = min(r1, r2), max(r1, r2)
+        c_lo, c_hi = min(c1, c2), max(c1, c2)
+        vals: list[float] = []
+        for r in range(r_lo, r_hi + 1):
+            for c in range(c_lo, c_hi + 1):
+                cell = cells.get((r, c))
+                if cell and cell.get("is_num"):
+                    vals.append(float(cell["val"]))
+        if not vals:
+            return None
+        if fn_name == "SUM":
+            return sum(vals)
+        if fn_name in {"AVERAGE", "MEAN"}:
+            return sum(vals) / len(vals)
+        if fn_name == "COUNT":
+            return float(len(vals))
+        if fn_name == "MIN":
+            return min(vals)
+        if fn_name == "MAX":
+            return max(vals)
+        if fn_name in {"STDEV", "STDEV.S"}:
+            return statistics.stdev(vals) if len(vals) >= 2 else None
+        if fn_name in {"STDEVP", "STDEV.P"}:
+            return statistics.pstdev(vals) if len(vals) >= 1 else None
+
+    m_bin = _BINARY_CELL_RE.match(f)
+    if m_bin:
+        c1, r1 = col_to_idx(m_bin.group(1)), int(m_bin.group(2))
+        op = m_bin.group(3)
+        c2, r2 = col_to_idx(m_bin.group(4)), int(m_bin.group(5))
+        x1 = cells.get((r1, c1))
+        x2 = cells.get((r2, c2))
+        if not (x1 and x1.get("is_num") and x2 and x2.get("is_num")):
+            return None
+        a, b = float(x1["val"]), float(x2["val"])
+        if op == "+":
+            return a + b
+        if op == "-":
+            return a - b
+        if op == "*":
+            return a * b
+        if op == "/":
+            return (a / b) if abs(b) > 1e-15 else None
+
+    return None
+
+
+def run_post_correction_check(
+    workbooks: list[dict[str, Any]],
+    *,
+    granularity_checks: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Execute zero-tolerance post-correction/erratum validation across parsed OOXML workbooks."""
+    formula_errors: list[dict[str, Any]] = []
+    cache_desyncs: list[dict[str, Any]] = []
+    hardcoded_breaks: list[dict[str, Any]] = []
+    summary_mismatches: list[dict[str, Any]] = []
+
+    for wb in workbooks:
+        fname = str(wb.get("filename") or "")
+        for sh in wb.get("sheets") or []:
+            sname = str(sh.get("sheet") or "")
+            cells = sh.get("cells") or {}
+            max_r = min(int(sh.get("max_r") or 0), 5000)
+            max_c = min(int(sh.get("max_c") or 0), 200)
+
+            # 1 & 2: Residual error tokens & formula-cache desynchronization
+            for (_r, _c), cell in sorted(cells.items()):
+                ref = str(cell.get("ref") or "")
+                val_str = str(cell.get("val") or "").strip().upper()
+                if cell.get("is_error") or val_str in EXCEL_ERROR_TOKENS:
+                    formula_errors.append(
+                        {
+                            "file": fname,
+                            "sheet": sname,
+                            "ref": ref,
+                            "error_token": str(cell.get("val") or cell.get("raw_v") or "#ERROR"),
+                            "formula": str(cell.get("formula") or ""),
+                        }
+                    )
+
+                if cell.get("has_f"):
+                    formula = str(cell.get("formula") or "")
+                    if cell.get("raw_v") is None or str(cell.get("raw_v")).strip() == "":
+                        cache_desyncs.append(
+                            {
+                                "file": fname,
+                                "sheet": sname,
+                                "ref": ref,
+                                "kind": "MISSING_CACHED_VALUE",
+                                "formula": formula,
+                                "cached_value": None,
+                                "recomputed_value": None,
+                            }
+                        )
+                    elif cell.get("is_num"):
+                        recomp = _eval_simple_formula(formula, cells)
+                        if recomp is not None and math.isfinite(recomp):
+                            cached = float(cell["val"])
+                            tol = max(1e-6, abs(recomp) * 1e-6)
+                            if abs(cached - recomp) > tol:
+                                cache_desyncs.append(
+                                    {
+                                        "file": fname,
+                                        "sheet": sname,
+                                        "ref": ref,
+                                        "kind": "FORMULA_CACHE_DESYNC",
+                                        "formula": formula,
+                                        "cached_value": round(cached, 8),
+                                        "recomputed_value": round(recomp, 8),
+                                        "delta": round(cached - recomp, 8),
+                                    }
+                                )
+
+            # 3: Hardcoded breaks inside contiguous formula columns (>=3 formula cells in column)
+            for c in range(1, max_c + 1):
+                col_cells = [(r, cells[(r, c)]) for r in range(1, max_r + 1) if (r, c) in cells and (cells[(r, c)].get("is_num") or cells[(r, c)].get("has_f"))]
+                formula_rows = [r for r, cl in col_cells if cl.get("has_f")]
+                if len(formula_rows) < 3:
+                    continue
+                f_min, f_max = min(formula_rows), max(formula_rows)
+                for r, cl in col_cells:
+                    if f_min < r < f_max and cl.get("is_num") and not cl.get("has_f"):
+                        hardcoded_breaks.append(
+                            {
+                                "file": fname,
+                                "sheet": sname,
+                                "ref": str(cl.get("ref") or f"{idx_to_col(c)}{r}"),
+                                "col": idx_to_col(c),
+                                "row": r,
+                                "value": cl.get("raw_v"),
+                                "formula_span": f"R{f_min}..R{f_max}",
+                            }
+                        )
+
+            # 4: Summary row (Mean / SD labeled in Col 1) arithmetic check against numeric block above
+            for r in range(3, max_r + 1):
+                c1 = cells.get((r, 1))
+                if not c1 or c1.get("is_num") or not c1.get("val"):
+                    continue
+                lbl = str(c1["val"]).strip()
+                is_mean_row = bool(_MEAN_ROW_LBL_RE.match(lbl))
+                is_sd_row = bool(_SD_ROW_LBL_RE.match(lbl))
+                if not (is_mean_row or is_sd_row):
+                    continue
+                for c in range(2, max_c + 1):
+                    target_cell = cells.get((r, c))
+                    if not target_cell or not target_cell.get("is_num"):
+                        continue
+                    # Collect contiguous numeric replicate rows directly above any Mean/SD summary block
+                    block: list[float] = []
+                    rr = r - 1
+                    while rr >= 1:
+                        rc1 = cells.get((rr, 1))
+                        rc1_lbl = str(rc1["val"]).strip() if (rc1 and not rc1.get("is_num") and rc1.get("val")) else ""
+                        if _MEAN_ROW_LBL_RE.match(rc1_lbl) or _SD_ROW_LBL_RE.match(rc1_lbl):
+                            rr -= 1
+                            continue
+                        cell_above = cells.get((rr, c))
+                        if cell_above and cell_above.get("is_num"):
+                            block.append(float(cell_above["val"]))
+                            rr -= 1
+                        else:
+                            break
+                    if len(block) < 2:
+                        continue
+                    reported = float(target_cell["val"])
+                    dec = target_cell.get("style_decimals")
+                    if dec is None:
+                        raw_s = str(target_cell.get("raw_v") or "")
+                        dec = len(raw_s.split(".", 1)[1]) if "." in raw_s else 0
+                    ulp = 0.55 * (10.0 ** (-min(dec, 6)))
+                    if is_mean_row:
+                        expected = sum(block) / len(block)
+                        if abs(reported - expected) > max(ulp, 1e-4):
+                            summary_mismatches.append(
+                                {
+                                    "file": fname,
+                                    "sheet": sname,
+                                    "ref": str(target_cell.get("ref") or f"{idx_to_col(c)}{r}"),
+                                    "metric": "MEAN",
+                                    "reported": reported,
+                                    "recomputed": round(expected, 6),
+                                    "n_replicates": len(block),
+                                }
+                            )
+                    elif is_sd_row:
+                        exp_s = statistics.stdev(block)
+                        exp_p = statistics.pstdev(block)
+                        if min(abs(reported - exp_s), abs(reported - exp_p)) > max(ulp, 1e-4):
+                            summary_mismatches.append(
+                                {
+                                    "file": fname,
+                                    "sheet": sname,
+                                    "ref": str(target_cell.get("ref") or f"{idx_to_col(c)}{r}"),
+                                    "metric": "SD",
+                                    "reported": reported,
+                                    "recomputed_sample_sd": round(exp_s, 6),
+                                    "recomputed_pop_sd": round(exp_p, 6),
+                                    "n_replicates": len(block),
+                                }
+                            )
+
+    grim_mismatches = [
+        {"label": g.get("label", ""), "status": g.get("status", "")}
+        for g in (granularity_checks or [])
+        if g.get("status") == "GRANULARITY_MISMATCH"
+    ]
+
+    total_blocking = (
+        len(formula_errors)
+        + len(cache_desyncs)
+        + len(hardcoded_breaks)
+        + len(summary_mismatches)
+        + len(grim_mismatches)
+    )
+    verdict = VERDICT_READY if total_blocking == 0 else VERDICT_BLOCKED
+
+    return {
+        "schema_version": "openaudit.post_correction.v1",
+        "verdict": verdict,
+        "total_blocking_issues": total_blocking,
+        "formula_errors_count": len(formula_errors),
+        "formula_cache_desync_count": len(cache_desyncs),
+        "hardcoded_breaks_count": len(hardcoded_breaks),
+        "summary_arithmetic_mismatch_count": len(summary_mismatches),
+        "granularity_mismatch_count": len(grim_mismatches),
+        "formula_errors": formula_errors,
+        "formula_cache_desyncs": cache_desyncs,
+        "hardcoded_breaks": hardcoded_breaks,
+        "summary_mismatches": summary_mismatches,
+        "granularity_mismatches": grim_mismatches,
+    }

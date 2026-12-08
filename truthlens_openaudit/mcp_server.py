@@ -1,0 +1,244 @@
+# SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
+# SPDX-License-Identifier: MIT
+"""Zero-dependency stdlib JSON-RPC 2.0 stdio MCP server for truthlens-openaudit."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+from truthlens_openaudit import __version__
+from truthlens_openaudit.duplicate_blocks import scan_duplicate_blocks
+from truthlens_openaudit.grim import check_grim_grimmer_sprite
+from truthlens_openaudit.lint import _safe_eval_granularity_row, lint_source_path
+from truthlens_openaudit.ooxml import parse_xlsx_file
+from truthlens_openaudit.t0_snapshot import create_t0_snapshot, diff_t0_snapshot
+
+MCP_PROTOCOL_VERSION = "2024-11-05"
+
+TOOLS_SPEC: list[dict[str, Any]] = [
+    {
+        "name": "check_grim_grimmer_sprite",
+        "description": "Zero-truncation exact 50-digit Decimal GRIM / GRIMMER / SPRITE check (single or batch via items/records/entries).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mean": {"type": "string"},
+                "n": {"type": "integer"},
+                "dispersion": {"type": "string"},
+                "dispersion_kind": {"type": "string", "enum": ["SD", "SEM"], "default": "SD"},
+                "items_per_scale": {"type": "integer", "default": 1},
+                "scale_min": {"type": "integer"},
+                "scale_max": {"type": "integer"},
+                "items": {"type": "array"},
+                "records": {"type": "array"},
+                "entries": {"type": "array"},
+            },
+        },
+    },
+    {
+        "name": "lint_source_data",
+        "description": "Offline pre-submission lint for .xlsx/.csv/.tsv/.json with optional --post-correction-check final gate.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string"},
+                "mask_personal_author": {"type": "boolean", "default": False},
+                "post_correction_check": {"type": "boolean", "default": False},
+            },
+            "required": ["path"],
+        },
+    },
+    {
+        "name": "scan_duplicate_blocks",
+        "description": "D3 five-class benign scientific reuse suppressor & small-sample high-entropy Tier-2 manual triage scanner.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "paths": {"type": "array", "items": {"type": "string"}},
+                "min_run_length": {"type": "integer", "default": 3},
+            },
+            "required": ["paths"],
+        },
+    },
+    {
+        "name": "create_t0_snapshot",
+        "description": "Generate a zero-copyright T0 structural fingerprint snapshot JSON for local .xlsx/.pdf artifacts.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "target": {"type": "string"},
+                "source_doi": {"type": "string", "default": ""},
+                "enable_tsa": {"type": "boolean", "default": False},
+            },
+            "required": ["target"],
+        },
+    },
+    {
+        "name": "diff_t0_snapshot",
+        "description": "Compare a T0 structural snapshot against a current workbook/PDF to pinpoint in-place modifications.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "t0_snapshot_path": {"type": "string"},
+                "current_path": {"type": "string"},
+            },
+            "required": ["t0_snapshot_path", "current_path"],
+        },
+    },
+]
+
+
+def _dispatch_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
+    if name == "check_grim_grimmer_sprite":
+        batch = args.get("items") or args.get("records") or args.get("entries")
+        if isinstance(batch, list):
+            results = []
+            for idx, entry in enumerate(batch, start=1):
+                if not isinstance(entry, dict):
+                    continue
+                disp = entry.get("dispersion")
+                dkind = str(entry.get("dispersion_kind") or "SD").upper()
+                if disp is None and entry.get("sd") is not None:
+                    disp = entry["sd"]
+                    dkind = "SD"
+                elif disp is None and entry.get("sem") is not None:
+                    disp = entry["sem"]
+                    dkind = "SEM"
+                results.append(
+                    _safe_eval_granularity_row(
+                        {
+                            "label": str(entry.get("label") or f"item#{idx}"),
+                            "mean": entry.get("mean"),
+                            "n": entry.get("n"),
+                            "dispersion": disp,
+                            "dispersion_kind": dkind,
+                            "items_per_scale": entry.get("items_per_scale", 1),
+                            "scale_min": entry.get("scale_min"),
+                            "scale_max": entry.get("scale_max"),
+                        }
+                    )
+                )
+            return {"mode": "BATCH_ITEMS", "count": len(results), "results": results}
+
+        disp_single = args.get("dispersion")
+        dkind_single = str(args.get("dispersion_kind") or "SD").upper()
+        if disp_single is None and args.get("sd") is not None:
+            disp_single = args["sd"]
+            dkind_single = "SD"
+        elif disp_single is None and args.get("sem") is not None:
+            disp_single = args["sem"]
+            dkind_single = "SEM"
+        return check_grim_grimmer_sprite(
+            mean=args["mean"],
+            n=args["n"],
+            dispersion=disp_single,
+            dispersion_kind=dkind_single,
+            items_per_scale=args.get("items_per_scale", 1),
+            scale_min=args.get("scale_min"),
+            scale_max=args.get("scale_max"),
+        )
+
+    if name == "lint_source_data":
+        return lint_source_path(
+            Path(str(args["path"])),
+            mask_personal_author=bool(args.get("mask_personal_author", False)),
+            post_correction_check=bool(args.get("post_correction_check", False)),
+        )
+
+    if name == "scan_duplicate_blocks":
+        wbs = [parse_xlsx_file(Path(str(p))) for p in (args.get("paths") or [])]
+        return scan_duplicate_blocks(wbs, min_run_length=int(args.get("min_run_length", 3)))
+
+    if name == "create_t0_snapshot":
+        return create_t0_snapshot(
+            str(args["target"]),
+            source_doi=str(args.get("source_doi") or ""),
+            enable_tsa=bool(args.get("enable_tsa", False)),
+        )
+
+    if name == "diff_t0_snapshot":
+        return diff_t0_snapshot(Path(str(args["t0_snapshot_path"])), Path(str(args["current_path"])))
+
+    raise ValueError(f"Unknown MCP tool: {name}")
+
+
+def handle_jsonrpc_request(req: dict[str, Any]) -> dict[str, Any] | None:
+    """Process one JSON-RPC 2.0 MCP message and return response dict (or None for notifications)."""
+    req_id = req.get("id")
+    method = str(req.get("method") or "")
+    params = req.get("params") if isinstance(req.get("params"), dict) else {}
+
+    if method == "notifications/initialized":
+        return None
+
+    if method == "initialize":
+        return {
+            "jsonrpc": "2.0",
+            "id": req_id,
+            "result": {
+                "protocolVersion": MCP_PROTOCOL_VERSION,
+                "capabilities": {"tools": {}},
+                "serverInfo": {"name": "truthlens-openaudit", "version": __version__},
+            },
+        }
+
+    if method == "tools/list":
+        return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": TOOLS_SPEC}}
+
+    if method == "tools/call":
+        tname = str(params.get("name") or "")
+        targs = params.get("arguments") if isinstance(params.get("arguments"), dict) else {}
+        try:
+            payload = _dispatch_tool(tname, targs)
+            return {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "result": {
+                    "content": [{"type": "text", "text": json.dumps(payload, ensure_ascii=False)}],
+                    "isError": False,
+                },
+            }
+        except Exception as exc:
+            return {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "result": {
+                    "content": [{"type": "text", "text": json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False)}],
+                    "isError": True,
+                },
+            }
+
+    return {
+        "jsonrpc": "2.0",
+        "id": req_id,
+        "error": {"code": -32601, "message": f"Method not found: {method}"},
+    }
+
+
+def main() -> int:
+    """Serve newline-delimited JSON-RPC 2.0 MCP requests over stdin/stdout."""
+    for raw_line in sys.stdin:
+        line = raw_line.strip()
+        if not line:
+            continue
+        try:
+            req = json.loads(line)
+        except json.JSONDecodeError as exc:
+            resp: dict[str, Any] | None = {
+                "jsonrpc": "2.0",
+                "id": None,
+                "error": {"code": -32700, "message": f"Parse error: {exc}"},
+            }
+        else:
+            resp = handle_jsonrpc_request(req)
+        if resp is not None:
+            sys.stdout.write(json.dumps(resp, ensure_ascii=False) + "\n")
+            sys.stdout.flush()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

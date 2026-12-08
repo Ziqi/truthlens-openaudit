@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "diff_mode": "ZERO_COPYRIGHT_T0_FINGERPRINT_VS_T1_WORKBOOK",
+  "t0_file_sha256": "fa5886946e33620cbcd72735d7e625e1de121976a865dba5786f4ab7a6219632",
+  "t1_file_sha256": "63d68bebe94821984b2d3bc2cbc4559ccfbc5b297fbb5461e73e9227c8109ae8",
+  "file_hash_changed": true,
+  "t0_sheet_count": 22,
+  "t1_sheet_count": 22,
+  "unchanged_sheet_count": 20,
+  "modified_sheet_count": 2,
+  "added_sheets": [],
+  "removed_sheets": [],
+  "modified_sheets": [
+    {
+      "sheet_name": "Figure 3",
+      "t0_sheet_sha256": "7d3bb780163eb016",
+      "t1_sheet_sha256": "37f58a3071ca612e",
+      "t0_numeric_cells": 38860,
+      "t1_numeric_cells": 38650,
+      "modified_column_count": 410,
+      "modified_column_ranges": [
+        "A..E",
+        "G..K",
+        "HF..OW",
+        "OY..WP"
+      ],
+      "added_columns": [],
+      "removed_columns": []
+    },
+    {
+      "sheet_name": "Figures S9-S12",
+      "t0_sheet_sha256": "79ebbc65e742264c",
+      "t1_sheet_sha256": "b24be7d47896e73e",
+      "t0_numeric_cells": 73204,
+      "t1_numeric_cells": 73204,
+      "modified_column_count": 1,
+      "modified_column_ranges": [
+        "M"
+      ],
+      "added_columns": [],
+      "removed_columns": []
+    }
+  ],
+  "fingerprint_compare_only_ms": 0.389,
+  "end_to_end_t1_parse_and_diff_ms": 3847.56,
+  "t0_snapshot_rfc3161": {
+    "tsa_authority": "DigiCert RFC 3161 TSA (timestamp.digicert.com)",
+    "snapshot_sha256": "83dcfb25837f50022346c3931470b4721504c11a89de8f06565fd3b59d407c20",
+    "verified": true,
+    "status": "VERIFIED_RFC3161",
+    "tsr_sha256": "8512d0c3fc5a37cd7c56f01e1059152ca69605dc4e54729adbafb43876047892",
+    "gen_time_gmt": "Dec  7 17:14:39 2026 GMT",
+    "serial_number": "0x0FF9D37BBEED0AE3D57527962FA95E82",
+    "policy_oid": "2.16.840.1.114412.7.1"
+  },
+  "official_correction_doi": "10.1038/s41467-026-80453-4",
+  "official_correction_ground_truth": "Figures S9-S12 col M & Figure 3 cols HF..OW"
+}

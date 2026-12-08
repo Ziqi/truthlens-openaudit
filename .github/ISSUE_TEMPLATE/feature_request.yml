@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
+# SPDX-License-Identifier: MIT
+name: Feature Request
+description: Propose a new statistical consistency check, benign reuse suppressor, or CLI/MCP enhancement
+title: "[Feat]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Scientific Motivation & Use Case
+      description: Explain the reproducibility or pre-submission screening problem this addresses and its epistemic boundaries.
+    validations:
+      required: true
+  - type: textarea
+    id: design
+    attributes:
+      label: Proposed Deterministic Design
+      description: Describe desired CLI flags, schema fields, and benign alternative explanations (stdlib-only constraint).
+    validations:
+      required: true

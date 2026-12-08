@@ -1,0 +1,1265 @@
+{
+  "schema_version": "1.2",
+  "experiment": "D3_5_CATEGORY_BENIGN_SEMANTIC_SUPPRESSION_ABLATION",
+  "generated_at_utc": "2026-12-07T17:14:34Z",
+  "corpus_basis": "Case 02 v1.1 (20 blind OA papers, 4,737,992 numeric cells, 0 overlap vs Case 01 Track B)",
+  "blind_feature_only_guarantee": true,
+  "elapsed_s": 25.0,
+  "filter_categories": [
+    "BENIGN_PVAL_PADJ",
+    "BENIGN_MONOTONIC_AXIS",
+    "BENIGN_PRE_BASELINE_OR_T0",
+    "BENIGN_MAIN_SUPP_SHARED_COHORT",
+    "BENIGN_INTRA_SUBPANEL_SHARED_LEAF"
+  ],
+  "summary_before_vs_after": {
+    "control_papers_triggered_before": "6/10 (60.0%)",
+    "control_papers_triggered_after": "2/10 (20.0%)",
+    "control_non_trigger_rate_before": 0.4,
+    "control_non_trigger_rate_after": 0.8,
+    "control_raw_duplicate_pairs_before": 497,
+    "control_raw_duplicate_pairs_after": 35,
+    "control_pair_reduction_pct": 92.96,
+    "positive_evaluable_n6_triggered_before": "4/6",
+    "positive_evaluable_n6_triggered_after": "3/6",
+    "positive_all_n10_triggered_before": "6/10",
+    "positive_all_n10_triggered_after": "4/10",
+    "positive_raw_pairs_before": 95,
+    "positive_raw_pairs_after": 32,
+    "suppressed_pairs_by_category_total": {
+      "BENIGN_MAIN_SUPP_SHARED_COHORT": 136,
+      "BENIGN_MONOTONIC_AXIS": 386,
+      "BENIGN_PRE_BASELINE_OR_T0": 2,
+      "BENIGN_INTRA_SUBPANEL_SHARED_LEAF": 1
+    },
+    "key_retracted_high_entropy_retention_check": {
+      "POS-01_Fig5_Th_vs_Ppargc1a_11cells_W6": true,
+      "POS-06_FigS9S12_ZnTAPB_vs_ZnZnTAPT_1174cells_W6": true,
+      "POS-02_W3_high_precision_retained_count": 0,
+      "POS-04_W3_high_precision_retained_count": 1
+    }
+  },
+  "per_paper_ablation": [
+    {
+      "group": "POSITIVE",
+      "group_id": "POS-01",
+      "bench_id": "BENCH-002",
+      "pub_year": "2023",
+      "parent_doi": "10.1038/s41467-023-38842-6",
+      "notice_type": "retraction",
+      "evaluable_unoverwritten": true,
+      "raw_d3_pair_count": 1,
+      "suppressed_pair_count": 0,
+      "retained_pair_count": 1,
+      "suppressed_by_category": {},
+      "raw_triggered": true,
+      "post_filter_triggered": true,
+      "retained_sample": [
+        {
+          "orient": "ROW",
+          "file": "BENCH-002_file01.xlsx",
+          "sheet_a": "Figure 5",
+          "sheet_b": "Figure 5",
+          "loc_a": "Figure 5!R25[3..13]",
+          "loc_b": "Figure 5!R27[3..13]",
+          "header_a": "Th",
+          "header_b": "Ppargc1a",
+          "run_len": 11,
+          "sample_vals": [
+            "0.795338",
+            "0.564818",
+            "1.3147",
+            "1.35445",
+            "0.970698"
+          ]
+        }
+      ],
+      "suppressed_sample": [],
+      "w3_high_prec_retained_sample": [
+        {
+          "orient": "ROW",
+          "file": "BENCH-002_file01.xlsx",
+          "sheet_a": "Figure 5",
+          "sheet_b": "Figure 5",
+          "header_a": "Th",
+          "header_b": "Ppargc1a",
+          "run_len": 3,
+          "sample_vals": [
+            "0.97069793",
+            "1.70926108",
+            "1.433035717"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "POSITIVE",
+      "group_id": "POS-02",
+      "bench_id": "BENCH-018",
+      "pub_year": "2026",
+      "parent_doi": "10.1038/s41467-026-69695-4",
+      "notice_type": "retraction",
+      "evaluable_unoverwritten": true,
+      "raw_d3_pair_count": 13,
+      "suppressed_pair_count": 13,
+      "retained_pair_count": 0,
+      "suppressed_by_category": {
+        "BENIGN_MONOTONIC_AXIS": 13
+      },
+      "raw_triggered": true,
+      "post_filter_triggered": false,
+      "retained_sample": [],
+      "suppressed_sample": [
+        {
+          "orient": "COL",
+          "file": "BENCH-018_file03.xlsx",
+          "sheet_a": "Supp.Fig.12",
+          "sheet_b": "Supp.Fig.12",
+          "loc_a": "Supp.Fig.12!A[6..12]",
+          "loc_b": "Supp.Fig.12!A[16..22]",
+          "header_a": "Supp.Fig.12a-c Viabiliby of parental and resistant cell lines response to MRTX1133(%) | log concentr",
+          "header_b": "log concentration of MRTX1133(M)",
+          "run_len": 7,
+          "sample_vals": [
+            "7.81e-07",
+            "1.56e-06",
+            "3.13e-06",
+            "6.25e-06",
+            "1.25e-05"
+          ],
+          "suppressed_by": "BENIGN_MONOTONIC_AXIS"
+        },
+        {
+          "orient": "COL",
+          "file": "BENCH-018_file03.xlsx",
+          "sheet_a": "Supp.Fig.12",
+          "sheet_b": "Supp.Fig.12",
+          "loc_a": "Supp.Fig.12!A[6..12]",
+          "loc_b": "Supp.Fig.12!A[30..36]",
+          "header_a": "Supp.Fig.12a-c Viabiliby of parental and resistant cell lines response to MRTX1133(%) | log concentr",
+          "header_b": "log concentration of MRTX1133(M)",
+          "run_len": 7,
+          "sample_vals": [
+            "7.81e-07",
+            "1.56e-06",
+            "3.13e-06",
+            "6.25e-06",
+            "1.25e-05"
+          ],
+          "suppressed_by": "BENIGN_MONOTONIC_AXIS"
+        },
+        {
+          "orient": "COL",
+          "file": "BENCH-018_file03.xlsx",
+          "sheet_a": "Supp.Fig.12",
+          "sheet_b": "Supp.Fig.12",
+          "loc_a": "Supp.Fig.12!A[6..12]",
+          "loc_b": "Supp.Fig.12!I[4..10]",
+          "header_a": "Supp.Fig.12a-c Viabiliby of parental and resistant cell lines response to MRTX1133(%) | log concentr",
+          "header_b": "Supp.Fig.12d-f Viabiliby of parental and resistant cell lines response to Olaparib(%) | log concentr",
+          "run_len": 7,
+          "sample_vals": [
+            "7.81e-07",
+            "1.56e-06",
+            "3.13e-06",
+            "6.25e-06",
+            "1.25e-05"
+          ],
+          "suppressed_by": "BENIGN_MONOTONIC_AXIS"
+        }
+      ],
+      "w3_high_prec_retained_sample": []
+    },
+    {
+      "group": "POSITIVE",
+      "group_id": "POS-03",
+      "bench_id": "BENCH-001",
+      "pub_year": "2026",
+      "parent_doi": "10.1038/s41467-026-71553-2",
+      "notice_type": "retraction",
+      "evaluable_unoverwritten": true,
+      "raw_d3_pair_count": 4,
+      "suppressed_pair_count": 3,
+      "retained_pair_count": 1,
+      "suppressed_by_category": {
+        "BENIGN_MAIN_SUPP_SHARED_COHORT": 3
+      },
+      "raw_triggered": true,
+      "post_filter_triggered": true,
+      "retained_sample": [
+        {
+          "orient": "COL",
+          "file": "BENCH-001_file01.xlsx",
+          "sheet_a": "Fig1",
+          "sheet_b": "Fig5",
+          "loc_a": "Fig1!AA[3..32]",
+          "loc_b": "Fig5!E[3..32]",
+          "header_a": "Sirius Red(Fibrotic area %)",
+          "header_b": "Fibrotic area(%)",
+          "run_len": 30,
+          "sample_vals": [
+            "10.5911",
+            "10.198",
+            "10.4119",
+            "18.1297",
+            "27.616"
+          ]
+        }
+      ],
+      "suppressed_sample": [
+        {
+          "orient": "COL",
+          "file": "BENCH-001_file01.xlsx",
+          "sheet_a": "Fig1",
+          "sheet_b": "Suppl.FS1",
+          "loc_a": "Fig1!C[3..48]",
+          "loc_b": "Suppl.FS1!AD[3..48]",
+          "header_a": "WNT10B(log2CPM)",
+          "header_b": "WNT10B",
+          "run_len": 46,
+          "sample_vals": [
+            "0.37401",
+            "0.391514",
+            "0.505627",
+            "0.64954",
+            "0.584866"
+          ],
+          "suppressed_by": "BENIGN_MAIN_SUPP_SHARED_COHORT"
+        },
+        {
+          "orient": "COL",
+          "file": "BENCH-001_file01.xlsx",
+          "sheet_a": "Fig1",
+          "sheet_b": "Suppl.FS1",
+          "loc_a": "Fig1!O[3..18]",
+          "loc_b": "Suppl.FS1!AD[3..18]",
+          "header_a": "WNT10B(log2CPM)",
+          "header_b": "WNT10B",
+          "run_len": 16,
+          "sample_vals": [
+            "0.37401",
+            "0.391514",
+            "0.505627",
+            "0.64954",
+            "0.584866"
+          ],
+          "suppressed_by": "BENIGN_MAIN_SUPP_SHARED_COHORT"
+        },
+        {
+          "orient": "COL",
+          "file": "BENCH-001_file01.xlsx",
+          "sheet_a": "Fig1",
+          "sheet_b": "Suppl.FS1",
+          "loc_a": "Fig1!AT[3..92]",
+          "loc_b": "Suppl.FS1!AD[3..92]",
+          "header_a": "WNT10B(log2CPM)",
+          "header_b": "WNT10B",
+          "run_len": 90,
+          "sample_vals": [
+            "0.37401",
+            "0.391514",
+            "0.505627",
+            "0.64954",
+            "0.584866"
+          ],
+          "suppressed_by": "BENIGN_MAIN_SUPP_SHARED_COHORT"
+        }
+      ],
+      "w3_high_prec_retained_sample": []
+    },
+    {
+      "group": "POSITIVE",
+      "group_id": "POS-04",
+      "bench_id": "BENCH-012",
+      "pub_year": "2022",
+      "parent_doi": "10.1038/s41467-022-28509-z",
+      "notice_type": "retraction",
+      "evaluable_unoverwritten": true,
+      "raw_d3_pair_count": 0,
+      "suppressed_pair_count": 0,
+      "retained_pair_count": 0,
+      "suppressed_by_category": {},
+      "raw_triggered": false,
+      "post_filter_triggered": false,
+      "retained_sample": [],
+      "suppressed_sample": [],
+      "w3_high_prec_retained_sample": [
+        {
+          "orient": "ROW",
+          "file": "BENCH-012_file01.xlsx",
+          "sheet_a": "Fig. 1e",
+          "sheet_b": "Fig. 1e",
+          "header_a": "IL-12",
+          "header_b": "iNOS",
+          "run_len": 3,
+          "sample_vals": [
+            "1672.96574",
+            "2202.28181",
+            "1686.98716"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "POSITIVE",
+      "group_id": "POS-05",
+      "bench_id": "BENCH-008",
+      "pub_year": "2024",
+      "parent_doi": "10.1038/s41467-024-50838-4",
+      "notice_type": "retraction",
+      "evaluable_unoverwritten": true,
+      "raw_d3_pair_count": 0,
+      "suppressed_pair_count": 0,
+      "retained_pair_count": 0,
+      "suppressed_by_category": {},
+      "raw_triggered": false,
+      "post_filter_triggered": false,
+      "retained_sample": [],
+      "suppressed_sample": [],
+      "w3_high_prec_retained_sample": []
+    },
+    {
+      "group": "POSITIVE",
+      "group_id": "POS-06",
+      "bench_id": "BENCH-019",
+      "pub_year": "2023",
+      "parent_doi": "10.1038/s41467-023-42757-7",
+      "notice_type": "correction",
+      "evaluable_unoverwritten": true,
+      "raw_d3_pair_count": 41,
+      "suppressed_pair_count": 15,
+      "retained_pair_count": 26,
+      "suppressed_by_category": {
+        "BENIGN_MONOTONIC_AXIS": 4,
+        "BENIGN_MAIN_SUPP_SHARED_COHORT": 11
+      },
+      "raw_triggered": true,
+      "post_filter_triggered": true,
+      "retained_sample": [
+        {
+          "orient": "COL",
+          "file": "BENCH-019_file01.xlsx",
+          "sheet_a": "Figure 2",
+          "sheet_b": "Figure S7",
+          "loc_a": "Figure 2!B[7..1200]",
+          "loc_b": "Figure S7!D[7..1200]",
+          "header_a": "exp.",
+          "header_b": "ZnTAPB-COF-1",
+          "run_len": 1194,
+          "sample_vals": [
+            "1066.67",
+            "1050",
+            "1133.33",
+            "929.167",
+            "1095.83"
+          ]
+        },
+        {
+          "orient": "COL",
+          "file": "BENCH-019_file01.xlsx",
+          "sheet_a": "Figure 2",
+          "sheet_b": "Figure S8",
+          "loc_a": "Figure 2!B[7..1200]",
+          "loc_b": "Figure S8!B[6..1199]",
+          "header_a": "exp.",
+          "header_b": "counts",
+          "run_len": 1194,
+          "sample_vals": [
+            "1066.67",
+            "1050",
+            "1133.33",
+            "929.167",
+            "1095.83"
+          ]
+        },
+        {
+          "orient": "COL",
+          "file": "BENCH-019_file01.xlsx",
+          "sheet_a": "Figure S7",
+          "sheet_b": "Figure S8",
+          "loc_a": "Figure S7!D[7..1200]",
+          "loc_b": "Figure S8!B[6..1199]",
+          "header_a": "ZnTAPB-COF-1",
+          "header_b": "counts",
+          "run_len": 1194,
+          "sample_vals": [
+            "1066.67",
+            "1050",
+            "1133.33",
+            "929.167",
+            "1095.83"
+          ]
+        },
+        {
+          "orient": "COL",
+          "file": "BENCH-019_file01.xlsx",
+          "sheet_a": "Figure 2",
+          "sheet_b": "Figure 2",
+          "loc_a": "Figure 2!K[33..108]",
+          "loc_b": "Figure 2!M[33..108]",
+          "header_a": "AA",
+          "header_b": "AB",
+          "run_len": 76,
+          "sample_vals": [
+            "0",
+            "0.000866458",
+            "0.05611",
+            "0.12454",
+            "0.14086"
+          ]
+        }
+      ],
+      "suppressed_sample": [
+        {
+          "orient": "COL",
+          "file": "BENCH-019_file01.xlsx",
+          "sheet_a": "Figure 3",
+          "sheet_b": "Figure 3",
+          "loc_a": "Figure 3!A[13..329]",
+          "loc_b": "Figure 3!G[13..329]",
+          "header_a": "Figure 3d&Figure 3e | R(Å)",
+          "header_b": "Figure 3f | R(Å)",
+          "run_len": 317,
+          "sample_vals": [
+            "0.27612",
+            "0.3068",
+            "0.33748",
+            "0.36816",
+            "0.39884"
+          ],
+          "suppressed_by": "BENIGN_MONOTONIC_AXIS"
+        },
+        {
+          "orient": "COL",
+          "file": "BENCH-019_file01.xlsx",
+          "sheet_a": "Figure 4",
+          "sheet_b": "Figure S35",
+          "loc_a": "Figure 4!G[20..28]",
+          "loc_b": "Figure S35!G[16..24]",
+          "header_a": "H2-Co-TAPB-COF-1",
+          "header_b": "H2-60",
+          "run_len": 9,
+          "sample_vals": [
+            "0",
+            "6417.46",
+            "12862.3",
+            "18079.8",
+            "26169.6"
+          ],
+          "suppressed_by": "BENIGN_MAIN_SUPP_SHARED_COHORT"
+        },
+        {
+          "orient": "COL",
+          "file": "BENCH-019_file01.xlsx",
+          "sheet_a": "Figure 4",
+          "sheet_b": "Figure S36-S39",
+          "loc_a": "Figure 4!G[20..28]",
+          "loc_b": "Figure S36-S39!K[43..51]",
+          "header_a": "H2-Co-TAPB-COF-1",
+          "header_b": "H2-Co-TAPT-COF-1",
+          "run_len": 9,
+          "sample_vals": [
+            "0",
+            "6417.46",
+            "12862.3",
+            "18079.8",
+            "26169.6"
+          ],
+          "suppressed_by": "BENIGN_MAIN_SUPP_SHARED_COHORT"
+        }
+      ],
+      "w3_high_prec_retained_sample": []
+    },
+    {
+      "group": "POSITIVE",
+      "group_id": "POS-07",
+      "bench_id": "BENCH-005",
+      "pub_year": "2026",
+      "parent_doi": "10.1038/s41467-026-74412-2",
+      "notice_type": "correction",
+      "evaluable_unoverwritten": false,
+      "raw_d3_pair_count": 1,
+      "suppressed_pair_count": 1,
+      "retained_pair_count": 0,
+      "suppressed_by_category": {
+        "BENIGN_MAIN_SUPP_SHARED_COHORT": 1
+      },
+      "raw_triggered": true,
+      "post_filter_triggered": false,
+      "retained_sample": [],
+      "suppressed_sample": [
+        {
+          "orient": "COL",
+          "file": "BENCH-005_file01.xlsx",
+          "sheet_a": "Fig. 1a-d, 1g-m",
+          "sheet_b": "Supplementary Fig. 11",
+          "loc_a": "Fig. 1a-d, 1g-m!I[3..10]",
+          "loc_b": "Supplementary Fig. 11!I[3..10]",
+          "header_a": "Con A",
+          "header_b": "Con A-Female",
+          "run_len": 8,
+          "sample_vals": [
+            "26.75",
+            "215.84",
+            "219.28",
+            "245.37",
+            "181.51"
+          ],
+          "suppressed_by": "BENIGN_MAIN_SUPP_SHARED_COHORT"
+        }
+      ],
+      "w3_high_prec_retained_sample": []
+    },
+    {
+      "group": "POSITIVE",
+      "group_id": "POS-08",
+      "bench_id": "BENCH-013",
+      "pub_year": "2025",
+      "parent_doi": "10.1038/s41467-025-65598-y",
+      "notice_type": "correction",
+      "evaluable_unoverwritten": false,
+      "raw_d3_pair_count": 0,
+      "suppressed_pair_count": 0,
+      "retained_pair_count": 0,
+      "suppressed_by_category": {},
+      "raw_triggered": false,
+      "post_filter_triggered": false,
+      "retained_sample": [],
+      "suppressed_sample": [],
+      "w3_high_prec_retained_sample": []
+    },
+    {
+      "group": "POSITIVE",
+      "group_id": "POS-09",
+      "bench_id": "BENCH-010",
+      "pub_year": "2025",
+      "parent_doi": "10.1038/s41467-025-56648-6",
+      "notice_type": "correction",
+      "evaluable_unoverwritten": false,
+      "raw_d3_pair_count": 35,
+      "suppressed_pair_count": 31,
+      "retained_pair_count": 4,
+      "suppressed_by_category": {
+        "BENIGN_MAIN_SUPP_SHARED_COHORT": 3,
+        "BENIGN_MONOTONIC_AXIS": 28
+      },
+      "raw_triggered": true,
+      "post_filter_triggered": true,
+      "retained_sample": [
+        {
+          "orient": "COL",
+          "file": "BENCH-010_file01.xlsx",
+          "sheet_a": "Fig S1",
+          "sheet_b": "Fig S1",
+          "loc_a": "Fig S1!Z[5..1108]",
+          "loc_b": "Fig S1!AK[5..1108]",
+          "header_a": "TCGA BRCA (n=1104) | TFRC",
+          "header_b": "CESC-T",
+          "run_len": 1104,
+          "sample_vals": [
+            "3.93191",
+            "5.52609",
+            "3.56302",
+            "3.75286",
+            "3.52335"
+          ]
+        },
+        {
+          "orient": "COL",
+          "file": "BENCH-010_file01.xlsx",
+          "sheet_a": "Fig S1",
+          "sheet_b": "Fig S1",
+          "loc_a": "Fig S1!AI[5..1108]",
+          "loc_b": "Fig S1!AK[5..1108]",
+          "header_a": "BRCA-T",
+          "header_b": "CESC-T",
+          "run_len": 1104,
+          "sample_vals": [
+            "3.93191",
+            "5.52609",
+            "3.56302",
+            "3.75286",
+            "3.52335"
+          ]
+        },
+        {
+          "orient": "COL",
+          "file": "BENCH-010_file01.xlsx",
+          "sheet_a": "Fig S1",
+          "sheet_b": "Fig S1",
+          "loc_a": "Fig S1!AH[5..117]",
+          "loc_b": "Fig S1!AJ[5..117]",
+          "header_a": "Extended Fig1 | BRCA-N",
+          "header_b": "CESC-N",
+          "run_len": 113,
+          "sample_vals": [
+            "3.24858",
+            "3.46967",
+            "2.58535",
+            "3.60162",
+            "4.1417"
+          ]
+        },
+        {
+          "orient": "ROW",
+          "file": "BENCH-010_file01.xlsx",
+          "sheet_a": "Fig S6",
+          "sheet_b": "Fig S6",
+          "loc_a": "Fig S6!R46[2..29]",
+          "loc_b": "Fig S6!R53[2..29]",
+          "header_a": "24 h",
+          "header_b": "48 h",
+          "run_len": 28,
+          "sample_vals": [
+            "0.22275",
+            "0.24375",
+            "0.25075",
+            "0.22875",
+            "0.23475"
+          ]
+        }
+      ],
+      "suppressed_sample": [
+        {
+          "orient": "COL",
+          "file": "BENCH-010_file01.xlsx",
+          "sheet_a": "Fig S1",
+          "sheet_b": "Fig S1",
+          "loc_a": "Fig S1!B[10..40]",
+          "loc_b": "Fig S1!AM[9..39]",
+          "header_a": "TCGA COAD (n=512) | TFRC",
+          "header_b": "COAD-T",
+          "run_len": 31,
+          "sample_vals": [
+            "5.2526",
+            "5.87668",
+            "5.39144",
+            "5.0572",
+            "5.31569"
+          ],
+          "suppressed_by": "BENIGN_MAIN_SUPP_SHARED_COHORT"
+        },
+        {
+          "orient": "COL",
+          "file": "BENCH-010_file01.xlsx",
+          "sheet_a": "Fig S1",
+          "sheet_b": "Fig S1",
+          "loc_a": "Fig S1!R[5..172]",
+          "loc_b": "Fig S1!AQ[5..172]",
+          "header_a": "TCGA GBM (n=168) | TFRC",
+          "header_b": "GBM-T",
+          "run_len": 168,
+          "sample_vals": [
+            "4.47199",
+            "3.14857",
+            "4.21137",
+            "4.5803",
+            "3.32368"
+          ],
+          "suppressed_by": "BENIGN_MAIN_SUPP_SHARED_COHORT"
+        },
+        {
+          "orient": "COL",
+          "file": "BENCH-010_file01.xlsx",
+          "sheet_a": "Fig S1",
+          "sheet_b": "Fig S1",
+          "loc_a": "Fig S1!Z[5..1108]",
+          "loc_b": "Fig S1!AI[5..1108]",
+          "header_a": "TCGA BRCA (n=1104) | TFRC",
+          "header_b": "BRCA-T",
+          "run_len": 1104,
+          "sample_vals": [
+            "3.93191",
+            "5.52609",
+            "3.56302",
+            "3.75286",
+            "3.52335"
+          ],
+          "suppressed_by": "BENIGN_MAIN_SUPP_SHARED_COHORT"
+        }
+      ],
+      "w3_high_prec_retained_sample": []
+    },
+    {
+      "group": "POSITIVE",
+      "group_id": "POS-10",
+      "bench_id": "BENCH-014",
+      "pub_year": "2024",
+      "parent_doi": "10.1038/s41467-024-47697-4",
+      "notice_type": "correction",
+      "evaluable_unoverwritten": false,
+      "raw_d3_pair_count": 0,
+      "suppressed_pair_count": 0,
+      "retained_pair_count": 0,
+      "suppressed_by_category": {},
+      "raw_triggered": false,
+      "post_filter_triggered": false,
+      "retained_sample": [],
+      "suppressed_sample": [],
+      "w3_high_prec_retained_sample": []
+    },
+    {
+      "group": "CONTROL_ANONYMIZED",
+      "group_id": "CTRL-01",
+      "bench_id": "BENCH-016",
+      "pub_year": "2022",
+      "raw_d3_pair_count": 72,
+      "suppressed_pair_count": 72,
+      "retained_pair_count": 0,
+      "suppressed_by_category": {
+        "BENIGN_MAIN_SUPP_SHARED_COHORT": 72
+      },
+      "raw_triggered": true,
+      "post_filter_triggered": false,
+      "retained_sample": [],
+      "suppressed_sample": [
+        {
+          "orient": "ROW",
+          "file": "BENCH-016_file01.xlsx",
+          "sheet_a": "Fig1a",
+          "sheet_b": "SupFig32",
+          "loc_a": "Fig1a!R2[2..12]",
+          "loc_b": "SupFig32!R2[3..13]",
+          "header_a": "RCP8p5_NOadaptation_NOmigration_highICE",
+          "header_b": "No adaptation | RCP8.5-SSP5 high-end",
+          "run_len": 11,
+          "sample_vals": [
+            "2015",
+            "-0.000341627",
+            "5.92477e-05",
+            "-0.000201668",
+            "-0.000525533"
+          ],
+          "suppressed_by": "BENIGN_MAIN_SUPP_SHARED_COHORT"
+        },
+        {
+          "orient": "ROW",
+          "file": "BENCH-016_file01.xlsx",
+          "sheet_a": "Fig1a",
+          "sheet_b": "SupFig32",
+          "loc_a": "Fig1a!R3[2..12]",
+          "loc_b": "SupFig32!R3[3..13]",
+          "header_a": "RCP8p5_NOadaptation_NOmigration_highICE",
+          "header_b": "No adaptation | RCP8.5-SSP5 high-end",
+          "run_len": 11,
+          "sample_vals": [
+            "2020",
+            "-0.000644322",
+            "0.000166676",
+            "-0.000598771",
+            "-0.00109253"
+          ],
+          "suppressed_by": "BENIGN_MAIN_SUPP_SHARED_COHORT"
+        },
+        {
+          "orient": "ROW",
+          "file": "BENCH-016_file01.xlsx",
+          "sheet_a": "Fig1a",
+          "sheet_b": "SupFig32",
+          "loc_a": "Fig1a!R4[2..12]",
+          "loc_b": "SupFig32!R4[3..13]",
+          "header_a": "RCP8p5_NOadaptation_NOmigration_highICE",
+          "header_b": "No adaptation | RCP8.5-SSP5 high-end",
+          "run_len": 11,
+          "sample_vals": [
+            "2025",
+            "-0.000956827",
+            "0.000276544",
+            "-0.00177658",
+            "-0.00177525"
+          ],
+          "suppressed_by": "BENIGN_MAIN_SUPP_SHARED_COHORT"
+        }
+      ],
+      "w3_high_prec_retained_sample": []
+    },
+    {
+      "group": "CONTROL_ANONYMIZED",
+      "group_id": "CTRL-02",
+      "bench_id": "BENCH-017",
+      "pub_year": "2023",
+      "raw_d3_pair_count": 0,
+      "suppressed_pair_count": 0,
+      "retained_pair_count": 0,
+      "suppressed_by_category": {},
+      "raw_triggered": false,
+      "post_filter_triggered": false,
+      "retained_sample": [],
+      "suppressed_sample": [],
+      "w3_high_prec_retained_sample": []
+    },
+    {
+      "group": "CONTROL_ANONYMIZED",
+      "group_id": "CTRL-03",
+      "bench_id": "BENCH-007",
+      "pub_year": "2023",
+      "raw_d3_pair_count": 48,
+      "suppressed_pair_count": 45,
+      "retained_pair_count": 3,
+      "suppressed_by_category": {
+        "BENIGN_MAIN_SUPP_SHARED_COHORT": 45
+      },
+      "raw_triggered": true,
+      "post_filter_triggered": true,
+      "retained_sample": [
+        {
+          "orient": "COL",
+          "file": "BENCH-007_file01.xlsx",
+          "sheet_a": "Fig1",
+          "sheet_b": "Fig_S7",
+          "loc_a": "Fig1!S[2..51]",
+          "loc_b": "Fig_S7!B[2..51]",
+          "header_a": "cp_s1",
+          "header_b": "coupling_stage1",
+          "run_len": 50,
+          "sample_vals": [
+            "-0.24911",
+            "-0.23707",
+            "-0.55808",
+            "-0.1724",
+            "-0.2179"
+          ]
+        },
+        {
+          "orient": "COL",
+          "file": "BENCH-007_file01.xlsx",
+          "sheet_a": "Fig1",
+          "sheet_b": "Fig_S7",
+          "loc_a": "Fig1!AB[2..24]",
+          "loc_b": "Fig_S7!E[2..24]",
+          "header_a": "cp_s2",
+          "header_b": "coupling_stage2",
+          "run_len": 23,
+          "sample_vals": [
+            "-0.65591",
+            "-0.21422",
+            "-0.39973",
+            "-0.037098",
+            "-0.0075614"
+          ]
+        },
+        {
+          "orient": "COL",
+          "file": "BENCH-007_file01.xlsx",
+          "sheet_a": "Fig1",
+          "sheet_b": "Fig_S7",
+          "loc_a": "Fig1!AK[2..72]",
+          "loc_b": "Fig_S7!H[2..72]",
+          "header_a": "cp_s3",
+          "header_b": "coupling_stage3",
+          "run_len": 71,
+          "sample_vals": [
+            "-0.31188",
+            "0.057395",
+            "-0.37261",
+            "-0.16741",
+            "-0.45926"
+          ]
+        }
+      ],
+      "suppressed_sample": [
+        {
+          "orient": "COL",
+          "file": "BENCH-007_file01.xlsx",
+          "sheet_a": "Fig1",
+          "sheet_b": "Fig1",
+          "loc_a": "Fig1!B[116..121]",
+          "loc_b": "Fig1!AL[60..65]",
+          "header_a": "cor_abeta_suvr_comp_208_sj_E2",
+          "header_b": "suvr_s3",
+          "run_len": 6,
+          "sample_vals": [
+            "1.1214",
+            "1.1068",
+            "1.0251",
+            "1.1512",
+            "1.1574"
+          ],
+          "suppressed_by": "BENIGN_MAIN_SUPP_SHARED_COHORT"
+        },
+        {
+          "orient": "COL",
+          "file": "BENCH-007_file01.xlsx",
+          "sheet_a": "Fig1",
+          "sheet_b": "Fig_S13",
+          "loc_a": "Fig1!B[116..121]",
+          "loc_b": "Fig_S13!W[58..63]",
+          "header_a": "cor_abeta_suvr_comp_208_sj_E2",
+          "header_b": "suvr_s3",
+          "run_len": 6,
+          "sample_vals": [
+            "1.1214",
+            "1.1068",
+            "1.0251",
+            "1.1512",
+            "1.1574"
+          ],
+          "suppressed_by": "BENIGN_MAIN_SUPP_SHARED_COHORT"
+        },
+        {
+          "orient": "COL",
+          "file": "BENCH-007_file01.xlsx",
+          "sheet_a": "Fig1",
+          "sheet_b": "Fig1",
+          "loc_a": "Fig1!B[129..134]",
+          "loc_b": "Fig1!T[41..46]",
+          "header_a": "cor_abeta_suvr_comp_208_sj_E2",
+          "header_b": "suvr_s1",
+          "run_len": 6,
+          "sample_vals": [
+            "0.7911",
+            "0.6829",
+            "0.7139",
+            "0.7026",
+            "0.802"
+          ],
+          "suppressed_by": "BENIGN_MAIN_SUPP_SHARED_COHORT"
+        }
+      ],
+      "w3_high_prec_retained_sample": []
+    },
+    {
+      "group": "CONTROL_ANONYMIZED",
+      "group_id": "CTRL-04",
+      "bench_id": "BENCH-011",
+      "pub_year": "2024",
+      "raw_d3_pair_count": 1,
+      "suppressed_pair_count": 1,
+      "retained_pair_count": 0,
+      "suppressed_by_category": {
+        "BENIGN_INTRA_SUBPANEL_SHARED_LEAF": 1
+      },
+      "raw_triggered": true,
+      "post_filter_triggered": false,
+      "retained_sample": [],
+      "suppressed_sample": [
+        {
+          "orient": "COL",
+          "file": "BENCH-011_file01.xlsx",
+          "sheet_a": "SuppleFig 9c",
+          "sheet_b": "SuppleFig 9c",
+          "loc_a": "SuppleFig 9c!B[22..33]",
+          "loc_b": "SuppleFig 9c!D[36..47]",
+          "header_a": "Mean Diff.",
+          "header_b": "Yes | Mean Diff.",
+          "run_len": 12,
+          "sample_vals": [
+            "0.8498",
+            "0.8424",
+            "0.8163",
+            "0.8517",
+            "0.8756"
+          ],
+          "suppressed_by": "BENIGN_INTRA_SUBPANEL_SHARED_LEAF"
+        }
+      ],
+      "w3_high_prec_retained_sample": []
+    },
+    {
+      "group": "CONTROL_ANONYMIZED",
+      "group_id": "CTRL-05",
+      "bench_id": "BENCH-003",
+      "pub_year": "2024",
+      "raw_d3_pair_count": 2,
+      "suppressed_pair_count": 2,
+      "retained_pair_count": 0,
+      "suppressed_by_category": {
+        "BENIGN_MONOTONIC_AXIS": 1,
+        "BENIGN_MAIN_SUPP_SHARED_COHORT": 1
+      },
+      "raw_triggered": true,
+      "post_filter_triggered": false,
+      "retained_sample": [],
+      "suppressed_sample": [
+        {
+          "orient": "COL",
+          "file": "BENCH-003_file01.xlsx",
+          "sheet_a": "Fig. 4",
+          "sheet_b": "Fig. 4",
+          "loc_a": "Fig. 4!A[3..1200]",
+          "loc_b": "Fig. 4!H[3..1200]",
+          "header_a": "Fig. 4b | φ (radians)",
+          "header_b": "Fig. 4c | φ (radians)",
+          "run_len": 1198,
+          "sample_vals": [
+            "-1.05859",
+            "-1.35913",
+            "-2.35921",
+            "-2.61757",
+            "-2.35969"
+          ],
+          "suppressed_by": "BENIGN_MONOTONIC_AXIS"
+        },
+        {
+          "orient": "COL",
+          "file": "BENCH-003_file01.xlsx",
+          "sheet_a": "Fig. 6",
+          "sheet_b": "Fig. 6",
+          "loc_a": "Fig. 6!D[16..226]",
+          "loc_b": "Fig. 6!E[16..226]",
+          "header_a": "Fig. 6c | SHAP value (Eyeglasses)",
+          "header_b": "Fig. 6d | SHAP value (Male)",
+          "run_len": 211,
+          "sample_vals": [
+            "0.53978",
+            "0.53978",
+            "0.541577",
+            "0.540678",
+            "0.538882"
+          ],
+          "suppressed_by": "BENIGN_MAIN_SUPP_SHARED_COHORT"
+        }
+      ],
+      "w3_high_prec_retained_sample": []
+    },
+    {
+      "group": "CONTROL_ANONYMIZED",
+      "group_id": "CTRL-06",
+      "bench_id": "BENCH-009",
+      "pub_year": "2025",
+      "raw_d3_pair_count": 2,
+      "suppressed_pair_count": 2,
+      "retained_pair_count": 0,
+      "suppressed_by_category": {
+        "BENIGN_PRE_BASELINE_OR_T0": 2
+      },
+      "raw_triggered": true,
+      "post_filter_triggered": false,
+      "retained_sample": [],
+      "suppressed_sample": [
+        {
+          "orient": "COL",
+          "file": "BENCH-009_file02.xlsx",
+          "sheet_a": "Supplementary Fig. 15a",
+          "sheet_b": "Supplementary Fig. 16a",
+          "loc_a": "Supplementary Fig. 15a!B[72..77]",
+          "loc_b": "Supplementary Fig. 16a!C[346..351]",
+          "header_a": "Count (a.u.) | RFhq",
+          "header_b": "IRF-406",
+          "run_len": 6,
+          "sample_vals": [
+            "0.002",
+            "0.003",
+            "0.002",
+            "0.005",
+            "0.001"
+          ],
+          "suppressed_by": "BENIGN_PRE_BASELINE_OR_T0"
+        },
+        {
+          "orient": "COL",
+          "file": "BENCH-009_file02.xlsx",
+          "sheet_a": "Supplementary Fig. 15a",
+          "sheet_b": "Supplementary Fig. 16b",
+          "loc_a": "Supplementary Fig. 15a!B[72..77]",
+          "loc_b": "Supplementary Fig. 16b!C[346..351]",
+          "header_a": "Count (a.u.) | RFhq",
+          "header_b": "IRF-406",
+          "run_len": 6,
+          "sample_vals": [
+            "0.002",
+            "0.003",
+            "0.002",
+            "0.005",
+            "0.001"
+          ],
+          "suppressed_by": "BENIGN_PRE_BASELINE_OR_T0"
+        }
+      ],
+      "w3_high_prec_retained_sample": []
+    },
+    {
+      "group": "CONTROL_ANONYMIZED",
+      "group_id": "CTRL-07",
+      "bench_id": "BENCH-020",
+      "pub_year": "2025",
+      "raw_d3_pair_count": 372,
+      "suppressed_pair_count": 340,
+      "retained_pair_count": 32,
+      "suppressed_by_category": {
+        "BENIGN_MONOTONIC_AXIS": 340
+      },
+      "raw_triggered": true,
+      "post_filter_triggered": true,
+      "retained_sample": [
+        {
+          "orient": "COL",
+          "file": "BENCH-020_file01.xlsx",
+          "sheet_a": "Figure 1",
+          "sheet_b": "Supplementary Fig. 6",
+          "loc_a": "Figure 1!AB[7..1002]",
+          "loc_b": "Supplementary Fig. 6!L[7..1002]",
+          "header_a": "SR amplitude",
+          "header_b": "Theoretical",
+          "run_len": 996,
+          "sample_vals": [
+            "0.0250078",
+            "0.0300135",
+            "0.0350215",
+            "0.0400321",
+            "0.0450457"
+          ]
+        },
+        {
+          "orient": "COL",
+          "file": "BENCH-020_file01.xlsx",
+          "sheet_a": "Figure 1",
+          "sheet_b": "Supplementary Fig. 6",
+          "loc_a": "Figure 1!AB[7..1002]",
+          "loc_b": "Supplementary Fig. 6!S[7..1002]",
+          "header_a": "SR amplitude",
+          "header_b": "Theoretical",
+          "run_len": 996,
+          "sample_vals": [
+            "0.0250078",
+            "0.0300135",
+            "0.0350215",
+            "0.0400321",
+            "0.0450457"
+          ]
+        },
+        {
+          "orient": "COL",
+          "file": "BENCH-020_file01.xlsx",
+          "sheet_a": "Supplementary Fig. 1A",
+          "sheet_b": "Supplementary Fig. 1A",
+          "loc_a": "Supplementary Fig. 1A!C[21..62]",
+          "loc_b": "Supplementary Fig. 1A!K[21..62]",
+          "header_a": "N=4; i=1",
+          "header_b": "N=4; i=9",
+          "run_len": 42,
+          "sample_vals": [
+            "0.0444289",
+            "0.0498116",
+            "0.0558355",
+            "0.0625725",
+            "0.0701011"
+          ]
+        },
+        {
+          "orient": "COL",
+          "file": "BENCH-020_file01.xlsx",
+          "sheet_a": "Supplementary Fig. 1A",
+          "sheet_b": "Supplementary Fig. 1A",
+          "loc_a": "Supplementary Fig. 1A!D[29..62]",
+          "loc_b": "Supplementary Fig. 1A!J[29..62]",
+          "header_a": "N=4; i=2",
+          "header_b": "N=4; i=8",
+          "run_len": 34,
+          "sample_vals": [
+            "0.111649",
+            "0.125225",
+            "0.140465",
+            "0.157593",
+            "0.176895"
+          ]
+        }
+      ],
+      "suppressed_sample": [
+        {
+          "orient": "COL",
+          "file": "BENCH-020_file01.xlsx",
+          "sheet_a": "Figure 5",
+          "sheet_b": "Figure 5",
+          "loc_a": "Figure 5!Y[2..8]",
+          "loc_b": "Figure 5!AQ[2..8]",
+          "header_a": "Phase (rad/2p)",
+          "header_b": "Amplitude",
+          "run_len": 7,
+          "sample_vals": [
+            "0.330193",
+            "0.306674",
+            "0.285799",
+            "0.197814",
+            "0.253581"
+          ],
+          "suppressed_by": "BENIGN_MONOTONIC_AXIS"
+        },
+        {
+          "orient": "COL",
+          "file": "BENCH-020_file01.xlsx",
+          "sheet_a": "Figure 5",
+          "sheet_b": "Figure 5",
+          "loc_a": "Figure 5!AQ[2..53]",
+          "loc_b": "Figure 5!AR[2..53]",
+          "header_a": "Amplitude",
+          "header_b": "Phase (rad/2p)",
+          "run_len": 52,
+          "sample_vals": [
+            "0.330193",
+            "0.306674",
+            "0.285799",
+            "0.197814",
+            "0.253581"
+          ],
+          "suppressed_by": "BENIGN_MONOTONIC_AXIS"
+        },
+        {
+          "orient": "COL",
+          "file": "BENCH-020_file01.xlsx",
+          "sheet_a": "Figure 5",
+          "sheet_b": "Figure 5",
+          "loc_a": "Figure 5!AQ[2..8]",
+          "loc_b": "Figure 5!BJ[19..25]",
+          "header_a": "Amplitude",
+          "header_b": "Phase (rad/2p)",
+          "run_len": 7,
+          "sample_vals": [
+            "0.330193",
+            "0.306674",
+            "0.285799",
+            "0.197814",
+            "0.253581"
+          ],
+          "suppressed_by": "BENIGN_MONOTONIC_AXIS"
+        }
+      ],
+      "w3_high_prec_retained_sample": []
+    },
+    {
+      "group": "CONTROL_ANONYMIZED",
+      "group_id": "CTRL-08",
+      "bench_id": "BENCH-015",
+      "pub_year": "2026",
+      "raw_d3_pair_count": 0,
+      "suppressed_pair_count": 0,
+      "retained_pair_count": 0,
+      "suppressed_by_category": {},
+      "raw_triggered": false,
+      "post_filter_triggered": false,
+      "retained_sample": [],
+      "suppressed_sample": [],
+      "w3_high_prec_retained_sample": []
+    },
+    {
+      "group": "CONTROL_ANONYMIZED",
+      "group_id": "CTRL-09",
+      "bench_id": "BENCH-004",
+      "pub_year": "2026",
+      "raw_d3_pair_count": 0,
+      "suppressed_pair_count": 0,
+      "retained_pair_count": 0,
+      "suppressed_by_category": {},
+      "raw_triggered": false,
+      "post_filter_triggered": false,
+      "retained_sample": [],
+      "suppressed_sample": [],
+      "w3_high_prec_retained_sample": []
+    },
+    {
+      "group": "CONTROL_ANONYMIZED",
+      "group_id": "CTRL-10",
+      "bench_id": "BENCH-006",
+      "pub_year": "2026",
+      "raw_d3_pair_count": 0,
+      "suppressed_pair_count": 0,
+      "retained_pair_count": 0,
+      "suppressed_by_category": {},
+      "raw_triggered": false,
+      "post_filter_triggered": false,
+      "retained_sample": [],
+      "suppressed_sample": [],
+      "w3_high_prec_retained_sample": []
+    }
+  ]
+}

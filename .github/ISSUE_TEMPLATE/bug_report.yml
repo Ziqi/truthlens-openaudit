@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
+# SPDX-License-Identifier: MIT
+name: Bug Report
+description: Report a reproducible mathematical, OOXML parsing, or documentation defect in truthlens-openaudit
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Problem Description & Minimal Synthetic Reproduction
+      description: Describe observed vs. expected behavior using clean-room synthetic inputs only. Never attach unpublished embargoed manuscripts, private PII, or credentials.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version / Commit & Environment
+      placeholder: "e.g., v0.2.0, Ubuntu 24.04 / macOS 15, Python 3.12"
+    validations:
+      required: true

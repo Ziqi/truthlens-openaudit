@@ -1,0 +1,83 @@
+# SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
+# SPDX-License-Identifier: MIT
+name: OpenAudit Deterministic CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  supply-chain-compliance:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: FSFE REUSE 3.2/3.3 Licensing & Copyright Compliance
+        uses: fsfe/reuse-action@676e2d560c9a403aa252096d99fcab3e1132b0f5 # v6.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Validate OpenSSF SECURITY-INSIGHTS.yml & SPDX 2.3 SBOM Determinism
+        run: |
+          python -m pip install --no-cache-dir --require-hashes -r .github/requirements-ci.txt
+          python -c "import yaml; d=yaml.safe_load(open('SECURITY-INSIGHTS.yml')); assert d['header']['schema-version']=='2.0.0' and d['repository']['no-third-party-packages'] is True"
+          mkdir -p /tmp/ci-dists
+          python scripts/build_reproducible.py --all-dists --dist-dir /tmp/ci-dists --verify
+          python scripts/generate_spdx_sbom.py \
+            --verify \
+            --verify-pyz /tmp/ci-dists/openaudit.pyz \
+            --wheel /tmp/ci-dists/truthlens_openaudit-0.2.0-py3-none-any.whl \
+            --sdist /tmp/ci-dists/truthlens_openaudit-0.2.0.tar.gz \
+            --require-dists \
+            --output /tmp/ci-dists/truthlens-openaudit-0.2.0.spdx.json
+          python -c "import json; d=json.load(open('/tmp/ci-dists/truthlens-openaudit-0.2.0.spdx.json')); assert len(d['packages']) == 3 and all(len(p.get('checksums', [])) == 1 for p in d['packages'])"
+
+  test-and-package:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install hash-pinned build, coverage, lint & static security tools
+        run: python -m pip install --no-cache-dir --require-hashes -r .github/requirements-ci.txt
+      - name: Enforce coding standards (Ruff) & static vulnerability scan (Bandit)
+        run: |
+          ruff check truthlens_openaudit tests scripts
+          bandit -q -r truthlens_openaudit scripts
+      - name: Run unit & adversarial tests under strict warnings + >=92% statement & >=85% branch coverage gate
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python -W error -m coverage run --branch --source=truthlens_openaudit -m unittest discover -s tests -v
+          python -m coverage json -o /tmp/coverage.json
+          python -m coverage report --show-missing
+          python -c "import json; t=json.load(open('/tmp/coverage.json'))['totals']; stmt=100.0*t['covered_lines']/max(1,t['num_statements']); br=100.0*t['covered_branches']/max(1,t['num_branches']); print(f'STATEMENT_COV={stmt:.2f}% BRANCH_COV={br:.2f}%'); assert stmt >= 92.0 and br >= 85.0"
+      - name: Run 560+ deterministic verification vectors
+        run: PYTHONDONTWRITEBYTECODE=1 python -W error scripts/verify_cross_tool_openaudit.py
+      - name: Verify bit-for-bit reproducible zipapp, wheel & sdist build
+        run: |
+          python scripts/build_reproducible.py --all-dists --dist-dir dist --verify
+          python dist/openaudit.pyz grim 3.00 5 --sd 1.58 --min 1 --max 5 > /tmp/pyz_grim.json
+          python -c "import json; d=json.load(open('/tmp/pyz_grim.json')); assert d['status'] == 'CONSISTENT' and d['sprite']['feasible'] is True"
+      - name: Install deterministic wheel and verify CLI & MCP entrypoints outside repo tree
+        run: |
+          python -m pip install --no-deps dist/truthlens_openaudit-0.2.0-py3-none-any.whl
+          cd /tmp && python -m truthlens_openaudit --version
+          cd /tmp && openaudit --version
+          printf '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}\n' | openaudit-mcp > /tmp/mcp_out.json
+          python -c "import json; m=json.load(open('/tmp/mcp_out.json')); assert len(m['result']['tools']) == 5"

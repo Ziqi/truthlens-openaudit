@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
+# SPDX-License-Identifier: MIT
+blank_issues_enabled: false
+contact_links:
+  - name: Report a Security Vulnerability Privately
+    url: https://github.com/Ziqi/truthlens-openaudit/security/advisories/new
+    about: Submit security advisories confidentially via GitHub Private Vulnerability Reporting.

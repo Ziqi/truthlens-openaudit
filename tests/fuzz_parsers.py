@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
+# SPDX-License-Identifier: MIT
+"""Dual-Mode Continuous Fuzzing Harness (`tests/fuzz_parsers.py`).
+
+Supports:
+  1. Native Google Atheris / ClusterFuzzLite coverage-guided libFuzzer execution.
+  2. Zero-dependency deterministic & structure-aware mutation fuzzing (`--stdlib`).
+"""
+
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import pathlib
+import random
+import sys
+import zipfile
+import xml.etree.ElementTree as ET
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from truthlens_openaudit.duplicate_blocks import scan_duplicate_blocks  # noqa: E402
+from truthlens_openaudit.grim import (  # noqa: E402
+    check_grim_grimmer_sprite,
+    parse_strict_int,
+    parse_summary_table_text,
+)
+from truthlens_openaudit.mcp_server import handle_jsonrpc_request  # noqa: E402
+from truthlens_openaudit.ooxml import (  # noqa: E402
+    SourceSecurityError,
+    infer_decimals_from_numfmt_code,
+    inspect_pdf_bytes,
+    parse_xlsx_bytes,
+    safe_parse_xml_bytes,
+)
+from truthlens_openaudit.post_correction import run_post_correction_check  # noqa: E402
+from truthlens_openaudit.t0_snapshot import (  # noqa: E402
+    create_t0_snapshot_from_bytes,
+    verify_rfc3161_response,
+)
+
+
+def _seed_corpus() -> list[bytes]:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr(
+            "xl/workbook.xml",
+            '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+            'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+            '<sheets><sheet name="S1" sheetId="1" r:id="rId1"/></sheets></workbook>',
+        )
+        zf.writestr(
+            "xl/_rels/workbook.xml.rels",
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            '<Relationship Id="rId1" Target="worksheets/sheet1.xml"/></Relationships>',
+        )
+        zf.writestr(
+            "xl/worksheets/sheet1.xml",
+            '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            '<sheetData><row r="1"><c r="A1"><v>3.14</v></c></row></sheetData></worksheet>',
+        )
+    return [
+        buf.getvalue(),
+        b"%PDF-1.7\n1 0 obj << /Subtype /Image >> endobj\n%%EOF\n",
+        b"Group,Mean,SD,N\nA,3.00,1.58,5\nB,2.50,0.50,10.9\n",
+        b'<!DOCTYPE foo [<!ENTITY xxe "boom">]><workbook/>',
+        '<?xml version="1.0" encoding="UTF-16"?><!DOCTYPE foo><r/>'.encode("utf-16"),
+        b"\x30\x0e\x30\x03\x02\x01\x00\x30\x07\x04\x05\x30\x03\x02\x01\x01",
+        b'{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}',
+    ]
+
+
+def fuzz_one_bytes(data: bytes) -> None:
+    """Exercise all untrusted-input parsers on arbitrary byte streams without unhandled crashes."""
+    # 1. OOXML parser + D3 duplicate scan + post-correction + T0 snapshot
+    try:
+        wb = parse_xlsx_bytes(data, filename="fuzz.xlsx")
+        scan_duplicate_blocks([wb])
+        run_post_correction_check([wb])
+        create_t0_snapshot_from_bytes([("fuzz.xlsx", data)])
+    except (SourceSecurityError, ET.ParseError, ValueError, KeyError, zipfile.BadZipFile):
+        pass
+
+    # 2. Safe XML parser
+    try:
+        safe_parse_xml_bytes(data, member_name="fuzz.xml")
+    except (SourceSecurityError, ET.ParseError):
+        pass
+
+    # 3. PDF container fingerprinter & ASN.1 DER RFC 3161 response parser
+    try:
+        inspect_pdf_bytes(data, filename="fuzz.pdf")
+    except SourceSecurityError:
+        pass
+
+    tsr_res = verify_rfc3161_response(data, "aa" * 32, verify_signature_with_openssl=False)
+    if tsr_res.get("verified") is not False:
+        raise AssertionError("verify_rfc3161_response must never claim verified=True without OpenSSL")
+
+    # 4. UTF-8 text parsers: numFmt, CSV summary table, strict int, GRIM/GRIMMER, JSON-RPC MCP
+    txt = data[:1024].decode("utf-8", errors="ignore")
+    infer_decimals_from_numfmt_code(txt[:64])
+    parse_summary_table_text(txt)
+    try:
+        parse_strict_int(txt[:24], min_val=1, max_val=100_000)
+    except ValueError:
+        pass
+
+    if len(data) >= 4:
+        n_val = (data[0] % 30) + 2
+        mean_val = f"{(data[1] % 500) / 100:.2f}"
+        sd_val = f"{(data[2] % 200) / 100:.2f}"
+        res = check_grim_grimmer_sprite(mean=mean_val, n=n_val, dispersion=sd_val, scale_min=0, scale_max=5)
+        if not isinstance(res.get("status"), str):
+            raise AssertionError("GRIM/GRIMMER/SPRITE returned non-string status")
+
+    try:
+        obj = json.loads(txt)
+        if isinstance(obj, dict):
+            handle_jsonrpc_request(obj)
+    except (json.JSONDecodeError, ValueError):
+        pass
+
+
+def run_stdlib_campaign(iterations: int, seed: int = 20261208) -> int:
+    rng = random.Random(seed)  # nosec B311
+    corpus = _seed_corpus()
+    for i in range(iterations):
+        base = bytearray(corpus[i % len(corpus)])
+        op = i % 5
+        if op == 0 and base:
+            for _ in range(rng.randint(1, 6)):
+                pos = rng.randrange(len(base))
+                base[pos] ^= rng.randint(1, 255)
+        elif op == 1 and len(base) > 4:
+            cut = rng.randrange(1, len(base))
+            base = base[:cut]
+        elif op == 2:
+            base.extend(rng.randbytes(rng.randint(1, 64)))
+        elif op == 3:
+            base = bytearray(rng.randbytes(rng.randint(0, 128)))
+        fuzz_one_bytes(bytes(base))
+    print(f"FUZZ_STDLIB_OK iterations={iterations} seed={seed}")
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="TruthLens OpenAudit continuous fuzzing harness")
+    ap.add_argument("--stdlib", action="store_true", help="Run zero-dependency deterministic mutation campaign")
+    ap.add_argument("--iterations", type=int, default=2500)
+    ap.add_argument("--seed", type=int, default=20261208)
+    args, unknown = ap.parse_known_args()
+
+    if args.stdlib:
+        return run_stdlib_campaign(args.iterations, args.seed)
+
+    import atheris  # type: ignore[import-not-found]
+
+    atheris.Setup([sys.argv[0], *unknown], fuzz_one_bytes)
+    atheris.Fuzz()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

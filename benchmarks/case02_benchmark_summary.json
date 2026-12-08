@@ -1,0 +1,2300 @@
+{
+  "schema_version": "1.1",
+  "benchmark_id": "CASE02_V11_DEDUP_YEARMATCHED_BENCHMARK",
+  "generated_at_utc": "2026-12-07T16:58:56Z",
+  "workspace_rel_root": "$PRO_HOME/Workspaces/13-truthlens-exec/cases/sci_audit_case02_benchmark",
+  "api_cost_usd": 0.0,
+  "randomization_seed": 20261208,
+  "year_stratification_1to1": {
+    "2022": 1,
+    "2023": 2,
+    "2024": 2,
+    "2025": 2,
+    "2026": 3
+  },
+  "dedup_against_case01_track_b": {
+    "track_b_dois_excluded": 15,
+    "track_b_workbook_hashes_excluded": 24,
+    "control_doi_overlap_count": 0,
+    "control_sha256_overlap_count": 0
+  },
+  "rfc3161_timestamp": {
+    "tsa_authority": "DigiCert RFC 3161 TSA (timestamp.digicert.com)",
+    "status": "VERIFIED_RFC3161",
+    "verified": true,
+    "manifest_sha256": "9e91a9aea2cefd6f9dc1800652cf062c73d5fcbf545cb014a35d2ca85adcfaa7",
+    "tsr_sha256": "f10f375694e89e5e4d2b47d10f3ee64649da9263f4f2690e72078c4b8946594b",
+    "gen_time_gmt": "Dec  7 16:55:34 2026 GMT",
+    "serial_number": "0xF5292F13667F71FEB88294F3FD388710",
+    "policy_oid": "2.16.840.1.114412.7.1"
+  },
+  "corpus_scale": {
+    "positive_papers": 10,
+    "positive_evaluable_unoverwritten": 6,
+    "positive_inplace_replaced_not_evaluable": 4,
+    "control_papers": 10,
+    "total_blind_papers": 20,
+    "positive_numeric_cells": 2283339,
+    "control_numeric_cells": 2454653,
+    "total_numeric_cells": 4737992,
+    "mean_audit_time_ms_per_paper": 3522.79,
+    "total_blind_audit_time_s": 70.46
+  },
+  "synthetic_selftest": {
+    "passed": true,
+    "detected": 60,
+    "total": 60,
+    "by_detector": {
+      "D1a_formula_error": {
+        "detected": 10,
+        "total": 10
+      },
+      "D1b_hardcode_break": {
+        "detected": 10,
+        "total": 10
+      },
+      "D1c_formula_cache_desync": {
+        "detected": 10,
+        "total": 10
+      },
+      "D2_interior_1char_insert": {
+        "detected": 10,
+        "total": 10
+      },
+      "D3_distinct_header_duplicate": {
+        "detected": 10,
+        "total": 10
+      },
+      "D4_summary_mean_mismatch": {
+        "detected": 10,
+        "total": 10
+      }
+    }
+  },
+  "estimand_1_evaluable_unoverwritten_original": {
+    "description": "Evaluable unoverwritten original subset (5 Retraction Notes retaining original .xlsx + 1 Dual-Version Author Correction POS-06).",
+    "n_papers": 6,
+    "paper_ids": [
+      "POS-01",
+      "POS-02",
+      "POS-03",
+      "POS-04",
+      "POS-05",
+      "POS-06"
+    ],
+    "tier1_automated_detectors": {
+      "D1_OOXML_FORMULA": {
+        "count": 0,
+        "denominator": 6,
+        "historical_defect_recall": 0.0,
+        "wilson_95ci": [
+          0.0,
+          0.3903
+        ],
+        "rule_of_three_95ucb_if_zero": 0.5
+      },
+      "D2_ALIGNED_DIFF": {
+        "count": 1,
+        "denominator": 6,
+        "historical_defect_recall": 0.1667,
+        "wilson_95ci": [
+          0.0301,
+          0.5635
+        ],
+        "rule_of_three_95ucb_if_zero": null
+      },
+      "D4_SUMMARY_ARITHMETIC": {
+        "count": 0,
+        "denominator": 6,
+        "historical_defect_recall": 0.0,
+        "wilson_95ci": [
+          0.0,
+          0.3903
+        ],
+        "rule_of_three_95ucb_if_zero": 0.5
+      },
+      "tier1_any_D1_D2_D4": {
+        "count": 1,
+        "denominator": 6,
+        "tier1_recall": 0.1667,
+        "wilson_95ci": [
+          0.0301,
+          0.5635
+        ],
+        "rule_of_three_95ucb_if_zero": null
+      }
+    },
+    "tier2_human_triage_hint_non_alert": {
+      "D3_SHARED_COHORT_OR_DUPLICATE_HINT": {
+        "count": 4,
+        "denominator": 6,
+        "triage_surface_rate": 0.6667,
+        "wilson_95ci": [
+          0.3,
+          0.9032
+        ],
+        "rule_of_three_95ucb_if_zero": null
+      },
+      "exact_notice_coordinate_hit_rate": {
+        "tier1_exact_hits": 1,
+        "tier1_exact_hit_ids": [
+          "POS-06 (D2 exact Figures S9-S12!M + Figure 3!HF..OW)"
+        ],
+        "tier2_exact_hits": 1,
+        "tier2_exact_hit_ids": [
+          "POS-01 (D3 exact Figure 5 R25 Th vs R27 Ppargc1a, 11 identical 6-digit values)"
+        ],
+        "total_exact_notice_coordinate_hits": 2,
+        "denominator": 6
+      }
+    }
+  },
+  "estimand_2_inplace_replaced_residual": {
+    "description": "Publisher in-place replaced single-version Author Corrections (explicitly tagged not_evaluable_for_original_defect; measures residual post-replacement observations only).",
+    "status_tag": "not_evaluable_for_original_defect",
+    "n_papers": 4,
+    "paper_ids": [
+      "POS-07",
+      "POS-08",
+      "POS-09",
+      "POS-10"
+    ],
+    "tier1_residual_observation_rate": {
+      "D1_OOXML_FORMULA": {
+        "count": 1,
+        "denominator": 4,
+        "residual_observation_rate": 0.25,
+        "wilson_95ci": [
+          0.0456,
+          0.6994
+        ],
+        "rule_of_three_95ucb_if_zero": null
+      },
+      "D2_ALIGNED_DIFF": {
+        "count": 0,
+        "denominator": 4,
+        "residual_observation_rate": 0.0,
+        "wilson_95ci": [
+          0.0,
+          0.4899
+        ],
+        "rule_of_three_95ucb_if_zero": 0.75
+      },
+      "D4_SUMMARY_ARITHMETIC": {
+        "count": 0,
+        "denominator": 4,
+        "residual_observation_rate": 0.0,
+        "wilson_95ci": [
+          0.0,
+          0.4899
+        ],
+        "rule_of_three_95ucb_if_zero": 0.75
+      },
+      "tier1_any_D1_D2_D4": {
+        "count": 1,
+        "denominator": 4,
+        "residual_observation_rate": 0.25,
+        "wilson_95ci": [
+          0.0456,
+          0.6994
+        ],
+        "rule_of_three_95ucb_if_zero": null
+      }
+    },
+    "tier2_human_triage_surface_rate": {
+      "D3_SHARED_COHORT_OR_DUPLICATE_HINT": {
+        "count": 2,
+        "denominator": 4,
+        "triage_surface_rate": 0.5,
+        "wilson_95ci": [
+          0.15,
+          0.85
+        ],
+        "rule_of_three_95ucb_if_zero": null
+      }
+    }
+  },
+  "estimand_3_disjoint_yearmatched_controls": {
+    "description": "Disjoint 1:1 exact publication-year matched no-notice Nature Communications OA controls (zero DOI and zero SHA-256 overlap with Case 01 Track B).",
+    "n_papers": 10,
+    "year_distribution": {
+      "2022": 1,
+      "2023": 2,
+      "2024": 2,
+      "2025": 2,
+      "2026": 3
+    },
+    "tier1_control_non_trigger_rate": {
+      "D1_OOXML_FORMULA": {
+        "non_triggered": 10,
+        "triggered": 0,
+        "denominator": 10,
+        "control_non_trigger_rate": 1.0,
+        "non_trigger_wilson_95ci": [
+          0.7225,
+          1.0
+        ],
+        "trigger_rule_of_three_95ucb_if_zero": 0.3
+      },
+      "D2_ALIGNED_DIFF": {
+        "non_triggered": 10,
+        "triggered": 0,
+        "denominator": 10,
+        "control_non_trigger_rate": 1.0,
+        "non_trigger_wilson_95ci": [
+          0.7225,
+          1.0
+        ],
+        "trigger_rule_of_three_95ucb_if_zero": 0.3
+      },
+      "D4_SUMMARY_ARITHMETIC": {
+        "non_triggered": 10,
+        "triggered": 0,
+        "denominator": 10,
+        "control_non_trigger_rate": 1.0,
+        "non_trigger_wilson_95ci": [
+          0.7225,
+          1.0
+        ],
+        "trigger_rule_of_three_95ucb_if_zero": 0.3
+      },
+      "tier1_all_D1_D2_D4_non_trigger": {
+        "non_triggered": 10,
+        "triggered": 0,
+        "denominator": 10,
+        "control_non_trigger_rate": 1.0,
+        "non_trigger_wilson_95ci": [
+          0.7225,
+          1.0
+        ],
+        "trigger_rule_of_three_95ucb_if_zero": 0.3
+      }
+    },
+    "tier2_human_triage_background_rate_non_alert": {
+      "D3_SHARED_COHORT_OR_DUPLICATE_HINT": {
+        "count": 6,
+        "denominator": 10,
+        "background_triage_surface_rate": 0.6,
+        "wilson_95ci": [
+          0.3127,
+          0.8318
+        ],
+        "rule_of_three_95ucb_if_zero": null
+      }
+    }
+  },
+  "d4_summary_applicability_coverage": {
+    "total_papers": 20,
+    "papers_with_candidate_summary_headers": 7,
+    "total_candidate_summary_header_cols": 181,
+    "papers_with_eligible_summary_tables": 0,
+    "total_eligible_summary_tables": 0,
+    "positive_eligible_summary_tables": 0,
+    "control_eligible_summary_tables": 0,
+    "coverage_note": "D4 only activates on spreadsheets containing side-by-side raw replicate columns and a majority-verified adjacent Mean/SD/SEM column; sheets exporting only raw replicates or summary-only tables are non-eligible."
+  },
+  "disjoint_25_paper_interior_1char_calibration": {
+    "case01_track_b_disjoint_papers": 15,
+    "case01_track_b_throughput_cells": 3138692,
+    "case02_v11_disjoint_papers": 10,
+    "case02_v11_throughput_cells": 2454653,
+    "combined_disjoint_control_papers": 25,
+    "combined_disjoint_throughput_cells": 5593345,
+    "combined_interior_1char_hits": 0,
+    "paper_level_rule_of_three_95ucb": 0.12
+  },
+  "benign_background_replication": {
+    "control_zero_formula_rate": "8/10",
+    "positive_zero_formula_rate": "7/10",
+    "control_non_sequential_sheet_id_rate": "8/10",
+    "positive_non_sequential_sheet_id_rate": "8/10"
+  },
+  "attribution_boundary": "PDF binary container inspection aligns with StarShield Forensics v0.4.1 (MIT, OpenSSF Silver #16602, DOI: 10.5281/zenodo.24145804) under epistemic_tier=OBSERVED. Spreadsheet OOXML consistency, RFC 3161 sealing, shared-cohort triage scanning, and summary arithmetic verification are independent TruthLens OpenAudit research modules with no external endorsement implied.",
+  "positives": [
+    {
+      "group_id": "POS-01",
+      "bench_id": "BENCH-002",
+      "estimand_bucket": "evaluable_unoverwritten_original",
+      "journal": "Nature Communications",
+      "pub_year": "2023",
+      "parent_doi": "10.1038/s41467-023-38842-6",
+      "notice_doi": "10.1038/s41467-026-79227-9",
+      "notice_type": "retraction",
+      "notice_year": "2026",
+      "has_pre_post_pair": false,
+      "official_notice_tags": [
+        "official_retraction_note",
+        "notice_mentions_data_duplication",
+        "notice_mentions_value_or_file_discrepancy"
+      ],
+      "xlsx_count": 1,
+      "pdf_count": 0,
+      "total_sheets": 13,
+      "total_numeric_cells": 2613,
+      "total_formula_cells": 0,
+      "primary_xlsx_sha256_prefix": "17f8a69d6fdc",
+      "elapsed_ms": 134.72,
+      "D1_triggered": false,
+      "D2_triggered": false,
+      "D3_tier2_triage_triggered": true,
+      "D4_triggered": false,
+      "tier1_automated_triggered": false,
+      "tier1_automated_alerts": [],
+      "tier2_triage_hints": [
+        "D3_SHARED_COHORT_OR_DUPLICATE_HINT"
+      ],
+      "D1_counts": {
+        "strict_formula_errors": 0,
+        "hardcode_breaks": 0,
+        "cache_desyncs": 0
+      },
+      "D2_counts": {
+        "cross_file_version_diff_sheets": 0,
+        "cross_sheet_interior_1char": 0,
+        "cross_sheet_sign_inv": 0
+      },
+      "D3_tier2_counts": {
+        "intra_distinct_dups": 1,
+        "cross_distinct_dups": 0,
+        "shared_label_contextual": 0
+      },
+      "D4_counts": {
+        "candidate_summary_header_cols": 3,
+        "eligible_summary_tables": 0,
+        "mean_mismatches": 0,
+        "sd_mismatches": 0,
+        "grim_failures": 0
+      },
+      "D5_pdf_count": 0,
+      "D5_8bim_total": 0,
+      "context_zero_formulas": true,
+      "context_sheet_id_non_seq": false,
+      "detail_samples": {
+        "D1": [],
+        "D2": [],
+        "D3_tier2": [
+          {
+            "orient": "ROW",
+            "file": "BENCH-002_file01.xlsx",
+            "loc_a": "Figure 5!R25[3..13]",
+            "loc_b": "Figure 5!R27[3..13]",
+            "header_a": "Th",
+            "header_b": "Ppargc1a",
+            "run_len": 11,
+            "sample_vals": [
+              "0.795338",
+              "0.564818",
+              "1.3147",
+              "1.35445",
+              "0.970698"
+            ]
+          }
+        ],
+        "D4": []
+      }
+    },
+    {
+      "group_id": "POS-02",
+      "bench_id": "BENCH-018",
+      "estimand_bucket": "evaluable_unoverwritten_original",
+      "journal": "Nature Communications",
+      "pub_year": "2026",
+      "parent_doi": "10.1038/s41467-026-69695-4",
+      "notice_doi": "10.1038/s41467-026-80283-4",
+      "notice_type": "retraction",
+      "notice_year": "2026",
+      "has_pre_post_pair": false,
+      "official_notice_tags": [
+        "official_retraction_note",
+        "notice_mentions_data_duplication",
+        "notice_mentions_value_or_file_discrepancy"
+      ],
+      "xlsx_count": 3,
+      "pdf_count": 0,
+      "total_sheets": 25,
+      "total_numeric_cells": 106191,
+      "total_formula_cells": 522,
+      "primary_xlsx_sha256_prefix": "d1f80ce7fb8d",
+      "elapsed_ms": 2197.23,
+      "D1_triggered": false,
+      "D2_triggered": false,
+      "D3_tier2_triage_triggered": true,
+      "D4_triggered": false,
+      "tier1_automated_triggered": false,
+      "tier1_automated_alerts": [],
+      "tier2_triage_hints": [
+        "D3_SHARED_COHORT_OR_DUPLICATE_HINT"
+      ],
+      "D1_counts": {
+        "strict_formula_errors": 0,
+        "hardcode_breaks": 0,
+        "cache_desyncs": 0
+      },
+      "D2_counts": {
+        "cross_file_version_diff_sheets": 0,
+        "cross_sheet_interior_1char": 0,
+        "cross_sheet_sign_inv": 0
+      },
+      "D3_tier2_counts": {
+        "intra_distinct_dups": 13,
+        "cross_distinct_dups": 0,
+        "shared_label_contextual": 7
+      },
+      "D4_counts": {
+        "candidate_summary_header_cols": 11,
+        "eligible_summary_tables": 0,
+        "mean_mismatches": 0,
+        "sd_mismatches": 0,
+        "grim_failures": 0
+      },
+      "D5_pdf_count": 0,
+      "D5_8bim_total": 0,
+      "context_zero_formulas": false,
+      "context_sheet_id_non_seq": true,
+      "detail_samples": {
+        "D1": [],
+        "D2": [],
+        "D3_tier2": [
+          {
+            "orient": "COL",
+            "file": "BENCH-018_file03.xlsx",
+            "loc_a": "Supp.Fig.12!A[6..12]",
+            "loc_b": "Supp.Fig.12!A[16..22]",
+            "header_a": "Supp.Fig.12a-c Viabiliby of parental and resistant cell lines response to MRTX1133(%) | log concentr",
+            "header_b": "log concentration of MRTX1133(M)",
+            "run_len": 7,
+            "sample_vals": [
+              "7.81e-07",
+              "1.56e-06",
+              "3.13e-06",
+              "6.25e-06",
+              "1.25e-05"
+            ]
+          },
+          {
+            "orient": "COL",
+            "file": "BENCH-018_file03.xlsx",
+            "loc_a": "Supp.Fig.12!A[6..12]",
+            "loc_b": "Supp.Fig.12!A[30..36]",
+            "header_a": "Supp.Fig.12a-c Viabiliby of parental and resistant cell lines response to MRTX1133(%) | log concentr",
+            "header_b": "log concentration of MRTX1133(M)",
+            "run_len": 7,
+            "sample_vals": [
+              "7.81e-07",
+              "1.56e-06",
+              "3.13e-06",
+              "6.25e-06",
+              "1.25e-05"
+            ]
+          },
+          {
+            "orient": "COL",
+            "file": "BENCH-018_file03.xlsx",
+            "loc_a": "Supp.Fig.12!A[6..12]",
+            "loc_b": "Supp.Fig.12!I[4..10]",
+            "header_a": "Supp.Fig.12a-c Viabiliby of parental and resistant cell lines response to MRTX1133(%) | log concentr",
+            "header_b": "Supp.Fig.12d-f Viabiliby of parental and resistant cell lines response to Olaparib(%) | log concentr",
+            "run_len": 7,
+            "sample_vals": [
+              "7.81e-07",
+              "1.56e-06",
+              "3.13e-06",
+              "6.25e-06",
+              "1.25e-05"
+            ]
+          }
+        ],
+        "D4": []
+      }
+    },
+    {
+      "group_id": "POS-03",
+      "bench_id": "BENCH-001",
+      "estimand_bucket": "evaluable_unoverwritten_original",
+      "journal": "Nature Communications",
+      "pub_year": "2026",
+      "parent_doi": "10.1038/s41467-026-71553-2",
+      "notice_doi": "10.1038/s41467-026-77214-8",
+      "notice_type": "retraction",
+      "notice_year": "2026",
+      "has_pre_post_pair": false,
+      "official_notice_tags": [
+        "official_retraction_note",
+        "notice_mentions_data_duplication",
+        "notice_mentions_value_or_file_discrepancy"
+      ],
+      "xlsx_count": 1,
+      "pdf_count": 1,
+      "total_sheets": 18,
+      "total_numeric_cells": 8168,
+      "total_formula_cells": 0,
+      "primary_xlsx_sha256_prefix": "5740e3e7e752",
+      "elapsed_ms": 1038.75,
+      "D1_triggered": false,
+      "D2_triggered": false,
+      "D3_tier2_triage_triggered": true,
+      "D4_triggered": false,
+      "tier1_automated_triggered": false,
+      "tier1_automated_alerts": [],
+      "tier2_triage_hints": [
+        "D3_SHARED_COHORT_OR_DUPLICATE_HINT"
+      ],
+      "D1_counts": {
+        "strict_formula_errors": 0,
+        "hardcode_breaks": 0,
+        "cache_desyncs": 0
+      },
+      "D2_counts": {
+        "cross_file_version_diff_sheets": 0,
+        "cross_sheet_interior_1char": 0,
+        "cross_sheet_sign_inv": 0
+      },
+      "D3_tier2_counts": {
+        "intra_distinct_dups": 0,
+        "cross_distinct_dups": 4,
+        "shared_label_contextual": 7
+      },
+      "D4_counts": {
+        "candidate_summary_header_cols": 142,
+        "eligible_summary_tables": 0,
+        "mean_mismatches": 0,
+        "sd_mismatches": 0,
+        "grim_failures": 0
+      },
+      "D5_pdf_count": 1,
+      "D5_8bim_total": 0,
+      "context_zero_formulas": true,
+      "context_sheet_id_non_seq": true,
+      "detail_samples": {
+        "D1": [],
+        "D2": [],
+        "D3_tier2": [
+          {
+            "orient": "COL",
+            "file": "BENCH-001_file01.xlsx",
+            "loc_a": "Fig1!C[3..48]",
+            "loc_b": "Suppl.FS1!AD[3..48]",
+            "header_a": "WNT10B(log2CPM)",
+            "header_b": "WNT10B",
+            "run_len": 46,
+            "sample_vals": [
+              "0.37401",
+              "0.391514",
+              "0.505627",
+              "0.64954",
+              "0.584866"
+            ]
+          },
+          {
+            "orient": "COL",
+            "file": "BENCH-001_file01.xlsx",
+            "loc_a": "Fig1!O[3..18]",
+            "loc_b": "Suppl.FS1!AD[3..18]",
+            "header_a": "WNT10B(log2CPM)",
+            "header_b": "WNT10B",
+            "run_len": 16,
+            "sample_vals": [
+              "0.37401",
+              "0.391514",
+              "0.505627",
+              "0.64954",
+              "0.584866"
+            ]
+          },
+          {
+            "orient": "COL",
+            "file": "BENCH-001_file01.xlsx",
+            "loc_a": "Fig1!AT[3..92]",
+            "loc_b": "Suppl.FS1!AD[3..92]",
+            "header_a": "WNT10B(log2CPM)",
+            "header_b": "WNT10B",
+            "run_len": 90,
+            "sample_vals": [
+              "0.37401",
+              "0.391514",
+              "0.505627",
+              "0.64954",
+              "0.584866"
+            ]
+          }
+        ],
+        "D4": []
+      }
+    },
+    {
+      "group_id": "POS-04",
+      "bench_id": "BENCH-012",
+      "estimand_bucket": "evaluable_unoverwritten_original",
+      "journal": "Nature Communications",
+      "pub_year": "2022",
+      "parent_doi": "10.1038/s41467-022-28509-z",
+      "notice_doi": "10.1038/s41467-026-70972-5",
+      "notice_type": "retraction",
+      "notice_year": "2026",
+      "has_pre_post_pair": false,
+      "official_notice_tags": [
+        "official_retraction_note",
+        "notice_mentions_data_duplication"
+      ],
+      "xlsx_count": 1,
+      "pdf_count": 0,
+      "total_sheets": 61,
+      "total_numeric_cells": 3394,
+      "total_formula_cells": 0,
+      "primary_xlsx_sha256_prefix": "fbd9c2dcaa19",
+      "elapsed_ms": 51.42,
+      "D1_triggered": false,
+      "D2_triggered": false,
+      "D3_tier2_triage_triggered": false,
+      "D4_triggered": false,
+      "tier1_automated_triggered": false,
+      "tier1_automated_alerts": [],
+      "tier2_triage_hints": [],
+      "D1_counts": {
+        "strict_formula_errors": 0,
+        "hardcode_breaks": 0,
+        "cache_desyncs": 0
+      },
+      "D2_counts": {
+        "cross_file_version_diff_sheets": 0,
+        "cross_sheet_interior_1char": 0,
+        "cross_sheet_sign_inv": 0
+      },
+      "D3_tier2_counts": {
+        "intra_distinct_dups": 0,
+        "cross_distinct_dups": 0,
+        "shared_label_contextual": 3
+      },
+      "D4_counts": {
+        "candidate_summary_header_cols": 0,
+        "eligible_summary_tables": 0,
+        "mean_mismatches": 0,
+        "sd_mismatches": 0,
+        "grim_failures": 0
+      },
+      "D5_pdf_count": 0,
+      "D5_8bim_total": 0,
+      "context_zero_formulas": true,
+      "context_sheet_id_non_seq": true,
+      "detail_samples": {
+        "D1": [],
+        "D2": [],
+        "D3_tier2": [],
+        "D4": []
+      }
+    },
+    {
+      "group_id": "POS-05",
+      "bench_id": "BENCH-008",
+      "estimand_bucket": "evaluable_unoverwritten_original",
+      "journal": "Nature Communications",
+      "pub_year": "2024",
+      "parent_doi": "10.1038/s41467-024-50838-4",
+      "notice_doi": "10.1038/s41467-024-53580-z",
+      "notice_type": "retraction",
+      "notice_year": "2024",
+      "has_pre_post_pair": false,
+      "official_notice_tags": [
+        "official_retraction_note"
+      ],
+      "xlsx_count": 1,
+      "pdf_count": 0,
+      "total_sheets": 25,
+      "total_numeric_cells": 456238,
+      "total_formula_cells": 0,
+      "primary_xlsx_sha256_prefix": "4689069e1284",
+      "elapsed_ms": 5063.17,
+      "D1_triggered": false,
+      "D2_triggered": false,
+      "D3_tier2_triage_triggered": false,
+      "D4_triggered": false,
+      "tier1_automated_triggered": false,
+      "tier1_automated_alerts": [],
+      "tier2_triage_hints": [],
+      "D1_counts": {
+        "strict_formula_errors": 0,
+        "hardcode_breaks": 0,
+        "cache_desyncs": 0
+      },
+      "D2_counts": {
+        "cross_file_version_diff_sheets": 0,
+        "cross_sheet_interior_1char": 0,
+        "cross_sheet_sign_inv": 0
+      },
+      "D3_tier2_counts": {
+        "intra_distinct_dups": 0,
+        "cross_distinct_dups": 0,
+        "shared_label_contextual": 4
+      },
+      "D4_counts": {
+        "candidate_summary_header_cols": 0,
+        "eligible_summary_tables": 0,
+        "mean_mismatches": 0,
+        "sd_mismatches": 0,
+        "grim_failures": 0
+      },
+      "D5_pdf_count": 0,
+      "D5_8bim_total": 0,
+      "context_zero_formulas": true,
+      "context_sheet_id_non_seq": true,
+      "detail_samples": {
+        "D1": [],
+        "D2": [],
+        "D3_tier2": [],
+        "D4": []
+      }
+    },
+    {
+      "group_id": "POS-06",
+      "bench_id": "BENCH-019",
+      "estimand_bucket": "evaluable_unoverwritten_original",
+      "journal": "Nature Communications",
+      "pub_year": "2023",
+      "parent_doi": "10.1038/s41467-023-42757-7",
+      "notice_doi": "10.1038/s41467-026-80453-4",
+      "notice_type": "correction",
+      "notice_year": "2026",
+      "has_pre_post_pair": true,
+      "official_notice_tags": [
+        "official_author_correction",
+        "notice_mentions_value_or_file_discrepancy",
+        "notice_mentions_source_data_file_replacement",
+        "dual_pre_post_version_captured"
+      ],
+      "xlsx_count": 2,
+      "pdf_count": 0,
+      "total_sheets": 44,
+      "total_numeric_cells": 1653804,
+      "total_formula_cells": 0,
+      "primary_xlsx_sha256_prefix": "fa5886946e33",
+      "elapsed_ms": 27280.47,
+      "D1_triggered": false,
+      "D2_triggered": true,
+      "D3_tier2_triage_triggered": true,
+      "D4_triggered": false,
+      "tier1_automated_triggered": true,
+      "tier1_automated_alerts": [
+        "D2_ALIGNED_DIFF"
+      ],
+      "tier2_triage_hints": [
+        "D3_SHARED_COHORT_OR_DUPLICATE_HINT"
+      ],
+      "D1_counts": {
+        "strict_formula_errors": 0,
+        "hardcode_breaks": 0,
+        "cache_desyncs": 0
+      },
+      "D2_counts": {
+        "cross_file_version_diff_sheets": 2,
+        "cross_sheet_interior_1char": 0,
+        "cross_sheet_sign_inv": 0
+      },
+      "D3_tier2_counts": {
+        "intra_distinct_dups": 9,
+        "cross_distinct_dups": 32,
+        "shared_label_contextual": 8
+      },
+      "D4_counts": {
+        "candidate_summary_header_cols": 0,
+        "eligible_summary_tables": 0,
+        "mean_mismatches": 0,
+        "sd_mismatches": 0,
+        "grim_failures": 0
+      },
+      "D5_pdf_count": 0,
+      "D5_8bim_total": 0,
+      "context_zero_formulas": true,
+      "context_sheet_id_non_seq": true,
+      "detail_samples": {
+        "D1": [],
+        "D2": [
+          {
+            "file_a": "BENCH-019_file01.xlsx",
+            "sheet_a": "Figure 3",
+            "file_b": "BENCH-019_file02.xlsx",
+            "sheet_b": "Figure 3",
+            "shared_numeric_cells": 38650,
+            "exact_match_cells": 25157,
+            "exact_match_ratio": 0.65089,
+            "diff_count": 13493,
+            "interior_1char_count": 0,
+            "sign_inversion_count": 0,
+            "literal_one_boundary_count": 0,
+            "shift_neighbor_hits": 2739,
+            "non_binary_diff_count": 13493,
+            "sample_diffs": [
+              {
+                "ref": "HF3",
+                "a": "0.00919",
+                "b": "0.04469"
+              },
+              {
+                "ref": "HG3",
+                "a": "0.00921",
+                "b": "0.04477"
+              },
+              {
+                "ref": "HH3",
+                "a": "0.00922",
+                "b": "0.04486"
+              },
+              {
+                "ref": "HI3",
+                "a": "0.00924",
+                "b": "0.04495"
+              },
+              {
+                "ref": "HJ3",
+                "a": "0.00925",
+                "b": "0.04504"
+              },
+              {
+                "ref": "HK3",
+                "a": "0.00927",
+                "b": "0.04512"
+              },
+              {
+                "ref": "HL3",
+                "a": "0.00929",
+                "b": "0.04521"
+              },
+              {
+                "ref": "HM3",
+                "a": "0.0093",
+                "b": "0.04529"
+              }
+            ],
+            "interior_1char_sample": [],
+            "sign_inv_sample": []
+          },
+          {
+            "file_a": "BENCH-019_file01.xlsx",
+            "sheet_a": "Figures S9-S12",
+            "file_b": "BENCH-019_file02.xlsx",
+            "sheet_b": "Figures S9-S12",
+            "shared_numeric_cells": 73204,
+            "exact_match_cells": 71393,
+            "exact_match_ratio": 0.97526,
+            "diff_count": 1811,
+            "interior_1char_count": 0,
+            "sign_inversion_count": 0,
+            "literal_one_boundary_count": 7,
+            "shift_neighbor_hits": 22,
+            "non_binary_diff_count": 1804,
+            "sample_diffs": [
+              {
+                "ref": "M4",
+                "a": "1.00463",
+                "b": "1.00563"
+              },
+              {
+                "ref": "M5",
+                "a": "1.00451",
+                "b": "1.00544"
+              },
+              {
+                "ref": "M6",
+                "a": "1.00438",
+                "b": "1.00524"
+              },
+              {
+                "ref": "M7",
+                "a": "1.00424",
+                "b": "1.00507"
+              },
+              {
+                "ref": "M8",
+                "a": "1.00413",
+                "b": "1.0049"
+              },
+              {
+                "ref": "M9",
+                "a": "1.00398",
+                "b": "1.00466"
+              },
+              {
+                "ref": "M10",
+                "a": "1.00376",
+                "b": "1.00439"
+              },
+              {
+                "ref": "M11",
+                "a": "1.00357",
+                "b": "1.00415"
+              }
+            ],
+            "interior_1char_sample": [],
+            "sign_inv_sample": []
+          }
+        ],
+        "D3_tier2": [
+          {
+            "orient": "COL",
+            "file": "BENCH-019_file01.xlsx",
+            "loc_a": "Figure 2!K[33..108]",
+            "loc_b": "Figure 2!M[33..108]",
+            "header_a": "AA",
+            "header_b": "AB",
+            "run_len": 76,
+            "sample_vals": [
+              "0",
+              "0.000866458",
+              "0.05611",
+              "0.12454",
+              "0.14086"
+            ]
+          },
+          {
+            "orient": "COL",
+            "file": "BENCH-019_file01.xlsx",
+            "loc_a": "Figure 2!T[33..108]",
+            "loc_b": "Figure 2!V[33..108]",
+            "header_a": "AA",
+            "header_b": "AB",
+            "run_len": 76,
+            "sample_vals": [
+              "0",
+              "0.0123",
+              "0.0858",
+              "0.12998",
+              "0.14409"
+            ]
+          },
+          {
+            "orient": "COL",
+            "file": "BENCH-019_file01.xlsx",
+            "loc_a": "Figure 3!A[13..329]",
+            "loc_b": "Figure 3!G[13..329]",
+            "header_a": "Figure 3d&Figure 3e | R(Å)",
+            "header_b": "Figure 3f | R(Å)",
+            "run_len": 317,
+            "sample_vals": [
+              "0.27612",
+              "0.3068",
+              "0.33748",
+              "0.36816",
+              "0.39884"
+            ]
+          },
+          {
+            "orient": "COL",
+            "file": "BENCH-019_file01.xlsx",
+            "loc_a": "Figure 2!B[7..1200]",
+            "loc_b": "Figure S7!D[7..1200]",
+            "header_a": "exp.",
+            "header_b": "ZnTAPB-COF-1",
+            "run_len": 1194,
+            "sample_vals": [
+              "1066.67",
+              "1050",
+              "1133.33",
+              "929.167",
+              "1095.83"
+            ]
+          },
+          {
+            "orient": "COL",
+            "file": "BENCH-019_file01.xlsx",
+            "loc_a": "Figure 2!B[7..1200]",
+            "loc_b": "Figure S8!B[6..1199]",
+            "header_a": "exp.",
+            "header_b": "counts",
+            "run_len": 1194,
+            "sample_vals": [
+              "1066.67",
+              "1050",
+              "1133.33",
+              "929.167",
+              "1095.83"
+            ]
+          },
+          {
+            "orient": "COL",
+            "file": "BENCH-019_file01.xlsx",
+            "loc_a": "Figure S7!D[7..1200]",
+            "loc_b": "Figure S8!B[6..1199]",
+            "header_a": "ZnTAPB-COF-1",
+            "header_b": "counts",
+            "run_len": 1194,
+            "sample_vals": [
+              "1066.67",
+              "1050",
+              "1133.33",
+              "929.167",
+              "1095.83"
+            ]
+          }
+        ],
+        "D4": []
+      }
+    },
+    {
+      "group_id": "POS-07",
+      "bench_id": "BENCH-005",
+      "estimand_bucket": "not_evaluable_for_original_defect",
+      "journal": "Nature Communications",
+      "pub_year": "2026",
+      "parent_doi": "10.1038/s41467-026-74412-2",
+      "notice_doi": "10.1038/s41467-026-79462-0",
+      "notice_type": "correction",
+      "notice_year": "2026",
+      "has_pre_post_pair": false,
+      "official_notice_tags": [
+        "official_author_correction",
+        "notice_mentions_value_or_file_discrepancy",
+        "notice_mentions_omitted_or_incomplete_entries",
+        "notice_mentions_source_data_file_replacement"
+      ],
+      "xlsx_count": 1,
+      "pdf_count": 0,
+      "total_sheets": 18,
+      "total_numeric_cells": 11819,
+      "total_formula_cells": 3282,
+      "primary_xlsx_sha256_prefix": "e33c3f9db0ff",
+      "elapsed_ms": 377.8,
+      "D1_triggered": false,
+      "D2_triggered": false,
+      "D3_tier2_triage_triggered": true,
+      "D4_triggered": false,
+      "tier1_automated_triggered": false,
+      "tier1_automated_alerts": [],
+      "tier2_triage_hints": [
+        "D3_SHARED_COHORT_OR_DUPLICATE_HINT"
+      ],
+      "D1_counts": {
+        "strict_formula_errors": 0,
+        "hardcode_breaks": 0,
+        "cache_desyncs": 0
+      },
+      "D2_counts": {
+        "cross_file_version_diff_sheets": 0,
+        "cross_sheet_interior_1char": 0,
+        "cross_sheet_sign_inv": 0
+      },
+      "D3_tier2_counts": {
+        "intra_distinct_dups": 0,
+        "cross_distinct_dups": 1,
+        "shared_label_contextual": 44
+      },
+      "D4_counts": {
+        "candidate_summary_header_cols": 10,
+        "eligible_summary_tables": 0,
+        "mean_mismatches": 0,
+        "sd_mismatches": 0,
+        "grim_failures": 0
+      },
+      "D5_pdf_count": 0,
+      "D5_8bim_total": 0,
+      "context_zero_formulas": false,
+      "context_sheet_id_non_seq": true,
+      "detail_samples": {
+        "D1": [],
+        "D2": [],
+        "D3_tier2": [
+          {
+            "orient": "COL",
+            "file": "BENCH-005_file01.xlsx",
+            "loc_a": "Fig. 1a-d, 1g-m!I[3..10]",
+            "loc_b": "Supplementary Fig. 11!I[3..10]",
+            "header_a": "Con A",
+            "header_b": "Con A-Female",
+            "run_len": 8,
+            "sample_vals": [
+              "26.75",
+              "215.84",
+              "219.28",
+              "245.37",
+              "181.51"
+            ]
+          }
+        ],
+        "D4": []
+      }
+    },
+    {
+      "group_id": "POS-08",
+      "bench_id": "BENCH-013",
+      "estimand_bucket": "not_evaluable_for_original_defect",
+      "journal": "Nature Communications",
+      "pub_year": "2025",
+      "parent_doi": "10.1038/s41467-025-65598-y",
+      "notice_doi": "10.1038/s41467-026-79997-2",
+      "notice_type": "correction",
+      "notice_year": "2026",
+      "has_pre_post_pair": false,
+      "official_notice_tags": [
+        "official_author_correction",
+        "notice_mentions_value_or_file_discrepancy"
+      ],
+      "xlsx_count": 3,
+      "pdf_count": 1,
+      "total_sheets": 3,
+      "total_numeric_cells": 1226,
+      "total_formula_cells": 0,
+      "primary_xlsx_sha256_prefix": "2dbf9205d446",
+      "elapsed_ms": 263.53,
+      "D1_triggered": false,
+      "D2_triggered": false,
+      "D3_tier2_triage_triggered": false,
+      "D4_triggered": false,
+      "tier1_automated_triggered": false,
+      "tier1_automated_alerts": [],
+      "tier2_triage_hints": [],
+      "D1_counts": {
+        "strict_formula_errors": 0,
+        "hardcode_breaks": 0,
+        "cache_desyncs": 0
+      },
+      "D2_counts": {
+        "cross_file_version_diff_sheets": 0,
+        "cross_sheet_interior_1char": 0,
+        "cross_sheet_sign_inv": 0
+      },
+      "D3_tier2_counts": {
+        "intra_distinct_dups": 0,
+        "cross_distinct_dups": 0,
+        "shared_label_contextual": 0
+      },
+      "D4_counts": {
+        "candidate_summary_header_cols": 0,
+        "eligible_summary_tables": 0,
+        "mean_mismatches": 0,
+        "sd_mismatches": 0,
+        "grim_failures": 0
+      },
+      "D5_pdf_count": 1,
+      "D5_8bim_total": 0,
+      "context_zero_formulas": true,
+      "context_sheet_id_non_seq": false,
+      "detail_samples": {
+        "D1": [],
+        "D2": [],
+        "D3_tier2": [],
+        "D4": []
+      }
+    },
+    {
+      "group_id": "POS-09",
+      "bench_id": "BENCH-010",
+      "estimand_bucket": "not_evaluable_for_original_defect",
+      "journal": "Nature Communications",
+      "pub_year": "2025",
+      "parent_doi": "10.1038/s41467-025-56648-6",
+      "notice_doi": "10.1038/s41467-026-79734-9",
+      "notice_type": "correction",
+      "notice_year": "2026",
+      "has_pre_post_pair": false,
+      "official_notice_tags": [
+        "official_author_correction",
+        "notice_mentions_value_or_file_discrepancy",
+        "notice_mentions_summary_or_error_bar_update",
+        "notice_mentions_source_data_file_replacement"
+      ],
+      "xlsx_count": 1,
+      "pdf_count": 1,
+      "total_sheets": 16,
+      "total_numeric_cells": 39877,
+      "total_formula_cells": 457,
+      "primary_xlsx_sha256_prefix": "6004eb224345",
+      "elapsed_ms": 2244.88,
+      "D1_triggered": true,
+      "D2_triggered": false,
+      "D3_tier2_triage_triggered": true,
+      "D4_triggered": false,
+      "tier1_automated_triggered": true,
+      "tier1_automated_alerts": [
+        "D1_OOXML_FORMULA"
+      ],
+      "tier2_triage_hints": [
+        "D3_SHARED_COHORT_OR_DUPLICATE_HINT"
+      ],
+      "D1_counts": {
+        "strict_formula_errors": 1,
+        "hardcode_breaks": 0,
+        "cache_desyncs": 0
+      },
+      "D2_counts": {
+        "cross_file_version_diff_sheets": 0,
+        "cross_sheet_interior_1char": 0,
+        "cross_sheet_sign_inv": 0
+      },
+      "D3_tier2_counts": {
+        "intra_distinct_dups": 19,
+        "cross_distinct_dups": 16,
+        "shared_label_contextual": 0
+      },
+      "D4_counts": {
+        "candidate_summary_header_cols": 0,
+        "eligible_summary_tables": 0,
+        "mean_mismatches": 0,
+        "sd_mismatches": 0,
+        "grim_failures": 0
+      },
+      "D5_pdf_count": 1,
+      "D5_8bim_total": 0,
+      "context_zero_formulas": false,
+      "context_sheet_id_non_seq": true,
+      "detail_samples": {
+        "D1": [
+          {
+            "file": "BENCH-010_file01.xlsx",
+            "sheet": "Fig S1",
+            "ref": "BE4",
+            "error": "#DIV/0!",
+            "formula": "_xlfn.T.TEST(BD5,BE5:BE475,2,2)"
+          }
+        ],
+        "D2": [],
+        "D3_tier2": [
+          {
+            "orient": "COL",
+            "file": "BENCH-010_file01.xlsx",
+            "loc_a": "Fig S1!B[10..40]",
+            "loc_b": "Fig S1!AM[9..39]",
+            "header_a": "TCGA COAD (n=512) | TFRC",
+            "header_b": "COAD-T",
+            "run_len": 31,
+            "sample_vals": [
+              "5.2526",
+              "5.87668",
+              "5.39144",
+              "5.0572",
+              "5.31569"
+            ]
+          },
+          {
+            "orient": "COL",
+            "file": "BENCH-010_file01.xlsx",
+            "loc_a": "Fig S1!R[5..172]",
+            "loc_b": "Fig S1!AQ[5..172]",
+            "header_a": "TCGA GBM (n=168) | TFRC",
+            "header_b": "GBM-T",
+            "run_len": 168,
+            "sample_vals": [
+              "4.47199",
+              "3.14857",
+              "4.21137",
+              "4.5803",
+              "3.32368"
+            ]
+          },
+          {
+            "orient": "COL",
+            "file": "BENCH-010_file01.xlsx",
+            "loc_a": "Fig S1!Z[5..1108]",
+            "loc_b": "Fig S1!AI[5..1108]",
+            "header_a": "TCGA BRCA (n=1104) | TFRC",
+            "header_b": "BRCA-T",
+            "run_len": 1104,
+            "sample_vals": [
+              "3.93191",
+              "5.52609",
+              "3.56302",
+              "3.75286",
+              "3.52335"
+            ]
+          },
+          {
+            "orient": "COL",
+            "file": "BENCH-010_file01.xlsx",
+            "loc_a": "Fig S3!A[54..60]",
+            "loc_b": "Fig S5!A[75..81]",
+            "header_a": "Extended Fig3e. Binding affinity to mTFRC by MST assay. | X",
+            "header_b": "Extended Fig5f. Binding affinity to mTFRC at pH6.0 by MST assay. | X",
+            "run_len": 7,
+            "sample_vals": [
+              "7.81e-07",
+              "1.56e-06",
+              "3.13e-06",
+              "6.25e-06",
+              "1.25e-05"
+            ]
+          },
+          {
+            "orient": "COL",
+            "file": "BENCH-010_file01.xlsx",
+            "loc_a": "Fig S3!A[54..60]",
+            "loc_b": "Fig S5!I[75..81]",
+            "header_a": "Extended Fig3e. Binding affinity to mTFRC by MST assay. | X",
+            "header_b": "Extended Fig5f. Binding affinity to hTFRC at pH6.0 by MST assay. | X",
+            "run_len": 7,
+            "sample_vals": [
+              "7.81e-07",
+              "1.56e-06",
+              "3.13e-06",
+              "6.25e-06",
+              "1.25e-05"
+            ]
+          },
+          {
+            "orient": "COL",
+            "file": "BENCH-010_file01.xlsx",
+            "loc_a": "Fig S3!A[54..59]",
+            "loc_b": "Fig S5!Q[76..81]",
+            "header_a": "Extended Fig3e. Binding affinity to mTFRC by MST assay. | X",
+            "header_b": "Extended Fig5f. Binding affinity to mPD-L1 at pH6.0 by MST assay. | X",
+            "run_len": 6,
+            "sample_vals": [
+              "7.81e-07",
+              "1.56e-06",
+              "3.13e-06",
+              "6.25e-06",
+              "1.25e-05"
+            ]
+          }
+        ],
+        "D4": []
+      }
+    },
+    {
+      "group_id": "POS-10",
+      "bench_id": "BENCH-014",
+      "estimand_bucket": "not_evaluable_for_original_defect",
+      "journal": "Nature Communications",
+      "pub_year": "2024",
+      "parent_doi": "10.1038/s41467-024-47697-4",
+      "notice_doi": "10.1038/s41467-026-80499-4",
+      "notice_type": "correction",
+      "notice_year": "2026",
+      "has_pre_post_pair": false,
+      "official_notice_tags": [
+        "official_author_correction",
+        "notice_mentions_value_or_file_discrepancy",
+        "notice_mentions_source_data_file_replacement"
+      ],
+      "xlsx_count": 1,
+      "pdf_count": 0,
+      "total_sheets": 4,
+      "total_numeric_cells": 9,
+      "total_formula_cells": 0,
+      "primary_xlsx_sha256_prefix": "58926712f30d",
+      "elapsed_ms": 13.87,
+      "D1_triggered": false,
+      "D2_triggered": false,
+      "D3_tier2_triage_triggered": false,
+      "D4_triggered": false,
+      "tier1_automated_triggered": false,
+      "tier1_automated_alerts": [],
+      "tier2_triage_hints": [],
+      "D1_counts": {
+        "strict_formula_errors": 0,
+        "hardcode_breaks": 0,
+        "cache_desyncs": 0
+      },
+      "D2_counts": {
+        "cross_file_version_diff_sheets": 0,
+        "cross_sheet_interior_1char": 0,
+        "cross_sheet_sign_inv": 0
+      },
+      "D3_tier2_counts": {
+        "intra_distinct_dups": 0,
+        "cross_distinct_dups": 0,
+        "shared_label_contextual": 0
+      },
+      "D4_counts": {
+        "candidate_summary_header_cols": 0,
+        "eligible_summary_tables": 0,
+        "mean_mismatches": 0,
+        "sd_mismatches": 0,
+        "grim_failures": 0
+      },
+      "D5_pdf_count": 0,
+      "D5_8bim_total": 0,
+      "context_zero_formulas": true,
+      "context_sheet_id_non_seq": true,
+      "detail_samples": {
+        "D1": [],
+        "D2": [],
+        "D3_tier2": [],
+        "D4": []
+      }
+    }
+  ],
+  "controls_anonymized": [
+    {
+      "group_id": "CTRL-01",
+      "bench_id": "BENCH-016",
+      "journal": "Nature Communications",
+      "pub_year": "2022",
+      "xlsx_count": 1,
+      "pdf_count": 1,
+      "total_sheets": 18,
+      "total_numeric_cells": 6252,
+      "total_formula_cells": 0,
+      "primary_xlsx_sha256_prefix": "53761db323ea",
+      "elapsed_ms": 309.51,
+      "D1_triggered": false,
+      "D2_triggered": false,
+      "D3_tier2_triage_triggered": true,
+      "D4_triggered": false,
+      "tier1_automated_triggered": false,
+      "tier1_automated_alerts": [],
+      "tier2_triage_hints": [
+        "D3_SHARED_COHORT_OR_DUPLICATE_HINT"
+      ],
+      "D1_counts": {
+        "strict_formula_errors": 0,
+        "hardcode_breaks": 0,
+        "cache_desyncs": 0
+      },
+      "D2_counts": {
+        "cross_file_version_diff_sheets": 0,
+        "cross_sheet_interior_1char": 0,
+        "cross_sheet_sign_inv": 0
+      },
+      "D3_tier2_counts": {
+        "intra_distinct_dups": 0,
+        "cross_distinct_dups": 72,
+        "shared_label_contextual": 46
+      },
+      "D4_counts": {
+        "candidate_summary_header_cols": 0,
+        "eligible_summary_tables": 0,
+        "mean_mismatches": 0,
+        "sd_mismatches": 0,
+        "grim_failures": 0
+      },
+      "D5_pdf_count": 1,
+      "D5_8bim_total": 0,
+      "context_zero_formulas": true,
+      "context_sheet_id_non_seq": true,
+      "detail_samples": {
+        "D1": [],
+        "D2": [],
+        "D3_tier2": [
+          {
+            "orient": "ROW",
+            "file": "BENCH-016_file01.xlsx",
+            "loc_a": "Fig1a!R2[2..12]",
+            "loc_b": "SupFig32!R2[3..13]",
+            "header_a": "RCP8p5_NOadaptation_NOmigration_highICE",
+            "header_b": "No adaptation | RCP8.5-SSP5 high-end",
+            "run_len": 11,
+            "sample_vals": [
+              "2015",
+              "-0.000341627",
+              "5.92477e-05",
+              "-0.000201668",
+              "-0.000525533"
+            ]
+          },
+          {
+            "orient": "ROW",
+            "file": "BENCH-016_file01.xlsx",
+            "loc_a": "Fig1a!R3[2..12]",
+            "loc_b": "SupFig32!R3[3..13]",
+            "header_a": "RCP8p5_NOadaptation_NOmigration_highICE",
+            "header_b": "No adaptation | RCP8.5-SSP5 high-end",
+            "run_len": 11,
+            "sample_vals": [
+              "2020",
+              "-0.000644322",
+              "0.000166676",
+              "-0.000598771",
+              "-0.00109253"
+            ]
+          },
+          {
+            "orient": "ROW",
+            "file": "BENCH-016_file01.xlsx",
+            "loc_a": "Fig1a!R4[2..12]",
+            "loc_b": "SupFig32!R4[3..13]",
+            "header_a": "RCP8p5_NOadaptation_NOmigration_highICE",
+            "header_b": "No adaptation | RCP8.5-SSP5 high-end",
+            "run_len": 11,
+            "sample_vals": [
+              "2025",
+              "-0.000956827",
+              "0.000276544",
+              "-0.00177658",
+              "-0.00177525"
+            ]
+          }
+        ],
+        "D4": []
+      }
+    },
+    {
+      "group_id": "CTRL-02",
+      "bench_id": "BENCH-017",
+      "journal": "Nature Communications",
+      "pub_year": "2023",
+      "xlsx_count": 1,
+      "pdf_count": 0,
+      "total_sheets": 20,
+      "total_numeric_cells": 309707,
+      "total_formula_cells": 3,
+      "primary_xlsx_sha256_prefix": "cfab0d0d77b1",
+      "elapsed_ms": 2946.85,
+      "D1_triggered": false,
+      "D2_triggered": false,
+      "D3_tier2_triage_triggered": false,
+      "D4_triggered": false,
+      "tier1_automated_triggered": false,
+      "tier1_automated_alerts": [],
+      "tier2_triage_hints": [],
+      "D1_counts": {
+        "strict_formula_errors": 0,
+        "hardcode_breaks": 0,
+        "cache_desyncs": 0
+      },
+      "D2_counts": {
+        "cross_file_version_diff_sheets": 0,
+        "cross_sheet_interior_1char": 0,
+        "cross_sheet_sign_inv": 0
+      },
+      "D3_tier2_counts": {
+        "intra_distinct_dups": 0,
+        "cross_distinct_dups": 0,
+        "shared_label_contextual": 0
+      },
+      "D4_counts": {
+        "candidate_summary_header_cols": 0,
+        "eligible_summary_tables": 0,
+        "mean_mismatches": 0,
+        "sd_mismatches": 0,
+        "grim_failures": 0
+      },
+      "D5_pdf_count": 0,
+      "D5_8bim_total": 0,
+      "context_zero_formulas": false,
+      "context_sheet_id_non_seq": true,
+      "detail_samples": {
+        "D1": [],
+        "D2": [],
+        "D3_tier2": [],
+        "D4": []
+      }
+    },
+    {
+      "group_id": "CTRL-03",
+      "bench_id": "BENCH-007",
+      "journal": "Nature Communications",
+      "pub_year": "2023",
+      "xlsx_count": 1,
+      "pdf_count": 0,
+      "total_sheets": 18,
+      "total_numeric_cells": 16619,
+      "total_formula_cells": 0,
+      "primary_xlsx_sha256_prefix": "fdf3398ac320",
+      "elapsed_ms": 783.43,
+      "D1_triggered": false,
+      "D2_triggered": false,
+      "D3_tier2_triage_triggered": true,
+      "D4_triggered": false,
+      "tier1_automated_triggered": false,
+      "tier1_automated_alerts": [],
+      "tier2_triage_hints": [
+        "D3_SHARED_COHORT_OR_DUPLICATE_HINT"
+      ],
+      "D1_counts": {
+        "strict_formula_errors": 0,
+        "hardcode_breaks": 0,
+        "cache_desyncs": 0
+      },
+      "D2_counts": {
+        "cross_file_version_diff_sheets": 0,
+        "cross_sheet_interior_1char": 0,
+        "cross_sheet_sign_inv": 0
+      },
+      "D3_tier2_counts": {
+        "intra_distinct_dups": 23,
+        "cross_distinct_dups": 25,
+        "shared_label_contextual": 149
+      },
+      "D4_counts": {
+        "candidate_summary_header_cols": 2,
+        "eligible_summary_tables": 0,
+        "mean_mismatches": 0,
+        "sd_mismatches": 0,
+        "grim_failures": 0
+      },
+      "D5_pdf_count": 0,
+      "D5_8bim_total": 0,
+      "context_zero_formulas": true,
+      "context_sheet_id_non_seq": true,
+      "detail_samples": {
+        "D1": [],
+        "D2": [],
+        "D3_tier2": [
+          {
+            "orient": "COL",
+            "file": "BENCH-007_file01.xlsx",
+            "loc_a": "Fig1!B[116..121]",
+            "loc_b": "Fig1!AL[60..65]",
+            "header_a": "cor_abeta_suvr_comp_208_sj_E2",
+            "header_b": "suvr_s3",
+            "run_len": 6,
+            "sample_vals": [
+              "1.1214",
+              "1.1068",
+              "1.0251",
+              "1.1512",
+              "1.1574"
+            ]
+          },
+          {
+            "orient": "COL",
+            "file": "BENCH-007_file01.xlsx",
+            "loc_a": "Fig1!B[129..134]",
+            "loc_b": "Fig1!T[41..46]",
+            "header_a": "cor_abeta_suvr_comp_208_sj_E2",
+            "header_b": "suvr_s1",
+            "run_len": 6,
+            "sample_vals": [
+              "0.7911",
+              "0.6829",
+              "0.7139",
+              "0.7026",
+              "0.802"
+            ]
+          },
+          {
+            "orient": "COL",
+            "file": "BENCH-007_file01.xlsx",
+            "loc_a": "Fig1!H[2..51]",
+            "loc_b": "Fig1!S[2..51]",
+            "header_a": "coupling_stage1",
+            "header_b": "cp_s1",
+            "run_len": 50,
+            "sample_vals": [
+              "-0.24911",
+              "-0.23707",
+              "-0.55808",
+              "-0.1724",
+              "-0.2179"
+            ]
+          },
+          {
+            "orient": "COL",
+            "file": "BENCH-007_file01.xlsx",
+            "loc_a": "Fig1!B[116..121]",
+            "loc_b": "Fig_S13!W[58..63]",
+            "header_a": "cor_abeta_suvr_comp_208_sj_E2",
+            "header_b": "suvr_s3",
+            "run_len": 6,
+            "sample_vals": [
+              "1.1214",
+              "1.1068",
+              "1.0251",
+              "1.1512",
+              "1.1574"
+            ]
+          },
+          {
+            "orient": "COL",
+            "file": "BENCH-007_file01.xlsx",
+            "loc_a": "Fig1!B[129..134]",
+            "loc_b": "Fig_S13!N[39..44]",
+            "header_a": "cor_abeta_suvr_comp_208_sj_E2",
+            "header_b": "suvr_s1",
+            "run_len": 6,
+            "sample_vals": [
+              "0.7911",
+              "0.6829",
+              "0.7139",
+              "0.7026",
+              "0.802"
+            ]
+          },
+          {
+            "orient": "COL",
+            "file": "BENCH-007_file01.xlsx",
+            "loc_a": "Fig1!S[2..51]",
+            "loc_b": "Fig_S7!B[2..51]",
+            "header_a": "cp_s1",
+            "header_b": "coupling_stage1",
+            "run_len": 50,
+            "sample_vals": [
+              "-0.24911",
+              "-0.23707",
+              "-0.55808",
+              "-0.1724",
+              "-0.2179"
+            ]
+          }
+        ],
+        "D4": []
+      }
+    },
+    {
+      "group_id": "CTRL-04",
+      "bench_id": "BENCH-011",
+      "journal": "Nature Communications",
+      "pub_year": "2024",
+      "xlsx_count": 1,
+      "pdf_count": 1,
+      "total_sheets": 10,
+      "total_numeric_cells": 733,
+      "total_formula_cells": 0,
+      "primary_xlsx_sha256_prefix": "69bddf02908b",
+      "elapsed_ms": 160.16,
+      "D1_triggered": false,
+      "D2_triggered": false,
+      "D3_tier2_triage_triggered": true,
+      "D4_triggered": false,
+      "tier1_automated_triggered": false,
+      "tier1_automated_alerts": [],
+      "tier2_triage_hints": [
+        "D3_SHARED_COHORT_OR_DUPLICATE_HINT"
+      ],
+      "D1_counts": {
+        "strict_formula_errors": 0,
+        "hardcode_breaks": 0,
+        "cache_desyncs": 0
+      },
+      "D2_counts": {
+        "cross_file_version_diff_sheets": 0,
+        "cross_sheet_interior_1char": 0,
+        "cross_sheet_sign_inv": 0
+      },
+      "D3_tier2_counts": {
+        "intra_distinct_dups": 1,
+        "cross_distinct_dups": 0,
+        "shared_label_contextual": 0
+      },
+      "D4_counts": {
+        "candidate_summary_header_cols": 0,
+        "eligible_summary_tables": 0,
+        "mean_mismatches": 0,
+        "sd_mismatches": 0,
+        "grim_failures": 0
+      },
+      "D5_pdf_count": 1,
+      "D5_8bim_total": 0,
+      "context_zero_formulas": true,
+      "context_sheet_id_non_seq": true,
+      "detail_samples": {
+        "D1": [],
+        "D2": [],
+        "D3_tier2": [
+          {
+            "orient": "COL",
+            "file": "BENCH-011_file01.xlsx",
+            "loc_a": "SuppleFig 9c!B[22..33]",
+            "loc_b": "SuppleFig 9c!D[36..47]",
+            "header_a": "Mean Diff.",
+            "header_b": "Yes | Mean Diff.",
+            "run_len": 12,
+            "sample_vals": [
+              "0.8498",
+              "0.8424",
+              "0.8163",
+              "0.8517",
+              "0.8756"
+            ]
+          }
+        ],
+        "D4": []
+      }
+    },
+    {
+      "group_id": "CTRL-05",
+      "bench_id": "BENCH-003",
+      "journal": "Nature Communications",
+      "pub_year": "2024",
+      "xlsx_count": 1,
+      "pdf_count": 1,
+      "total_sheets": 10,
+      "total_numeric_cells": 1009655,
+      "total_formula_cells": 0,
+      "primary_xlsx_sha256_prefix": "16d923bbd4ac",
+      "elapsed_ms": 6551.36,
+      "D1_triggered": false,
+      "D2_triggered": false,
+      "D3_tier2_triage_triggered": true,
+      "D4_triggered": false,
+      "tier1_automated_triggered": false,
+      "tier1_automated_alerts": [],
+      "tier2_triage_hints": [
+        "D3_SHARED_COHORT_OR_DUPLICATE_HINT"
+      ],
+      "D1_counts": {
+        "strict_formula_errors": 0,
+        "hardcode_breaks": 0,
+        "cache_desyncs": 0
+      },
+      "D2_counts": {
+        "cross_file_version_diff_sheets": 0,
+        "cross_sheet_interior_1char": 0,
+        "cross_sheet_sign_inv": 0
+      },
+      "D3_tier2_counts": {
+        "intra_distinct_dups": 2,
+        "cross_distinct_dups": 0,
+        "shared_label_contextual": 3
+      },
+      "D4_counts": {
+        "candidate_summary_header_cols": 0,
+        "eligible_summary_tables": 0,
+        "mean_mismatches": 0,
+        "sd_mismatches": 0,
+        "grim_failures": 0
+      },
+      "D5_pdf_count": 1,
+      "D5_8bim_total": 0,
+      "context_zero_formulas": true,
+      "context_sheet_id_non_seq": false,
+      "detail_samples": {
+        "D1": [],
+        "D2": [],
+        "D3_tier2": [
+          {
+            "orient": "COL",
+            "file": "BENCH-003_file01.xlsx",
+            "loc_a": "Fig. 4!A[3..1200]",
+            "loc_b": "Fig. 4!H[3..1200]",
+            "header_a": "Fig. 4b | φ (radians)",
+            "header_b": "Fig. 4c | φ (radians)",
+            "run_len": 1198,
+            "sample_vals": [
+              "-1.05859",
+              "-1.35913",
+              "-2.35921",
+              "-2.61757",
+              "-2.35969"
+            ]
+          },
+          {
+            "orient": "COL",
+            "file": "BENCH-003_file01.xlsx",
+            "loc_a": "Fig. 6!D[16..226]",
+            "loc_b": "Fig. 6!E[16..226]",
+            "header_a": "Fig. 6c | SHAP value (Eyeglasses)",
+            "header_b": "Fig. 6d | SHAP value (Male)",
+            "run_len": 211,
+            "sample_vals": [
+              "0.53978",
+              "0.53978",
+              "0.541577",
+              "0.540678",
+              "0.538882"
+            ]
+          }
+        ],
+        "D4": []
+      }
+    },
+    {
+      "group_id": "CTRL-06",
+      "bench_id": "BENCH-009",
+      "journal": "Nature Communications",
+      "pub_year": "2025",
+      "xlsx_count": 2,
+      "pdf_count": 1,
+      "total_sheets": 72,
+      "total_numeric_cells": 292929,
+      "total_formula_cells": 0,
+      "primary_xlsx_sha256_prefix": "cbf75e752d8c",
+      "elapsed_ms": 2845.77,
+      "D1_triggered": false,
+      "D2_triggered": false,
+      "D3_tier2_triage_triggered": true,
+      "D4_triggered": false,
+      "tier1_automated_triggered": false,
+      "tier1_automated_alerts": [],
+      "tier2_triage_hints": [
+        "D3_SHARED_COHORT_OR_DUPLICATE_HINT"
+      ],
+      "D1_counts": {
+        "strict_formula_errors": 0,
+        "hardcode_breaks": 0,
+        "cache_desyncs": 0
+      },
+      "D2_counts": {
+        "cross_file_version_diff_sheets": 0,
+        "cross_sheet_interior_1char": 0,
+        "cross_sheet_sign_inv": 0
+      },
+      "D3_tier2_counts": {
+        "intra_distinct_dups": 0,
+        "cross_distinct_dups": 2,
+        "shared_label_contextual": 6
+      },
+      "D4_counts": {
+        "candidate_summary_header_cols": 0,
+        "eligible_summary_tables": 0,
+        "mean_mismatches": 0,
+        "sd_mismatches": 0,
+        "grim_failures": 0
+      },
+      "D5_pdf_count": 1,
+      "D5_8bim_total": 0,
+      "context_zero_formulas": true,
+      "context_sheet_id_non_seq": true,
+      "detail_samples": {
+        "D1": [],
+        "D2": [],
+        "D3_tier2": [
+          {
+            "orient": "COL",
+            "file": "BENCH-009_file02.xlsx",
+            "loc_a": "Supplementary Fig. 15a!B[72..77]",
+            "loc_b": "Supplementary Fig. 16a!C[346..351]",
+            "header_a": "Count (a.u.) | RFhq",
+            "header_b": "IRF-406",
+            "run_len": 6,
+            "sample_vals": [
+              "0.002",
+              "0.003",
+              "0.002",
+              "0.005",
+              "0.001"
+            ]
+          },
+          {
+            "orient": "COL",
+            "file": "BENCH-009_file02.xlsx",
+            "loc_a": "Supplementary Fig. 15a!B[72..77]",
+            "loc_b": "Supplementary Fig. 16b!C[346..351]",
+            "header_a": "Count (a.u.) | RFhq",
+            "header_b": "IRF-406",
+            "run_len": 6,
+            "sample_vals": [
+              "0.002",
+              "0.003",
+              "0.002",
+              "0.005",
+              "0.001"
+            ]
+          }
+        ],
+        "D4": []
+      }
+    },
+    {
+      "group_id": "CTRL-07",
+      "bench_id": "BENCH-020",
+      "journal": "Nature Communications",
+      "pub_year": "2025",
+      "xlsx_count": 1,
+      "pdf_count": 1,
+      "total_sheets": 24,
+      "total_numeric_cells": 776160,
+      "total_formula_cells": 61,
+      "primary_xlsx_sha256_prefix": "4d882bf7f245",
+      "elapsed_ms": 17542.02,
+      "D1_triggered": false,
+      "D2_triggered": false,
+      "D3_tier2_triage_triggered": true,
+      "D4_triggered": false,
+      "tier1_automated_triggered": false,
+      "tier1_automated_alerts": [],
+      "tier2_triage_hints": [
+        "D3_SHARED_COHORT_OR_DUPLICATE_HINT"
+      ],
+      "D1_counts": {
+        "strict_formula_errors": 0,
+        "hardcode_breaks": 0,
+        "cache_desyncs": 0
+      },
+      "D2_counts": {
+        "cross_file_version_diff_sheets": 0,
+        "cross_sheet_interior_1char": 0,
+        "cross_sheet_sign_inv": 0
+      },
+      "D3_tier2_counts": {
+        "intra_distinct_dups": 368,
+        "cross_distinct_dups": 4,
+        "shared_label_contextual": 21
+      },
+      "D4_counts": {
+        "candidate_summary_header_cols": 11,
+        "eligible_summary_tables": 0,
+        "mean_mismatches": 0,
+        "sd_mismatches": 0,
+        "grim_failures": 0
+      },
+      "D5_pdf_count": 1,
+      "D5_8bim_total": 0,
+      "context_zero_formulas": false,
+      "context_sheet_id_non_seq": true,
+      "detail_samples": {
+        "D1": [],
+        "D2": [],
+        "D3_tier2": [
+          {
+            "orient": "COL",
+            "file": "BENCH-020_file01.xlsx",
+            "loc_a": "Figure 5!Y[2..8]",
+            "loc_b": "Figure 5!AQ[2..8]",
+            "header_a": "Phase (rad/2p)",
+            "header_b": "Amplitude",
+            "run_len": 7,
+            "sample_vals": [
+              "0.330193",
+              "0.306674",
+              "0.285799",
+              "0.197814",
+              "0.253581"
+            ]
+          },
+          {
+            "orient": "COL",
+            "file": "BENCH-020_file01.xlsx",
+            "loc_a": "Figure 5!AQ[2..53]",
+            "loc_b": "Figure 5!AR[2..53]",
+            "header_a": "Amplitude",
+            "header_b": "Phase (rad/2p)",
+            "run_len": 52,
+            "sample_vals": [
+              "0.330193",
+              "0.306674",
+              "0.285799",
+              "0.197814",
+              "0.253581"
+            ]
+          },
+          {
+            "orient": "COL",
+            "file": "BENCH-020_file01.xlsx",
+            "loc_a": "Figure 5!AQ[2..8]",
+            "loc_b": "Figure 5!BJ[19..25]",
+            "header_a": "Amplitude",
+            "header_b": "Phase (rad/2p)",
+            "run_len": 7,
+            "sample_vals": [
+              "0.330193",
+              "0.306674",
+              "0.285799",
+              "0.197814",
+              "0.253581"
+            ]
+          },
+          {
+            "orient": "COL",
+            "file": "BENCH-020_file01.xlsx",
+            "loc_a": "Figure 1!AB[7..1002]",
+            "loc_b": "Supplementary Fig. 6!L[7..1002]",
+            "header_a": "SR amplitude",
+            "header_b": "Theoretical",
+            "run_len": 996,
+            "sample_vals": [
+              "0.0250078",
+              "0.0300135",
+              "0.0350215",
+              "0.0400321",
+              "0.0450457"
+            ]
+          },
+          {
+            "orient": "COL",
+            "file": "BENCH-020_file01.xlsx",
+            "loc_a": "Figure 1!AB[7..1002]",
+            "loc_b": "Supplementary Fig. 6!S[7..1002]",
+            "header_a": "SR amplitude",
+            "header_b": "Theoretical",
+            "run_len": 996,
+            "sample_vals": [
+              "0.0250078",
+              "0.0300135",
+              "0.0350215",
+              "0.0400321",
+              "0.0450457"
+            ]
+          },
+          {
+            "orient": "COL",
+            "file": "BENCH-020_file01.xlsx",
+            "loc_a": "Supplementary Fig. 12!D[2..81]",
+            "loc_b": "Raw bioluminescence (SCN)!H[3..82]",
+            "header_a": "1μM",
+            "header_b": "1uM",
+            "run_len": 80,
+            "sample_vals": [
+              "24128",
+              "22844",
+              "22256",
+              "21983",
+              "21963"
+            ]
+          }
+        ],
+        "D4": []
+      }
+    },
+    {
+      "group_id": "CTRL-08",
+      "bench_id": "BENCH-015",
+      "journal": "Nature Communications",
+      "pub_year": "2026",
+      "xlsx_count": 1,
+      "pdf_count": 0,
+      "total_sheets": 24,
+      "total_numeric_cells": 7401,
+      "total_formula_cells": 0,
+      "primary_xlsx_sha256_prefix": "766c9db26a5c",
+      "elapsed_ms": 124.5,
+      "D1_triggered": false,
+      "D2_triggered": false,
+      "D3_tier2_triage_triggered": false,
+      "D4_triggered": false,
+      "tier1_automated_triggered": false,
+      "tier1_automated_alerts": [],
+      "tier2_triage_hints": [],
+      "D1_counts": {
+        "strict_formula_errors": 0,
+        "hardcode_breaks": 0,
+        "cache_desyncs": 0
+      },
+      "D2_counts": {
+        "cross_file_version_diff_sheets": 0,
+        "cross_sheet_interior_1char": 0,
+        "cross_sheet_sign_inv": 0
+      },
+      "D3_tier2_counts": {
+        "intra_distinct_dups": 0,
+        "cross_distinct_dups": 0,
+        "shared_label_contextual": 0
+      },
+      "D4_counts": {
+        "candidate_summary_header_cols": 2,
+        "eligible_summary_tables": 0,
+        "mean_mismatches": 0,
+        "sd_mismatches": 0,
+        "grim_failures": 0
+      },
+      "D5_pdf_count": 0,
+      "D5_8bim_total": 0,
+      "context_zero_formulas": true,
+      "context_sheet_id_non_seq": true,
+      "detail_samples": {
+        "D1": [],
+        "D2": [],
+        "D3_tier2": [],
+        "D4": []
+      }
+    },
+    {
+      "group_id": "CTRL-09",
+      "bench_id": "BENCH-004",
+      "journal": "Nature Communications",
+      "pub_year": "2026",
+      "xlsx_count": 1,
+      "pdf_count": 1,
+      "total_sheets": 16,
+      "total_numeric_cells": 32235,
+      "total_formula_cells": 0,
+      "primary_xlsx_sha256_prefix": "be168602d234",
+      "elapsed_ms": 499.96,
+      "D1_triggered": false,
+      "D2_triggered": false,
+      "D3_tier2_triage_triggered": false,
+      "D4_triggered": false,
+      "tier1_automated_triggered": false,
+      "tier1_automated_alerts": [],
+      "tier2_triage_hints": [],
+      "D1_counts": {
+        "strict_formula_errors": 0,
+        "hardcode_breaks": 0,
+        "cache_desyncs": 0
+      },
+      "D2_counts": {
+        "cross_file_version_diff_sheets": 0,
+        "cross_sheet_interior_1char": 0,
+        "cross_sheet_sign_inv": 0
+      },
+      "D3_tier2_counts": {
+        "intra_distinct_dups": 0,
+        "cross_distinct_dups": 0,
+        "shared_label_contextual": 2
+      },
+      "D4_counts": {
+        "candidate_summary_header_cols": 0,
+        "eligible_summary_tables": 0,
+        "mean_mismatches": 0,
+        "sd_mismatches": 0,
+        "grim_failures": 0
+      },
+      "D5_pdf_count": 1,
+      "D5_8bim_total": 0,
+      "context_zero_formulas": true,
+      "context_sheet_id_non_seq": false,
+      "detail_samples": {
+        "D1": [],
+        "D2": [],
+        "D3_tier2": [],
+        "D4": []
+      }
+    },
+    {
+      "group_id": "CTRL-10",
+      "bench_id": "BENCH-006",
+      "journal": "Nature Communications",
+      "pub_year": "2026",
+      "xlsx_count": 1,
+      "pdf_count": 0,
+      "total_sheets": 82,
+      "total_numeric_cells": 2962,
+      "total_formula_cells": 0,
+      "primary_xlsx_sha256_prefix": "89255ff88b51",
+      "elapsed_ms": 26.34,
+      "D1_triggered": false,
+      "D2_triggered": false,
+      "D3_tier2_triage_triggered": false,
+      "D4_triggered": false,
+      "tier1_automated_triggered": false,
+      "tier1_automated_alerts": [],
+      "tier2_triage_hints": [],
+      "D1_counts": {
+        "strict_formula_errors": 0,
+        "hardcode_breaks": 0,
+        "cache_desyncs": 0
+      },
+      "D2_counts": {
+        "cross_file_version_diff_sheets": 0,
+        "cross_sheet_interior_1char": 0,
+        "cross_sheet_sign_inv": 0
+      },
+      "D3_tier2_counts": {
+        "intra_distinct_dups": 0,
+        "cross_distinct_dups": 0,
+        "shared_label_contextual": 0
+      },
+      "D4_counts": {
+        "candidate_summary_header_cols": 0,
+        "eligible_summary_tables": 0,
+        "mean_mismatches": 0,
+        "sd_mismatches": 0,
+        "grim_failures": 0
+      },
+      "D5_pdf_count": 0,
+      "D5_8bim_total": 0,
+      "context_zero_formulas": true,
+      "context_sheet_id_non_seq": true,
+      "detail_samples": {
+        "D1": [],
+        "D2": [],
+        "D3_tier2": [],
+        "D4": []
+      }
+    }
+  ],
+  "clean_room_lint_gate": {
+    "report": {
+      "target": "CASE02_BENCHMARK_REPORT.md",
+      "passed": true,
+      "forbidden_en_hits": [],
+      "forbidden_zh_hits": [],
+      "emoji_count": 0,
+      "raw_user_path_count": 0,
+      "v05_mention_count": 0,
+      "leaked_ctrl_doi_count": 0,
+      "leaked_ctrl_tokens": [],
+      "combined_any_d1_d4_hits": 0
+    },
+    "summary_json": {
+      "target": "benchmark_summary.json",
+      "passed": true,
+      "forbidden_en_hits": [],
+      "forbidden_zh_hits": [],
+      "emoji_count": 0,
+      "raw_user_path_count": 0,
+      "v05_mention_count": 0,
+      "leaked_ctrl_doi_count": 0,
+      "leaked_ctrl_tokens": [],
+      "combined_any_d1_d4_hits": 0
+    },
+    "all_passed": true
+  }
+}

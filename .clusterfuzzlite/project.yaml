@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
+# SPDX-License-Identifier: MIT
+
+language: python
+main_repo: "https://github.com/Ziqi/truthlens-openaudit"
+sanitizers:
+  - address
+  - undefined

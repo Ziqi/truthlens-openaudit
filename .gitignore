@@ -1,4 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
+# SPDX-License-Identifier: MIT
 __pycache__/
-*.pyc
-repro_out/
-.DS_Store
+*.py[cod]
+*.egg-info/
+.coverage
+.pytest_cache/
+dist/
+build/
+.venv/

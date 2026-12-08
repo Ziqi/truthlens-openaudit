@@ -1,0 +1,121 @@
+# SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
+# SPDX-License-Identifier: MIT
+header:
+  schema-version: '2.0.0'
+  last-updated: '2026-12-08'
+  last-reviewed: '2026-12-08'
+  url: https://github.com/Ziqi/truthlens-openaudit/blob/main/SECURITY-INSIGHTS.yml
+  comment: >
+    Machine-readable OpenSSF Security Insights (v2.0.0) and OSPS baseline
+    manifest for truthlens-openaudit.
+
+project:
+  name: truthlens-openaudit
+  homepage: https://matrixstone.xcore.bot/#truthlens-openaudit
+  roadmap: https://github.com/Ziqi/truthlens-openaudit/blob/main/SECURITY_ASSURANCE_CASE.md
+  administrators:
+    - name: Ziqi Xiao
+      affiliation: MatrixStone Labs — TruthLens OpenAudit Initiative
+      email: 2196305+Ziqi@users.noreply.github.com
+      social: https://github.com/Ziqi
+      primary: true
+  repositories:
+    - name: truthlens-openaudit
+      url: https://github.com/Ziqi/truthlens-openaudit
+      comment: >
+        Zero-dependency Python 3 deterministic auditing framework for scientific
+        spreadsheet (OOXML .xlsx) consistency, integer-granularity statistics
+        (GRIM / GRIMMER / SPRITE), biophysical curve-fit sensitivity, and T0
+        read-only structural snapshots.
+  vulnerability-reporting:
+    reports-accepted: true
+    bug-bounty-available: false
+    contact:
+      name: Ziqi Xiao
+      email: 2196305+Ziqi@users.noreply.github.com
+      primary: true
+    security-policy: https://github.com/Ziqi/truthlens-openaudit/blob/main/SECURITY.md
+    in-scope:
+      - OOXML ZIP-bomb, XML entity expansion, or parser memory-budget bypass
+      - deterministic false-positive GRANULARITY_MISMATCH mathematical flaw in GRIM/GRIMMER/SPRITE
+      - operator OS path or anonymized control-cohort leakage in default CLI/MCP outputs
+      - build reproducibility or cryptographic release attestation flaw
+    out-of-scope:
+      - local resource exhaustion requiring explicit --max-mb override
+      - social engineering or disputes over third-party journal editorial decisions
+    comment: >
+      Report security or mathematical soundness vulnerabilities privately via
+      GitHub Private Vulnerability Reporting
+      (https://github.com/Ziqi/truthlens-openaudit/security/advisories/new)
+      with a 48-hour acknowledgment SLA.
+  documentation:
+    quickstart-guide: https://github.com/Ziqi/truthlens-openaudit#quick-reproduction-python-310-standard-library-only
+    detailed-guide: https://zenodo.org/records/24943547
+    code-of-conduct: https://github.com/Ziqi/truthlens-openaudit/blob/main/CODE_OF_CONDUCT.md
+    release-process: https://github.com/Ziqi/truthlens-openaudit/blob/main/SECURITY_ASSURANCE_CASE.md
+    signature-verification: https://github.com/Ziqi/truthlens-openaudit/blob/main/SECURITY_ASSURANCE_CASE.md
+
+repository:
+  url: https://github.com/Ziqi/truthlens-openaudit
+  status: active
+  bug-fixes-only: false
+  accepts-change-request: true
+  accepts-automated-change-request: true
+  no-third-party-packages: true
+  core-team:
+    - name: Ziqi Xiao
+      affiliation: MatrixStone Labs — TruthLens OpenAudit Initiative
+      email: 2196305+Ziqi@users.noreply.github.com
+      social: https://github.com/Ziqi
+      primary: true
+  documentation:
+    contributing-guide: https://github.com/Ziqi/truthlens-openaudit/blob/main/CONTRIBUTING.md
+    dependency-management-policy: https://github.com/Ziqi/truthlens-openaudit/blob/main/SECURITY_ASSURANCE_CASE.md
+    governance: https://github.com/Ziqi/truthlens-openaudit/blob/main/GOVERNANCE.md
+    review-policy: https://github.com/Ziqi/truthlens-openaudit/blob/main/CONTRIBUTING.md
+    security-policy: https://github.com/Ziqi/truthlens-openaudit/blob/main/SECURITY.md
+  license:
+    url: https://github.com/Ziqi/truthlens-openaudit/blob/main/LICENSE
+    expression: MIT
+  release:
+    automated-pipeline: true
+    changelog: https://github.com/Ziqi/truthlens-openaudit/releases
+    license:
+      url: https://github.com/Ziqi/truthlens-openaudit/blob/main/LICENSE
+      expression: MIT
+    distribution-points:
+      - uri: https://github.com/Ziqi/truthlens-openaudit/releases
+        comment: >
+          Official GitHub Releases with reproducible openaudit.pyz, wheel, sdist,
+          and SPDX 2.3 SBOM attested via GitHub OIDC Sigstore / SLSA provenance.
+      - uri: https://zenodo.org/records/24943547
+        comment: CERN Zenodo permanent archival record (Concept DOI 10.5281/zenodo.24943546).
+  security:
+    assessments:
+      self:
+        name: NIST IR 7608 Structured Security & Mathematical Soundness Assurance Case
+        evidence: https://github.com/Ziqi/truthlens-openaudit/blob/main/SECURITY_ASSURANCE_CASE.md
+        date: '2026-12-08'
+        comment: Claims-Arguments-Evidence assurance case covering OOXML bounds, zero-truncation GRIM/GRIMMER/SPRITE math, and reproducibility.
+    tools:
+      - name: CodeQL
+        type: SAST
+        integration:
+          ad-hoc: false
+          ci: true
+          before-release: true
+        comment: Automated Python static security analysis on every push and pull request.
+      - name: ClusterFuzzLite
+        type: Fuzzing
+        integration:
+          ad-hoc: false
+          ci: true
+          before-release: true
+        comment: Continuous coverage-guided fuzzing of OOXML .xlsx, CSV/JSON, and GRIM/GRIMMER/SPRITE parsers.
+      - name: OpenSSF Scorecard
+        type: Supply-Chain-Audit
+        integration:
+          ad-hoc: false
+          ci: true
+          before-release: true
+        comment: Automated supply-chain security verification with pinned Action SHAs and read-only workflow tokens.
