@@ -60,7 +60,7 @@ jobs:
       - name: Enforce coding standards (Ruff) & static vulnerability scan (Bandit)
         run: |
           ruff check truthlens_openaudit tests scripts
-          bandit -c pyproject.toml -q -r truthlens_openaudit scripts
+          bandit -s B101 -q -r truthlens_openaudit scripts
       - name: Run unit & adversarial tests under strict warnings + >=92% statement & >=85% branch coverage gate
         run: |
           PYTHONDONTWRITEBYTECODE=1 python -W error -m coverage run --branch --source=truthlens_openaudit -m unittest discover -s tests -v
