@@ -84,17 +84,21 @@ repository:
       url: https://github.com/Ziqi/truthlens-openaudit/blob/main/LICENSE
       expression: MIT
     distribution-points:
+      - uri: pkg:pypi/truthlens-openaudit@0.2.0
+        comment: >
+          Official PyPI Trusted Publisher distribution with PEP 740 digital
+          provenance attestations (https://pypi.org/project/truthlens-openaudit/0.2.0/).
       - uri: https://github.com/Ziqi/truthlens-openaudit/releases
         comment: >
           Official GitHub Releases with reproducible openaudit.pyz, wheel, sdist,
-          and SPDX 2.3 SBOM attested via GitHub OIDC Sigstore / SLSA provenance.
+          SPDX 2.3 SBOM, Ed25519 SHA256SUMS.sig, and SLSA Level 3 multiple.intoto.jsonl.
       - uri: https://zenodo.org/records/24943547
         comment: CERN Zenodo permanent archival record (Concept DOI 10.5281/zenodo.24943546).
   security:
     assessments:
       self:
-        name: NIST IR 7608 Structured Security & Mathematical Soundness Assurance Case
-        evidence: https://github.com/Ziqi/truthlens-openaudit/blob/main/SECURITY_ASSURANCE_CASE.md
+        name: NIST IR 7608 Structured Security & Mathematical Soundness Assurance Case + OpenSSF Best Practices Silver (#17730, 230%)
+        evidence: https://www.bestpractices.dev/projects/17730
         date: '2026-12-08'
         comment: Claims-Arguments-Evidence assurance case covering OOXML bounds, zero-truncation GRIM/GRIMMER/SPRITE math, and reproducibility.
     tools:
