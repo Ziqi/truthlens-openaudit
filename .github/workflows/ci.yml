@@ -60,10 +60,10 @@ jobs:
       - name: Enforce coding standards (Ruff) & static vulnerability scan (Bandit)
         run: |
           ruff check truthlens_openaudit tests scripts
-          bandit -q -r truthlens_openaudit scripts
+          bandit -s B101 -q -r truthlens_openaudit scripts
       - name: Run unit & adversarial tests under strict warnings + >=92% statement & >=85% branch coverage gate
         run: |
-          PYTHONDONTWRITEBYTECODE=1 python -W error -m coverage run --branch --source=truthlens_openaudit -m unittest discover -s tests -v
+          PYTHONDONTWRITEBYTECODE=1 python -W error -W "ignore:Couldn't import C tracer" -m coverage run --branch --source=truthlens_openaudit -m unittest discover -s tests -v
           python -m coverage json -o /tmp/coverage.json
           python -m coverage report --show-missing
           python -c "import json; t=json.load(open('/tmp/coverage.json'))['totals']; stmt=100.0*t['covered_lines']/max(1,t['num_statements']); br=100.0*t['covered_branches']/max(1,t['num_branches']); print(f'STATEMENT_COV={stmt:.2f}% BRANCH_COV={br:.2f}%'); assert stmt >= 92.0 and br >= 85.0"

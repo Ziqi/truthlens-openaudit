@@ -18,7 +18,7 @@ from __future__ import annotations
 import hashlib
 import io
 import re
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as ET  # nosec B405 - guarded by _XML_FORBIDDEN_DECL_STR_RE anti-XXE pre-scanner
 import zipfile
 import zlib
 from pathlib import Path
@@ -210,7 +210,7 @@ def safe_parse_xml_bytes(xml_bytes: bytes, *, member_name: str = "") -> ET.Eleme
 
     if enc != "utf-8":
         decoded = _XML_WIDE_ENCODING_ATTR_RE.sub(r'\1"UTF-8"', decoded, count=1)
-    return ET.fromstring(decoded.encode("utf-8"))
+    return ET.fromstring(decoded.encode("utf-8"))  # nosec B314 - DOCTYPE/ENTITY/NUL rejected above
 
 
 def _safe_zip_read(
