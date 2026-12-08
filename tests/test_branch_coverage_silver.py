@@ -11,14 +11,11 @@ import runpy
 import sys
 import tempfile
 import unittest
-import zipfile
 from pathlib import Path
 from unittest import mock
 
 from truthlens_openaudit.cli import main as cli_main
 from truthlens_openaudit.duplicate_blocks import (
-    STATUS_BENIGN_MONOTONIC_GRID,
-    STATUS_INFO_COHORT_REPLOT,
     STATUS_TIER2_TRIAGE,
     classify_duplicate_block,
     is_monotonic_axis_grid,
@@ -51,7 +48,7 @@ from truthlens_openaudit.ooxml import (
     parse_xlsx_file,
     validate_ooxml_zip_safety,
 )
-from truthlens_openaudit.post_correction import VERDICT_BLOCKED, VERDICT_READY, _eval_simple_formula, run_post_correction_check
+from truthlens_openaudit.post_correction import VERDICT_READY, _eval_simple_formula
 from truthlens_openaudit.t0_snapshot import (
     _der_len,
     create_t0_snapshot,

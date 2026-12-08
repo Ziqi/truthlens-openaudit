@@ -20,7 +20,6 @@ from truthlens_openaudit import (
     GRIM_STATUS_CONSISTENT,
     GRIM_STATUS_INCONCLUSIVE_BUDGET,
     GRIM_STATUS_INCONCLUSIVE_DOMAIN,
-    GRIM_STATUS_INPUT_ERROR,
     GRIM_STATUS_MISMATCH,
     GRIM_STATUS_ROUNDING_DEPENDENT,
     STATUS_BENIGN_LOW_CARDINALITY,
@@ -30,7 +29,6 @@ from truthlens_openaudit import (
     STATUS_INFO_COHORT_REPLOT,
     STATUS_TIER2_TRIAGE,
     VERDICT_BLOCKED,
-    VERDICT_READY,
     __version__,
     build_rfc3161_tsq,
     check_grim,
@@ -60,7 +58,6 @@ from truthlens_openaudit.ooxml import (
     idx_to_col,
     infer_decimals_from_numfmt_code,
     inspect_pdf_bytes,
-    is_percentage_numfmt_code,
     mask_person_name,
 )
 from truthlens_openaudit.t0_snapshot import (
