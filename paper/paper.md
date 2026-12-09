@@ -15,7 +15,7 @@ authors:
 affiliations:
  - name: MatrixStone Labs — TruthLens OpenAudit Initiative
    index: 1
-date: 8 December 2026
+date: 9 December 2026
 bibliography: paper.bib
 ---
 <!--
@@ -27,7 +27,7 @@ SPDX-License-Identifier: MIT
 
 Leading scientific journals increasingly mandate the publication of raw figure-level `Source Data` spreadsheets (OOXML `.xlsx`) alongside manuscripts. While open data availability enables post-publication verification and pre-submission quality control, existing auditing scripts suffer from two opposing failure modes: naive string or metadata checks generate severe false-positive alarms on routine scientific workflows (such as formula-free Prism/R exports, non-sequential `sheetId` attributes, trailing decimal rounding, or shared control curves re-plotted across main and supplementary panels), whereas manual spot-checking misses subtle formula-cache desynchronizations, residual `#DIV/0!` errors in corrected supplements, or mathematically impossible integer-granularity summary means and standard deviations.
 
-`TruthLens OpenAudit` (`truthlens-openaudit`) is an open-source (MIT), zero-dependency Python $\ge 3.10$ command-line toolkit, library, and Model Context Protocol (`MCP`) server designed for both **pre-submission laboratory self-auditing** (`openaudit lint`) and **reproducible meta-science benchmarking**. Using only the Python standard library, it combines bounded streaming OOXML `<v>`/`<f>`/`numFmt` inspection, 50-digit `Decimal` full-interval `GRIM` [@Brown2017GRIM], `GRIMMER` [@Anaya2016GRIMMER], and exact-pruning `SPRITE` [@Heathers2018SPRITE] feasibility solvers, empirically calibrated benign-reuse suppression, Levenberg–Marquardt curve-fit sensitivity analysis, and copyright-safe `T0` structural SHA-256 / `RFC 3161` [@RFC3161] snapshot diffing.
+`TruthLens OpenAudit` (`truthlens-openaudit`) is an open-source (MIT), zero-dependency Python $\ge 3.10$ command-line toolkit, library, Composite GitHub Action, and Model Context Protocol (`MCP`) server designed for both **pre-submission laboratory self-auditing** (`openaudit lint`) and **reproducible cross-layer meta-science benchmarking**. Using only the Python standard library, it combines bounded streaming OOXML `<v>`/`<f>`/`numFmt` and compound-formula inspection, read-only GraphPad Prism (`.pzfx`/`.prism`) excluded-value and curve-fit constraint auditing, 50-digit `Decimal` full-interval `GRIM` [@Brown2017GRIM], `GRIMMER` [@Anaya2016GRIMMER], exact-pruning `SPRITE` [@Heathers2018SPRITE], and Lentz continued-fraction test-statistic $\leftrightarrow p$ (`stat-verify`) solvers, single-panel PDF vector `Bar+Dot+ErrorBar` geometry self-checks, binary `.abf`/`.fcs` instrument header verification, empirically calibrated benign-reuse suppression, Levenberg–Marquardt curve-fit sensitivity analysis, and copyright-safe `T0` structural SHA-256 / `RFC 3161` [@RFC3161] snapshot diffing.
 
 # Statement of Need
 

@@ -1,0 +1,79 @@
+# SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
+# SPDX-License-Identifier: MIT
+name: 'TruthLens OpenAudit Preflight Linter'
+description: '100% offline, zero-dependency Python pre-submission linter for scientific Source Data (.xlsx/.csv/.pzfx/.prism) & GRIM/SPRITE.'
+author: 'Ziqi Xiao (@Ziqi)'
+branding:
+  icon: 'shield'
+  color: 'blue'
+
+inputs:
+  target:
+    description: 'Local file or directory containing Source Data (.xlsx/.csv/.tsv/.json)'
+    required: true
+    default: '.'
+  post-correction-check:
+    description: 'Enable zero-tolerance post-correction/erratum formula & cache desync gate'
+    required: false
+    default: 'true'
+  mask-author:
+    description: 'Mask personal creator/lastModifiedBy names in OOXML metadata'
+    required: false
+    default: 'true'
+  lang:
+    description: 'Report language (en or zh)'
+    required: false
+    default: 'en'
+  fail-on-blocked:
+    description: 'Exit non-zero when Tier-1 post-correction blockers are detected'
+    required: false
+    default: 'true'
+
+outputs:
+  verdict:
+    description: 'Post-correction gate verdict (READY_FOR_PUBLICATION or BLOCKED_CORRECTION_ISSUES_FOUND)'
+    value: ${{ steps.openaudit.outputs.verdict }}
+  report-json:
+    description: 'Path to generated deterministic JSON report'
+    value: ${{ steps.openaudit.outputs.report_json }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Run offline TruthLens OpenAudit preflight check
+      id: openaudit
+      shell: bash
+      env:
+        INPUT_TARGET: ${{ inputs.target }}
+        INPUT_POST_CHECK: ${{ inputs.post-correction-check }}
+        INPUT_MASK_AUTHOR: ${{ inputs.mask-author }}
+        INPUT_LANG: ${{ inputs.lang }}
+        INPUT_FAIL_BLOCKED: ${{ inputs.fail-on-blocked }}
+      run: |
+        set -euo pipefail
+        OUT_DIR="${RUNNER_TEMP:-/tmp}/openaudit-preflight"
+        mkdir -p "$OUT_DIR"
+        JSON_PATH="$OUT_DIR/openaudit_report.json"
+        MD_PATH="$OUT_DIR/openaudit_report.md"
+
+        ARGS=("lint" "$INPUT_TARGET" "--lang" "$INPUT_LANG" "--json-out" "$JSON_PATH" "--md-out" "$MD_PATH")
+        if [ "$INPUT_POST_CHECK" = "true" ]; then
+          ARGS+=("--post-correction-check")
+        fi
+        if [ "$INPUT_MASK_AUTHOR" = "true" ]; then
+          ARGS+=("--mask-author")
+        fi
+
+        PYTHONPATH="${GITHUB_ACTION_PATH}:${PYTHONPATH:-}" python3 -m truthlens_openaudit "${ARGS[@]}"
+        if [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ -f "$MD_PATH" ]; then
+          cat "$MD_PATH" >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+        VERDICT="$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print((d.get("post_correction_gate") or {}).get("verdict","READY_FOR_PUBLICATION"))' "$JSON_PATH")"
+        echo "verdict=$VERDICT" >> "$GITHUB_OUTPUT"
+        echo "report_json=$JSON_PATH" >> "$GITHUB_OUTPUT"
+
+        if [ "$INPUT_FAIL_BLOCKED" = "true" ] && [ "$VERDICT" = "BLOCKED_CORRECTION_ISSUES_FOUND" ]; then
+          echo "::error::TruthLens OpenAudit detected Tier-1 post-correction arithmetic or formula blockers."
+          exit 1
+        fi

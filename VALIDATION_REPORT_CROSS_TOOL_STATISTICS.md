@@ -3,16 +3,16 @@ SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
 SPDX-License-Identifier: MIT
 -->
 
-# Cross-Tool & Mathematical Specification Validation Summary (`truthlens-openaudit v0.2.0`)
+# Cross-Tool & Mathematical Specification Validation Summary (`truthlens-openaudit v0.3.0`)
 
 > [!IMPORTANT]
-> **Scope & Non-Endorsement Notice**: Open-source engineering and mathematical verification summary documenting reproducible execution of `scripts/verify_cross_tool_openaudit.py` (**579 deterministic verification vectors** across `GRIM`, `GRIMMER`, `SPRITE`, streaming `OOXML` container/format/security parsing, 5-class benign scientific reuse suppression, and `T0` structural snapshots + strict ASN.1 DER `RFC 3161` checks, including optional differential checks against isolated QA installations of `scipy` and `openpyxl` via `--require-external`). **This document is an open-source technical verification record, NOT a claim of laboratory accreditation, regulatory certification, or endorsement by OpenSSF, DigiCert, Zenodo, or external grantmakers.**
+> **Scope & Non-Endorsement Notice**: Open-source engineering and mathematical verification summary documenting reproducible execution of `scripts/verify_cross_tool_openaudit.py` (**774 deterministic verification vectors** across `GRIM`, `GRIMMER`, `SPRITE`, closed-interval `stat-verify` test-statistic $\leftrightarrow p$ checks, streaming `OOXML` & compound-formula parsing, GraphPad Prism `.pzfx`/`.prism` residual audit, PDF vector `plot-selfcheck` geometry, `.abf`/`.fcs` binary trace headers, 5-class benign scientific reuse suppression, and `T0` structural snapshots + strict ASN.1 DER `RFC 3161` checks, including optional differential checks against isolated QA installations of `scipy` and `openpyxl` via `--require-external`). **This document is an open-source technical verification record, NOT a claim of laboratory accreditation, regulatory certification, or endorsement by OpenSSF, DigiCert, Zenodo, or external grantmakers.**
 
 ---
 
-## 1. Technical Scope & Architectural Invariants (`v0.2.0`)
+## 1. Technical Scope & Architectural Invariants (`v0.3.0`)
 
-`truthlens-openaudit` (`v0.2.0`) is a zero-dependency Python >= 3.10 standard-library framework comprising four deterministic auditing engines:
+`truthlens-openaudit` (`v0.3.0`) is a zero-dependency Python >= 3.10 standard-library framework comprising eight deterministic auditing engines:
 
 1. **Zero-Truncation Integer-Granularity Summary Statistics (`truthlens_openaudit/grim.py`)**:
    - **GRIM** (Brown & Heathers, 2017): 50-digit `Decimal` binary search over complete feasible integer-sum closed intervals $[S_{\min}, S_{\max}]$ under both `ROUND_HALF_UP` and IEEE-754 `ROUND_HALF_EVEN`, explicitly flagging effective domain membership ($N \cdot k \le 10^d$).
@@ -26,10 +26,18 @@ SPDX-License-Identifier: MIT
    - Isolates remaining high-entropy cross-header matches (`W >= 6` or `n = 3..5` with `>= 5` significant digits) strictly to `TIER2_MANUAL_TRIAGE` (never conflated with Tier-1 deterministic mismatches).
 4. **Zero-Copyright `T0` Structural Snapshot & In-Place Replacement Diffing (`truthlens_openaudit/t0_snapshot.py`)**:
    - Generates copyright-safe structural JSON fingerprints (per-file, per-sheet, and per-column SHA-256 digests + optional DigiCert `RFC 3161` `.tsr` timestamping) and detects post-publication silent workbook overwrites via `openaudit diff-snapshot`.
+5. **Closed-Interval Test-Statistic $\leftrightarrow p$-Value Verifier (`truthlens_openaudit/stat_verify.py`)**:
+   - Evaluates $(t, F, \chi^2, r, z, \mathrm{df}) \leftrightarrow p$ consistency via log-space Lentz continued-fraction regularized incomplete Beta and Gamma functions (`< 1e-13` precision vs `scipy.special`) across exact dual-rounding closed intervals (`ROUND_HALF_UP` & `ROUND_HALF_EVEN`), separating `DECISION_ERROR_AT_ALPHA_005` from minor rounding discrepancies.
+6. **GraphPad Prism `.pzfx` / `.prism` Residual & Fit-Constraint Auditor (`truthlens_openaudit/prism_lint.py`)**:
+   - Read-only in-memory inspection of XML `.pzfx` and ZIP+JSON/CSV Prism 9/10 `.prism` archives for excluded outlier masks (`Excluded="1"`), hard-locked nonlinear curve-fit bounds (`Top = 1.0`, `Bottom = 0.0`), and compound `.xlsx` formula (`SEM = STDEV.S/SQRT(COUNT)`, `MEDIAN`, cross-sheet `'Sheet 1'!B2`) cache desynchronization.
+7. **Single-Panel PDF Vector `Bar + Dot + ErrorBar` Geometry Self-Check (`truthlens_openaudit/plot_selfcheck.py`)**:
+   - Bounded `/FlateDecode` PDF content-stream parser (`<= 4,096` streams, `<= 64 MiB` cumulative decompression) tracking `q / Q / cm` affine CTM stacks and page `/Rotate` transforms while safely abstaining on clipping masks or nested Form XObjects.
+8. **Read-Only Binary Instrument Header Verifier (`truthlens_openaudit/trace_header.py`)**:
+   - Pure `struct` inspection of Axon `.abf` (`ABF ` v1.x & `ABF2` v2.x) electrophysiology recordings and Flow Cytometry Standard `.fcs` (`FCS2.0`–`FCS3.2`, including `$BEGINDATA` large-file overflow) headers against physical payload sizes.
 
 ---
 
-## 2. Verification Matrix Summary (`579` Deterministic Vectors)
+## 2. Verification Matrix Summary (`774` Deterministic Vectors)
 
 | Suite ID | Verification Domain | Vector Count | Reference Oracle / Comparator | Verified Gate Criterion |
 | :--- | :--- | ---: | :--- | :--- |
@@ -39,3 +47,6 @@ SPDX-License-Identifier: MIT
 | **`V4-OOXML`** | `numFmt` decimal & `%` exclusion, `<f>/<v>` cache desync, `#DIV/0!` residual check, streaming spoofed-ZIP & UTF-16/UTF-32 XXE rejection | `66` | `openpyxl` (when `--require-external`) + crafted adversarial OOXML ZIP/XML corpus | `100%` concordance on valid sheets; `100%` fail-closed block on bombs/XXE |
 | **`V5-D3-CALIB`** | 5-class `D3` benign reuse suppressors & heterogeneous high-entropy `TIER2_MANUAL_TRIAGE` | `40` | Synthetic defect-injection suite + 5 empirical benign reuse archetypes | `100%` positive recall; `0` Tier-1 auto-alerts |
 | **`V6-T0-TSA`** | Zero-copyright `T0` snapshot diffing, strict `https://` (`TLS >= 1.2`), and ASN.1 DER `PKIStatus` + `MessageImprint` verification | `41` | Crafted valid/forged ASN.1 DER `TimeStampResp` & multi-version `.xlsx` diff suite | `100%` fail-closed rejection on forged/HTTP TSR; `0` raw value retention |
+| **`V7-STAT-VERIFY`** | Closed-interval $(t, F, \chi^2, r, z) \leftrightarrow p$ Lentz continued-fraction CDFs, one/two-tailed exemptions & inline APA scanner | `109` | Reference mathematical quantiles & `scipy.special` (`< 1e-13` error) | `100%` boundary-rounding precision; `0` one-tailed false positives |
+| **`V8-PRISM-FORMULA`** | `.pzfx` XML / Prism 9/10 `.prism` ZIP excluded-point & locked `Top/Bottom` constraints + compound `.xlsx` `SEM`/`MEDIAN`/cross-sheet `<f>/<v>` desync | `19` | Synthetic Prism XML/ZIP fixtures, XXE/ZIP-bomb payloads & formula caches | `100%` constraint & cache-desync recall; `100%` XXE rejection |
+| **`V9-PLOT-TRACE`** | PDF `q/Q/cm` CTM vector `Bar+Dot+ErrorBar` self-consistency + Axon `.abf` (`v1`/`v2`) & `.fcs` (`2.0`–`3.2`) binary header bounds | `67` | Synthetic rotated/clipped PDFs + synthetic & wild OA `.abf`/`.fcs` headers | `100%` truncation/mean-shift detection; `0` wild OA false positives |

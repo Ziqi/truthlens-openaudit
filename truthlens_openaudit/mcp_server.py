@@ -14,7 +14,11 @@ from truthlens_openaudit.duplicate_blocks import scan_duplicate_blocks
 from truthlens_openaudit.grim import check_grim_grimmer_sprite
 from truthlens_openaudit.lint import _safe_eval_granularity_row, lint_source_path
 from truthlens_openaudit.ooxml import parse_xlsx_file
+from truthlens_openaudit.plot_selfcheck import check_pdf_bar_dot_file, verify_bar_dot_errorbar_groups
+from truthlens_openaudit.prism_lint import audit_prism_file
+from truthlens_openaudit.stat_verify import scan_text_stat_triplets, verify_stat_triplet
 from truthlens_openaudit.t0_snapshot import create_t0_snapshot, diff_t0_snapshot
+from truthlens_openaudit.trace_header import inspect_trace_header_file
 
 MCP_PROTOCOL_VERSION = "2024-11-05"
 
@@ -86,6 +90,58 @@ TOOLS_SPEC: list[dict[str, Any]] = [
                 "current_path": {"type": "string"},
             },
             "required": ["t0_snapshot_path", "current_path"],
+        },
+    },
+    {
+        "name": "verify_stat_triplet",
+        "description": "Verify test-statistic <-> p-value dual-rounding interval consistency (t, F, chi2, r, z) or scan inline text.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "stat_type": {"type": "string", "enum": ["t", "f", "chi2", "r", "z"]},
+                "stat": {"type": "string"},
+                "p": {"type": "string"},
+                "df1": {"type": "string"},
+                "df2": {"type": "string"},
+                "p_operator": {"type": "string", "enum": ["=", "<", "<=", ">", ">="], "default": "="},
+                "tails": {"type": "integer", "enum": [1, 2], "default": 2},
+                "text": {"type": "string"},
+            },
+        },
+    },
+    {
+        "name": "audit_prism_project",
+        "description": "Read-only in-memory audit of GraphPad Prism (.pzfx XML & .prism ZIP) Excluded masks and fit constraints.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string"},
+                "mask_author": {"type": "boolean", "default": False},
+            },
+            "required": ["path"],
+        },
+    },
+    {
+        "name": "check_pdf_bar_dot_geometry",
+        "description": "Verify single-panel Bar + Dot + ErrorBar intra-plot geometric self-consistency from a PDF path or groups list.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string"},
+                "groups": {"type": "array"},
+                "rel_tol": {"type": "number", "default": 0.035},
+            },
+        },
+    },
+    {
+        "name": "inspect_trace_header",
+        "description": "Read-only binary header consistency check for Axon (.abf v1/v2) and Flow Cytometry (.fcs 2.0-3.2).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string"},
+            },
+            "required": ["path"],
         },
     },
 ]
@@ -161,6 +217,31 @@ def _dispatch_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
 
     if name == "diff_t0_snapshot":
         return diff_t0_snapshot(Path(str(args["t0_snapshot_path"])), Path(str(args["current_path"])))
+
+    if name == "verify_stat_triplet":
+        if args.get("text"):
+            return scan_text_stat_triplets(str(args["text"]))
+        return verify_stat_triplet(
+            str(args.get("stat_type") or ""),
+            str(args.get("stat") or ""),
+            str(args.get("p") or ""),
+            df1=args.get("df1"),
+            df2=args.get("df2"),
+            p_operator=str(args.get("p_operator") or "="),
+            tails=int(args.get("tails", 2)),
+        )
+
+    if name == "audit_prism_project":
+        return audit_prism_file(Path(str(args["path"])), mask_author=bool(args.get("mask_author", False)))
+
+    if name == "check_pdf_bar_dot_geometry":
+        rel_tol = float(args.get("rel_tol", 0.035))
+        if isinstance(args.get("groups"), list):
+            return verify_bar_dot_errorbar_groups(args["groups"], rel_tol=rel_tol)
+        return check_pdf_bar_dot_file(Path(str(args["path"])), rel_tol=rel_tol)
+
+    if name == "inspect_trace_header":
+        return inspect_trace_header_file(Path(str(args["path"])))
 
     raise ValueError(f"Unknown MCP tool: {name}")
 

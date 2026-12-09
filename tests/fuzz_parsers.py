@@ -39,10 +39,14 @@ from truthlens_openaudit.ooxml import (  # noqa: E402
     safe_parse_xml_bytes,
 )
 from truthlens_openaudit.post_correction import run_post_correction_check  # noqa: E402
+from truthlens_openaudit.plot_selfcheck import check_pdf_bar_dot_self_consistency  # noqa: E402
+from truthlens_openaudit.prism_lint import audit_prism_bytes  # noqa: E402
+from truthlens_openaudit.stat_verify import scan_text_stat_triplets, verify_stat_triplet  # noqa: E402
 from truthlens_openaudit.t0_snapshot import (  # noqa: E402
     create_t0_snapshot_from_bytes,
     verify_rfc3161_response,
 )
+from truthlens_openaudit.trace_header import inspect_trace_header_bytes  # noqa: E402
 
 
 def _seed_corpus() -> list[bytes]:
@@ -72,6 +76,10 @@ def _seed_corpus() -> list[bytes]:
         '<?xml version="1.0" encoding="UTF-16"?><!DOCTYPE foo><r/>'.encode("utf-16"),
         b"\x30\x0e\x30\x03\x02\x01\x00\x30\x07\x04\x05\x30\x03\x02\x01\x01",
         b'{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}',
+        b'<?xml version="1.0"?><GraphPadPrismFile PrismXMLVersion="5.00"><Table><YColumn><Subcolumn><d Excluded="1">1.2</d></Subcolumn></YColumn></Table></GraphPadPrismFile>',
+        b"ABF2\x00\x09\x00\x02" + b"\x00" * 512,
+        b"FCS3.1         58       110       111       126         0         0/$TOT/2/$PAR/1/$MODE/L/$DATATYPE/F/$P1B/32/12345678",
+        b"t(24) = 2.20, p = 0.038; F(2, 45) = 4.12, p = .023",
     ]
 
 
@@ -92,11 +100,23 @@ def fuzz_one_bytes(data: bytes) -> None:
     except (SourceSecurityError, ET.ParseError):
         pass
 
-    # 3. PDF container fingerprinter & ASN.1 DER RFC 3161 response parser
+    # 3. PDF container fingerprinter, vector plot selfcheck, Prism, & ABF/FCS trace headers
     try:
         inspect_pdf_bytes(data, filename="fuzz.pdf")
     except SourceSecurityError:
         pass
+
+    try:
+        check_pdf_bar_dot_self_consistency(data, filename="fuzz.pdf")
+    except SourceSecurityError:
+        pass
+
+    try:
+        audit_prism_bytes(data, filename="fuzz.pzfx")
+    except (SourceSecurityError, ET.ParseError, ValueError):
+        pass
+
+    inspect_trace_header_bytes(data, filename="fuzz.abf")
 
     tsr_res = verify_rfc3161_response(data, "aa" * 32, verify_signature_with_openssl=False)
     if tsr_res.get("verified") is not False:
@@ -106,6 +126,8 @@ def fuzz_one_bytes(data: bytes) -> None:
     txt = data[:1024].decode("utf-8", errors="ignore")
     infer_decimals_from_numfmt_code(txt[:64])
     parse_summary_table_text(txt)
+    scan_text_stat_triplets(txt)
+    verify_stat_triplet("t", txt[:12], txt[12:24], df1="10")
     try:
         parse_strict_int(txt[:24], min_val=1, max_val=100_000)
     except ValueError:

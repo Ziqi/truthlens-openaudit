@@ -1,0 +1,351 @@
+{
+  "schema": "openaudit.ai_leaderboard_benchmark.v1",
+  "generated_at": "2026-12-09T08:52:24+08:00",
+  "reports_audited": 17,
+  "tables_parsed_total": 62,
+  "numeric_cells_scanned_total": 2060,
+  "discrete_grim_evaluated_cells": 14,
+  "discrete_grim_consistent": 13,
+  "discrete_grim_rounding_dependent": 0,
+  "discrete_grim_non_single_run_granularity": 1,
+  "multi_sample_auto_exempted": 0,
+  "macro_avg_evaluated_summaries": 27,
+  "macro_avg_exact_post_rounding": 20,
+  "macro_avg_pre_rounding_compatible": 1,
+  "macro_avg_discrepancy": 6,
+  "manifest": [
+    {
+      "report": "Qwen2.5-Coder-32B",
+      "org": "Alibaba Qwen",
+      "url": "https://raw.githubusercontent.com/QwenLM/Qwen2.5-Coder/main/README.md",
+      "sha256": "7553f06c6f17a7ce22a76995a210b07fb6724d32a0cdc7bd4961ed2866d80fd4",
+      "bytes": 21967,
+      "tables_parsed": 1,
+      "numeric_cells": 0,
+      "has_multi_sample_protocol_note": false,
+      "discrete_grim_non_integer_hits": 0,
+      "macro_avg_discrepancy_hits": 0
+    },
+    {
+      "report": "DeepSeek-V3",
+      "org": "DeepSeek-AI",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3/raw/main/README.md",
+      "sha256": "3739763a851074c810f1565f9823956f3a095231f8c591dd3c254581bdd3cf08",
+      "bytes": 19626,
+      "tables_parsed": 4,
+      "numeric_cells": 292,
+      "has_multi_sample_protocol_note": true,
+      "discrete_grim_non_integer_hits": 0,
+      "macro_avg_discrepancy_hits": 0
+    },
+    {
+      "report": "DeepSeek-R1",
+      "org": "DeepSeek-AI",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/raw/main/README.md",
+      "sha256": "d26d26ddb518fee60c6c6bf7a708bd751b1619d93a4944f188143693d956c77f",
+      "bytes": 15994,
+      "tables_parsed": 4,
+      "numeric_cells": 175,
+      "has_multi_sample_protocol_note": true,
+      "discrete_grim_non_integer_hits": 0,
+      "macro_avg_discrepancy_hits": 0
+    },
+    {
+      "report": "DeepSeek-Coder-V2-Instruct",
+      "org": "DeepSeek-AI",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-Coder-V2-Instruct/raw/main/README.md",
+      "sha256": "03d0e09a66eb18e4829ab91f29df9b9afd6bf18b11f0cd25819fca00f4d2f7c8",
+      "bytes": 11367,
+      "tables_parsed": 1,
+      "numeric_cells": 0,
+      "has_multi_sample_protocol_note": true,
+      "discrete_grim_non_integer_hits": 0,
+      "macro_avg_discrepancy_hits": 0
+    },
+    {
+      "report": "Llama-3.1-70B-Instruct",
+      "org": "Meta",
+      "url": "https://raw.githubusercontent.com/meta-llama/llama-models/main/models/llama3_1/MODEL_CARD.md",
+      "sha256": "a37da4be5eb00d97ee0017cadf54c55e8aca84c715fa7d0981d3f2bc13b763ef",
+      "bytes": 26739,
+      "tables_parsed": 5,
+      "numeric_cells": 193,
+      "has_multi_sample_protocol_note": false,
+      "discrete_grim_non_integer_hits": 0,
+      "macro_avg_discrepancy_hits": 0
+    },
+    {
+      "report": "Llama-3.3-70B-Instruct",
+      "org": "Meta",
+      "url": "https://raw.githubusercontent.com/meta-llama/llama-models/main/models/llama3_3/MODEL_CARD.md",
+      "sha256": "1bad06e0e2feadf6a195fcce4d6a2f7bca48f05b7a25a71f18c2baa88d292adf",
+      "bytes": 17362,
+      "tables_parsed": 3,
+      "numeric_cells": 47,
+      "has_multi_sample_protocol_note": false,
+      "discrete_grim_non_integer_hits": 0,
+      "macro_avg_discrepancy_hits": 0
+    },
+    {
+      "report": "OLMo-2-1124-13B-Instruct",
+      "org": "AllenAI",
+      "url": "https://huggingface.co/allenai/OLMo-2-1124-13B-Instruct/raw/main/README.md",
+      "sha256": "ca667a7d680a0165460ba0549b1aa26732c52b841650040a2db773e28bddcd8c",
+      "bytes": 9366,
+      "tables_parsed": 1,
+      "numeric_cells": 0,
+      "has_multi_sample_protocol_note": false,
+      "discrete_grim_non_integer_hits": 0,
+      "macro_avg_discrepancy_hits": 0
+    },
+    {
+      "report": "Phi-4",
+      "org": "Microsoft",
+      "url": "https://huggingface.co/microsoft/phi-4/raw/main/README.md",
+      "sha256": "4cc56faa6a5bcbde6227789b2ef9aedfde481ca660c8a4b686703aae19b00011",
+      "bytes": 13763,
+      "tables_parsed": 3,
+      "numeric_cells": 35,
+      "has_multi_sample_protocol_note": false,
+      "discrete_grim_non_integer_hits": 0,
+      "macro_avg_discrepancy_hits": 0
+    },
+    {
+      "report": "Phi-3.5-mini-instruct",
+      "org": "Microsoft",
+      "url": "https://huggingface.co/microsoft/Phi-3.5-mini-instruct/raw/main/README.md",
+      "sha256": "cab9d7e23368cf9e8ba469e6c9facf2535f4d32eb9381a604d6d6757f9915b94",
+      "bytes": 48686,
+      "tables_parsed": 20,
+      "numeric_cells": 1005,
+      "has_multi_sample_protocol_note": false,
+      "discrete_grim_non_integer_hits": 0,
+      "macro_avg_discrepancy_hits": 6
+    },
+    {
+      "report": "Mistral-Small-24B-Instruct-2501",
+      "org": "Mistral AI",
+      "url": "https://huggingface.co/mistralai/Mistral-Small-24B-Instruct-2501/raw/main/README.md",
+      "sha256": "c3889bddcf96969899f867f657f1929f0f66ee9e91cf15870a7b0452a6b5a6ca",
+      "bytes": 14757,
+      "tables_parsed": 4,
+      "numeric_cells": 60,
+      "has_multi_sample_protocol_note": true,
+      "discrete_grim_non_integer_hits": 0,
+      "macro_avg_discrepancy_hits": 0
+    },
+    {
+      "report": "Mistral-Nemo-Instruct-2407",
+      "org": "Mistral AI",
+      "url": "https://huggingface.co/mistralai/Mistral-Nemo-Instruct-2407/raw/main/README.md",
+      "sha256": "445377992e7404021555e689a5df79b90a3293c38829ec1dcaa9dfed5b7526b0",
+      "bytes": 10518,
+      "tables_parsed": 2,
+      "numeric_cells": 16,
+      "has_multi_sample_protocol_note": true,
+      "discrete_grim_non_integer_hits": 0,
+      "macro_avg_discrepancy_hits": 0
+    },
+    {
+      "report": "InternLM2.5-20B-Chat",
+      "org": "Shanghai AI Lab",
+      "url": "https://huggingface.co/internlm/internlm2_5-20b-chat/raw/main/README.md",
+      "sha256": "973615e0a1f86b283825bc65f322a158ea5ccd7fac1fa7b53023ca3f17044c0f",
+      "bytes": 16931,
+      "tables_parsed": 2,
+      "numeric_cells": 20,
+      "has_multi_sample_protocol_note": false,
+      "discrete_grim_non_integer_hits": 0,
+      "macro_avg_discrepancy_hits": 0
+    },
+    {
+      "report": "GLM-4-9B-Chat",
+      "org": "Zhipu AI",
+      "url": "https://huggingface.co/THUDM/glm-4-9b-chat/raw/main/README.md",
+      "sha256": "015d2a493396b4d241cc6dc553486c35dd608841478b658003b99f41d3cdd4ac",
+      "bytes": 8926,
+      "tables_parsed": 2,
+      "numeric_cells": 43,
+      "has_multi_sample_protocol_note": true,
+      "discrete_grim_non_integer_hits": 1,
+      "macro_avg_discrepancy_hits": 0
+    },
+    {
+      "report": "Yi-1.5-34B-Chat",
+      "org": "01.AI",
+      "url": "https://huggingface.co/01-ai/Yi-1.5-34B-Chat/raw/main/README.md",
+      "sha256": "5b245685718cc62faa5a588e87ccc215532ff93bb2a6f24f1fd698445432b460",
+      "bytes": 5779,
+      "tables_parsed": 2,
+      "numeric_cells": 0,
+      "has_multi_sample_protocol_note": false,
+      "discrete_grim_non_integer_hits": 0,
+      "macro_avg_discrepancy_hits": 0
+    },
+    {
+      "report": "SmolLM2-1.7B-Instruct",
+      "org": "HuggingFace",
+      "url": "https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct/raw/main/README.md",
+      "sha256": "b00c0570dbc43674a0028d088fc72f40d83eea90f47cd987706ca2f95ed114c0",
+      "bytes": 14928,
+      "tables_parsed": 2,
+      "numeric_cells": 71,
+      "has_multi_sample_protocol_note": true,
+      "discrete_grim_non_integer_hits": 0,
+      "macro_avg_discrepancy_hits": 0
+    },
+    {
+      "report": "Nemotron-4-340B-Instruct",
+      "org": "NVIDIA",
+      "url": "https://huggingface.co/nvidia/Nemotron-4-340B-Instruct/raw/main/README.md",
+      "sha256": "6ae8a32172b73d6f2f67ea7d6db51d73ba136cf8b55415ec5ee2f379ad4a2a7f",
+      "bytes": 13091,
+      "tables_parsed": 3,
+      "numeric_cells": 15,
+      "has_multi_sample_protocol_note": false,
+      "discrete_grim_non_integer_hits": 0,
+      "macro_avg_discrepancy_hits": 0
+    },
+    {
+      "report": "Falcon3-10B-Instruct",
+      "org": "TII",
+      "url": "https://huggingface.co/tiiuae/Falcon3-10B-Instruct/raw/main/README.md",
+      "sha256": "7caa770e6eed30c8775f50e6559674b12d11d39e71e3a209e96cab7e9e0a34ba",
+      "bytes": 12494,
+      "tables_parsed": 3,
+      "numeric_cells": 88,
+      "has_multi_sample_protocol_note": false,
+      "discrete_grim_non_integer_hits": 0,
+      "macro_avg_discrepancy_hits": 0
+    }
+  ],
+  "sample_grim_non_integer": [
+    {
+      "report": "GLM-4-9B-Chat",
+      "org": "Zhipu AI",
+      "table_idx": 1,
+      "model_col": "GLM-4-9B-Chat",
+      "benchmark": "HumanEval",
+      "n_questions": 164,
+      "reported_pct": "71.8",
+      "decimals": 1,
+      "status": "GRANULARITY_MISMATCH"
+    }
+  ],
+  "sample_pre_rounding_saves": [
+    {
+      "status": "PRE_ROUNDING_COMPATIBLE",
+      "k_components": 8,
+      "reported_avg": "47.9",
+      "displayed_components_mean": 47.95,
+      "unrounded_feasible_mean_interval": [
+        47.9,
+        48.0
+      ],
+      "abs_delta_from_displayed_mean": 0.05,
+      "report": "Phi-3.5-mini-instruct",
+      "org": "Microsoft",
+      "table_idx": 1,
+      "orientation": "ROW_AVG",
+      "column": "Mistral-7B-Instruct-v0.3"
+    }
+  ],
+  "sample_macro_discrepancies": [
+    {
+      "status": "MACRO_AVERAGE_DISCREPANCY",
+      "k_components": 6,
+      "reported_avg": "35.62",
+      "displayed_components_mean": 34.863333,
+      "unrounded_feasible_mean_interval": [
+        34.775833,
+        34.950833
+      ],
+      "abs_delta_from_displayed_mean": 0.756667,
+      "report": "Phi-3.5-mini-instruct",
+      "org": "Microsoft",
+      "table_idx": 13,
+      "orientation": "ROW_AVG",
+      "column": "Phi-3.5-Mini-Instruct"
+    },
+    {
+      "status": "MACRO_AVERAGE_DISCREPANCY",
+      "k_components": 6,
+      "reported_avg": "29.99",
+      "displayed_components_mean": 29.623333,
+      "unrounded_feasible_mean_interval": [
+        29.618333,
+        29.628333
+      ],
+      "abs_delta_from_displayed_mean": 0.366667,
+      "report": "Phi-3.5-mini-instruct",
+      "org": "Microsoft",
+      "table_idx": 13,
+      "orientation": "ROW_AVG",
+      "column": "Phi-3.0-Mini-128k-Instruct (June2024)"
+    },
+    {
+      "status": "MACRO_AVERAGE_DISCREPANCY",
+      "k_components": 6,
+      "reported_avg": "29.29",
+      "displayed_components_mean": 33.385,
+      "unrounded_feasible_mean_interval": [
+        33.3725,
+        33.3975
+      ],
+      "abs_delta_from_displayed_mean": 4.095,
+      "report": "Phi-3.5-mini-instruct",
+      "org": "Microsoft",
+      "table_idx": 13,
+      "orientation": "ROW_AVG",
+      "column": "Llama-3.1-8B-Instruct"
+    },
+    {
+      "status": "MACRO_AVERAGE_DISCREPANCY",
+      "k_components": 6,
+      "reported_avg": "50.08",
+      "displayed_components_mean": 49.723333,
+      "unrounded_feasible_mean_interval": [
+        49.703333,
+        49.743333
+      ],
+      "abs_delta_from_displayed_mean": 0.356667,
+      "report": "Phi-3.5-mini-instruct",
+      "org": "Microsoft",
+      "table_idx": 13,
+      "orientation": "ROW_AVG",
+      "column": "GPT-4o-mini"
+    },
+    {
+      "status": "MACRO_AVERAGE_DISCREPANCY",
+      "k_components": 6,
+      "reported_avg": "56.74",
+      "displayed_components_mean": 55.05,
+      "unrounded_feasible_mean_interval": [
+        55.045,
+        55.055
+      ],
+      "abs_delta_from_displayed_mean": 1.69,
+      "report": "Phi-3.5-mini-instruct",
+      "org": "Microsoft",
+      "table_idx": 13,
+      "orientation": "ROW_AVG",
+      "column": "GPT-4-turbo"
+    },
+    {
+      "status": "MACRO_AVERAGE_DISCREPANCY",
+      "k_components": 6,
+      "reported_avg": "39.61",
+      "displayed_components_mean": 38.065,
+      "unrounded_feasible_mean_interval": [
+        38.0525,
+        38.0775
+      ],
+      "abs_delta_from_displayed_mean": 1.545,
+      "report": "Phi-3.5-mini-instruct",
+      "org": "Microsoft",
+      "table_idx": 13,
+      "orientation": "ROW_AVG",
+      "column": "GPT-3.5-turbo"
+    }
+  ]
+}

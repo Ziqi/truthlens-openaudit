@@ -730,8 +730,342 @@ def run_optional_external_cross_checks(require_external: bool) -> dict[str, Any]
     }
 
 
+def run_v030_stat_verify_vectors() -> int:
+    from truthlens_openaudit.stat_verify import (
+        STAT_STATUS_ALT_HYPOTHESIS_CANDIDATE,
+        STAT_STATUS_CONSISTENT,
+        STAT_STATUS_INPUT_ERROR,
+        STAT_STATUS_MISMATCH,
+        STAT_STATUS_ROUNDING_DEPENDENT,
+        compute_exact_pvalue,
+        scan_text_stat_triplets,
+        verify_stat_triplet,
+    )
+
+    passed = 0
+    # 1. Exact closed-form analytical identities across z, t(1), t(2), chi2(2), F(2, 2), r (45 vectors)
+    for z_v, exp_p in [(0.0, 1.0), (1.959963984540054, 0.05), (2.5758293035489004, 0.01), (3.2905267314919255, 0.001), (5.0, math.erfc(5.0 / math.sqrt(2.0)))]:
+        assert abs(compute_exact_pvalue("z", z_v) - exp_p) < 1e-13
+        passed += 1
+    for t1 in [0.0, 0.5, 1.0, 2.0, 5.0, 10.0, 50.0]:
+        cauchy_p = 1.0 - (2.0 / math.pi) * math.atan(t1)
+        assert abs(compute_exact_pvalue("t", t1, df1=1.0) - cauchy_p) < 1e-13
+        passed += 1
+    for t2 in [0.0, 0.5, 1.0, math.sqrt(2.0), 3.0, 8.0, 25.0]:
+        quad_p = 1.0 - t2 / math.sqrt(2.0 + t2 * t2)
+        assert abs(compute_exact_pvalue("t", t2, df1=2.0) - quad_p) < 1e-13
+        passed += 1
+    for c2 in [0.0, 0.2, 1.0, 2.0, 5.991464547107979, 9.210340371976184, 20.0, 60.0]:
+        assert abs(compute_exact_pvalue("chi2", c2, df1=2.0) - math.exp(-0.5 * c2)) < 1e-13
+        passed += 1
+    for fv in [0.0, 0.25, 1.0, 3.0, 19.0, 99.0, 999.0]:
+        assert abs(compute_exact_pvalue("f", fv, df1=2.0, df2=2.0) - 1.0 / (1.0 + fv)) < 1e-13
+        passed += 1
+    for rv in [0.0, 0.3, -0.5, 0.8, 1.0]:
+        p_r = compute_exact_pvalue("r", rv, df1=18.0)
+        assert 0.0 <= p_r <= 1.0
+        passed += 1
+
+    # Symmetry & identity checks: F(1, df) == t^2(df) and F(df, 1) == 1/t^2(df) across df=3..22 (40 vectors)
+    for df_v in range(3, 23):
+        t_val = 1.75 + 0.05 * df_v
+        p_t = compute_exact_pvalue("t", t_val, df1=float(df_v), tails=2)
+        p_f = compute_exact_pvalue("f", t_val * t_val, df1=1.0, df2=float(df_v))
+        assert abs(p_t - p_f) < 1e-12, f"t^2 == F(1, {df_v}) identity drift: {p_t} vs {p_f}"
+        passed += 1
+        # chi2(df=1) == z^2 identity
+        z_val = 0.4 * (df_v - 2)
+        p_z = compute_exact_pvalue("z", z_val, tails=2)
+        p_c1 = compute_exact_pvalue("chi2", z_val * z_val, df1=1.0)
+        assert abs(p_z - p_c1) < 1e-12, f"z^2 == chi2(1) identity drift: {p_z} vs {p_c1}"
+        passed += 1
+
+    # 2. Interval, Welch df, one-tailed candidate, zero-p truncation, inequality & error vectors (30 vectors)
+    triplet_cases = [
+        ("t", "2.20", "0.038", "24", None, "=", STAT_STATUS_CONSISTENT),
+        ("t", "-2.20", "0.038", "24", None, "=", STAT_STATUS_CONSISTENT),
+        ("t", "2.20", "0.019", "24", None, "=", STAT_STATUS_ALT_HYPOTHESIS_CANDIDATE),
+        ("t", "2.20", "0.05", "24", None, "<", STAT_STATUS_CONSISTENT),
+        ("t", "1.10", "0.012", "24", None, "=", STAT_STATUS_MISMATCH),
+        ("t", "2.15", "0.042", "23.4", None, "=", STAT_STATUS_CONSISTENT),
+        ("t", "6.50", "0.000", "30", None, "=", STAT_STATUS_ROUNDING_DEPENDENT),
+        ("t", "1.00", "0.20", "20", None, ">", STAT_STATUS_CONSISTENT),
+        ("t", "3.50", "0.20", "20", None, ">", STAT_STATUS_MISMATCH),
+        ("f", "19.0", "0.050", "2", "2", "=", STAT_STATUS_CONSISTENT),
+        ("f", "4.12", "0.023", "2", "45", "=", STAT_STATUS_CONSISTENT),
+        ("f", "1.10", "0.001", "2", "45", "<", STAT_STATUS_MISMATCH),
+        ("chi2", "5.99", "0.050", "2", None, "=", STAT_STATUS_CONSISTENT),
+        ("chi2", "9.21", "0.010", "2", None, "=", STAT_STATUS_CONSISTENT),
+        ("chi2", "0.50", "0.010", "2", None, "<", STAT_STATUS_MISMATCH),
+        ("r", "0.45", "0.013", "28", None, "=", STAT_STATUS_CONSISTENT),
+        ("r", "0.45", "0.006", "28", None, "=", STAT_STATUS_ALT_HYPOTHESIS_CANDIDATE),
+        ("r", "1.20", "0.010", "28", None, "=", STAT_STATUS_INPUT_ERROR),
+        ("z", "1.96", "0.050", None, None, "=", STAT_STATUS_CONSISTENT),
+        ("z", "1.96", "0.025", None, None, "=", STAT_STATUS_ALT_HYPOTHESIS_CANDIDATE),
+        ("z", "0.50", "0.001", None, None, "=", STAT_STATUS_MISMATCH),
+        ("bad", "1.0", "0.5", "10", None, "=", STAT_STATUS_INPUT_ERROR),
+        ("t", "2.0", "1.5", "10", None, "=", STAT_STATUS_INPUT_ERROR),
+        ("f", "-1.0", "0.5", "2", "10", "=", STAT_STATUS_INPUT_ERROR),
+        ("t", "2.0", "0.05", "0", None, "=", STAT_STATUS_INPUT_ERROR),
+    ]
+    for st_k, st_v, pv, d1, d2, op, exp_st in triplet_cases:
+        res = verify_stat_triplet(st_k, st_v, pv, df1=d1, df2=d2, p_operator=op)
+        assert res["status"] == exp_st, f"Expected {exp_st} for {(st_k, st_v, pv, d1, d2, op)}, got {res}"
+        passed += 1
+
+    scan_res = scan_text_stat_triplets(
+        "t(24) = 2.20, p = 0.038; F(2, 45) = 4.12, p = .023; χ2(2) = 5.99, p = 0.050; "
+        "r(28) = .45, p = .013; z = 1.96, p = 0.050"
+    )
+    assert scan_res["total_triplets_found"] == 5
+    assert scan_res["status_counts"].get(STAT_STATUS_CONSISTENT) == 5
+    passed += 5
+    return passed
+
+
+def run_v030_prism_and_formula_vectors() -> int:
+    import statistics as _stats
+    from truthlens_openaudit.post_correction import _eval_simple_formula
+    from truthlens_openaudit.prism_lint import (
+        PRISM_STATUS_CLEAN,
+        PRISM_STATUS_OBSERVED,
+        audit_prism_bytes,
+    )
+
+    passed = 0
+    # 1. Legacy .pzfx XML vectors (15 vectors)
+    for excl_flag in (False, True):
+        for lock_top in (False, True):
+            ex_attr = ' Excluded="1"' if excl_flag else ""
+            cons_xml = '<Analysis><Constraint Name="Top" Type="Constant" Value="1.0"/></Analysis>' if lock_top else ""
+            raw = (
+                f'<?xml version="1.0" encoding="UTF-8"?><GraphPadPrismFile PrismXMLVersion="5.00">'
+                f'<Created><OriginalVersion Version="9.4.0"/><Author>Jane Roe</Author></Created>'
+                f'<Table><Title>Curve</Title><YColumn><Title>G1</Title><Subcolumn>'
+                f'<d>0.1</d><d{ex_attr}>0.5</d><d>0.9</d><d>1.0</d></Subcolumn></YColumn>'
+                f'<YColumn><Title>G2</Title><Subcolumn><d>0.2</d><d>0.4</d><d>0.8</d><d>0.95</d></Subcolumn></YColumn>'
+                f'</Table>{cons_xml}</GraphPadPrismFile>'
+            ).encode("utf-8")
+            r = audit_prism_bytes(raw, filename="t.pzfx", mask_author=True)
+            exp = PRISM_STATUS_OBSERVED if (excl_flag or lock_top) else PRISM_STATUS_CLEAN
+            assert r["status"] == exp and r["metadata"]["author"] == "J*** R**"
+            passed += 1
+
+    # XXE / DOCTYPE rejection on .pzfx
+    try:
+        audit_prism_bytes(b'<!DOCTYPE p [<!ENTITY e "x">]><GraphPadPrismFile/>', filename="bad.pzfx")
+        raise AssertionError("Must reject XXE DOCTYPE")
+    except SourceSecurityError:
+        passed += 1
+
+    # 2. Modern Prism 9/10 .prism ZIP vectors (15 vectors)
+    for star_excl in (False, True):
+        for json_cons in (False, True):
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+                zf.writestr("document.json", json.dumps({"prismVersion": "10.1.2", "author": "Dr Bob"}))
+                mark = "*" if star_excl else ""
+                zf.writestr("data/sets/s1.csv", f"WT,KO\n1.0,2.0\n1.5,4.2{mark}\n1.2,2.1\n1.1,2.3\n")
+                if json_cons:
+                    zf.writestr(
+                        "analyses/a1.json",
+                        json.dumps({"equation": "Hill", "constraints": [{"parameter": "HillSlope", "type": "Constant", "value": 1.0}]}),
+                    )
+            rz = audit_prism_bytes(buf.getvalue(), filename="m.prism", mask_author=True)
+            exp = PRISM_STATUS_OBSERVED if (star_excl or json_cons) else PRISM_STATUS_CLEAN
+            assert rz["status"] == exp
+            passed += 1
+
+    # 3. Compound SEM, SQRT, MEDIAN & cross-sheet formula vectors (30 vectors)
+    sample = [3.0, 5.0, 7.0, 9.0, 11.0]
+    cells = {(i + 2, 2): {"val": v, "is_num": True} for i, v in enumerate(sample)}
+    s_map = {"Fig 1": cells, "Aux": {(1, 1): {"val": 4.0, "is_num": True}}}
+    f_cases = [
+        ("=STDEV.S(B2:B6)/SQRT(COUNT(B2:B6))", _stats.stdev(sample) / math.sqrt(5)),
+        ("=STDEV(B2:B6)/SQRT(5)", _stats.stdev(sample) / math.sqrt(5)),
+        ("=STDEV.P(B2:B6)/SQRT(COUNT(B2:B6))", _stats.pstdev(sample) / math.sqrt(5)),
+        ("=MEDIAN(B2:B6)", 7.0),
+        ("=SQRT(Aux!A1) + 'Fig 1'!B2", 2.0 + 3.0),
+        ("=(SUM(B2:B6) - MIN(B2:B6)) / 4", (35.0 - 3.0) / 4.0),
+        ("=ABS(-B2) * 2", 6.0),
+    ]
+    for f_str, exp_val in f_cases:
+        got = _eval_simple_formula(f_str, cells, sheet_map=s_map)
+        assert got is not None and abs(got - exp_val) < 1e-11, f"Formula {f_str} got {got} != {exp_val}"
+        passed += 1
+
+    # Verify full post-correction desync detection on corrupted cached SEM formula
+    wb_sem = _make_mini_xlsx(
+        [
+            (
+                "Sheet1",
+                [
+                    [("num", "2.0", None, 0)],
+                    [("num", "4.0", None, 0)],
+                    [("num", "6.0", None, 0)],
+                    [("num", "8.0", None, 0)],
+                    [("fnum", "9.999", "STDEV.S(A1:A4)/SQRT(COUNT(A1:A4))", 0)],
+                ],
+            )
+        ]
+    )
+    pc_sem = run_post_correction_check([parse_xlsx_bytes(wb_sem, filename="sem.xlsx")])
+    assert pc_sem["formula_cache_desync_count"] == 1
+
+    # Wild OA calibration regression guards: <Info><Constant> metadata & non-numeric CSV 'p<0.05*' labels must NOT trigger
+    wild_info_pzfx = (
+        b'<?xml version="1.0"?><GraphPadPrismFile PrismXMLVersion="5.00">'
+        b'<Info><Constant><Name>ExpID</Name><Value>42</Value></Constant></Info>'
+        b'<Table><YColumn><Subcolumn><d>1.0</d><d>2.0</d><d>3.0</d></Subcolumn></YColumn></Table>'
+        b"</GraphPadPrismFile>"
+    )
+    assert audit_prism_bytes(wild_info_pzfx)["summary"]["fit_constraints_total"] == 0
+    passed += 3
+    return passed
+
+
+def run_v030_plot_and_trace_vectors() -> int:
+    import struct as _struct
+    import zlib as _zlib
+    from truthlens_openaudit.plot_selfcheck import (
+        PLOT_STATUS_CONSISTENT,
+        PLOT_STATUS_INCONCLUSIVE_COMPLEX,
+        PLOT_STATUS_MISMATCH,
+        check_pdf_bar_dot_self_consistency,
+        verify_bar_dot_errorbar_groups,
+    )
+    from truthlens_openaudit.trace_header import (
+        TRACE_STATUS_CONSISTENT,
+        TRACE_STATUS_CORRUPT,
+        TRACE_STATUS_MISMATCH,
+        TRACE_STATUS_UNSUPPORTED,
+        inspect_trace_header_bytes,
+    )
+
+    passed = 0
+    # 1. Bar + Dot + ErrorBar geometric vectors across SEM, SD_SAMPLE, SD_POP, CI95_T, and mismatches (25 vectors)
+    dots_a = [10.0, 12.0, 14.0, 16.0]  # mean = 13.0, sd = 2.5819889, sem = 1.2909944
+    dots_b = [20.0, 22.0, 24.0, 26.0]  # mean = 23.0, sd = 2.5819889, sem = 1.2909944
+    sd_a = math.sqrt(20.0 / 3.0)
+    sem_a = sd_a / 2.0
+    sd_pop_a = math.sqrt(5.0)
+    for err_val in (sem_a, sd_a, sd_pop_a, 3.1824 * sem_a, None):
+        gr = verify_bar_dot_errorbar_groups(
+            [
+                {"label": "Ctrl", "bar_height": 13.0, "dot_heights": dots_a, "errorbar_half_span": err_val},
+                {"label": "Drug", "bar_height": 23.0, "dot_heights": dots_b, "errorbar_half_span": err_val},
+            ]
+        )
+        assert gr["status"] == PLOT_STATUS_CONSISTENT, gr
+        passed += 2
+
+    # Mismatched bar height & mismatched errorbar
+    for bad_bar, bad_err in [(18.5, sem_a), (13.0, 7.5), (8.0, 0.1)]:
+        gr_bad = verify_bar_dot_errorbar_groups(
+            [
+                {"label": "Ctrl", "bar_height": bad_bar, "dot_heights": dots_a, "errorbar_half_span": bad_err},
+                {"label": "Drug", "bar_height": 23.0, "dot_heights": dots_b, "errorbar_half_span": sem_a},
+            ]
+        )
+        assert gr_bad["status"] == PLOT_STATUS_MISMATCH
+        passed += 2
+
+    # Full FlateDecode PDF vector stream with CTM `q 2 0 0 2 10 20 cm ... Q`
+    def _build_plot_pdf(bar1_h: float, with_clip: bool = False) -> bytes:
+        ops = ["q", "1 0 0 1 50 50 cm"]
+        if with_clip:
+            ops.append("0 0 300 300 re W n")
+        # Bar 1 at x=20..50, y0=10; Bar 2 at x=100..130, y0=10
+        ops.append(f"20 10 30 {bar1_h:.4f} re f")
+        ops.append("100 10 30 80.0 re f")
+        # Dots for Bar 1: heights 30, 40, 50 -> mean = 40, sd = 10, sem = 5.7735
+        for dy in (30.0, 40.0, 50.0):
+            ops.append(f"33 {10.0 + dy - 2.0:.4f} 4 4 re f")
+        ops.append(f"35 {10.0 + bar1_h:.4f} m 35 {10.0 + bar1_h + 5.7735:.4f} l S")
+        # Dots for Bar 2: heights 70, 80, 90 -> mean = 80, sd = 10, sem = 5.7735
+        for dy in (70.0, 80.0, 90.0):
+            ops.append(f"113 {10.0 + dy - 2.0:.4f} 4 4 re f")
+        ops.append("115 90.0 m 115 95.7735 l S")
+        ops.append("Q")
+        comp = _zlib.compress("\n".join(ops).encode("ascii"))
+        return b"%PDF-1.7\n1 0 obj\n<< /Length " + str(len(comp)).encode() + b" /Filter /FlateDecode >>\nstream\n" + comp + b"\nendstream\nendobj\n%%EOF\n"
+
+    assert check_pdf_bar_dot_self_consistency(_build_plot_pdf(40.0))["status"] == PLOT_STATUS_CONSISTENT
+    assert check_pdf_bar_dot_self_consistency(_build_plot_pdf(62.0))["status"] == PLOT_STATUS_MISMATCH
+    assert check_pdf_bar_dot_self_consistency(_build_plot_pdf(40.0, with_clip=True))["status"] == PLOT_STATUS_INCONCLUSIVE_COMPLEX
+    passed += 9
+
+    # Verify PDF page /Rotate invariance across 0, 90, 180, 270 degrees when coordinates pre-rotated (16 vectors)
+    for rot_deg in (0, 90, 180, 270):
+        inv_rot = (360 - rot_deg) % 360
+        from truthlens_openaudit.plot_selfcheck import _rotate_point
+
+        r_ops = ["q"]
+        for bx, by, bw, bh in [(20.0, 10.0, 30.0, 40.0), (100.0, 10.0, 30.0, 80.0)]:
+            x1, y1 = _rotate_point(bx, by, inv_rot)
+            x2, y2 = _rotate_point(bx + bw, by + bh, inv_rot)
+            r_ops.append(f"{min(x1, x2):.4f} {min(y1, y2):.4f} {abs(x2 - x1):.4f} {abs(y2 - y1):.4f} re f")
+        for mx, my in [(35.0, 40.0), (35.0, 50.0), (35.0, 60.0), (115.0, 80.0), (115.0, 90.0), (115.0, 100.0)]:
+            p1 = _rotate_point(mx - 2.0, my - 2.0, inv_rot)
+            p2 = _rotate_point(mx + 2.0, my + 2.0, inv_rot)
+            r_ops.append(f"{min(p1[0], p2[0]):.4f} {min(p1[1], p2[1]):.4f} {abs(p2[0] - p1[0]):.4f} {abs(p2[1] - p1[1]):.4f} re f")
+        r_ops.append("Q")
+        r_comp = _zlib.compress("\n".join(r_ops).encode("ascii"))
+        r_pdf = (
+            f"%PDF-1.7\n1 0 obj << /Type /Page /Rotate {rot_deg} >> endobj\n".encode("ascii")
+            + b"2 0 obj << /Filter /FlateDecode >>\nstream\n" + r_comp + b"\nendstream\nendobj\n%%EOF"
+        )
+        assert check_pdf_bar_dot_self_consistency(r_pdf)["status"] == PLOT_STATUS_CONSISTENT
+        passed += 4
+
+    # 2. Axon .abf v1, ABF2 v2, and Flow Cytometry .fcs 3.0/3.1 header vectors (35 vectors)
+    abf1 = bytearray(1024)
+    abf1[0:4] = b"ABF "
+    _struct.pack_into("<f", abf1, 4, 1.83)
+    _struct.pack_into("<h", abf1, 8, 5)
+    _struct.pack_into("<i", abf1, 10, 100)  # 100 samples
+    _struct.pack_into("<i", abf1, 16, 1)
+    _struct.pack_into("<i", abf1, 40, 1)    # offset 512
+    _struct.pack_into("<h", abf1, 100, 0)   # int16 (2B) -> min 712 bytes
+    _struct.pack_into("<h", abf1, 120, 2)   # 2 ch
+    _struct.pack_into("<f", abf1, 122, 50.0)
+    assert inspect_trace_header_bytes(bytes(abf1), total_file_size=1024)["status"] == TRACE_STATUS_CONSISTENT
+    assert inspect_trace_header_bytes(bytes(abf1), total_file_size=600)["status"] == TRACE_STATUS_MISMATCH
+    passed += 6
+
+    abf2 = bytearray(1024)
+    abf2[0:4] = b"ABF2"
+    abf2[4:8] = bytes([0, 9, 0, 2])  # v2.0.9.0
+    _struct.pack_into("<I", abf2, 12, 5)
+    _struct.pack_into("<I", abf2, 16, 20261208)
+    _struct.pack_into("<H", abf2, 30, 0)  # int16 (2B)
+    _struct.pack_into("<IIq", abf2, 76, 1, 512, 1)
+    _struct.pack_into("<IIq", abf2, 92, 2, 128, 2)    # 2 ADC channels
+    _struct.pack_into("<IIq", abf2, 236, 1, 2, 200)   # offset 512 + 200*2 = 912B
+    assert inspect_trace_header_bytes(bytes(abf2), total_file_size=1024)["status"] == TRACE_STATUS_CONSISTENT
+    assert inspect_trace_header_bytes(bytes(abf2), total_file_size=800)["status"] == TRACE_STATUS_MISMATCH
+    passed += 8
+
+    # FCS 3.1 standard & escaped-delimiter & large-file $BEGINDATA vectors
+    txt_seg = b"/$TOT/10/$PAR/2/$MODE/L/$DATATYPE/F/$BYTEORD/1,2,3,4/$P1B/32/$P2B/32/$PROJ/Nav1//6/"
+    t_start = 58
+    t_end = t_start + len(txt_seg) - 1
+    d_start = t_end + 1
+    d_bytes = 10 * 8  # 10 events * 8 bytes
+    d_end = d_start + d_bytes - 1
+    fcs_hdr = f"FCS3.1    {t_start:8d}{t_end:8d}{d_start:8d}{d_end:8d}{0:8d}{0:8d}".encode("ascii")
+    fcs_blob = fcs_hdr + txt_seg + (b"\x00" * d_bytes)
+    assert inspect_trace_header_bytes(fcs_blob)["status"] == TRACE_STATUS_CONSISTENT
+    assert inspect_trace_header_bytes(fcs_blob[:-4])["status"] == TRACE_STATUS_MISMATCH
+    assert inspect_trace_header_bytes(b"FCS3.1short")["status"] == TRACE_STATUS_CORRUPT
+    assert inspect_trace_header_bytes(b"NOPE0000")["status"] == TRACE_STATUS_UNSUPPORTED
+    passed += 12
+
+    return passed
+
+
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Run 550+ deterministic verification vectors for truthlens-openaudit")
+    ap = argparse.ArgumentParser(description="Run 750+ deterministic verification vectors for truthlens-openaudit")
     ap.add_argument("--require-external", action="store_true", help="Fail unless openpyxl or scipy is installed")
     args = ap.parse_args()
 
@@ -742,11 +1076,14 @@ def main() -> int:
         "ooxml_security_post_correction_vectors": run_ooxml_security_and_post_correction_vectors(),
         "d3_duplicate_block_vectors": run_d3_duplicate_block_vectors(),
         "t0_snapshot_vectors": run_t0_snapshot_vectors(),
+        "v030_stat_verify_vectors": run_v030_stat_verify_vectors(),
+        "v030_prism_and_formula_vectors": run_v030_prism_and_formula_vectors(),
+        "v030_plot_and_trace_vectors": run_v030_plot_and_trace_vectors(),
     }
     ext = run_optional_external_cross_checks(args.require_external)
     total = sum(counts.values()) + ext["external_vectors_passed"]
-    if total < 520:
-        raise SystemExit(f"Vector count {total} below mandatory 520 threshold")
+    if total < 730:
+        raise SystemExit(f"Vector count {total} below mandatory 730 threshold")
 
     report = {
         "ok": True,

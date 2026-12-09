@@ -25,73 +25,207 @@ VERDICT_READY = "READY_FOR_PUBLICATION"
 VERDICT_BLOCKED = "BLOCKED_CORRECTION_ISSUES_FOUND"
 
 _FUNC_RANGE_RE = re.compile(
-    r"^=?\s*(SUM|AVERAGE|MEAN|STDEV(?:\.S|\.P)?|STDEVP|COUNT|MIN|MAX)\s*\(\s*\$?([A-Z]+)\$?(\d+)\s*:\s*\$?([A-Z]+)\$?(\d+)\s*\)\s*$",
+    r"^(SUM|AVERAGE|MEAN|MEDIAN|STDEV(?:\.S|\.P)?|STDEVP|COUNT|MIN|MAX)\s*\(\s*(?:(?:'([^']+)'|([A-Za-z0-9_.-]+))!)?\$?([A-Z]+)\$?(\d+)\s*:\s*\$?([A-Z]+)\$?(\d+)\s*\)$",
     flags=re.IGNORECASE,
 )
-_BINARY_CELL_RE = re.compile(
-    r"^=?\s*\$?([A-Z]+)\$?(\d+)\s*([\+\-\*/])\s*\$?([A-Z]+)\$?(\d+)\s*$",
+_CELL_ATOM_RE = re.compile(
+    r"^(?:(?:'([^']+)'|([A-Za-z0-9_.-]+))!)?\$?([A-Z]+)\$?(\d+)$",
     flags=re.IGNORECASE,
 )
 _MEAN_ROW_LBL_RE = re.compile(r"^(?:mean|average|avg|均值|平均值)$", flags=re.IGNORECASE)
 _SD_ROW_LBL_RE = re.compile(r"^(?:sd|stdev|stdev\.s|std|标准差)$", flags=re.IGNORECASE)
 
 
-def _eval_simple_formula(formula: str, cells: dict[tuple[int, int], dict[str, Any]]) -> float | None:
-    """Evaluate common deterministic spreadsheet formulas directly from worksheet cells."""
-    f = (formula or "").strip()
-    if not f:
+def _resolve_target_cells(
+    sh_quoted: str | None,
+    sh_plain: str | None,
+    cells: dict[tuple[int, int], dict[str, Any]],
+    sheet_map: dict[str, dict[tuple[int, int], dict[str, Any]]] | None,
+) -> dict[tuple[int, int], dict[str, Any]] | None:
+    target_sheet = (sh_quoted or sh_plain or "").strip()
+    if not target_sheet:
+        return cells
+    if not sheet_map:
+        return None
+    if target_sheet in sheet_map:
+        return sheet_map[target_sheet]
+    low = target_sheet.lower()
+    for k, v in sheet_map.items():
+        if k.lower() == low:
+            return v
+    return None
+
+
+def _eval_range_func(
+    expr: str,
+    cells: dict[tuple[int, int], dict[str, Any]],
+    sheet_map: dict[str, dict[tuple[int, int], dict[str, Any]]] | None,
+) -> float | None:
+    m_fn = _FUNC_RANGE_RE.match(expr.strip())
+    if not m_fn:
+        return None
+    fn_name = m_fn.group(1).upper()
+    t_cells = _resolve_target_cells(m_fn.group(2), m_fn.group(3), cells, sheet_map)
+    if t_cells is None:
+        return None
+    c1, r1 = col_to_idx(m_fn.group(4)), int(m_fn.group(5))
+    c2, r2 = col_to_idx(m_fn.group(6)), int(m_fn.group(7))
+    r_lo, r_hi = min(r1, r2), max(r1, r2)
+    c_lo, c_hi = min(c1, c2), max(c1, c2)
+    if (r_hi - r_lo + 1) * (c_hi - c_lo + 1) > 50_000:
+        return None
+    vals: list[float] = []
+    for r in range(r_lo, r_hi + 1):
+        for c in range(c_lo, c_hi + 1):
+            cell = t_cells.get((r, c))
+            if cell and cell.get("is_num"):
+                vals.append(float(cell["val"]))
+    if not vals:
+        return None
+    if fn_name == "SUM":
+        return sum(vals)
+    if fn_name in {"AVERAGE", "MEAN"}:
+        return sum(vals) / len(vals)
+    if fn_name == "MEDIAN":
+        return statistics.median(vals)
+    if fn_name == "COUNT":
+        return float(len(vals))
+    if fn_name == "MIN":
+        return min(vals)
+    if fn_name == "MAX":
+        return max(vals)
+    if fn_name in {"STDEV", "STDEV.S"}:
+        return statistics.stdev(vals) if len(vals) >= 2 else None
+    if fn_name in {"STDEVP", "STDEV.P"}:
+        return statistics.pstdev(vals) if len(vals) >= 1 else None
+    return None
+
+
+def _strip_outer_parens(s: str) -> str:
+    s = s.strip()
+    while s.startswith("(") and s.endswith(")"):
+        depth = 0
+        wrapped = True
+        for idx, ch in enumerate(s):
+            if ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+                if depth == 0 and idx < len(s) - 1:
+                    wrapped = False
+                    break
+        if wrapped and depth == 0:
+            s = s[1:-1].strip()
+        else:
+            break
+    return s
+
+
+def _split_top_level_op(s: str, ops: tuple[str, ...]) -> tuple[str, str, str] | None:
+    depth = 0
+    in_quote = False
+    for idx in range(len(s) - 1, -1, -1):
+        ch = s[idx]
+        if ch == "'":
+            in_quote = not in_quote
+            continue
+        if in_quote:
+            continue
+        if ch == ")":
+            depth += 1
+        elif ch == "(":
+            depth -= 1
+        elif depth == 0 and ch in ops:
+            if ch in ("+", "-") and idx == 0:
+                continue
+            prev = s[:idx].rstrip()
+            if ch in ("+", "-") and prev and prev[-1] in ("+", "-", "*", "/", "("):
+                continue
+            return s[:idx], ch, s[idx + 1 :]
+    return None
+
+
+def _eval_formula_expr(
+    expr: str,
+    cells: dict[tuple[int, int], dict[str, Any]],
+    sheet_map: dict[str, dict[tuple[int, int], dict[str, Any]]] | None,
+    depth: int = 0,
+) -> float | None:
+    if depth > 12:
+        return None
+    s = _strip_outer_parens(expr)
+    if not s:
         return None
 
-    m_fn = _FUNC_RANGE_RE.match(f)
-    if m_fn:
-        fn_name = m_fn.group(1).upper()
-        c1, r1 = col_to_idx(m_fn.group(2)), int(m_fn.group(3))
-        c2, r2 = col_to_idx(m_fn.group(4)), int(m_fn.group(5))
-        r_lo, r_hi = min(r1, r2), max(r1, r2)
-        c_lo, c_hi = min(c1, c2), max(c1, c2)
-        vals: list[float] = []
-        for r in range(r_lo, r_hi + 1):
-            for c in range(c_lo, c_hi + 1):
-                cell = cells.get((r, c))
-                if cell and cell.get("is_num"):
-                    vals.append(float(cell["val"]))
-        if not vals:
+    add_split = _split_top_level_op(s, ("+", "-"))
+    if add_split is not None:
+        lhs, op, rhs = add_split
+        a = _eval_formula_expr(lhs, cells, sheet_map, depth + 1)
+        b = _eval_formula_expr(rhs, cells, sheet_map, depth + 1)
+        if a is None or b is None:
             return None
-        if fn_name == "SUM":
-            return sum(vals)
-        if fn_name in {"AVERAGE", "MEAN"}:
-            return sum(vals) / len(vals)
-        if fn_name == "COUNT":
-            return float(len(vals))
-        if fn_name == "MIN":
-            return min(vals)
-        if fn_name == "MAX":
-            return max(vals)
-        if fn_name in {"STDEV", "STDEV.S"}:
-            return statistics.stdev(vals) if len(vals) >= 2 else None
-        if fn_name in {"STDEVP", "STDEV.P"}:
-            return statistics.pstdev(vals) if len(vals) >= 1 else None
+        return (a + b) if op == "+" else (a - b)
 
-    m_bin = _BINARY_CELL_RE.match(f)
-    if m_bin:
-        c1, r1 = col_to_idx(m_bin.group(1)), int(m_bin.group(2))
-        op = m_bin.group(3)
-        c2, r2 = col_to_idx(m_bin.group(4)), int(m_bin.group(5))
-        x1 = cells.get((r1, c1))
-        x2 = cells.get((r2, c2))
-        if not (x1 and x1.get("is_num") and x2 and x2.get("is_num")):
+    mul_split = _split_top_level_op(s, ("*", "/"))
+    if mul_split is not None:
+        lhs, op, rhs = mul_split
+        a = _eval_formula_expr(lhs, cells, sheet_map, depth + 1)
+        b = _eval_formula_expr(rhs, cells, sheet_map, depth + 1)
+        if a is None or b is None:
             return None
-        a, b = float(x1["val"]), float(x2["val"])
-        if op == "+":
-            return a + b
-        if op == "-":
-            return a - b
         if op == "*":
             return a * b
-        if op == "/":
-            return (a / b) if abs(b) > 1e-15 else None
+        return (a / b) if abs(b) > 1e-15 else None
 
-    return None
+    if s.startswith("-"):
+        sub = _eval_formula_expr(s[1:], cells, sheet_map, depth + 1)
+        return (-sub) if sub is not None else None
+    if s.startswith("+"):
+        return _eval_formula_expr(s[1:], cells, sheet_map, depth + 1)
+
+    up = s.upper()
+    if up.startswith("SQRT(") and s.endswith(")"):
+        inner = _eval_formula_expr(s[5:-1], cells, sheet_map, depth + 1)
+        if inner is None or inner < 0.0:
+            return None
+        return math.sqrt(inner)
+    if up.startswith("ABS(") and s.endswith(")"):
+        inner = _eval_formula_expr(s[4:-1], cells, sheet_map, depth + 1)
+        return abs(inner) if inner is not None else None
+
+    rng_val = _eval_range_func(s, cells, sheet_map)
+    if rng_val is not None:
+        return rng_val
+
+    m_cell = _CELL_ATOM_RE.match(s)
+    if m_cell:
+        t_cells = _resolve_target_cells(m_cell.group(1), m_cell.group(2), cells, sheet_map)
+        if t_cells is None:
+            return None
+        rc = (int(m_cell.group(4)), col_to_idx(m_cell.group(3)))
+        cl = t_cells.get(rc)
+        return float(cl["val"]) if (cl and cl.get("is_num")) else None
+
+    try:
+        lit = float(s)
+        return lit if math.isfinite(lit) else None
+    except ValueError:
+        return None
+
+
+def _eval_simple_formula(
+    formula: str,
+    cells: dict[tuple[int, int], dict[str, Any]],
+    *,
+    sheet_map: dict[str, dict[tuple[int, int], dict[str, Any]]] | None = None,
+) -> float | None:
+    """Evaluate deterministic spreadsheet formulas (including SQRT, compound SEM, and cross-sheet refs)."""
+    f = (formula or "").strip()
+    if f.startswith("="):
+        f = f[1:].strip()
+    if not f or len(f) > 256:
+        return None
+    return _eval_formula_expr(f, cells, sheet_map, 0)
 
 
 def run_post_correction_check(
@@ -107,6 +241,7 @@ def run_post_correction_check(
 
     for wb in workbooks:
         fname = str(wb.get("filename") or "")
+        sheet_map = {str(sh.get("sheet") or ""): (sh.get("cells") or {}) for sh in (wb.get("sheets") or [])}
         for sh in wb.get("sheets") or []:
             sname = str(sh.get("sheet") or "")
             cells = sh.get("cells") or {}
@@ -143,7 +278,7 @@ def run_post_correction_check(
                             }
                         )
                     elif cell.get("is_num"):
-                        recomp = _eval_simple_formula(formula, cells)
+                        recomp = _eval_simple_formula(formula, cells, sheet_map=sheet_map)
                         if recomp is not None and math.isfinite(recomp):
                             cached = float(cell["val"])
                             tol = max(1e-6, abs(recomp) * 1e-6)

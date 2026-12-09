@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: MIT
 header:
   schema-version: '2.0.0'
-  last-updated: '2026-12-08'
-  last-reviewed: '2026-12-08'
+  last-updated: '2026-12-09'
+  last-reviewed: '2026-12-09'
   url: https://github.com/Ziqi/truthlens-openaudit/blob/main/SECURITY-INSIGHTS.yml
   comment: >
     Machine-readable OpenSSF Security Insights (v2.0.0) and OSPS baseline
@@ -24,9 +24,10 @@ project:
       url: https://github.com/Ziqi/truthlens-openaudit
       comment: >
         Zero-dependency Python 3 deterministic auditing framework for scientific
-        spreadsheet (OOXML .xlsx) consistency, integer-granularity statistics
-        (GRIM / GRIMMER / SPRITE), biophysical curve-fit sensitivity, and T0
-        read-only structural snapshots.
+        spreadsheet (OOXML .xlsx) consistency, GraphPad Prism (.pzfx/.prism)
+        residual constraints, integer-granularity & test-statistic intervals
+        (GRIM / GRIMMER / SPRITE / stat-verify), PDF vector bar-dot geometry,
+        electrophysiology/flow-cytometry (.abf/.fcs) headers, and T0 snapshots.
   vulnerability-reporting:
     reports-accepted: true
     bug-bounty-available: false
@@ -84,10 +85,10 @@ repository:
       url: https://github.com/Ziqi/truthlens-openaudit/blob/main/LICENSE
       expression: MIT
     distribution-points:
-      - uri: pkg:pypi/truthlens-openaudit@0.2.0
+      - uri: pkg:pypi/truthlens-openaudit@0.3.0
         comment: >
           Official PyPI Trusted Publisher distribution with PEP 740 digital
-          provenance attestations (https://pypi.org/project/truthlens-openaudit/0.2.0/).
+          provenance attestations (https://pypi.org/project/truthlens-openaudit/0.3.0/).
       - uri: https://github.com/Ziqi/truthlens-openaudit/releases
         comment: >
           Official GitHub Releases with reproducible openaudit.pyz, wheel, sdist,
@@ -97,9 +98,9 @@ repository:
   security:
     assessments:
       self:
-        name: NIST IR 7608 Structured Security & Mathematical Soundness Assurance Case + OpenSSF Best Practices Silver (#17730, 230%)
+        name: NIST IR 7608 Structured Security & Mathematical Soundness Assurance Case + OpenSSF Best Practices Silver (#17730, 265%)
         evidence: https://www.bestpractices.dev/projects/17730
-        date: '2026-12-08'
+        date: '2026-12-09'
         comment: Claims-Arguments-Evidence assurance case covering OOXML bounds, zero-truncation GRIM/GRIMMER/SPRITE math, and reproducibility.
     tools:
       - name: CodeQL

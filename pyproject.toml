@@ -7,8 +7,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "truthlens-openaudit"
-version = "0.2.0"
-description = "Zero-dependency, deterministic scientific source-data verifier: exact 50-digit Decimal GRIM/GRIMMER/SPRITE, ZIP/XXE-hardened OOXML linter, D3 five-class benign reuse suppressor, T0 zero-copyright fingerprint snapshots, post-correction erratum gate, and read-only MCP server."
+version = "0.3.0"
+description = "Zero-dependency, deterministic scientific & AI benchmark source-data verifier: 50-digit Decimal GRIM/GRIMMER/SPRITE, test-statistic interval verifier (stat-verify), GraphPad Prism (.pzfx/.prism) & OOXML linter, single-panel PDF vector geometry check, Axon .abf / Flow .fcs header check, T0 snapshots, and 9-tool MCP server."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -26,6 +26,8 @@ keywords = [
   "ooxml",
   "reproducibility",
   "pre-submission-linter",
+  "statcheck",
+  "graphpad-prism",
   "mcp",
   "model-context-protocol"
 ]

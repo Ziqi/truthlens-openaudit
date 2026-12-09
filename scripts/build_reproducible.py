@@ -232,6 +232,7 @@ def _collect_sdist_source_files() -> list[Path]:
         "SECURITY.md",
         "SECURITY_ASSURANCE_CASE.md",
         "VALIDATION_REPORT_CROSS_TOOL_STATISTICS.md",
+        "action.yml",
         "glama.json",
         "pyproject.toml",
         "reproduce.py",
@@ -248,6 +249,7 @@ def _collect_sdist_source_files() -> list[Path]:
 
     for sub, exts in (
         ("LICENSES", {".txt"}),
+        ("benchmarks", {".json", ".md"}),
         ("paper", {".md", ".bib"}),
         ("provenance", {".json", ".txt", ".tsr"}),
         ("tests", {".py"}),

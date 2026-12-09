@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 from truthlens_openaudit.duplicate_blocks import (
     STATUS_BENIGN_LOW_CARDINALITY,
@@ -39,10 +39,36 @@ from truthlens_openaudit.ooxml import (
     safe_parse_xml_bytes,
     validate_ooxml_zip_safety,
 )
+from truthlens_openaudit.plot_selfcheck import (
+    PLOT_STATUS_CONSISTENT,
+    PLOT_STATUS_INCONCLUSIVE_COMPLEX,
+    PLOT_STATUS_INCONCLUSIVE_NO_PLOT,
+    PLOT_STATUS_MISMATCH,
+    check_pdf_bar_dot_file,
+    check_pdf_bar_dot_self_consistency,
+    verify_bar_dot_errorbar_groups,
+)
 from truthlens_openaudit.post_correction import (
     VERDICT_BLOCKED,
     VERDICT_READY,
     run_post_correction_check,
+)
+from truthlens_openaudit.prism_lint import (
+    PRISM_STATUS_CLEAN,
+    PRISM_STATUS_OBSERVED,
+    audit_prism_bytes,
+    audit_prism_file,
+)
+from truthlens_openaudit.stat_verify import (
+    STAT_STATUS_ALT_HYPOTHESIS_CANDIDATE,
+    STAT_STATUS_CONSISTENT,
+    STAT_STATUS_INCONCLUSIVE,
+    STAT_STATUS_INPUT_ERROR,
+    STAT_STATUS_MISMATCH,
+    STAT_STATUS_ROUNDING_DEPENDENT,
+    compute_exact_pvalue,
+    scan_text_stat_triplets,
+    verify_stat_triplet,
 )
 from truthlens_openaudit.t0_snapshot import (
     build_rfc3161_tsq,
@@ -51,6 +77,14 @@ from truthlens_openaudit.t0_snapshot import (
     diff_t0_snapshot,
     diff_t0_snapshots,
     verify_rfc3161_response,
+)
+from truthlens_openaudit.trace_header import (
+    TRACE_STATUS_CONSISTENT,
+    TRACE_STATUS_CORRUPT,
+    TRACE_STATUS_MISMATCH,
+    TRACE_STATUS_UNSUPPORTED,
+    inspect_trace_header_bytes,
+    inspect_trace_header_file,
 )
 
 __all__ = [
@@ -92,4 +126,30 @@ __all__ = [
     "diff_t0_snapshots",
     "lint_source_path",
     "render_lint_markdown",
+    "STAT_STATUS_CONSISTENT",
+    "STAT_STATUS_ROUNDING_DEPENDENT",
+    "STAT_STATUS_ALT_HYPOTHESIS_CANDIDATE",
+    "STAT_STATUS_MISMATCH",
+    "STAT_STATUS_INCONCLUSIVE",
+    "STAT_STATUS_INPUT_ERROR",
+    "compute_exact_pvalue",
+    "verify_stat_triplet",
+    "scan_text_stat_triplets",
+    "PRISM_STATUS_CLEAN",
+    "PRISM_STATUS_OBSERVED",
+    "audit_prism_bytes",
+    "audit_prism_file",
+    "PLOT_STATUS_CONSISTENT",
+    "PLOT_STATUS_MISMATCH",
+    "PLOT_STATUS_INCONCLUSIVE_COMPLEX",
+    "PLOT_STATUS_INCONCLUSIVE_NO_PLOT",
+    "verify_bar_dot_errorbar_groups",
+    "check_pdf_bar_dot_self_consistency",
+    "check_pdf_bar_dot_file",
+    "TRACE_STATUS_CONSISTENT",
+    "TRACE_STATUS_MISMATCH",
+    "TRACE_STATUS_CORRUPT",
+    "TRACE_STATUS_UNSUPPORTED",
+    "inspect_trace_header_bytes",
+    "inspect_trace_header_file",
 ]

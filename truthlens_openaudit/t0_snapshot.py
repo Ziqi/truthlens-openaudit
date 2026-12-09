@@ -306,7 +306,7 @@ def request_rfc3161_timestamp(
         data=tsq,
         headers={
             "Content-Type": "application/timestamp-query",
-            "User-Agent": "truthlens-openaudit/0.2.0",
+            "User-Agent": "truthlens-openaudit/0.3.0",
         },
         method="POST",
     )
@@ -490,7 +490,7 @@ def create_t0_snapshot(
     """Create a zero-copyright T0 structural snapshot for a local .xlsx/.pdf/dir or public https:// URL."""
     target_str = str(target).strip()
     if target_str.startswith("https://"):
-        req = urllib.request.Request(target_str, headers={"User-Agent": "truthlens-openaudit/0.2.0"})
+        req = urllib.request.Request(target_str, headers={"User-Agent": "truthlens-openaudit/0.3.0"})
         with urllib.request.urlopen(req, timeout=timeout, context=_build_tls_context()) as resp:  # nosec B310
             blob = resp.read(MAX_UPLOAD_FILE_BYTES + 1)
             if len(blob) > MAX_UPLOAD_FILE_BYTES:

@@ -1,0 +1,105 @@
+{
+  "name": "TruthLens OpenAudit",
+  "biotoolsID": "truthlens-openaudit",
+  "description": "Zero-dependency Python >=3.10 framework, offline pre-submission CLI linter, and read-only MCP server for scientific Source Data spreadsheets (.xlsx/.csv), GraphPad Prism projects (.pzfx/.prism), electrophysiological/flow-cytometry headers (.abf/.fcs), vector plot geometry self-checks, and exact 50-digit Decimal GRIM/GRIMMER/SPRITE & test-statistic interval verification.",
+  "homepage": "https://github.com/Ziqi/truthlens-openaudit",
+  "version": [
+    "0.2.0",
+    "0.3.0"
+  ],
+  "license": "MIT",
+  "maturity": "Emerging",
+  "cost": "Free of charge",
+  "accessibility": "Open access",
+  "operatingSystem": [
+    "Linux",
+    "Mac",
+    "Windows"
+  ],
+  "language": [
+    "Python"
+  ],
+  "toolType": [
+    "Command-line tool",
+    "Library",
+    "Web API"
+  ],
+  "topic": [
+    {
+      "uri": "http://edamontology.org/topic_3307",
+      "term": "Computational biology"
+    },
+    {
+      "uri": "http://edamontology.org/topic_2269",
+      "term": "Statistics and probability"
+    },
+    {
+      "uri": "http://edamontology.org/topic_3572",
+      "term": "Data quality management"
+    }
+  ],
+  "function": [
+    {
+      "operation": [
+        {
+          "uri": "http://edamontology.org/operation_2428",
+          "term": "Validation"
+        },
+        {
+          "uri": "http://edamontology.org/operation_2238",
+          "term": "Statistical calculation"
+        }
+      ],
+      "input": [
+        {
+          "data": {
+            "uri": "http://edamontology.org/data_2082",
+            "term": "Matrix"
+          },
+          "format": [
+            {
+              "uri": "http://edamontology.org/format_3620",
+              "term": "xlsx"
+            },
+            {
+              "uri": "http://edamontology.org/format_3752",
+              "term": "CSV"
+            },
+            {
+              "uri": "http://edamontology.org/format_2332",
+              "term": "XML"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "data": {
+            "uri": "http://edamontology.org/data_2048",
+            "term": "Report"
+          },
+          "format": [
+            {
+              "uri": "http://edamontology.org/format_3464",
+              "term": "JSON"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "publication": [
+    {
+      "doi": "10.5281/zenodo.24943547",
+      "type": [
+        "Method"
+      ]
+    }
+  ],
+  "download": [
+    {
+      "url": "https://pypi.org/project/truthlens-openaudit/",
+      "type": "Software package"
+    }
+  ]
+}

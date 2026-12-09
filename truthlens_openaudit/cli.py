@@ -16,7 +16,11 @@ from truthlens_openaudit.grim import check_grim_grimmer_sprite
 from truthlens_openaudit.lint import lint_source_path, render_lint_markdown
 from truthlens_openaudit.mcp_server import main as mcp_main
 from truthlens_openaudit.ooxml import parse_xlsx_file
+from truthlens_openaudit.plot_selfcheck import check_pdf_bar_dot_file
+from truthlens_openaudit.prism_lint import audit_prism_file
+from truthlens_openaudit.stat_verify import scan_text_stat_triplets, verify_stat_triplet
 from truthlens_openaudit.t0_snapshot import create_t0_snapshot, diff_t0_snapshot
+from truthlens_openaudit.trace_header import inspect_trace_header_file
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -71,6 +75,32 @@ def _build_parser() -> argparse.ArgumentParser:
 
     # 6. openaudit mcp
     sub.add_parser("mcp", help="Run zero-dependency read-only JSON-RPC 2.0 stdio MCP server")
+
+    # 7. openaudit stat-verify
+    p_stat = sub.add_parser("stat-verify", help="Verify (t/F/chi2/r/z, df, p) interval consistency or scan text")
+    p_stat.add_argument("--type", dest="stat_type", choices=("t", "f", "F", "chi2", "r", "z"), default=None)
+    p_stat.add_argument("--stat", default=None, help="Reported test statistic string (e.g. '2.20')")
+    p_stat.add_argument("--df1", default=None, help="Primary degrees of freedom")
+    p_stat.add_argument("--df2", default=None, help="Secondary degrees of freedom (for F)")
+    p_stat.add_argument("--p", dest="p_str", default=None, help="Reported p-value string (e.g. '0.038')")
+    p_stat.add_argument("--op", dest="p_op", default="=", choices=("=", "<", "<=", ">", ">="))
+    p_stat.add_argument("--tails", type=int, default=2, choices=(1, 2))
+    p_stat.add_argument("--scan-text", default=None, help="Inline text containing APA/biomedical test triplets")
+    p_stat.add_argument("--scan-file", type=Path, default=None, help="UTF-8 text/Markdown file to scan")
+
+    # 8. openaudit prism-lint
+    p_prism = sub.add_parser("prism-lint", help="Read-only in-memory GraphPad Prism (.pzfx/.prism) audit")
+    p_prism.add_argument("target", type=Path, help="Local .pzfx or .prism file")
+    p_prism.add_argument("--mask-author", action="store_true", help="Mask author string in metadata")
+
+    # 9. openaudit plot-selfcheck
+    p_plot = sub.add_parser("plot-selfcheck", help="Single-panel PDF vector Bar+Dot+ErrorBar geometric self-check")
+    p_plot.add_argument("target", type=Path, help="Local vector PDF file")
+    p_plot.add_argument("--rel-tol", type=float, default=0.035, help="Relative geometric tolerance (default 0.035)")
+
+    # 10. openaudit trace-header
+    p_trace = sub.add_parser("trace-header", help="Read-only binary header check for Axon .abf and Flow .fcs")
+    p_trace.add_argument("target", type=Path, help="Local .abf or .fcs recording file")
 
     return ap
 
@@ -143,6 +173,43 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "diff-snapshot":
         diff = diff_t0_snapshot(args.t0_json, args.current_target)
         print(json.dumps(diff, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "stat-verify":
+        if args.scan_file is not None:
+            res = scan_text_stat_triplets(args.scan_file.read_text(encoding="utf-8", errors="replace"))
+        elif args.scan_text is not None:
+            res = scan_text_stat_triplets(args.scan_text)
+        elif args.stat_type and args.stat is not None and args.p_str is not None:
+            res = verify_stat_triplet(
+                args.stat_type,
+                args.stat,
+                args.p_str,
+                df1=args.df1,
+                df2=args.df2,
+                p_operator=args.p_op,
+                tails=args.tails,
+            )
+        else:
+            p_err = {"status": "INPUT_ERROR", "error": "Provide (--type, --stat, --p) or --scan-text / --scan-file"}
+            print(json.dumps(p_err, ensure_ascii=False, indent=2))
+            return 2
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "prism-lint":
+        res = audit_prism_file(args.target, mask_author=args.mask_author)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "plot-selfcheck":
+        res = check_pdf_bar_dot_file(args.target, rel_tol=args.rel_tol)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "trace-header":
+        res = inspect_trace_header_file(args.target)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0
 
     ap.print_help()

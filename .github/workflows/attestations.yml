@@ -8,7 +8,7 @@ on:
       release_tag:
         description: "Release tag to build from source, verify, and attach SLSA L3 provenance to"
         required: false
-        default: "v0.2.0"
+        default: "v0.3.0"
         type: string
   release:
     types: [published]
@@ -33,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.release.tag_name || inputs.release_tag || 'v0.2.0' }}
+          ref: ${{ github.event.release.tag_name || inputs.release_tag || 'v0.3.0' }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -45,7 +45,7 @@ jobs:
           EVENT_TAG: ${{ github.event.release.tag_name }}
         run: |
           set -euo pipefail
-          TAG="${EVENT_TAG:-${INPUT_TAG:-v0.2.0}}"
+          TAG="${EVENT_TAG:-${INPUT_TAG:-v0.3.0}}"
           if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "Invalid release tag format: $TAG" >&2
             exit 1
