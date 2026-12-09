@@ -14,11 +14,14 @@ from truthlens_openaudit.duplicate_blocks import scan_duplicate_blocks
 from truthlens_openaudit.grim import check_grim_grimmer_sprite
 from truthlens_openaudit.lint import _safe_eval_granularity_row, lint_source_path
 from truthlens_openaudit.ooxml import parse_xlsx_file
+from truthlens_openaudit.plot_reconcile import reconcile_pdf_plot_with_xlsx_files
 from truthlens_openaudit.plot_selfcheck import check_pdf_bar_dot_file, verify_bar_dot_errorbar_groups
 from truthlens_openaudit.prism_lint import audit_prism_file
 from truthlens_openaudit.stat_verify import scan_text_stat_triplets, verify_stat_triplet
 from truthlens_openaudit.t0_snapshot import create_t0_snapshot, diff_t0_snapshot
+from truthlens_openaudit.table_reconcile import reconcile_table_files, reconcile_table_texts
 from truthlens_openaudit.trace_header import inspect_trace_header_file
+from truthlens_openaudit.watch_ledger import init_watch_ledger, verify_watch_ledger
 
 MCP_PROTOCOL_VERSION = "2024-11-05"
 
@@ -144,6 +147,59 @@ TOOLS_SPEC: list[dict[str, Any]] = [
             "required": ["path"],
         },
     },
+    {
+        "name": "reconcile_pdf_plot_xlsx",
+        "description": "Bidirectional PDF vector axis affine calibration (linear & 10^k log) <-> .xlsx sorted-L1 reconciler.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "pdf_path": {"type": "string"},
+                "xlsx_path": {"type": "string"},
+                "sheet_name": {"type": "string"},
+                "columns": {"type": "array", "items": {"type": "string"}},
+                "y_ticks": {"type": "array", "items": {"type": "number"}},
+                "rel_tol": {"type": "number", "default": 0.025},
+            },
+            "required": ["pdf_path", "xlsx_path"],
+        },
+    },
+    {
+        "name": "watch_ledger",
+        "description": "Read-only zero-copyright T0 Merkle watch ledger (init in-memory or <1 ms verify against ledger JSON/dict).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "action": {"type": "string", "enum": ["init", "verify"], "default": "init"},
+                "targets": {"type": "array", "items": {"type": "string"}},
+                "ledger_path": {"type": "string"},
+                "ledger": {"type": "object"},
+                "source_doi": {"type": "string", "default": ""},
+                "tsr_path": {"type": "string"},
+            },
+            "required": ["action", "targets"],
+        },
+    },
+    {
+        "name": "reconcile_tables",
+        "description": "Main table <-> Appendix/Clinical table cross-precision dual-rounding closed-interval reconciler (files or inline Markdown/CSV/TSV).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "main_path": {"type": "string"},
+                "appendix_path": {"type": "string"},
+                "main_text": {"type": "string"},
+                "appendix_text": {"type": "string"},
+                "main_format": {"type": "string", "default": "auto"},
+                "appendix_format": {"type": "string", "default": "auto"},
+                "main_sheet": {"type": "string"},
+                "appendix_sheet": {"type": "string"},
+                "main_table_index": {"type": "integer", "default": 0},
+                "appendix_table_index": {"type": "integer", "default": 0},
+                "row_key_col": {"type": "integer", "default": 0},
+                "auto_transpose": {"type": "boolean", "default": True},
+            },
+        },
+    },
 ]
 
 
@@ -242,6 +298,65 @@ def _dispatch_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
 
     if name == "inspect_trace_header":
         return inspect_trace_header_file(Path(str(args["path"])))
+
+    if name == "reconcile_pdf_plot_xlsx":
+        cols = [str(c) for c in args["columns"]] if isinstance(args.get("columns"), list) else None
+        yt = [float(v) for v in args["y_ticks"]] if isinstance(args.get("y_ticks"), list) else None
+        return reconcile_pdf_plot_with_xlsx_files(
+            Path(str(args["pdf_path"])),
+            Path(str(args["xlsx_path"])),
+            sheet_name=str(args["sheet_name"]) if args.get("sheet_name") else None,
+            columns=cols,
+            y_ticks=yt,
+            rel_tol=float(args.get("rel_tol", 0.025)),
+        )
+
+    if name == "watch_ledger":
+        act = str(args.get("action") or "init").lower()
+        raw_targets = args.get("targets") or []
+        t_paths = [Path(str(p)) for p in raw_targets] if isinstance(raw_targets, list) else [Path(str(raw_targets))]
+        tsr_p = Path(str(args["tsr_path"])) if args.get("tsr_path") else None
+        if act == "init":
+            return init_watch_ledger(
+                t_paths,
+                source_doi=str(args.get("source_doi") or ""),
+                tsr_path=tsr_p,
+            )
+        if act == "verify":
+            led_src: dict[str, Any] | Path
+            if isinstance(args.get("ledger"), dict):
+                led_src = args["ledger"]
+            elif args.get("ledger_path"):
+                led_src = Path(str(args["ledger_path"]))
+            else:
+                raise ValueError("watch_ledger verify requires 'ledger' object or 'ledger_path'")
+            return verify_watch_ledger(led_src, t_paths, tsr_path=tsr_p)
+        raise ValueError(f"Unsupported watch_ledger action: {act!r}")
+
+    if name == "reconcile_tables":
+        if args.get("main_text") is not None and args.get("appendix_text") is not None:
+            return reconcile_table_texts(
+                str(args["main_text"]),
+                str(args["appendix_text"]),
+                main_format=str(args.get("main_format") or "auto"),
+                appendix_format=str(args.get("appendix_format") or "auto"),
+                main_table_index=int(args.get("main_table_index", 0)),
+                appendix_table_index=int(args.get("appendix_table_index", 0)),
+                row_key_col=int(args.get("row_key_col", 0)),
+                auto_transpose=bool(args.get("auto_transpose", True)),
+            )
+        if args.get("main_path") and args.get("appendix_path"):
+            return reconcile_table_files(
+                Path(str(args["main_path"])),
+                Path(str(args["appendix_path"])),
+                main_sheet=str(args["main_sheet"]) if args.get("main_sheet") else None,
+                appendix_sheet=str(args["appendix_sheet"]) if args.get("appendix_sheet") else None,
+                main_table_index=int(args.get("main_table_index", 0)),
+                appendix_table_index=int(args.get("appendix_table_index", 0)),
+                row_key_col=int(args.get("row_key_col", 0)),
+                auto_transpose=bool(args.get("auto_transpose", True)),
+            )
+        raise ValueError("reconcile_tables requires ('main_path', 'appendix_path') or ('main_text', 'appendix_text')")
 
     raise ValueError(f"Unknown MCP tool: {name}")
 

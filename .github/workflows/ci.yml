@@ -35,10 +35,10 @@ jobs:
           python scripts/generate_spdx_sbom.py \
             --verify \
             --verify-pyz /tmp/ci-dists/openaudit.pyz \
-            --wheel /tmp/ci-dists/truthlens_openaudit-0.3.0-py3-none-any.whl \
-            --sdist /tmp/ci-dists/truthlens_openaudit-0.3.0.tar.gz \
+            --wheel /tmp/ci-dists/truthlens_openaudit-0.4.0a0-py3-none-any.whl \
+            --sdist /tmp/ci-dists/truthlens_openaudit-0.4.0a0.tar.gz \
             --require-dists \
-            --output /tmp/ci-dists/truthlens-openaudit-0.3.0.spdx.json
+            --output /tmp/ci-dists/truthlens-openaudit-0.4.0a0.spdx.json
           python -c "import json; d=json.load(open('/tmp/ci-dists/truthlens-openaudit-0.3.0.spdx.json')); assert len(d['packages']) == 3 and all(len(p.get('checksums', [])) == 1 for p in d['packages'])"
 
   test-and-package:
@@ -76,8 +76,8 @@ jobs:
           python -c "import json; d=json.load(open('/tmp/pyz_grim.json')); assert d['status'] == 'CONSISTENT' and d['sprite']['feasible'] is True"
       - name: Install deterministic wheel and verify CLI & MCP entrypoints outside repo tree
         run: |
-          python -m pip install --no-deps dist/truthlens_openaudit-0.3.0-py3-none-any.whl
+          python -m pip install --no-deps dist/truthlens_openaudit-0.4.0a0-py3-none-any.whl
           cd /tmp && python -m truthlens_openaudit --version
           cd /tmp && openaudit --version
           printf '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}\n' | openaudit-mcp > /tmp/mcp_out.json
-          python -c "import json; m=json.load(open('/tmp/mcp_out.json')); assert len(m['result']['tools']) == 9"
+          python -c "import json; m=json.load(open('/tmp/mcp_out.json')); assert len(m['result']['tools']) == 12"

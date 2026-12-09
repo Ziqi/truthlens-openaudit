@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-__version__ = "0.3.0"
+__version__ = "0.4.0a0"
 
 from truthlens_openaudit.duplicate_blocks import (
     STATUS_BENIGN_LOW_CARDINALITY,
@@ -38,6 +38,16 @@ from truthlens_openaudit.ooxml import (
     parse_xlsx_file,
     safe_parse_xml_bytes,
     validate_ooxml_zip_safety,
+)
+from truthlens_openaudit.plot_reconcile import (
+    RECONCILE_STATUS_CONSISTENT,
+    RECONCILE_STATUS_INCONCLUSIVE_AXIS,
+    RECONCILE_STATUS_INCONCLUSIVE_COMPLEX,
+    RECONCILE_STATUS_MISMATCH,
+    calibrate_orthogonal_y_axis,
+    extract_pdf_plot_primitives,
+    reconcile_pdf_plot_with_xlsx_bytes,
+    reconcile_pdf_plot_with_xlsx_files,
 )
 from truthlens_openaudit.plot_selfcheck import (
     PLOT_STATUS_CONSISTENT,
@@ -78,6 +88,15 @@ from truthlens_openaudit.t0_snapshot import (
     diff_t0_snapshots,
     verify_rfc3161_response,
 )
+from truthlens_openaudit.table_reconcile import (
+    TABLE_STATUS_CONSISTENT,
+    TABLE_STATUS_DISCREPANCY,
+    TABLE_STATUS_NO_OVERLAP,
+    check_dual_rounding_interval_pair,
+    reconcile_table_files,
+    reconcile_table_grids,
+    reconcile_table_texts,
+)
 from truthlens_openaudit.trace_header import (
     TRACE_STATUS_CONSISTENT,
     TRACE_STATUS_CORRUPT,
@@ -85,6 +104,18 @@ from truthlens_openaudit.trace_header import (
     TRACE_STATUS_UNSUPPORTED,
     inspect_trace_header_bytes,
     inspect_trace_header_file,
+)
+from truthlens_openaudit.watch_ledger import (
+    WATCH_STATUS_IDENTICAL,
+    WATCH_STATUS_METADATA_ONLY,
+    WATCH_STATUS_REPLACED,
+    build_ledger_rfc3161_tsq,
+    diff_watch_ledgers,
+    init_watch_ledger,
+    init_watch_ledger_from_bytes,
+    merkle_root_sha256,
+    validate_zero_copyright_ledger,
+    verify_watch_ledger,
 )
 
 __all__ = [
@@ -152,4 +183,29 @@ __all__ = [
     "TRACE_STATUS_UNSUPPORTED",
     "inspect_trace_header_bytes",
     "inspect_trace_header_file",
+    "RECONCILE_STATUS_CONSISTENT",
+    "RECONCILE_STATUS_MISMATCH",
+    "RECONCILE_STATUS_INCONCLUSIVE_COMPLEX",
+    "RECONCILE_STATUS_INCONCLUSIVE_AXIS",
+    "extract_pdf_plot_primitives",
+    "calibrate_orthogonal_y_axis",
+    "reconcile_pdf_plot_with_xlsx_bytes",
+    "reconcile_pdf_plot_with_xlsx_files",
+    "WATCH_STATUS_IDENTICAL",
+    "WATCH_STATUS_METADATA_ONLY",
+    "WATCH_STATUS_REPLACED",
+    "merkle_root_sha256",
+    "validate_zero_copyright_ledger",
+    "build_ledger_rfc3161_tsq",
+    "init_watch_ledger_from_bytes",
+    "init_watch_ledger",
+    "diff_watch_ledgers",
+    "verify_watch_ledger",
+    "TABLE_STATUS_CONSISTENT",
+    "TABLE_STATUS_DISCREPANCY",
+    "TABLE_STATUS_NO_OVERLAP",
+    "check_dual_rounding_interval_pair",
+    "reconcile_table_grids",
+    "reconcile_table_texts",
+    "reconcile_table_files",
 ]

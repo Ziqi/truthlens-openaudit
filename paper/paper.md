@@ -13,7 +13,7 @@ authors:
   - name: Ziqi Xiao
     affiliation: 1
 affiliations:
- - name: MatrixStone Labs — TruthLens OpenAudit Initiative
+ - name: TruthLens OpenAudit Initiative
    index: 1
 date: 9 December 2026
 bibliography: paper.bib

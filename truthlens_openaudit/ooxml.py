@@ -210,7 +210,12 @@ def safe_parse_xml_bytes(xml_bytes: bytes, *, member_name: str = "") -> ET.Eleme
 
     if enc != "utf-8":
         decoded = _XML_WIDE_ENCODING_ATTR_RE.sub(r'\1"UTF-8"', decoded, count=1)
-    return ET.fromstring(decoded.encode("utf-8"))  # nosec B314 - DOCTYPE/ENTITY/NUL rejected above
+    try:
+        return ET.fromstring(decoded.encode("utf-8"))  # nosec B314 - DOCTYPE/ENTITY/NUL rejected above
+    except LookupError as exc:
+        raise SourceSecurityError(
+            f"Unsupported XML encoding declaration in {member_name or 'xml'}: {exc}"
+        ) from exc
 
 
 def _safe_zip_read(

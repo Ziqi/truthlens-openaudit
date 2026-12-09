@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
 # SPDX-License-Identifier: MIT
 name: 'TruthLens OpenAudit Preflight Linter'
-description: '100% offline, zero-dependency Python pre-submission linter for scientific Source Data (.xlsx/.csv/.pzfx/.prism) & GRIM/SPRITE.'
+description: 'Offline, zero-dependency Python pre-submission linter for scientific Source Data (.xlsx/.csv/.pzfx/.prism) & GRIM/SPRITE.'
 author: 'Ziqi Xiao (@Ziqi)'
 branding:
   icon: 'shield'

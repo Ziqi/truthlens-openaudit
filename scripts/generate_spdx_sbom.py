@@ -18,7 +18,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from truthlens_openaudit import __version__ as OPENAUDIT_VERSION  # noqa: E402
 
-RELEASE_VERSION = "0.3.0"
+RELEASE_VERSION = "0.4.0a0"
 CREATED_UTC = "2026-12-09T00:00:00Z"
 
 

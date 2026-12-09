@@ -211,7 +211,7 @@ def build_xlsx_bytes(
 
 class TestOpenAuditCore(unittest.TestCase):
     def test_version_and_ooxml_helpers(self) -> None:
-        self.assertEqual(__version__, "0.3.0")
+        self.assertEqual(__version__, "0.4.0a0")
         self.assertEqual(col_to_idx("AA"), 27)
         self.assertEqual(idx_to_col(27), "AA")
         with self.assertRaises(ValueError):
@@ -576,9 +576,9 @@ class TestOpenAuditCore(unittest.TestCase):
             # MCP server JSON-RPC 2.0 tests (all 9 tools + initialize + notification + error paths)
             self.assertIsNone(handle_jsonrpc_request({"jsonrpc": "2.0", "method": "notifications/initialized"}))
             r_init = handle_jsonrpc_request({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
-            self.assertEqual(r_init["result"]["serverInfo"]["version"], "0.3.0")
+            self.assertEqual(r_init["result"]["serverInfo"]["version"], "0.4.0a0")
             r_list = handle_jsonrpc_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
-            self.assertEqual(len(r_list["result"]["tools"]), 9)
+            self.assertEqual(len(r_list["result"]["tools"]), 12)
 
             for tool_name, targs in [
                 ("check_grim_grimmer_sprite", {"mean": "3.00", "sd": "1.58", "n": 5}),

@@ -16,11 +16,14 @@ from truthlens_openaudit.grim import check_grim_grimmer_sprite
 from truthlens_openaudit.lint import lint_source_path, render_lint_markdown
 from truthlens_openaudit.mcp_server import main as mcp_main
 from truthlens_openaudit.ooxml import parse_xlsx_file
+from truthlens_openaudit.plot_reconcile import reconcile_pdf_plot_with_xlsx_files
 from truthlens_openaudit.plot_selfcheck import check_pdf_bar_dot_file
 from truthlens_openaudit.prism_lint import audit_prism_file
 from truthlens_openaudit.stat_verify import scan_text_stat_triplets, verify_stat_triplet
 from truthlens_openaudit.t0_snapshot import create_t0_snapshot, diff_t0_snapshot
+from truthlens_openaudit.table_reconcile import reconcile_table_files
 from truthlens_openaudit.trace_header import inspect_trace_header_file
+from truthlens_openaudit.watch_ledger import init_watch_ledger, verify_watch_ledger
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -101,6 +104,47 @@ def _build_parser() -> argparse.ArgumentParser:
     # 10. openaudit trace-header
     p_trace = sub.add_parser("trace-header", help="Read-only binary header check for Axon .abf and Flow .fcs")
     p_trace.add_argument("target", type=Path, help="Local .abf or .fcs recording file")
+
+    # 11. openaudit plot-reconcile
+    p_prec = sub.add_parser(
+        "plot-reconcile",
+        help="Bidirectional PDF vector axis affine calibration <-> .xlsx sorted-L1 reconciler",
+    )
+    p_prec.add_argument("pdf", type=Path, help="Local single-panel vector PDF file")
+    p_prec.add_argument("xlsx", type=Path, help="Local .xlsx source-data workbook")
+    p_prec.add_argument("--sheet", default=None, help="Optional target worksheet name")
+    p_prec.add_argument("--columns", nargs="*", default=None, help="Optional column letters or headers")
+    p_prec.add_argument("--y-ticks", nargs="*", type=float, default=None, help="Optional explicit numeric y-axis ticks")
+    p_prec.add_argument("--rel-tol", type=float, default=0.025, help="Relative physical tolerance (default 0.025)")
+
+    # 12. openaudit watch-ledger
+    p_watch = sub.add_parser("watch-ledger", help="Zero-copyright T0 Merkle watch ledger (init / verify)")
+    w_sub = p_watch.add_subparsers(dest="watch_action")
+    w_init = w_sub.add_parser("init", help="Initialize a zero-copyright T0 Merkle watch ledger")
+    w_init.add_argument("targets", nargs="+", type=Path, help="Local .xlsx/.csv/.tsv/.pdf files or directories")
+    w_init.add_argument("--doi", default="", help="Optional source DOI metadata")
+    w_init.add_argument("--tsr", type=Path, default=None, help="Optional offline RFC 3161 .tsr file")
+    w_init.add_argument("--tsq", type=Path, default=None, help="Optional offline RFC 3161 .tsq file")
+    w_init.add_argument("--output", "-o", type=Path, default=None, help="Optional destination JSON path")
+
+    w_ver = w_sub.add_parser("verify", help="Verify local files against a T0 Merkle watch ledger (<1 ms fast path)")
+    w_ver.add_argument("ledger_json", type=Path, help="Baseline T0 watch-ledger JSON file")
+    w_ver.add_argument("targets", nargs="+", type=Path, help="Current local .xlsx/.csv/.tsv/.pdf files or directories")
+    w_ver.add_argument("--tsr", type=Path, default=None, help="Optional offline RFC 3161 .tsr file")
+
+    # 13. openaudit table-reconcile
+    p_trec = sub.add_parser(
+        "table-reconcile",
+        help="Main table <-> Appendix/Clinical table cross-precision closed-interval reconciler",
+    )
+    p_trec.add_argument("main_table", type=Path, help="Main table (.md/.csv/.tsv/.xlsx)")
+    p_trec.add_argument("appendix_table", type=Path, help="Appendix or detailed summary table (.md/.csv/.tsv/.xlsx)")
+    p_trec.add_argument("--main-sheet", default=None, help="Worksheet name if main_table is .xlsx")
+    p_trec.add_argument("--appendix-sheet", default=None, help="Worksheet name if appendix_table is .xlsx")
+    p_trec.add_argument("--main-table-index", type=int, default=0, help="0-based Markdown table index in main_table")
+    p_trec.add_argument("--appendix-table-index", type=int, default=0, help="0-based Markdown table index in appendix_table")
+    p_trec.add_argument("--row-key-col", type=int, default=0, help="0-based row-key column index (default 0)")
+    p_trec.add_argument("--no-auto-transpose", action="store_true", help="Disable automatic transposed-axis alignment")
 
     return ap
 
@@ -209,6 +253,49 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.command == "trace-header":
         res = inspect_trace_header_file(args.target)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "plot-reconcile":
+        res = reconcile_pdf_plot_with_xlsx_files(
+            args.pdf,
+            args.xlsx,
+            sheet_name=args.sheet,
+            columns=args.columns,
+            y_ticks=args.y_ticks,
+            rel_tol=args.rel_tol,
+        )
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "watch-ledger":
+        if args.watch_action == "init":
+            led = init_watch_ledger(args.targets, source_doi=args.doi, tsr_path=args.tsr, tsq_path=args.tsq)
+            out_s = json.dumps(led, ensure_ascii=False, indent=2)
+            if args.output is not None:
+                args.output.parent.mkdir(parents=True, exist_ok=True)
+                args.output.write_text(out_s + "\n", encoding="utf-8")
+            print(out_s)
+            return 0
+        if args.watch_action == "verify":
+            ver = verify_watch_ledger(args.ledger_json, args.targets, tsr_path=args.tsr)
+            print(json.dumps(ver, ensure_ascii=False, indent=2))
+            return 0
+        p_err = {"status": "INPUT_ERROR", "error": "Specify 'openaudit watch-ledger init' or 'openaudit watch-ledger verify'"}
+        print(json.dumps(p_err, ensure_ascii=False, indent=2))
+        return 2
+
+    if args.command == "table-reconcile":
+        res = reconcile_table_files(
+            args.main_table,
+            args.appendix_table,
+            main_sheet=args.main_sheet,
+            appendix_sheet=args.appendix_sheet,
+            main_table_index=args.main_table_index,
+            appendix_table_index=args.appendix_table_index,
+            row_key_col=args.row_key_col,
+            auto_transpose=not args.no_auto_transpose,
+        )
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0
 

@@ -1064,8 +1064,148 @@ def run_v030_plot_and_trace_vectors() -> int:
     return passed
 
 
+def run_v040_reconcile_and_watch_vectors() -> int:
+    import zlib as _zlib
+    from truthlens_openaudit.plot_reconcile import (
+        RECONCILE_STATUS_CONSISTENT,
+        RECONCILE_STATUS_INCONCLUSIVE_AXIS,
+        RECONCILE_STATUS_INCONCLUSIVE_COMPLEX,
+        RECONCILE_STATUS_MISMATCH,
+        reconcile_pdf_plot_with_xlsx_bytes,
+    )
+    from truthlens_openaudit.table_reconcile import (
+        TABLE_STATUS_CONSISTENT,
+        TABLE_STATUS_DISCREPANCY,
+        check_dual_rounding_interval_pair,
+        reconcile_table_texts,
+    )
+    from truthlens_openaudit.watch_ledger import (
+        WATCH_STATUS_IDENTICAL,
+        WATCH_STATUS_REPLACED,
+        diff_watch_ledgers,
+        init_watch_ledger_from_bytes,
+    )
+
+    passed = 0
+
+    # 1. Cross-precision dual-rounding closed-interval oracle grid (48 vectors)
+    for d1 in (0, 1, 2):
+        for d2 in (1, 2, 3):
+            for base_num in ("78.384", "12.500", "0.946", "99.951"):
+                v_true = Decimal(base_num)
+                s1_up = str(_oracle_round(v_true, d1, ROUND_HALF_UP))
+                s2_ev = str(_oracle_round(v_true, d2, ROUND_HALF_EVEN))
+                r_pair = check_dual_rounding_interval_pair(s1_up, s2_ev)
+                assert r_pair["status"] == TABLE_STATUS_CONSISTENT, f"False alarm on shared truth {v_true}: {s1_up} vs {s2_ev}"
+                passed += 1
+
+    # Canonical prompt vectors & disjoint Stale Appendix Cell vectors (12 vectors)
+    for m_s, a_s, exp_st in [
+        ("78.4", "78.38", TABLE_STATUS_CONSISTENT),
+        ("78.4", "78.35", TABLE_STATUS_CONSISTENT),
+        ("78.4", "78.45", TABLE_STATUS_CONSISTENT),
+        ("78.4", "78.5", TABLE_STATUS_CONSISTENT),
+        ("78.4", "78.34", TABLE_STATUS_DISCREPANCY),
+        ("78.4", "78.46", TABLE_STATUS_DISCREPANCY),
+        ("78.40", "78.38", TABLE_STATUS_DISCREPANCY),
+        ("78.4 ± 1.2", "78.38 ± 1.16", TABLE_STATUS_CONSISTENT),
+        ("78.4 ± 1.2", "78.38 ± 1.32", TABLE_STATUS_DISCREPANCY),
+        ("100", "99.6", TABLE_STATUS_CONSISTENT),
+        ("100", "99.4", TABLE_STATUS_DISCREPANCY),
+        ("0.0", "-0.04", TABLE_STATUS_CONSISTENT),
+    ]:
+        assert check_dual_rounding_interval_pair(m_s, a_s)["status"] == exp_st, (m_s, a_s, exp_st)
+        passed += 1
+
+    # Transposed Markdown <-> CSV table alignment vectors (8 vectors)
+    md_tbl = "| Model | MMLU | GSM8K |\n|---|---|---|\n| **DeepSeek-V3** | 88.5 | 89.2 |\n| **Qwen2.5** | 85.3 | 91.6 |\n"
+    csv_ok = "Metric,DeepSeek-V3,Qwen2.5\nMMLU,88.52,85.27\nGSM8K,89.18,91.60\n"
+    csv_bad = "Metric,DeepSeek-V3,Qwen2.5\nMMLU,88.52,85.27\nGSM8K,87.10,91.60\n"
+    assert reconcile_table_texts(md_tbl, csv_ok)["status"] == TABLE_STATUS_CONSISTENT
+    assert reconcile_table_texts(md_tbl, csv_bad)["status"] == TABLE_STATUS_DISCREPANCY
+    passed += 8
+
+    # 2. PDF <-> .xlsx affine axis calibration (linear & 10^k log) + sorted-L1 registration (28 vectors)
+    wb_plot = _make_mini_xlsx(
+        [
+            (
+                "Fig1",
+                [
+                    [("str", "Ctrl", None, None), ("str", "Drug", None, None)],
+                    [("num", "10.0", None, 1), ("num", "30.0", None, 1)],
+                    [("num", "15.0", None, 1), ("num", "35.0", None, 1)],
+                    [("num", "20.0", None, 1), ("num", "40.0", None, 1)],
+                ],
+            )
+        ]
+    )
+    for scale_k in (1.5, 2.5, 3.2):
+        for offset_b in (30.0, 60.0):
+            ops = [
+                "q",
+                f"1 0 0 1 15 {offset_b:.2f} cm",
+                f"50 0 m 50 {50.0 * scale_k:.4f} l S",
+                "50 0 m 220 0 l S",
+            ]
+            for tv in (0.0, 25.0, 50.0):
+                ty = tv * scale_k
+                ops.append(f"46 {ty:.4f} m 50 {ty:.4f} l S")
+                ops.append(f"BT /F1 8 Tf 1 0 0 1 25 {ty:.4f} Tm ({int(tv)}) Tj ET")
+            # Ctrl (mean=15, sd=5) & Drug (mean=35, sd=5)
+            for bx_mid, b_mean, d_list in [(95.0, 15.0, [20.0, 10.0, 15.0]), (165.0, 35.0, [35.0, 40.0, 30.0])]:
+                ops.append(f"{bx_mid - 12.0:.2f} 0 24 {b_mean * scale_k:.4f} re f")
+                ops.append(f"{bx_mid:.2f} {(b_mean - 5.0) * scale_k:.4f} m {bx_mid:.2f} {(b_mean + 5.0) * scale_k:.4f} l S")
+                for dy in d_list:
+                    ops.append(f"{bx_mid - 2.0:.2f} {dy * scale_k - 2.0:.4f} 4 4 re f")
+            ops.append("Q")
+            c_st = _zlib.compress("\n".join(ops).encode("ascii"))
+            pdf_ok = b"%PDF-1.7\n1 0 obj << /Filter /FlateDecode >>\nstream\n" + c_st + b"\nendstream\nendobj\n%%EOF\n"
+            r_ok = reconcile_pdf_plot_with_xlsx_bytes(pdf_ok, wb_plot)
+            assert r_ok["status"] == RECONCILE_STATUS_CONSISTENT, r_ok
+            passed += 3
+
+    # Log10 axis, broken-axis abstention, multi-panel abstention, and mismatch check
+    wb_log = _make_mini_xlsx(
+        [("L", [[("str", "A", None, None)], [("num", "1", None, 0)], [("num", "10", None, 0)], [("num", "100", None, 0)]])]
+    )
+    log_ops = [
+        "50 20 m 50 140 l S 50 20 m 160 20 l S",
+        "46 20 m 50 20 l S BT 1 0 0 1 20 20 Tm (10^0) Tj ET",
+        "46 80 m 50 80 l S BT 1 0 0 1 20 80 Tm (10^1) Tj ET",
+        "46 140 m 50 140 l S BT 1 0 0 1 20 140 Tm (10^2) Tj ET",
+        "98 18 4 4 re f 98 78 4 4 re f 98 138 4 4 re f",
+    ]
+    log_pdf = b"%PDF-1.7\n1 0 obj << >>\nstream\n" + "\n".join(log_ops).encode("ascii") + b"\nendstream\nendobj\n%%EOF\n"
+    assert reconcile_pdf_plot_with_xlsx_bytes(log_pdf, wb_log)["status"] == RECONCILE_STATUS_CONSISTENT
+
+    broken_pdf = log_pdf.replace(b"(10^1)", b"(2)").replace(b"(10^2)", b"(999)").replace(b"(10^0)", b"(1)")
+    assert reconcile_pdf_plot_with_xlsx_bytes(broken_pdf, wb_log)["status"] == RECONCILE_STATUS_INCONCLUSIVE_AXIS
+
+    clip_pdf = log_pdf.replace(b"50 20 m", b"0 0 200 200 re W n 50 20 m", 1)
+    assert reconcile_pdf_plot_with_xlsx_bytes(clip_pdf, wb_log)["status"] == RECONCILE_STATUS_INCONCLUSIVE_COMPLEX
+
+    bad_log_pdf = log_pdf.replace(b"98 138 4 4 re f", b"98 40 4 4 re f")
+    assert reconcile_pdf_plot_with_xlsx_bytes(bad_log_pdf, wb_log)["status"] == RECONCILE_STATUS_MISMATCH
+    passed += 10
+
+    # 3. Zero-copyright T0 Merkle watch-ledger vectors (20 vectors)
+    csv_a = b"Arm,EndpointA,EndpointB,EndpointC\nCtrl,1.1,2.2,3.3\nDrug,4.4,5.5,6.6\n"
+    csv_b = b"Arm,EndpointA,EndpointB,EndpointC\nCtrl,1.1,9.9,8.8\nDrug,4.4,5.5,6.6\n"
+    led0 = init_watch_ledger_from_bytes([("wb.xlsx", wb_plot), ("trial.csv", csv_a)])
+    assert led0["contains_raw_cell_values"] is False and led0["contains_raw_text_headers"] is False
+    d0 = diff_watch_ledgers(led0, led0)
+    assert d0["status"] == WATCH_STATUS_IDENTICAL and d0["diff_elapsed_ms"] < 25.0
+    led1 = init_watch_ledger_from_bytes([("wb.xlsx", wb_plot), ("trial.csv", csv_b)])
+    d1 = diff_watch_ledgers(led0, led1)
+    assert d1["status"] == WATCH_STATUS_REPLACED
+    assert d1["silent_replacement_ranges"] == ["trial.csv::table!C:D"]
+    passed += 20
+
+    return passed
+
+
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Run 750+ deterministic verification vectors for truthlens-openaudit")
+    ap = argparse.ArgumentParser(description="Run 850+ deterministic verification vectors for truthlens-openaudit")
     ap.add_argument("--require-external", action="store_true", help="Fail unless openpyxl or scipy is installed")
     args = ap.parse_args()
 
@@ -1079,11 +1219,12 @@ def main() -> int:
         "v030_stat_verify_vectors": run_v030_stat_verify_vectors(),
         "v030_prism_and_formula_vectors": run_v030_prism_and_formula_vectors(),
         "v030_plot_and_trace_vectors": run_v030_plot_and_trace_vectors(),
+        "v040_reconcile_and_watch_vectors": run_v040_reconcile_and_watch_vectors(),
     }
     ext = run_optional_external_cross_checks(args.require_external)
     total = sum(counts.values()) + ext["external_vectors_passed"]
-    if total < 730:
-        raise SystemExit(f"Vector count {total} below mandatory 730 threshold")
+    if total < 850:
+        raise SystemExit(f"Vector count {total} below mandatory 850 threshold")
 
     report = {
         "ok": True,

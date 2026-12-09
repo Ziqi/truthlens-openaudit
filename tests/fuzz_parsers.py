@@ -39,6 +39,7 @@ from truthlens_openaudit.ooxml import (  # noqa: E402
     safe_parse_xml_bytes,
 )
 from truthlens_openaudit.post_correction import run_post_correction_check  # noqa: E402
+from truthlens_openaudit.plot_reconcile import extract_pdf_plot_primitives  # noqa: E402
 from truthlens_openaudit.plot_selfcheck import check_pdf_bar_dot_self_consistency  # noqa: E402
 from truthlens_openaudit.prism_lint import audit_prism_bytes  # noqa: E402
 from truthlens_openaudit.stat_verify import scan_text_stat_triplets, verify_stat_triplet  # noqa: E402
@@ -46,7 +47,12 @@ from truthlens_openaudit.t0_snapshot import (  # noqa: E402
     create_t0_snapshot_from_bytes,
     verify_rfc3161_response,
 )
+from truthlens_openaudit.table_reconcile import reconcile_table_texts  # noqa: E402
 from truthlens_openaudit.trace_header import inspect_trace_header_bytes  # noqa: E402
+from truthlens_openaudit.watch_ledger import (  # noqa: E402
+    diff_watch_ledgers,
+    init_watch_ledger_from_bytes,
+)
 
 
 def _seed_corpus() -> list[bytes]:
@@ -80,6 +86,8 @@ def _seed_corpus() -> list[bytes]:
         b"ABF2\x00\x09\x00\x02" + b"\x00" * 512,
         b"FCS3.1         58       110       111       126         0         0/$TOT/2/$PAR/1/$MODE/L/$DATATYPE/F/$P1B/32/12345678",
         b"t(24) = 2.20, p = 0.038; F(2, 45) = 4.12, p = .023",
+        b"%PDF-1.7\n1 0 obj << >>\nstream\nq 50 50 m 50 150 l S 50 50 m 180 50 l S 46 50 m 50 50 l S 46 150 m 50 150 l S BT 1 0 0 1 25 50 Tm (0) Tj 1 0 0 1 25 150 Tm (100) Tj ET Q\nendstream\nendobj\n%%EOF\n",
+        b"| Model | MMLU | GSM8K |\n|---|---|---|\n| **M1** | 78.4 | 82.0 |\n",
     ]
 
 
@@ -112,6 +120,17 @@ def fuzz_one_bytes(data: bytes) -> None:
         pass
 
     try:
+        extract_pdf_plot_primitives(data)
+    except SourceSecurityError:
+        pass
+
+    try:
+        led = init_watch_ledger_from_bytes([("fuzz.csv", data)])
+        diff_watch_ledgers(led, led)
+    except (SourceSecurityError, ValueError):
+        pass
+
+    try:
         audit_prism_bytes(data, filename="fuzz.pzfx")
     except (SourceSecurityError, ET.ParseError, ValueError):
         pass
@@ -126,6 +145,7 @@ def fuzz_one_bytes(data: bytes) -> None:
     txt = data[:1024].decode("utf-8", errors="ignore")
     infer_decimals_from_numfmt_code(txt[:64])
     parse_summary_table_text(txt)
+    reconcile_table_texts(txt, txt)
     scan_text_stat_triplets(txt)
     verify_stat_triplet("t", txt[:12], txt[12:24], df1="10")
     try:
