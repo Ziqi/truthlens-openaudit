@@ -342,14 +342,20 @@ class TestV040ReconcileAndWatch(unittest.TestCase):
         self.assertEqual(res_extra["status"], RECONCILE_STATUS_MISMATCH)
         self.assertEqual(res_extra["paired_groups"][0]["marker_count_note"], "EXTRA_MARKERS_IN_PLOT")
 
-        # 5. Safety abstentions: clipping, Form XObject, multi-panel composite, broken axis, security limits
+        # 5. Rectangular W clip supported vs non-rect Bezier clip, unresolved Form XObject, unlabeled multi-panel, broken axis
         self.assertEqual(
             reconcile_pdf_plot_with_xlsx_bytes(
                 _build_calibrated_plot_pdf(groups=[(110.0, 16.0, g_ctrl, None)], ticks=[(0.0, "0"), (40.0, "40")], with_clip=True),
                 xlsx_b,
             )["status"],
-            RECONCILE_STATUS_INCONCLUSIVE_COMPLEX,
+            RECONCILE_STATUS_CONSISTENT,
         )
+        bez_clip_pdf = (
+            b"%PDF-1.7\n1 0 obj << >>\nstream\n"
+            b"q 0 0 m 50 180 150 180 200 0 c W n 50 50 m 50 150 l S 50 50 m 160 50 l S Q\n"
+            b"endstream\nendobj\n%%EOF\n"
+        )
+        self.assertEqual(reconcile_pdf_plot_with_xlsx_bytes(bez_clip_pdf, xlsx_b)["status"], RECONCILE_STATUS_INCONCLUSIVE_COMPLEX)
         self.assertEqual(
             reconcile_pdf_plot_with_xlsx_bytes(
                 _build_calibrated_plot_pdf(groups=[(110.0, 16.0, g_ctrl, None)], ticks=[(0.0, "0"), (40.0, "40")], with_xobject=True),
@@ -358,7 +364,7 @@ class TestV040ReconcileAndWatch(unittest.TestCase):
             RECONCILE_STATUS_INCONCLUSIVE_COMPLEX,
         )
 
-        # Multi-panel composite PDF (Panel A at x=50, Panel B at x=250, both with ticks and data)
+        # Multi-panel composite PDF without tick labels -> INCONCLUSIVE_AXIS_CALIBRATION
         mp_ops = (
             b"%PDF-1.7\n1 0 obj << >>\nstream\n"
             b"50 50 m 50 150 l S 50 50 m 160 50 l S 46 50 m 50 50 l S 46 150 m 50 150 l S "
@@ -366,7 +372,7 @@ class TestV040ReconcileAndWatch(unittest.TestCase):
             b"250 50 m 250 150 l S 250 50 m 360 50 l S 246 50 m 250 50 l S 246 150 m 250 150 l S "
             b"280 50 20 60 re f\nendstream\nendobj\n%%EOF\n"
         )
-        self.assertEqual(reconcile_pdf_plot_with_xlsx_bytes(mp_ops, xlsx_b)["status"], RECONCILE_STATUS_INCONCLUSIVE_COMPLEX)
+        self.assertEqual(reconcile_pdf_plot_with_xlsx_bytes(mp_ops, xlsx_b)["status"], RECONCILE_STATUS_INCONCLUSIVE_AXIS)
 
         # Broken axis (equidistant ticks labeled 0, 10, 500) -> INCONCLUSIVE_AXIS_CALIBRATION
         pdf_broken = _build_calibrated_plot_pdf(

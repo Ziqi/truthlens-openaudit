@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from truthlens_openaudit import __version__
+from truthlens_openaudit.clinical_verify import verify_clinical_trial_summary
 from truthlens_openaudit.duplicate_blocks import scan_duplicate_blocks
 from truthlens_openaudit.grim import check_grim_grimmer_sprite
 from truthlens_openaudit.lint import _safe_eval_granularity_row, lint_source_path
@@ -158,6 +159,7 @@ TOOLS_SPEC: list[dict[str, Any]] = [
                 "sheet_name": {"type": "string"},
                 "columns": {"type": "array", "items": {"type": "string"}},
                 "y_ticks": {"type": "array", "items": {"type": "number"}},
+                "panel_index": {"type": "integer"},
                 "rel_tol": {"type": "number", "default": 0.025},
             },
             "required": ["pdf_path", "xlsx_path"],
@@ -197,6 +199,19 @@ TOOLS_SPEC: list[dict[str, Any]] = [
                 "appendix_table_index": {"type": "integer", "default": 0},
                 "row_key_col": {"type": "integer", "default": 0},
                 "auto_transpose": {"type": "boolean", "default": True},
+            },
+        },
+    },
+    {
+        "name": "verify_clinical_trial_summary",
+        "description": "Verify ClinicalTrials.gov v2 results JSON or clinical trial summary CSV/TSV/Markdown tables (percentage lattice, demographic/arm closure, and discrete rating-scale GRIM).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string"},
+                "payload": {"type": "object"},
+                "text": {"type": "string"},
+                "format": {"type": "string", "enum": ["auto", "json", "csv", "tsv", "markdown"], "default": "auto"},
             },
         },
     },
@@ -302,12 +317,14 @@ def _dispatch_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
     if name == "reconcile_pdf_plot_xlsx":
         cols = [str(c) for c in args["columns"]] if isinstance(args.get("columns"), list) else None
         yt = [float(v) for v in args["y_ticks"]] if isinstance(args.get("y_ticks"), list) else None
+        p_idx = int(args["panel_index"]) if args.get("panel_index") is not None else None
         return reconcile_pdf_plot_with_xlsx_files(
             Path(str(args["pdf_path"])),
             Path(str(args["xlsx_path"])),
             sheet_name=str(args["sheet_name"]) if args.get("sheet_name") else None,
             columns=cols,
             y_ticks=yt,
+            panel_index=p_idx,
             rel_tol=float(args.get("rel_tol", 0.025)),
         )
 
@@ -357,6 +374,16 @@ def _dispatch_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
                 auto_transpose=bool(args.get("auto_transpose", True)),
             )
         raise ValueError("reconcile_tables requires ('main_path', 'appendix_path') or ('main_text', 'appendix_text')")
+
+    if name == "verify_clinical_trial_summary":
+        fmt_c = str(args.get("format") or "auto")
+        if isinstance(args.get("payload"), (dict, list)):
+            return verify_clinical_trial_summary(args["payload"], fmt="json")
+        if args.get("text") is not None:
+            return verify_clinical_trial_summary(text=str(args["text"]), fmt=fmt_c)
+        if args.get("path"):
+            return verify_clinical_trial_summary(Path(str(args["path"])), fmt=fmt_c)
+        raise ValueError("verify_clinical_trial_summary requires 'path', 'payload', or 'text'")
 
     raise ValueError(f"Unknown MCP tool: {name}")
 

@@ -296,28 +296,42 @@ def run_post_correction_check(
                                     }
                                 )
 
-            # 3: Hardcoded breaks inside contiguous formula columns (>=3 formula cells in column)
+            # 3: Hardcoded breaks inside contiguous subtable formula segments (>=3 formula cells per segment)
+            # Empty rows or non-numeric subtable header rows split stacked subtables cleanly.
             for c in range(1, max_c + 1):
-                col_cells = [(r, cells[(r, c)]) for r in range(1, max_r + 1) if (r, c) in cells and (cells[(r, c)].get("is_num") or cells[(r, c)].get("has_f"))]
-                formula_rows = [r for r, cl in col_cells if cl.get("has_f")]
-                if len(formula_rows) < 3:
-                    continue
-                f_min, f_max = min(formula_rows), max(formula_rows)
-                for r, cl in col_cells:
-                    if f_min < r < f_max and cl.get("is_num") and not cl.get("has_f"):
-                        hardcoded_breaks.append(
-                            {
-                                "file": fname,
-                                "sheet": sname,
-                                "ref": str(cl.get("ref") or f"{idx_to_col(c)}{r}"),
-                                "col": idx_to_col(c),
-                                "row": r,
-                                "value": cl.get("raw_v"),
-                                "formula_span": f"R{f_min}..R{f_max}",
-                            }
-                        )
+                segments_in_col: list[list[tuple[int, dict[str, Any]]]] = []
+                cur_seg: list[tuple[int, dict[str, Any]]] = []
+                for r in range(1, max_r + 1):
+                    cl = cells.get((r, c))
+                    if cl is not None and (cl.get("is_num") or cl.get("has_f")):
+                        cur_seg.append((r, cl))
+                    else:
+                        if cur_seg:
+                            segments_in_col.append(cur_seg)
+                            cur_seg = []
+                if cur_seg:
+                    segments_in_col.append(cur_seg)
 
-            # 4: Summary row (Mean / SD labeled in Col 1) arithmetic check against numeric block above
+                for seg in segments_in_col:
+                    formula_rows = [r for r, cl in seg if cl.get("has_f")]
+                    if len(formula_rows) < 3:
+                        continue
+                    f_min, f_max = min(formula_rows), max(formula_rows)
+                    for r, cl in seg:
+                        if f_min < r < f_max and cl.get("is_num") and not cl.get("has_f"):
+                            hardcoded_breaks.append(
+                                {
+                                    "file": fname,
+                                    "sheet": sname,
+                                    "ref": str(cl.get("ref") or f"{idx_to_col(c)}{r}"),
+                                    "col": idx_to_col(c),
+                                    "row": r,
+                                    "value": cl.get("raw_v"),
+                                    "formula_span": f"R{f_min}..R{f_max}",
+                                }
+                            )
+
+            # 4: Summary row (Mean / SD labeled in Col 1) arithmetic check with 0.5 ULP display-precision tolerance
             for r in range(3, max_r + 1):
                 c1 = cells.get((r, 1))
                 if not c1 or c1.get("is_num") or not c1.get("val"):
@@ -333,6 +347,7 @@ def run_post_correction_check(
                         continue
                     # Collect contiguous numeric replicate rows directly above any Mean/SD summary block
                     block: list[float] = []
+                    block_disp: list[float] = []
                     rr = r - 1
                     while rr >= 1:
                         rc1 = cells.get((rr, 1))
@@ -342,7 +357,10 @@ def run_post_correction_check(
                             continue
                         cell_above = cells.get((rr, c))
                         if cell_above and cell_above.get("is_num"):
-                            block.append(float(cell_above["val"]))
+                            fv_a = float(cell_above["val"])
+                            block.append(fv_a)
+                            rep_dec = cell_above.get("style_decimals")
+                            block_disp.append(round(fv_a, int(rep_dec)) if rep_dec is not None else fv_a)
                             rr -= 1
                         else:
                             break
@@ -351,12 +369,26 @@ def run_post_correction_check(
                     reported = float(target_cell["val"])
                     dec = target_cell.get("style_decimals")
                     if dec is None:
-                        raw_s = str(target_cell.get("raw_v") or "")
-                        dec = len(raw_s.split(".", 1)[1]) if "." in raw_s else 0
-                    ulp = 0.55 * (10.0 ** (-min(dec, 6)))
+                        # Normalize IEEE-754 XML float representation noise (e.g. 12.300000000000001 -> 12.3 -> dec=1)
+                        norm_s = f"{reported:.10f}".rstrip("0").rstrip(".")
+                        dec = len(norm_s.split(".", 1)[1]) if "." in norm_s else 0
+                    half_ulp = 0.5 * (10.0 ** (-min(int(dec), 6))) + 1e-6
+                    tol_use = max(half_ulp, 1e-4)
                     if is_mean_row:
                         expected = sum(block) / len(block)
-                        if abs(reported - expected) > max(ulp, 1e-4):
+                        expected_disp = sum(block_disp) / len(block_disp)
+                        # Exempt Ratio-of-Means summary cells (e.g. Col D summary = Mean(C)/Mean(B) rather than Mean(C_i/B_i))
+                        ratio_of_means_ok = False
+                        if c >= 3:
+                            left1 = cells.get((r, c - 1))
+                            left2 = cells.get((r, c - 2))
+                            if left1 and left2 and left1.get("is_num") and left2.get("is_num"):
+                                m1, m2 = float(left1["val"]), float(left2["val"])
+                                if abs(m2) > 1e-12 and abs(reported - (m1 / m2)) <= tol_use:
+                                    ratio_of_means_ok = True
+                                if abs(m1) > 1e-12 and abs(reported - (m2 / m1)) <= tol_use:
+                                    ratio_of_means_ok = True
+                        if not ratio_of_means_ok and min(abs(reported - expected), abs(reported - expected_disp)) > tol_use:
                             summary_mismatches.append(
                                 {
                                     "file": fname,
@@ -371,7 +403,14 @@ def run_post_correction_check(
                     elif is_sd_row:
                         exp_s = statistics.stdev(block)
                         exp_p = statistics.pstdev(block)
-                        if min(abs(reported - exp_s), abs(reported - exp_p)) > max(ulp, 1e-4):
+                        exp_s_d = statistics.stdev(block_disp)
+                        exp_p_d = statistics.pstdev(block_disp)
+                        if min(
+                            abs(reported - exp_s),
+                            abs(reported - exp_p),
+                            abs(reported - exp_s_d),
+                            abs(reported - exp_p_d),
+                        ) > tol_use:
                             summary_mismatches.append(
                                 {
                                     "file": fname,

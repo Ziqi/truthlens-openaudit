@@ -351,10 +351,14 @@ class TestV030CrossLayer(unittest.TestCase):
             pdf_rot = pdf_ok.replace(b"/Rotate 0", f"/Rotate {rot}".encode("ascii"))
             extract_pdf_vector_primitives(pdf_rot)
 
-        # Clipping path 'W' abstention & Nested XObject 'Do' abstention
-        comp_clip = zlib.compress(b"q 0 0 100 100 re W n Q")
-        pdf_clip = b"%PDF-1.7\n1 0 obj << /Filter /FlateDecode >>\nstream\n" + comp_clip + b"\nendstream\nendobj\n%%EOF"
-        self.assertEqual(check_pdf_bar_dot_self_consistency(pdf_clip)["status"], PLOT_STATUS_INCONCLUSIVE_COMPLEX)
+        # Non-rectangular Bezier clipping path 'W' abstention & Unresolved Nested XObject 'Do' abstention
+        comp_clip_rect = zlib.compress(b"q 0 0 100 100 re W n Q")
+        pdf_clip_rect = b"%PDF-1.7\n1 0 obj << /Filter /FlateDecode >>\nstream\n" + comp_clip_rect + b"\nendstream\nendobj\n%%EOF"
+        self.assertEqual(check_pdf_bar_dot_self_consistency(pdf_clip_rect)["status"], PLOT_STATUS_INCONCLUSIVE_NO_PLOT)
+
+        comp_clip_bez = zlib.compress(b"q 0 0 m 30 90 70 90 100 0 c W n Q")
+        pdf_clip_bez = b"%PDF-1.7\n1 0 obj << /Filter /FlateDecode >>\nstream\n" + comp_clip_bez + b"\nendstream\nendobj\n%%EOF"
+        self.assertEqual(check_pdf_bar_dot_self_consistency(pdf_clip_bez)["status"], PLOT_STATUS_INCONCLUSIVE_COMPLEX)
 
         comp_xobj = zlib.compress(b"q /Fm0 Do Q")
         pdf_xobj = b"%PDF-1.7\n1 0 obj << /Filter /FlateDecode >>\nstream\n" + comp_xobj + b"\nendstream\nendobj\n%%EOF"

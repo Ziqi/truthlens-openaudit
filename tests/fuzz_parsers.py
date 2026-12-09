@@ -24,6 +24,7 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from truthlens_openaudit.clinical_verify import verify_clinical_trial_summary  # noqa: E402
 from truthlens_openaudit.duplicate_blocks import scan_duplicate_blocks  # noqa: E402
 from truthlens_openaudit.grim import (  # noqa: E402
     check_grim_grimmer_sprite,
@@ -88,6 +89,7 @@ def _seed_corpus() -> list[bytes]:
         b"t(24) = 2.20, p = 0.038; F(2, 45) = 4.12, p = .023",
         b"%PDF-1.7\n1 0 obj << >>\nstream\nq 50 50 m 50 150 l S 50 50 m 180 50 l S 46 50 m 50 50 l S 46 150 m 50 150 l S BT 1 0 0 1 25 50 Tm (0) Tj 1 0 0 1 25 150 Tm (100) Tj ET Q\nendstream\nendobj\n%%EOF\n",
         b"| Model | MMLU | GSM8K |\n|---|---|---|\n| **M1** | 78.4 | 82.0 |\n",
+        b'{"protocolSection":{"identificationModule":{"nctId":"NCT0001"}},"resultsSection":{"baselineCharacteristicsModule":{"groups":[{"id":"BG0","title":"ArmA"}],"denoms":[{"units":"Participants","counts":[{"groupId":"BG0","value":"20"}]}],"measures":[{"title":"Sex: Female, Male","paramType":"COUNT_OF_PARTICIPANTS","unitOfMeasure":"Participants","classes":[{"categories":[{"title":"Female","measurements":[{"groupId":"BG0","value":"11"}]},{"title":"Male","measurements":[{"groupId":"BG0","value":"9"}]}]}]}]}}}',
     ]
 
 
@@ -146,6 +148,10 @@ def fuzz_one_bytes(data: bytes) -> None:
     infer_decimals_from_numfmt_code(txt[:64])
     parse_summary_table_text(txt)
     reconcile_table_texts(txt, txt)
+    try:
+        verify_clinical_trial_summary(text=txt)
+    except (SourceSecurityError, ValueError, json.JSONDecodeError):
+        pass
     scan_text_stat_triplets(txt)
     verify_stat_triplet("t", txt[:12], txt[12:24], df1="10")
     try:

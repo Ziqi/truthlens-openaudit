@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Sequence
 
 from truthlens_openaudit import __version__
+from truthlens_openaudit.clinical_verify import verify_clinical_trial_summary
 from truthlens_openaudit.duplicate_blocks import scan_duplicate_blocks
 from truthlens_openaudit.grim import check_grim_grimmer_sprite
 from truthlens_openaudit.lint import lint_source_path, render_lint_markdown
@@ -115,6 +116,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p_prec.add_argument("--sheet", default=None, help="Optional target worksheet name")
     p_prec.add_argument("--columns", nargs="*", default=None, help="Optional column letters or headers")
     p_prec.add_argument("--y-ticks", nargs="*", type=float, default=None, help="Optional explicit numeric y-axis ticks")
+    p_prec.add_argument("--panel-index", type=int, default=None, help="Optional 0-based panel index on multi-panel PDFs")
     p_prec.add_argument("--rel-tol", type=float, default=0.025, help="Relative physical tolerance (default 0.025)")
 
     # 12. openaudit watch-ledger
@@ -145,6 +147,15 @@ def _build_parser() -> argparse.ArgumentParser:
     p_trec.add_argument("--appendix-table-index", type=int, default=0, help="0-based Markdown table index in appendix_table")
     p_trec.add_argument("--row-key-col", type=int, default=0, help="0-based row-key column index (default 0)")
     p_trec.add_argument("--no-auto-transpose", action="store_true", help="Disable automatic transposed-axis alignment")
+
+    # 14. openaudit clinical-verify
+    p_clin = sub.add_parser(
+        "clinical-verify",
+        help="Verify ClinicalTrials.gov v2 results JSON or clinical trial summary CSV/TSV/Markdown tables",
+    )
+    p_clin.add_argument("target", nargs="?", type=Path, default=None, help="Local .json/.csv/.tsv/.md clinical summary file")
+    p_clin.add_argument("--text", default=None, help="Optional inline clinical summary table or JSON string")
+    p_clin.add_argument("--format", dest="clin_fmt", choices=("auto", "json", "csv", "tsv", "markdown"), default="auto")
 
     return ap
 
@@ -263,6 +274,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             sheet_name=args.sheet,
             columns=args.columns,
             y_ticks=args.y_ticks,
+            panel_index=args.panel_index,
             rel_tol=args.rel_tol,
         )
         print(json.dumps(res, ensure_ascii=False, indent=2))
@@ -296,6 +308,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             row_key_col=args.row_key_col,
             auto_transpose=not args.no_auto_transpose,
         )
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "clinical-verify":
+        if args.target is None and args.text is None:
+            p_err = {"status": "INPUT_ERROR", "error": "Provide a target clinical file path or --text"}
+            print(json.dumps(p_err, ensure_ascii=False, indent=2))
+            return 2
+        res = verify_clinical_trial_summary(args.target, text=args.text, fmt=args.clin_fmt)
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0
 

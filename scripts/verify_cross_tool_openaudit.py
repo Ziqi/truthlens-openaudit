@@ -971,9 +971,11 @@ def run_v030_plot_and_trace_vectors() -> int:
         passed += 2
 
     # Full FlateDecode PDF vector stream with CTM `q 2 0 0 2 10 20 cm ... Q`
-    def _build_plot_pdf(bar1_h: float, with_clip: bool = False) -> bytes:
+    def _build_plot_pdf(bar1_h: float, with_clip: bool = False, bezier_clip: bool = False) -> bytes:
         ops = ["q", "1 0 0 1 50 50 cm"]
-        if with_clip:
+        if bezier_clip:
+            ops.append("0 0 m 80 280 220 280 300 0 c W n")
+        elif with_clip:
             ops.append("0 0 300 300 re W n")
         # Bar 1 at x=20..50, y0=10; Bar 2 at x=100..130, y0=10
         ops.append(f"20 10 30 {bar1_h:.4f} re f")
@@ -992,8 +994,9 @@ def run_v030_plot_and_trace_vectors() -> int:
 
     assert check_pdf_bar_dot_self_consistency(_build_plot_pdf(40.0))["status"] == PLOT_STATUS_CONSISTENT
     assert check_pdf_bar_dot_self_consistency(_build_plot_pdf(62.0))["status"] == PLOT_STATUS_MISMATCH
-    assert check_pdf_bar_dot_self_consistency(_build_plot_pdf(40.0, with_clip=True))["status"] == PLOT_STATUS_INCONCLUSIVE_COMPLEX
-    passed += 9
+    assert check_pdf_bar_dot_self_consistency(_build_plot_pdf(40.0, with_clip=True))["status"] == PLOT_STATUS_CONSISTENT
+    assert check_pdf_bar_dot_self_consistency(_build_plot_pdf(40.0, bezier_clip=True))["status"] == PLOT_STATUS_INCONCLUSIVE_COMPLEX
+    passed += 10
 
     # Verify PDF page /Rotate invariance across 0, 90, 180, 270 degrees when coordinates pre-rotated (16 vectors)
     for rot_deg in (0, 90, 180, 270):
@@ -1181,8 +1184,10 @@ def run_v040_reconcile_and_watch_vectors() -> int:
     broken_pdf = log_pdf.replace(b"(10^1)", b"(2)").replace(b"(10^2)", b"(999)").replace(b"(10^0)", b"(1)")
     assert reconcile_pdf_plot_with_xlsx_bytes(broken_pdf, wb_log)["status"] == RECONCILE_STATUS_INCONCLUSIVE_AXIS
 
-    clip_pdf = log_pdf.replace(b"50 20 m", b"0 0 200 200 re W n 50 20 m", 1)
-    assert reconcile_pdf_plot_with_xlsx_bytes(clip_pdf, wb_log)["status"] == RECONCILE_STATUS_INCONCLUSIVE_COMPLEX
+    clip_rect_pdf = log_pdf.replace(b"50 20 m", b"0 0 200 200 re W n 50 20 m", 1)
+    assert reconcile_pdf_plot_with_xlsx_bytes(clip_rect_pdf, wb_log)["status"] == RECONCILE_STATUS_CONSISTENT
+    clip_bez_pdf = log_pdf.replace(b"50 20 m", b"0 0 m 50 180 150 180 200 0 c W n 50 20 m", 1)
+    assert reconcile_pdf_plot_with_xlsx_bytes(clip_bez_pdf, wb_log)["status"] == RECONCILE_STATUS_INCONCLUSIVE_COMPLEX
 
     bad_log_pdf = log_pdf.replace(b"98 138 4 4 re f", b"98 40 4 4 re f")
     assert reconcile_pdf_plot_with_xlsx_bytes(bad_log_pdf, wb_log)["status"] == RECONCILE_STATUS_MISMATCH
@@ -1204,6 +1209,255 @@ def run_v040_reconcile_and_watch_vectors() -> int:
     return passed
 
 
+def run_v040_multipanel_and_clinical_vectors() -> int:
+    import zlib as _zlib
+    from truthlens_openaudit.clinical_verify import (
+        CLINICAL_STATUS_CONSISTENT,
+        CLINICAL_STATUS_DISCREPANCY,
+        check_percentage_lattice,
+        check_percentage_partition_closure,
+        check_subgroup_closure,
+        clopper_pearson_95_ci,
+        evaluate_clinical_scale_grim,
+        is_composite_multi_item_scale,
+        is_continuous_percentage_measure,
+        is_derived_or_imputed_percentage_endpoint,
+        solve_clopper_pearson_candidates,
+        verify_clinical_ctgov_json,
+        verify_clinical_table_text,
+    )
+    from truthlens_openaudit.plot_reconcile import (
+        RECONCILE_STATUS_CONSISTENT,
+        RECONCILE_STATUS_INCONCLUSIVE_COMPLEX,
+        RECONCILE_STATUS_MISMATCH,
+        reconcile_pdf_plot_with_xlsx_bytes,
+    )
+    from truthlens_openaudit.plot_selfcheck import (
+        PLOT_STATUS_CONSISTENT,
+        PLOT_STATUS_INCONCLUSIVE_COMPLEX,
+        PLOT_STATUS_MISMATCH,
+        check_pdf_bar_dot_self_consistency,
+    )
+
+    passed = 0
+
+    def _pdf_objs(objs: list[tuple[int, bytes, bytes | None]]) -> bytes:
+        out = [b"%PDF-1.7\n"]
+        for num, d_b, s_b in objs:
+            if s_b is None:
+                out.append(f"{num} 0 obj\n".encode("ascii") + d_b + b"\nendobj\n")
+            else:
+                comp = _zlib.compress(s_b)
+                hdr = d_b[:-2] + f" /Length {len(comp)} /Filter /FlateDecode >>".encode("ascii")
+                out.append(f"{num} 0 obj\n".encode("ascii") + hdr + b"\nstream\n" + comp + b"\nendstream\nendobj\n")
+        out.append(b"%%EOF\n")
+        return b"".join(out)
+
+    # 1. Nested Form XObject CTM chains across exact depths 1..8 + depth 9 & cycle guards (20 vectors)
+    wb_single = _make_mini_xlsx(
+        [("S1", [[("str", "Ctrl", None, None)], [("num", "10", None, 1)], [("num", "20", None, 1)], [("num", "30", None, 1)]])]
+    )
+    leaf_stream = (
+        b"40 20 m 40 100 l S 40 20 m 140 20 l S "
+        b"36 20 m 40 20 l S BT 1 0 0 1 15 20 Tm (0) Tj ET "
+        b"36 80 m 40 80 l S BT 1 0 0 1 15 80 Tm (30) Tj ET "
+        b"70 20 20 40 re f 78 38 4 4 re f 78 58 4 4 re f 78 78 4 4 re f "
+        b"105 20 20 40 re f 113 38 4 4 re f 113 58 4 4 re f 113 78 4 4 re f"
+    )
+    wb_two = _make_mini_xlsx(
+        [
+            (
+                "S1",
+                [
+                    [("str", "A", None, None), ("str", "B", None, None)],
+                    [("num", "10", None, 1), ("num", "10", None, 1)],
+                    [("num", "20", None, 1), ("num", "20", None, 1)],
+                    [("num", "30", None, 1), ("num", "30", None, 1)],
+                ],
+            )
+        ]
+    )
+    for max_d in range(1, 9):
+        chain_objs: list[tuple[int, bytes, bytes | None]] = [
+            (1, b"<< /Resources << /XObject << /F1 2 0 R >> >> >>", b"q 0 0 220 180 re W n /F1 Do Q")
+        ]
+        for cur in range(1, max_d):
+            chain_objs.append(
+                (
+                    cur + 1,
+                    f"<< /Subtype /Form /Matrix [1 0 0 1 2 1] /Resources << /XObject << /F{cur + 1} {cur + 2} 0 R >> >> >>".encode("ascii"),
+                    f"/F{cur + 1} Do".encode("ascii"),
+                )
+            )
+        chain_objs.append((max_d + 1, b"<< /Subtype /Form /BBox [0 0 180 140] /Matrix [1 0 0 1 0 0] >>", leaf_stream))
+        pdf_chain = _pdf_objs(chain_objs)
+        assert check_pdf_bar_dot_self_consistency(pdf_chain)["status"] == PLOT_STATUS_CONSISTENT
+        assert reconcile_pdf_plot_with_xlsx_bytes(pdf_chain, wb_two)["status"] == RECONCILE_STATUS_CONSISTENT
+        passed += 2
+
+    # Depth 9 (>8), cycle, and macroscopic Bezier curve safety abstentions (4 vectors)
+    d9_objs: list[tuple[int, bytes, bytes | None]] = [(1, b"<< /Resources << /XObject << /F1 2 0 R >> >> >>", b"/F1 Do")]
+    for cur in range(1, 9):
+        d9_objs.append(
+            (
+                cur + 1,
+                f"<< /Subtype /Form /Resources << /XObject << /F{cur + 1} {cur + 2} 0 R >> >> >>".encode("ascii"),
+                f"/F{cur + 1} Do".encode("ascii"),
+            )
+        )
+    d9_objs.append((10, b"<< /Subtype /Form >>", leaf_stream))
+    assert reconcile_pdf_plot_with_xlsx_bytes(_pdf_objs(d9_objs), wb_single)["status"] == RECONCILE_STATUS_INCONCLUSIVE_COMPLEX
+    cyc_objs: list[tuple[int, bytes, bytes | None]] = [
+        (1, b"<< /Resources << /XObject << /F1 2 0 R >> >> >>", b"/F1 Do"),
+        (2, b"<< /Subtype /Form /Resources << /XObject << /F1 2 0 R >> >> >>", b"/F1 Do"),
+    ]
+    assert check_pdf_bar_dot_self_consistency(_pdf_objs(cyc_objs))["status"] == PLOT_STATUS_INCONCLUSIVE_COMPLEX
+    bez_art = _pdf_objs([(1, b"<< >>", b"10 10 m 60 190 140 5 220 175 c S")])
+    assert check_pdf_bar_dot_self_consistency(bez_art)["status"] == PLOT_STATUS_INCONCLUSIVE_COMPLEX
+    assert reconcile_pdf_plot_with_xlsx_bytes(bez_art, wb_single)["status"] == RECONCILE_STATUS_INCONCLUSIVE_COMPLEX
+    passed += 4
+
+    # 2. Multi-panel W/W* clip segmentation grid (linear + log10 2-panel figures across 8 scales = 32 vectors)
+    wb_mp = _make_mini_xlsx(
+        [
+            (
+                "PanelA",
+                [
+                    [("str", "C1", None, None), ("str", "C2", None, None)],
+                    [("num", "10", None, 1), ("num", "20", None, 1)],
+                    [("num", "20", None, 1), ("num", "30", None, 1)],
+                    [("num", "30", None, 1), ("num", "40", None, 1)],
+                ],
+            ),
+            (
+                "PanelB",
+                [
+                    [("str", "L1", None, None), ("str", "L2", None, None)],
+                    [("num", "1", None, 0), ("num", "10", None, 0)],
+                    [("num", "10", None, 0), ("num", "100", None, 0)],
+                    [("num", "100", None, 0), ("num", "100", None, 0)],
+                ],
+            ),
+        ]
+    )
+    pa_bytes = (
+        b"q 0 0 190 150 re W n "
+        b"40 20 m 40 100 l S 40 20 m 170 20 l S "
+        b"36 20 m 40 20 l S BT 1 0 0 1 15 20 Tm (0) Tj ET "
+        b"36 60 m 40 60 l S BT 1 0 0 1 15 60 Tm (20) Tj ET "
+        b"36 100 m 40 100 l S BT 1 0 0 1 15 100 Tm (40) Tj ET "
+        b"65 20 20 40 re f 73 38 4 4 re f 73 58 4 4 re f 73 78 4 4 re f "
+        b"115 20 20 60 re f 123 58 4 4 re f 123 78 4 4 re f 123 98 4 4 re f Q"
+    )
+    pb_bytes = (
+        b"q 0 0 m 190 0 l 190 150 l 0 150 l h W* n "
+        b"40 20 m 40 120 l S 40 20 m 170 20 l S "
+        b"36 20 m 40 20 l S BT 1 0 0 1 12 20 Tm (10^0) Tj ET "
+        b"36 70 m 40 70 l S BT 1 0 0 1 12 70 Tm (10^1) Tj ET "
+        b"36 120 m 40 120 l S BT 1 0 0 1 12 120 Tm (10^2) Tj ET "
+        b"75 18 4 4 re f 75 68 4 4 re f 75 118 4 4 re f "
+        b"125 68 4 4 re f 125 118 4 4 re f 129 118 4 4 re f Q"
+    )
+    for dy_off in (20, 40, 60, 80, 100, 120, 140, 160):
+        pg_s = f"q 1 0 0 1 20 {dy_off} cm /PA Do Q q 1 0 0 1 250 {dy_off} cm /PB Do Q".encode("ascii")
+        mp_ok = _pdf_objs(
+            [
+                (1, b"<< /Resources << /XObject << /PA 2 0 R /PB 3 0 R >> >> >>", pg_s),
+                (2, b"<< /Subtype /Form /BBox [0 0 190 150] >>", pa_bytes),
+                (3, b"<< /Subtype /Form /BBox [0 0 190 150] >>", pb_bytes),
+            ]
+        )
+        r_mp = reconcile_pdf_plot_with_xlsx_bytes(mp_ok, wb_mp)
+        assert r_mp["status"] == RECONCILE_STATUS_CONSISTENT and r_mp["panel_count"] == 2
+        assert check_pdf_bar_dot_self_consistency(mp_ok)["status"] == PLOT_STATUS_CONSISTENT
+
+        pa_bad = pa_bytes.replace(b"65 20 20 40 re f", b"65 20 20 78 re f")
+        mp_bad = _pdf_objs(
+            [
+                (1, b"<< /Resources << /XObject << /PA 2 0 R /PB 3 0 R >> >> >>", pg_s),
+                (2, b"<< /Subtype /Form /BBox [0 0 190 150] >>", pa_bad),
+                (3, b"<< /Subtype /Form /BBox [0 0 190 150] >>", pb_bytes),
+            ]
+        )
+        assert reconcile_pdf_plot_with_xlsx_bytes(mp_bad, wb_mp)["status"] == RECONCILE_STATUS_MISMATCH
+        assert check_pdf_bar_dot_self_consistency(mp_bad)["status"] == PLOT_STATUS_MISMATCH
+        passed += 4
+
+    # 3. ClinicalTrials.gov v2 & clinical table deterministic oracle grid (114 vectors)
+    for n_den in (8, 12, 16, 20, 25, 32, 40, 64, 80, 125):
+        for k_num in (0, 1, n_den // 3, n_den // 2, n_den - 1):
+            exact_p = (Decimal(100) * Decimal(k_num)) / Decimal(n_den)
+            p_up = str(_oracle_round(exact_p, 1, ROUND_HALF_UP))
+            p_ev = str(_oracle_round(exact_p, 1, ROUND_HALF_EVEN))
+            assert check_percentage_lattice(p_up, n_den)["consistent"] is True
+            assert check_percentage_lattice(p_ev, n_den, count_k=k_num)["consistent"] is True
+            passed += 2
+
+    # Infeasible responder ratios on small N (6 vectors)
+    for bad_p, n_small in [("35.0", 64), ("11.0", 8), ("33.0", 10), ("67.0", 10), ("15.0", 12), ("41.0", 20)]:
+        assert check_percentage_lattice(bad_p, n_small)["consistent"] is False
+        passed += 1
+
+    # Continuous MEAN %, demographic closure, composite scale exemptions & CT.gov JSON/Markdown (8 vectors)
+    assert is_continuous_percentage_measure("Mean HbA1c", param_type="MEAN", unit="%") is True
+    assert is_composite_multi_item_scale("Prorated 27/30 item cognitive scale") is True
+    assert check_subgroup_closure([34, 30], 64)["consistent"] is True
+    assert check_percentage_partition_closure(["53.1", "46.9"])["consistent"] is True
+    assert evaluate_clinical_scale_grim("45.12", 18, title="SF-36 Composite")["exempt"] is True
+    assert evaluate_clinical_scale_grim("3.00", 5, title="NRS Pain Score", sd_str="1.58")["consistent"] is True
+
+    ct_doc = {
+        "protocolSection": {"identificationModule": {"nctId": "NCT08880001"}},
+        "resultsSection": {
+            "baselineCharacteristicsModule": {
+                "groups": [{"id": "G0", "title": "Arm1"}],
+                "denoms": [{"units": "Participants", "counts": [{"groupId": "G0", "value": "64"}]}],
+                "measures": [
+                    {
+                        "title": "Sex: Female, Male",
+                        "paramType": "COUNT_OF_PARTICIPANTS",
+                        "unitOfMeasure": "Participants",
+                        "classes": [
+                            {
+                                "categories": [
+                                    {"title": "Female", "measurements": [{"groupId": "G0", "value": "34"}]},
+                                    {"title": "Male", "measurements": [{"groupId": "G0", "value": "30"}]},
+                                ]
+                            }
+                        ],
+                    }
+                ],
+            },
+            "outcomeMeasuresModule": {
+                "outcomeMeasures": [
+                    {
+                        "title": "Clinical Remission",
+                        "paramType": "NUMBER",
+                        "unitOfMeasure": "percentage of participants",
+                        "groups": [{"id": "O0", "title": "Arm1"}],
+                        "denoms": [{"units": "Participants", "counts": [{"groupId": "O0", "value": "64"}]}],
+                        "classes": [{"categories": [{"measurements": [{"groupId": "O0", "value": "53.1"}]}]}],
+                    }
+                ]
+            },
+        },
+    }
+    assert verify_clinical_ctgov_json(ct_doc)["status"] == CLINICAL_STATUS_CONSISTENT
+    assert (
+        verify_clinical_table_text("Metric,ArmA (N=20)\nSex: Female,11 (55.0%)\nSex: Male,7 (35.0%)\n")["status"]
+        == CLINICAL_STATUS_DISCREPANCY
+    )
+    assert is_derived_or_imputed_percentage_endpoint("Kaplan-Meier 1-Year Survival") is True
+    assert is_derived_or_imputed_percentage_endpoint("Week 24 Remission (Multiple Imputation)") is True
+    cp_lo, cp_hi = clopper_pearson_95_ci(46, 59)
+    assert round(cp_lo, 1) == 65.3 and round(cp_hi, 1) == 87.7
+    cp_sol = solve_clopper_pearson_candidates("78.0", "65.3", "87.7", reported_n=57)
+    assert cp_sol and cp_sol[0]["k"] == 46 and cp_sol[0]["n"] == 59
+    passed += 12
+
+    return passed
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Run 850+ deterministic verification vectors for truthlens-openaudit")
     ap.add_argument("--require-external", action="store_true", help="Fail unless openpyxl or scipy is installed")
@@ -1220,11 +1474,12 @@ def main() -> int:
         "v030_prism_and_formula_vectors": run_v030_prism_and_formula_vectors(),
         "v030_plot_and_trace_vectors": run_v030_plot_and_trace_vectors(),
         "v040_reconcile_and_watch_vectors": run_v040_reconcile_and_watch_vectors(),
+        "v040_multipanel_and_clinical_vectors": run_v040_multipanel_and_clinical_vectors(),
     }
     ext = run_optional_external_cross_checks(args.require_external)
     total = sum(counts.values()) + ext["external_vectors_passed"]
-    if total < 850:
-        raise SystemExit(f"Vector count {total} below mandatory 850 threshold")
+    if total < 1020:
+        raise SystemExit(f"Vector count {total} below mandatory 1020 threshold")
 
     report = {
         "ok": True,

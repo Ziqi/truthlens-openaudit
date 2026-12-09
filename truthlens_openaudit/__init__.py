@@ -4,7 +4,25 @@
 
 from __future__ import annotations
 
-__version__ = "0.4.0a0"
+__version__ = "0.4.0rc1"
+
+from truthlens_openaudit.clinical_verify import (
+    CLINICAL_STATUS_CONSISTENT,
+    CLINICAL_STATUS_DISCREPANCY,
+    CLINICAL_STATUS_INCONCLUSIVE,
+    check_percentage_lattice,
+    check_percentage_partition_closure,
+    check_subgroup_closure,
+    clopper_pearson_95_ci,
+    evaluate_clinical_scale_grim,
+    is_composite_multi_item_scale,
+    is_continuous_percentage_measure,
+    is_derived_or_imputed_percentage_endpoint,
+    solve_clopper_pearson_candidates,
+    verify_clinical_ctgov_json,
+    verify_clinical_table_text,
+    verify_clinical_trial_summary,
+)
 
 from truthlens_openaudit.duplicate_blocks import (
     STATUS_BENIGN_LOW_CARDINALITY,
@@ -44,6 +62,7 @@ from truthlens_openaudit.plot_reconcile import (
     RECONCILE_STATUS_INCONCLUSIVE_AXIS,
     RECONCILE_STATUS_INCONCLUSIVE_COMPLEX,
     RECONCILE_STATUS_MISMATCH,
+    calibrate_orthogonal_panels,
     calibrate_orthogonal_y_axis,
     extract_pdf_plot_primitives,
     reconcile_pdf_plot_with_xlsx_bytes,
@@ -208,4 +227,20 @@ __all__ = [
     "reconcile_table_grids",
     "reconcile_table_texts",
     "reconcile_table_files",
+    "CLINICAL_STATUS_CONSISTENT",
+    "CLINICAL_STATUS_DISCREPANCY",
+    "CLINICAL_STATUS_INCONCLUSIVE",
+    "check_percentage_lattice",
+    "check_percentage_partition_closure",
+    "check_subgroup_closure",
+    "clopper_pearson_95_ci",
+    "evaluate_clinical_scale_grim",
+    "is_composite_multi_item_scale",
+    "is_continuous_percentage_measure",
+    "is_derived_or_imputed_percentage_endpoint",
+    "solve_clopper_pearson_candidates",
+    "verify_clinical_ctgov_json",
+    "verify_clinical_table_text",
+    "verify_clinical_trial_summary",
+    "calibrate_orthogonal_panels",
 ]

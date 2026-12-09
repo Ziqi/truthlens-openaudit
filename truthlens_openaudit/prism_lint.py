@@ -109,19 +109,19 @@ def _audit_pzfx_xml_bytes(raw_bytes: bytes, *, filename: str = "", mask_author: 
                         col_num += 1
                         tbl_num += 1
                         total_numeric += 1
-                    if is_excl:
-                        col_ex += 1
-                        tbl_excl += 1
-                        total_excluded += 1
-                        excluded_cells.append(
-                            {
-                                "table": tbl_title,
-                                "column": col_title,
-                                "subcolumn": sub_idx,
-                                "row": row_idx,
-                                "has_numeric_value": fv is not None,
-                            }
-                        )
+                        if is_excl:
+                            col_ex += 1
+                            tbl_excl += 1
+                            total_excluded += 1
+                            excluded_cells.append(
+                                {
+                                    "table": tbl_title,
+                                    "column": col_title,
+                                    "subcolumn": sub_idx,
+                                    "row": row_idx,
+                                    "has_numeric_value": True,
+                                }
+                            )
             if col_num >= 3:
                 col_excl_ratios.append(col_ex / max(1, col_num))
 
