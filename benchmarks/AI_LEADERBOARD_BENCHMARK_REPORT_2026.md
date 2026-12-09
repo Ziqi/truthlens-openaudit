@@ -6,6 +6,8 @@ SPDX-License-Identifier: MIT
 
 > **Scope & Epistemic Neutrality Statement:** This report documents reproducible arithmetic observations across publicly posted Markdown and HTML evaluation tables in official open-weights Large Language Model (LLM) repositories. Every case follows the three-part epistemic structure (**Observed Facts** $\to$ **Mathematical Tests** $\to$ **Benign Technical Explanations**). No inference about intent is made.
 
+![Benchmark Case 03 (OA-BENCH-01) Visual Summary](../figures/fig_v030_ai_benchmark_en.png)
+
 ## 1. Corpus Provenance & Mathematical Operators
 
 ### 1.1 Observed Facts
