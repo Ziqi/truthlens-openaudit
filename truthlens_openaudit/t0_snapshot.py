@@ -306,7 +306,7 @@ def request_rfc3161_timestamp(
         data=tsq,
         headers={
             "Content-Type": "application/timestamp-query",
-            "User-Agent": "truthlens-openaudit/0.3.0",
+            "User-Agent": "truthlens-openaudit/0.4.0",
         },
         method="POST",
     )
@@ -490,7 +490,7 @@ def create_t0_snapshot(
     """Create a zero-copyright T0 structural snapshot for a local .xlsx/.pdf/dir or public https:// URL."""
     target_str = str(target).strip()
     if target_str.startswith("https://"):
-        req = urllib.request.Request(target_str, headers={"User-Agent": "truthlens-openaudit/0.3.0"})
+        req = urllib.request.Request(target_str, headers={"User-Agent": "truthlens-openaudit/0.4.0"})
         with urllib.request.urlopen(req, timeout=timeout, context=_build_tls_context()) as resp:  # nosec B310
             blob = resp.read(MAX_UPLOAD_FILE_BYTES + 1)
             if len(blob) > MAX_UPLOAD_FILE_BYTES:
@@ -512,7 +512,7 @@ def create_t0_snapshot(
     artifacts: list[tuple[str, bytes]] = []
     if p.is_dir():
         for child in sorted(p.iterdir()):
-            if child.is_file() and child.suffix.lower() in {".xlsx", ".pdf"}:
+            if not child.is_symlink() and child.is_file() and child.suffix.lower() in {".xlsx", ".pdf"}:
                 if child.stat().st_size > MAX_UPLOAD_FILE_BYTES:
                     raise SourceSecurityError(f"File {child.name} exceeds 32 MiB safety limit")
                 artifacts.append((child.name, child.read_bytes()))

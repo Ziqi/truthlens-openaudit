@@ -36,6 +36,9 @@ MAX_PDF_STREAM_DECOMP_BYTES = 32 * 1024 * 1024
 MAX_PDF_CUMULATIVE_DECOMP_BYTES = 64 * 1024 * 1024
 MAX_PDF_STREAMS = 4_096
 MAX_FORM_XOBJECT_DEPTH = 8
+MAX_FORM_XOBJECT_EXPANSIONS = 512
+MAX_SCENE_PRIMITIVES = 100_000
+MAX_BG_FILTER_RECTS = 2_000
 
 _PDF_ROTATE_RE = re.compile(rb"/Rotate\s+(-?\d+)")
 _PDF_STREAM_KW_RE = re.compile(rb"stream(?:\r\n|\n)")
@@ -210,7 +213,7 @@ def _filter_background_canvas_rects(
     rects: list[tuple[float, float, float, float, ClipBox | None]],
 ) -> list[tuple[float, float, float, float, ClipBox | None]]:
     """Remove wide axes/panel background canvas rectangles that horizontally enclose >=2 narrower bars."""
-    if len(rects) < 3:
+    if len(rects) < 3 or len(rects) > MAX_BG_FILTER_RECTS:
         return rects
     kept: list[tuple[float, float, float, float, ClipBox | None]] = []
     for idx, r in enumerate(rects):
@@ -488,6 +491,9 @@ def parse_pdf_vector_scene(
         clip_pending = False
 
         for tok in tokens:
+            if (len(tagged_rects) + len(tagged_segments) + len(tagged_markers) + len(tagged_texts)) >= MAX_SCENE_PRIMITIVES:
+                state["has_unresolvable_xobject"] = True
+                return
             fc = tok[0]
             if fc == "(":
                 s_val = _unescape_pdf_literal(tok)
@@ -582,6 +588,10 @@ def parse_pdf_vector_scene(
                     state["has_unresolvable_xobject"] = True
                     continue
                 if depth + 1 > MAX_FORM_XOBJECT_DEPTH:
+                    state["xobject_depth_exceeded"] = True
+                    state["has_unresolvable_xobject"] = True
+                    continue
+                if state["form_xobjects_expanded"] >= MAX_FORM_XOBJECT_EXPANSIONS:
                     state["xobject_depth_exceeded"] = True
                     state["has_unresolvable_xobject"] = True
                     continue

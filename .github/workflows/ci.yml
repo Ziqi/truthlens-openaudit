@@ -35,11 +35,11 @@ jobs:
           python scripts/generate_spdx_sbom.py \
             --verify \
             --verify-pyz /tmp/ci-dists/openaudit.pyz \
-            --wheel /tmp/ci-dists/truthlens_openaudit-0.4.0rc1-py3-none-any.whl \
-            --sdist /tmp/ci-dists/truthlens_openaudit-0.4.0rc1.tar.gz \
+            --wheel /tmp/ci-dists/truthlens_openaudit-0.4.0-py3-none-any.whl \
+            --sdist /tmp/ci-dists/truthlens_openaudit-0.4.0.tar.gz \
             --require-dists \
-            --output /tmp/ci-dists/truthlens-openaudit-0.4.0rc1.spdx.json
-          python -c "import json; d=json.load(open('/tmp/ci-dists/truthlens-openaudit-0.4.0rc1.spdx.json')); assert len(d['packages']) == 3 and all(len(p.get('checksums', [])) == 1 for p in d['packages'])"
+            --output /tmp/ci-dists/truthlens-openaudit-0.4.0.spdx.json
+          python -c "import json; d=json.load(open('/tmp/ci-dists/truthlens-openaudit-0.4.0.spdx.json')); assert len(d['packages']) == 3 and all(len(p.get('checksums', [])) == 1 for p in d['packages'])"
 
   test-and-package:
     runs-on: ubuntu-latest
@@ -67,7 +67,7 @@ jobs:
           python -m coverage json -o /tmp/coverage.json
           python -m coverage report --show-missing
           python -c "import json; t=json.load(open('/tmp/coverage.json'))['totals']; stmt=100.0*t['covered_lines']/max(1,t['num_statements']); br=100.0*t['covered_branches']/max(1,t['num_branches']); print(f'STATEMENT_COV={stmt:.2f}% BRANCH_COV={br:.2f}%'); assert stmt >= 92.0 and br >= 85.0"
-      - name: Run 750+ deterministic verification vectors
+      - name: Run 1,049 deterministic verification vectors
         run: PYTHONDONTWRITEBYTECODE=1 python -W error scripts/verify_cross_tool_openaudit.py
       - name: Verify bit-for-bit reproducible zipapp, wheel & sdist build
         run: |
@@ -76,7 +76,7 @@ jobs:
           python -c "import json; d=json.load(open('/tmp/pyz_grim.json')); assert d['status'] == 'CONSISTENT' and d['sprite']['feasible'] is True"
       - name: Install deterministic wheel and verify CLI & MCP entrypoints outside repo tree
         run: |
-          python -m pip install --no-deps dist/truthlens_openaudit-0.4.0rc1-py3-none-any.whl
+          python -m pip install --no-deps dist/truthlens_openaudit-0.4.0-py3-none-any.whl
           cd /tmp && python -m truthlens_openaudit --version
           cd /tmp && openaudit --version
           printf '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}\n' | openaudit-mcp > /tmp/mcp_out.json

@@ -1104,6 +1104,12 @@ def verify_clinical_table_text(
             if not cell_txt or cell_txt in {"-", "—", "NA", "N/A"}:
                 continue
             n_arm = col_denoms.get(c_idx, 0)
+            if n_arm == 0:
+                m_rn = _HEADER_N_RE.search(full_title)
+                if m_rn:
+                    rv_n = _parse_pos_int(m_rn.group(1) or m_rn.group(2))
+                    if rv_n is not None and rv_n > 0:
+                        n_arm = rv_n
             cell_lbl = f"{source_name}::{full_title}::{arm_names.get(c_idx, f'Col_{c_idx}')}"
 
             # 1. Match `k (p%)`, `k/N_sub (p%)`, or `k (p)` under `n (%)` row
@@ -1258,7 +1264,8 @@ def verify_clinical_trial_summary(
             if not isinstance(parsed, (dict, list)):
                 raise ValueError("Clinical JSON root must be an object or array")
             return verify_clinical_ctgov_json(parsed, source_name="inline_json", sha256_hex=sha256_bytes(raw_b))
-        return verify_clinical_table_text(text, fmt=fmt, source_name="inline_table", sha256_hex=sha256_bytes(raw_b))
+        norm_text = text.replace("\\n", "\n") if ("\n" not in text and "\\n" in text) else text
+        return verify_clinical_table_text(norm_text, fmt=fmt, source_name="inline_table", sha256_hex=sha256_bytes(raw_b))
 
     if target is None:
         raise ValueError("Provide either 'target' (file path or JSON object) or 'text'")

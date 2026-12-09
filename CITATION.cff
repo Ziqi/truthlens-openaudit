@@ -9,7 +9,7 @@ authors:
     given-names: "Ziqi"
 repository-code: "https://github.com/Ziqi/truthlens-openaudit"
 url: "https://github.com/Ziqi/truthlens-openaudit"
-version: "0.3.0"
+version: "0.4.0"
 date-released: "2026-12-09"
 license: "MIT"
 keywords:

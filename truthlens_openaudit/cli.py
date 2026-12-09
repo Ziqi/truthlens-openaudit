@@ -87,7 +87,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p_stat.add_argument("--df1", default=None, help="Primary degrees of freedom")
     p_stat.add_argument("--df2", default=None, help="Secondary degrees of freedom (for F)")
     p_stat.add_argument("--p", dest="p_str", default=None, help="Reported p-value string (e.g. '0.038')")
-    p_stat.add_argument("--op", dest="p_op", default="=", choices=("=", "<", "<=", ">", ">="))
+    p_stat.add_argument("--op", "--p-op", dest="p_op", default="=", choices=("=", "<", "<=", ">", ">="))
     p_stat.add_argument("--tails", type=int, default=2, choices=(1, 2))
     p_stat.add_argument("--scan-text", default=None, help="Inline text containing APA/biomedical test triplets")
     p_stat.add_argument("--scan-file", type=Path, default=None, help="UTF-8 text/Markdown file to scan")

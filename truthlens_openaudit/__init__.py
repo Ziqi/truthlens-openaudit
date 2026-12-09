@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-__version__ = "0.4.0rc1"
+__version__ = "0.4.0"
 
 from truthlens_openaudit.clinical_verify import (
     CLINICAL_STATUS_CONSISTENT,

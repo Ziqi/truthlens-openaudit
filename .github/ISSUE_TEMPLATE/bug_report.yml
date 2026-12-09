@@ -16,6 +16,6 @@ body:
     id: version
     attributes:
       label: Version / Commit & Environment
-      placeholder: "e.g., v0.3.0, Ubuntu 24.04 / macOS 15, Python 3.12"
+      placeholder: "e.g., v0.4.0, Ubuntu 24.04 / macOS 15, Python 3.12"
     validations:
       required: true

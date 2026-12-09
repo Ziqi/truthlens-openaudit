@@ -15,7 +15,7 @@ include KEYS.pub
 include glama.json
 include action.yml
 include reproduce.py
-recursive-include benchmarks *.json *.md
+recursive-include benchmarks *.json *.md *.py
 recursive-include provenance *.json *.txt *.tsr
 recursive-include LICENSES *.txt
 recursive-include paper *.md *.bib

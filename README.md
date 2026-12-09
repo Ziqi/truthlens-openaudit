@@ -2,112 +2,112 @@
 SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
 SPDX-License-Identifier: MIT
 -->
-# TruthLens OpenAudit (`truthlens-openaudit` v0.3.0)
+# TruthLens OpenAudit (`truthlens-openaudit` v0.4.0)
 
-[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17730/badge)](https://www.bestpractices.dev/projects/17730) [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/Ziqi/truthlens-openaudit/badge)](https://securityscorecards.dev/viewer/?uri=github.com/Ziqi/truthlens-openaudit) [![PyPI version](https://img.shields.io/pypi/v/truthlens-openaudit?color=0284c7&label=PyPI%20%28PEP%20740%29)](https://pypi.org/project/truthlens-openaudit/0.3.0/) [![SLSA 3](https://img.shields.io/badge/SLSA-Level_3-16a34a.svg)](https://github.com/Ziqi/truthlens-openaudit/attestations) [![Zenodo Record](https://img.shields.io/badge/Zenodo_DOI-10.5281%2Fzenodo.24943547-1d4ed8)](https://zenodo.org/records/24943547) [![License: MIT](https://img.shields.io/badge/License-MIT-0d9488.svg)](LICENSE) [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B_stdlib_only-334155.svg)](pyproject.toml) [![REUSE compliant](https://img.shields.io/badge/REUSE-3.3_compliant-15803d.svg)](REUSE.toml)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17730/badge)](https://www.bestpractices.dev/projects/17730) [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/Ziqi/truthlens-openaudit/badge)](https://securityscorecards.dev/viewer/?uri=github.com/Ziqi/truthlens-openaudit) [![PyPI version](https://img.shields.io/pypi/v/truthlens-openaudit?color=0284c7&label=PyPI%20%28PEP%20740%29)](https://pypi.org/project/truthlens-openaudit/0.4.0/) [![SLSA 3](https://img.shields.io/badge/SLSA-Level_3-16a34a.svg)](https://github.com/Ziqi/truthlens-openaudit/attestations) [![Zenodo Record](https://img.shields.io/badge/Zenodo_DOI-10.5281%2Fzenodo.24943547-1d4ed8)](https://zenodo.org/records/24943547) [![License: MIT](https://img.shields.io/badge/License-MIT-0d9488.svg)](LICENSE) [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B_stdlib_only-334155.svg)](pyproject.toml) [![REUSE compliant](https://img.shields.io/badge/REUSE-3.3_compliant-15803d.svg)](REUSE.toml)
 
-Deterministic, offline, **zero-dependency** (`Python >= 3.10` standard library only) pre-submission preflight linter, cross-layer reproducibility toolkit, and Model Context Protocol (`MCP`) server for scientific Source Data workbooks (`.xlsx`), GraphPad Prism projects (`.pzfx`/`.prism`), summary tables (`.csv`/`.tsv`/`.json`), vector bar-dot PDF panels (`.pdf`), binary instrument headers (`.abf`/`.fcs`), and publication snapshots.
+Deterministic, offline, **zero-dependency** (`Python >= 3.10` standard library only, `dependencies = []`) pre-submission preflight linter, cross-layer reproducibility toolkit (`14` CLI subcommands), and read-only Model Context Protocol (`MCP`) server (`13` tools) for scientific Source Data workbooks (`.xlsx`), GraphPad Prism projects (`.pzfx`/`.prism`), `ClinicalTrials.gov` v2 results & clinical summary tables (`.json`/`.csv`/`.tsv`/`.md`), multi-panel vector bar-dot PDF figures (`.pdf` $\leftrightarrow$ `.xlsx`), binary instrument headers (`.abf`/`.fcs`), AI evaluation leaderboards, and zero-copyright `T0` Merkle watch ledgers.
+
+![Multi-Domain 10.33M-Cell Empirical Calibration & Flagship Cases](figures/fig_v040_10m_flagship_cases_en.png)
 
 ## Scientific Neutrality & Epistemic Boundaries
 
 TruthLens OpenAudit outputs **strictly objective arithmetic, structural, and cryptographic observations** — never accusations, intent attribution, or adjudicative labels:
 
-- All numeric checks document rounding conventions (`ROUND_HALF_UP` & `ROUND_HALF_EVEN`), denominator conventions (`N-1` & `N`), and benign alternative explanations (non-integer scales, missing values, transforms, or software export defaults).
-- When search domains or pair budgets exceed deterministic bounds, OpenAudit reports `INCONCLUSIVE_DOMAIN_TOO_WIDE` or `INCONCLUSIVE_BUDGET_LIMITED` instead of emitting `GRANULARITY_MISMATCH`.
-- Duplicate numeric block scans suppress five documented benign scientific reuse patterns and route heterogeneous high-entropy blocks strictly to `TIER2_MANUAL_TRIAGE` (zero Tier-1 automatic alerts).
+- Every diagnostic follows a mandatory three-part structure: **(1) Observed Facts $\rightarrow$ (2) Dual-Rounding (`ROUND_HALF_UP` & `ROUND_HALF_EVEN`) / Dual-Denominator (`N-1` & `N`) Mathematical & Baseline Tests $\rightarrow$ (3) Benign Technical Explanations**.
+- When search domains or pair budgets exceed deterministic bounds, OpenAudit emits `INCONCLUSIVE_DOMAIN_TOO_WIDE` or `INCONCLUSIVE_BUDGET_LIMITED` instead of `GRANULARITY_MISMATCH`.
+- Duplicate numeric block scans suppress five documented benign scientific reuse patterns and route heterogeneous high-entropy blocks strictly to `TIER2_MANUAL_TRIAGE` (`0` Tier-1 automatic alerts).
 
-## Core Capabilities
+## Core Capabilities (`v0.4.0` · `14` CLI Subcommands & `13` Read-Only MCP Tools)
 
-1. **Exact 50-Digit Decimal GRIM / GRIMMER / SPRITE (`truthlens_openaudit.grim`)**
-   - Closed integer feasible sum intervals (`[s_min, s_max]`) with zero `[:20]` truncation.
-   - Exhaustive GRIMMER parity & Cauchy-Schwarz checking across sample (`ddof=1`) and population (`ddof=0`) denominators, `SD` and `SEM`, and multi-item scales (`k >= 1`).
-   - Exhaustive bounded SPRITE verification with `O(1)` `[N*L, N*U]` / `[Q_min, Q_max]` pruning and deterministic DFS witness construction (zero `[:12]` pair truncation).
+1. **Exact 50-Digit Decimal GRIM / GRIMMER / SPRITE (`openaudit grim`)**
+   - Closed integer feasible sum intervals (`[s_min, s_max]`) with zero `[:20]` truncation, exhaustive GRIMMER parity & Cauchy–Schwarz checking (`ddof=1` & `ddof=0`, `SD` & `SEM`, `k >= 1`), and exact bounded SPRITE DFS witness construction (zero `[:12]` pair truncation).
 2. **Closed-Interval Test-Statistic $\leftrightarrow p$ Verifier (`openaudit stat-verify`)**
-   - Pure-stdlib log-space Lentz continued-fraction incomplete Beta and Gamma evaluators (`< 1e-13` precision) checking $(t, F, \chi^2, r, z, \mathrm{df}) \leftrightarrow p$ closed rounding intervals and inline APA-formatted manuscript strings, distinguishing `DECISION_ERROR_AT_ALPHA_005` from rounding conventions and one-tailed hypotheses.
-3. **Hardened OOXML, GraphPad Prism & Pre-Submission Linter (`openaudit lint` & `openaudit prism-lint`)**
-   - ZIP-bomb defense (`<= 32 MiB` file, `<= 64 MiB` uncompressed, `<= 2,000` entries, `<= 100:1` ratio) and anti-XXE XML guard (rejects `<!DOCTYPE` / `<!ENTITY`).
-   - Parses `xl/styles.xml` built-in and custom `numFmt` display decimals (`decimals_source: "numfmt" | "literal" | "explicit"`).
-   - Supports `--post-correction-check` erratum final gate (formula errors `#DIV/0!`/`#REF!`/`#VALUE!`/`#NAME?`/`#N/A`, compound `SEM = STDEV.S/SQRT(COUNT)` / `MEDIAN` / cross-sheet `'Sheet 1'!B2` `<f>`/`<v>` cache desync, hardcoded breaks in formula columns, summary row Mean/SD recomputation, and GRIM/GRIMMER mismatches).
-   - Audits GraphPad Prism XML (`.pzfx`) and Prism 9/10 ZIP (`.prism`) files in memory for data points flagged `Excluded="1"` and fixed nonlinear curve-fit parameter bounds (e.g., `Top = 1.0` or `Bottom = 0.0`).
-4. **Cross-Layer PDF Vector Plot & Binary Instrument Header Checks (`openaudit plot-selfcheck` & `openaudit trace-header`)**
-   - `plot-selfcheck`: Tracks PDF `/FlateDecode` `q/Q/cm` CTM affine transformations and `/Rotate` metadata on single-panel `Bar + Dot + ErrorBar` vector figures to verify bar-height vs. overlaid scatter-centroid and error-bar symmetry (safely abstaining on clipping masks or nested XObjects).
-   - `trace-header`: Read-only binary header verification for Axon `.abf` (`ABF ` v1.x & `ABF2` v2.x) electrophysiology recordings and Flow Cytometry Standard `.fcs` (`FCS2.0`–`FCS3.2`) files against physical payload byte lengths.
-5. **Five-Class Benign Scientific Reuse Suppressor (`D3` diagnostic module, `openaudit duplicates`)**
-   - Automatically recognizes and suppresses: (1) `p` vs `padj`/`FDR` identity, (2) monotonic arithmetic/geometric axis grids, (3) shared `t=0` / pre-differentiation baseline prefixes, (4) low-cardinality step/count sequences (e.g. Kaplan-Meier steps), and (5) cross Main-Fig vs Supplementary shared cohort reference re-plots (`INFO_SHARED_COHORT_REPLOT`).
-   - Routes heterogeneous high-entropy blocks (length `>= 6`, or small-sample `n = 3..5` with `>= 5` non-zero significant digits and unique ratio `>= 0.8`) strictly to `TIER2_MANUAL_TRIAGE`.
-6. **Value-Free `T0` Structural Fingerprints & In-Place Diff (`openaudit snapshot-t0` / `diff-snapshot`)**
-   - Captures SHA-256 digests per file, worksheet, and numeric column vector without retaining copyrighted table values, with optional pure-stdlib RFC 3161 TSA timestamping (`--tsa`, graceful offline fallback).
-   - Pinpoints exact modified worksheets and columns when a published supplementary file is updated in place.
-7. **Read-Only Stdio MCP Server (`openaudit mcp` / `openaudit-mcp`) & Composite GitHub Action (`action.yml`)**
-   - Zero-dependency JSON-RPC 2.0 Model Context Protocol server exposing **9 structured verification tools** (`check_grim_grimmer_sprite`, `verify_stat_triplet`, `lint_source_data`, `audit_prism_project`, `check_pdf_bar_dot_geometry`, `inspect_trace_header`, `scan_duplicate_blocks`, `create_t0_snapshot`, `diff_t0_snapshot`), plus a zero-network Composite GitHub Action (`uses: Ziqi/truthlens-openaudit@v0.3.0`) for laboratory pre-submission repositories.
+   - Pure-stdlib log-space Lentz continued-fraction incomplete Beta and Gamma evaluators (`< 1e-13` precision) checking $(t, F, \chi^2, r, z, \mathrm{df}) \leftrightarrow p$ closed rounding intervals and inline APA/biomedical manuscript strings (`--scan-text` / `--scan-file`), isolating `alpha = 0.05` boundary crossings and algebraic $\eta_p^2 = \frac{df_1 F}{df_1 F + df_2}$ cross-locks.
+3. **`ClinicalTrials.gov` v2 & Exact Clopper–Pearson Binomial Verifier (`openaudit clinical-verify`)**
+   - Audits `ClinicalTrials.gov` v2 JSON records and clinical/AI percentage tables: prioritizes longitudinal `class.denoms` visit denominators, exempts continuous `%` means (`HbA1c %`, `LVEF %`), multiple imputation (MI), Kaplan–Meier survival estimates, and diagnostic sensitivity/specificity/PPV/NPV ratios, checks demographic/subgroup partition closure, and inverts exact incomplete-Beta Clopper–Pearson 95% CIs to pinpoint row-template denominator carry-overs.
+4. **Multi-Panel PDF $\leftrightarrow$ `.xlsx` Affine Plot Reconciler & Bar-Dot Self-Check (`openaudit plot-reconcile` & `openaudit plot-selfcheck`)**
+   - Unrolls rectangular `W / W*` clipping masks and nested `/Subtype /Form` XObjects (`Do`, `depth <= 8`) across full `q/Q/cm` CTM affine stacks and `/Rotate` metadata, fits linear and `10^k` logarithmic y-axes via OLS, and reconciles vector bar heights and scatter dots against `.xlsx` replicate columns via scale-normalized sorted-$L_1$ bipartite matching (cleanly abstaining on violin/Bezier densities).
+5. **Cross-Table Dual-Rounding Interval Reconciler (`openaudit table-reconcile`)**
+   - Aligns main-text Markdown/CSV/TSV/`.xlsx` summary tables against detailed appendix tables (with automatic transposition alignment), distinguishing benign cross-precision rounding (`81.5` vs `81.48` $\rightarrow$ `[81.475, 81.485]`) from stale summary rows or dual evaluation regimes (e.g., Thinking vs. Non-Thinking).
+6. **Hardened OOXML, Erratum Stacked-Subtable Gate & GraphPad Prism Auditor (`openaudit lint` & `openaudit prism-lint`)**
+   - Streaming ZIP-bomb (`<= 32 MiB` file, `<= 64 MiB` uncompressed, `<= 2,000` entries, `<= 100:1` ratio) and UTF-8/16/32 anti-XXE XML guards; `xl/styles.xml` `numFmt` precision parsing; `--post-correction-check` with stacked-subtable segmentation, `0.5 ULP` display-rounding tolerance, compound formula `<f>`/`<v>` cache desync checks, and `#DIV/0!` / `#NAME?` scanning; in-memory `.pzfx`/`.prism` audit filtering empty `<d Excluded="1"/>` placeholders while flagging numeric exclusion asymmetry and locked `Top/Bottom` curve bounds.
+7. **Binary Instrument Headers, `D3` Benign Reuse Suppressor & Zero-Copyright `T0` Merkle Watch Ledger (`trace-header`, `duplicates`, `snapshot-t0`, `diff-snapshot`, `watch-ledger`)**
+   - Read-only Axon `.abf` (`v1`/`v2`) & Flow Cytometry `.fcs` (`2.0`–`3.2`) payload verification; 5-class `D3` duplicate-block suppressor (`92.96%` background noise reduction across `4.738M` cells); `< 1 ms` zero-copyright SHA-256 column snapshots and Merkle `watch-ledger` (`contains_raw_cell_values = false`) with strict ASN.1 DER `RFC 3161` timestamp verification.
+8. **13-Tool Read-Only Stdio MCP Server (`openaudit mcp` / `openaudit-mcp`) & Offline GitHub Action (`action.yml`)**
+   - Zero-dependency JSON-RPC 2.0 MCP server exposing **13 read-only deterministic tools** (`check_grim_grimmer_sprite`, `lint_source_data`, `scan_duplicate_blocks`, `create_t0_snapshot`, `diff_t0_snapshot`, `verify_stat_triplet`, `audit_prism_project`, `check_pdf_bar_dot_geometry`, `inspect_trace_header`, `reconcile_pdf_plot_xlsx`, `watch_ledger`, `reconcile_tables`, `verify_clinical_trial_summary`), plus `uses: Ziqi/truthlens-openaudit@v0.4.0`.
 
 ## Quickstart
 
 ```bash
-# Single GRIM / GRIMMER / SPRITE check
+pip install -U truthlens-openaudit
+
+# 1. Exact 50-digit GRIM / GRIMMER / SPRITE check
 openaudit grim 3.00 5 --sd 1.58 --min 1 --max 5
 
-# Closed-interval test-statistic <-> p-value check (single or inline APA text)
-openaudit stat-verify --stat-type t --df1 24 --stat 2.06 --p "= 0.020"
-openaudit stat-verify --text "We observed F(2, 27) = 4.12, p = .027 and t(18) = 2.10, p = .010."
+# 2. Closed-interval ANOVA / t / chi2 / r / z <-> p-value check & manuscript scan
+openaudit stat-verify --type F --df1 1 --df2 17 --stat 3.57 --p 0.001
+openaudit stat-verify --scan-file ./manuscript.md
 
-# Offline pre-submission lint + erratum final gate (.xlsx / .csv / .json)
-openaudit lint source_data.xlsx --post-correction-check --format markdown
+# 3. ClinicalTrials.gov v2 JSON & exact Clopper-Pearson 95% CI verification
+openaudit clinical-verify ./NCT05620823_v2.json
 
-# Read-only GraphPad Prism (.pzfx / .prism), PDF bar-dot, and .abf/.fcs header checks
-openaudit prism-lint experiment_curves.pzfx
-openaudit plot-selfcheck fig2a_panel.pdf
+# 4. Multi-panel vector PDF <-> .xlsx affine plot reconciliation & cross-table check
+openaudit plot-reconcile ./Figure2_multipanel.pdf ./Source_Data/Fig2.xlsx
+openaudit table-reconcile ./README_main.md ./appendix_detailed.csv
+
+# 5. Offline pre-submission lint + erratum gate (.xlsx / .pzfx / .prism / .abf / .fcs)
+openaudit lint source_data.xlsx --post-correction-check --mask-author
+openaudit prism-lint experiment_curves.pzfx --mask-author
 openaudit trace-header recording_01.abf
 
-# D3 duplicate block scan with benign suppression
-openaudit duplicates fig1_source.xlsx supp_source.xlsx
-
-# Zero-copyright T0 structural snapshot & diff
-openaudit snapshot-t0 published_v1.xlsx --doi 10.1038/example -o t0_snapshot.json
-openaudit diff-snapshot t0_snapshot.json published_v2.xlsx
-
-# Start read-only JSON-RPC 2.0 MCP server (9 tools)
+# 6. Zero-copyright T0 Merkle watch ledger (< 1 ms verification) & 13-tool MCP server
+openaudit watch-ledger init ./source_data --doi 10.1038/example -o t0_ledger.json
+openaudit watch-ledger verify t0_ledger.json ./source_data
 openaudit mcp
 ```
 
 ### GitHub Action (Offline Pre-Submission Check)
 
 ```yaml
-- uses: Ziqi/truthlens-openaudit@v0.3.0
+- uses: Ziqi/truthlens-openaudit@v0.4.0
   with:
     target: ./source_data
     post-correction-check: 'true'
 ```
 
-## Reproducible Builds, SBOM & Verification
+## Reproducible Flagship Cases, Builds & Verification (`1,049` Vectors)
 
 ```bash
-# Build bit-for-bit reproducible openaudit.pyz, wheel & sdist and verify twice
-python3 scripts/build_reproducible.py --all-dists --dist-dir dist --verify
+# Reproduce all 5 multi-domain flagship case suites offline in < 0.5 s (zero copyrighted files)
+python3 benchmarks/reproduce_flagship_cases.py
 
-# Generate and verify deterministic SPDX 2.3 JSON SBOM
+# Run all 1,049 deterministic verification vectors & 32 unit/adversarial test suites
+python3 scripts/verify_cross_tool_openaudit.py
+python3 -m unittest discover -s tests -v
+
+# Build bit-for-bit reproducible openaudit.pyz, wheel, sdist & SPDX 2.3 SBOM
+python3 scripts/build_reproducible.py --all-dists --dist-dir dist --verify
 python3 scripts/generate_spdx_sbom.py --verify --require-dists
 
-# Run 774 deterministic verification vectors
-python3 scripts/verify_cross_tool_openaudit.py
-
-# Run deterministic zero-dependency parser fuzzing harness (5,000 rounds)
+# Run structure-aware stdlib parser fuzzing (5,000 iterations)
 python3 tests/fuzz_parsers.py --stdlib --iterations 5000
 ```
 
-## Empirical Calibration & Verification Summary
+## Empirical Calibration Across `10,333,677` Public Cells (`632` Records)
 
-- **Zero-Truncation Arithmetic & Security Verification**: `scripts/verify_cross_tool_openaudit.py` verifies **774 deterministic vectors** across GRIM dual rounding (`212`), GRIMMER sample/population denominators (`160`), SPRITE bounded feasibility & budget honesty (`60`), OOXML `numFmt` / percentage / streaming ZIP-bomb / UTF-16/UTF-32 XXE / post-correction defenses (`66`), D3 benign reuse suppression (`40`), T0 snapshots & strict HTTPS/ASN.1 DER RFC 3161 verification (`41`), closed-interval `stat-verify` Lentz CDFs (`109`), GraphPad Prism `.pzfx`/`.prism` & compound `.xlsx` formulas (`19`), and PDF CTM vector `plot-selfcheck` + `.abf`/`.fcs` binary trace headers (`67`). See [`VALIDATION_REPORT_CROSS_TOOL_STATISTICS.md`](./VALIDATION_REPORT_CROSS_TOOL_STATISTICS.md).
-- **D3 Five-Class Benign Suppression & Wild Cross-Layer Calibration**: Evaluated on a 20-article multi-journal Source Data corpus (4.738M numeric cells), the five benign reuse suppressors (`D3`) reduce control-article noise pairs from `497 -> 35` (**92.96% noise reduction**). Clean-room Open-Access calibration across **40 wild files** (`11` `.xlsx` + `9` vector `.pdf` + `4` `.pzfx` + `2` `.prism` + `4` Axon `.abf` v1/v2 + `3` `.fcs` 3.0 + `7` PMC statistical texts = `40` files across `33` public records, `2,455,539` scanned cells; DigiCert `RFC 3161` TSA `0x2BE0C8F3F5FB37F69A1905CCB946898B`) recorded `0` unhandled parser exceptions and `0` Tier-1 alerts upon manual verification.
-- **Benchmark Case 03 (`OA-BENCH-01`, AI Technical Report & Leaderboard Audit)**: Auditing **`17` official open-weights LLM repositories (`62` evaluation tables, `2,060` numeric cells)** in `< 0.5 s` observed: (i) on fixed-size integer benchmarks (`14` cells), `13/14` are consistent with single-pass `pass@1` ($R=1$), while one (`GLM-4-9B-Chat` Table 1 `HumanEval = 71.8` at $N=164$) is infeasible at $R=1..3$ and first becomes feasible at $R=4$ sample runs ($471/656 = 71.80\%$); (ii) on macro-average summaries (`27` cells), `20/27` match post-rounding means, `1/27` (`Phi-3.5-mini-instruct` Table 1 `47.9` vs displayed mean `47.95`, feasible `[47.90, 48.00]`) is reconciled via pre-rounding interval propagation, and `6/27` fall outside the closed feasible interval of their displayed components (e.g., `Phi-3.5-mini-instruct` Table 13 `Llama-3.1-8B-Instruct`: reported `29.29` vs feasible `[33.3725, 33.3975]`). See [`benchmarks/AI_LEADERBOARD_BENCHMARK_REPORT_2026.md`](./benchmarks/AI_LEADERBOARD_BENCHMARK_REPORT_2026.md).
-- **Sub-Millisecond Value-Free `T0` Diff**: Structural column-vector SHA-256 diffing pinpoints exact modified worksheets and columns in `< 1 ms` (`0.389 ms` measured across a 22-sheet workbook) with zero raw cell retention.
-- **Coverage, Assurance & Fuzzing**: Enforces `>= 92%` statement coverage and `>= 85%` branch coverage via `coverage.py` (**95.17% statement / 88.19% branch**), 5,000-iteration structure-aware stdlib fuzzing (`tests/fuzz_parsers.py`), ClusterFuzzLite / Atheris continuous fuzzing, a NIST IR 7608 security assurance case ([`SECURITY_ASSURANCE_CASE.md`](./SECURITY_ASSURANCE_CASE.md)), and JOSS manuscript sources ([`paper/paper.md`](./paper/paper.md)).
+- **10.33-Million-Cell Multi-Domain Calibration ([`benchmarks/MULTI_DOMAIN_10M_CASE_REPORT_2026.md`](./benchmarks/MULTI_DOMAIN_10M_CASE_REPORT_2026.md))**: Across **`632` public records (`10,333,677` verified cells, `0` crashes)** spanning biomedical Source Data, `280` PMC full texts (`1,384` statistical triplets), `78` `ClinicalTrials.gov` Phase 2/3 trials, `22` recent 2026 supplements & *Author Corrections*, Zenodo/Dryad archives, and `61` AI technical reports (`OA-BENCH` + Reasoning/VLM/Agent waves), OpenAudit reproducibly isolates:
+  - **Published ANOVA $F \leftrightarrow p$ reversals & $\eta_p^2$ locks (`SHOW-01`..`SHOW-04`)**: e.g., `PMC11126597` Fig. 1e `F(1,17)=3.57, p=0.001 -> p=0.0760 [0.0758, 0.0762]` & `F(1,17)=0.78, p=0.04 -> p=0.3895 [0.3880, 0.3910]`; `PMC11968998` Fig. 4 `F(19,52)=0.57, p<0.01, partial eta2=0.176 -> p=0.9106`, with `(19*0.57)/(19*0.57+52)=0.1724` algebraically locking `F=0.57`.
+  - **Phase 3 clinical registry denominator carry-over (`SHOW-05`, `NCT05620823`)**: Week 42 `N=57, 78.0%, 95% CI [65.3%, 87.7%]` has no integer solution on $N=57$ (`44/57=77.2%`, `45/57=78.9%`), and uniquely inverts via Clopper–Pearson bounds to **`46/59 = 77.97% [65.3%, 87.7%]`**, matching adjacent Week 36 (`N=59`).
+  - **AI benchmark pre-rounding saves vs. stale summaries & sampling lattices (`SHOW-08`, [`benchmarks/AI_LEADERBOARD_BENCHMARK_REPORT_2026.md`](./benchmarks/AI_LEADERBOARD_BENCHMARK_REPORT_2026.md))**: Closed interval `[47.90, 48.00]` reconciles `Phi-3.5-mini` Table 1 `47.9` vs displayed `47.95` without false alarm while catching `6/27` out-of-interval summaries (`29.29` vs `[33.37, 33.40]`) and fingerprinting multi-run `avg@R` evaluations (`DeepSeek-V3` `SWE-bench Verified` $N=500 \rightarrow 24.5\%$ halfway between `122/500` and `123/500`).
+  - **Supplement errata & Prism checks (`SHOW-06` & `SHOW-07`)**: Isolated `T0-10` summary offset and `CORR-03` `6` hardcoded formula breaks across `1.74M` erratum cells, `2,440` `#NAME?/#DIV/0!` errors + `793` uncached `<f>` cells in Zenodo workbooks, and `33.3%` single-arm `Excluded="1"` asymmetry in Dryad `.pzfx` files.
+- **1,049 Deterministic Vectors, Coverage & Fuzzing**: `scripts/verify_cross_tool_openaudit.py` verifies **1,049 vectors** (`GRIM 212`, `GRIMMER 160`, `SPRITE 60`, `OOXML/Security 66`, `D3 40`, `T0/TSA 41`, `stat-verify 109`, `Prism/Formulas 19`, `Plot/Trace 68`, `Reconcile/Watch 104`, `MultiPanel/Clinical 170`); statement coverage **95.60%** / branch coverage **88.01%**; `5,000` stdlib fuzzing rounds; NIST IR 7608 assurance case ([`SECURITY_ASSURANCE_CASE.md`](./SECURITY_ASSURANCE_CASE.md)); and JOSS manuscript ([`paper/paper.md`](./paper/paper.md)).
 
 ## Benchmark Case 01 (`reproduce.py`) & Citable Technical Note
 
 ![Case 01 3-Step Visual Summary](figures/fig_first_principles_en.png)
 
-Alongside the general-purpose `openaudit` CLI and `openaudit-mcp` server, this repository preserves the standalone, zero-dependency reproduction script [`reproduce.py`](./reproduce.py) and DigiCert `RFC 3161` timestamped provenance manifests ([`provenance/`](./provenance/)) for **Benchmark Case 01** (`10.1038/s41586-026-10661-x`, 10 official workbooks / 56,471 numeric cells calibrated against 15 anonymized Open-Access control articles / 3,138,692 scanned cells / 107,208 paired aligned cells):
+Alongside the general-purpose `openaudit` CLI and `openaudit-mcp` server, this repository preserves the standalone, zero-dependency reproduction script [`reproduce.py`](./reproduce.py) and DigiCert `RFC 3161` timestamped provenance manifests ([`provenance/`](./provenance/)) for **Benchmark Case 01** (`10.1038/s41586-026-10661-x`, 10 official workbooks / 56,471 numeric cells calibrated against 15 anonymized Open-Access control articles / 3,138,692 scanned cells / 107,208 paired aligned cells; two-sided disclosure of `3/3` cryo-EM concordance & `< 0.8%` Boltzmann $V_{50}$ shift in `4/5` groups alongside `40/61` interior `+1`-digit insertions vs. `0/107,208` controls and `15.96x` plateau `SS` ratio):
 
 ```bash
 python3 reproduce.py --self-test

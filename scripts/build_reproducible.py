@@ -249,7 +249,7 @@ def _collect_sdist_source_files() -> list[Path]:
 
     for sub, exts in (
         ("LICENSES", {".txt"}),
-        ("benchmarks", {".json", ".md"}),
+        ("benchmarks", {".json", ".md", ".py"}),
         ("paper", {".md", ".bib"}),
         ("provenance", {".json", ".txt", ".tsr"}),
         ("tests", {".py"}),

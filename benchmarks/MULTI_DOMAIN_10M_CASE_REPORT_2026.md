@@ -1,0 +1,116 @@
+<!--
+SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
+SPDX-License-Identifier: MIT
+-->
+# Multi-Domain 10.33-Million-Cell Empirical Calibration & Flagship Case Report (`v0.4.0`, 2026)
+
+![Multi-Domain 10.33M-Cell Empirical Overview & Flagship Cases](../figures/fig_v040_10m_flagship_cases_en.png)
+
+> **Software & Provenance Baseline:** `truthlens-openaudit v0.4.0` (`Python >= 3.10` standard library only, `dependencies = []`, MIT License, `REUSE 3.3` compliant, `14` CLI subcommands, `13` read-only JSON-RPC 2.0 MCP tools, `1,049 / 1,049` deterministic verification vectors, `5,000` structured parser-fuzzing iterations, OpenSSF Best Practices Silver `#17730` [`265%`], Archival Concept/Version DOI [`10.5281/zenodo.24943547`](https://zenodo.org/records/24943547)).
+>
+> **Zero-Copyright Offline Reproduction (`< 0.5 s`):**
+> ```bash
+> python3 benchmarks/reproduce_flagship_cases.py
+> python3 benchmarks/reproduce_flagship_cases.py --json
+> ```
+>
+> **Epistemic Neutrality Contract:** Every entry in this report adheres strictly to the three-part scientific reporting structure: **(1) Observed Facts $\rightarrow$ (2) Dual-Rounding / Dual-Denominator Mathematical & Baseline Tests $\rightarrow$ (3) Benign Technical Explanations**. No raw copyrighted third-party `.xlsx` or `.pdf` files are redistributed (`contains_raw_cell_values = false`), and zero inferences regarding author intent, causality, or regulatory/ethical determinations are made.
+
+---
+
+## 1. Cumulative Empirical Corpus Summary (`10,333,677` Cells Across `632` Public Records)
+
+Across the initial biomedical and AI baselines plus six `OAC` clean-room waves (`8` primary tracks timestamped via DigiCert `RFC 3161` PKI tokens), `truthlens-openaudit` processed **`632` publicly accessible scientific, clinical, and machine-learning records (`10,333,677` verified cells)** offline with **`0` unhandled parser exceptions**:
+
+| Corpus Wave | Domain & Container Modalities | Public Records | Verified Cells | Key Calibration & Verification Outcomes |
+| :--- | :--- | :---: | :---: | :--- |
+| **Biomedical Baseline (`Track B` + `Case 01`)** | `16` biomedical articles (`34` `.xlsx` workbooks, `586` sheets) | `16` | `3,195,163` | Across `15` Open-Access control papers (`3,138,692` cells), `46.7%` contain `0` live formulas, `80.0%` contain `sheetId` gaps, and non-prefix interior `+1`-digit insertions occur in **`0 / 107,208` paired cells** (`UCB < 2.80e-5`). |
+| **`OAC-20261209-001` (Wild Multi-Modal)** | `40` wild files (`.xlsx`, vector `.pdf`, `.pzfx`, `.prism`, `.abf`, `.fcs`, PMC text) | `33` | `2,455,539` | **`0` unhandled exceptions and `0` Tier-1 false positives** (`RFC 3161` serial `0x2BE0C8F3F5FB37F69A1905CCB946898B`). |
+| **`OA-BENCH-01` (Open-Weights LLM Wave 1)** | `17` open-weights LLM repositories (`62` evaluation tables) | `17` | `2,060` | `13/14` fixed-benchmark cells match `R=1` integer lattices; `1/27` macro-averages reconciled via pre-rounding interval `[47.90, 48.00]`; `6/27` fall outside closed component intervals. |
+| **`OAC-20261209-002` (Paired Plot $\leftrightarrow$ Sheet)** | Biomedical, materials & psychology `.xlsx`/`.pzfx` paired with `27` vector PDFs | `28` | `1,738,838` | `0` false positives; empirically established that `24/27` publication PDFs use `W/W*` clip boxes and nested `/Form` XObjects (`Do`), motivating `v0.4.0` multi-panel affine unrolling. |
+| **`OAC-20261209-003` (`T0` Ledger & Errata)** | `12` newly published 2026 *Nature*-portfolio supplements + `10` *Author Corrections* | `22` | `1,743,311` | Zero-copyright Merkle hashes over `1,083` numeric columns; isolated `1` summary-row offset (`T0-10`) and `6` hardcoded formula-column breaks (`CORR-03`). |
+| **`OAC-20261209-004` (Reasoning/VLM & Clinical Wave 1)** | `17` Reasoning/VLM/Agent technical reports + `18` `ClinicalTrials.gov` v2 studies | `35` | `6,327` | Completed in **`0.41 s`**; `41/41` (`100%`) participant percentage lattices and `59/59` (`100%`) demographic partitions consistent. |
+| **`OAC-20261209-005` (Broad Multi-Domain Sweep)** | `280` PMC full texts (`1,384` triplets), `72` `.xlsx`, `18` `.pzfx`, `27` AI reports, `60` Phase 2/3 trials | `457` | `1,170,014` | Four specificity rules suppressed `72/75` potential clinical false alarms while isolating `SHOW-01`..`SHOW-08` (`RFC 3161` serial `0x64834DA6723ACF054D209EE29100894C`). |
+| **`OAC-20261209-006` (Isolated Holdout Vault)** | Physically isolated 2026 multi-modal holdout records | `34` | `22,425` | `0` parser crashes; sealed under HMAC-SHA256 zero-overlap decontamination (`RFC 3161` serial `0xFDDBA58EC85CDAB7F11B4B0FFA29379B`). |
+| **Primary Empirical Total (Deduplicated\*)** | **Biomedicine, Clinical Registries, Materials/Chemistry, Psychology & AI** | **`632*`** | **`10,333,677`** | **Deterministic offline stdlib execution (`0` external runtime packages)** |
+| *(Auxiliary `D3` Reuse Ablation)* | *20-article multi-journal Open-Access `.xlsx` reuse ablation* | *(20)* | *(4,738,000)* | *Five benign scientific reuse suppressors reduced control duplicate pairs from `497` to `35` (**`92.96%` noise reduction**).* |
+
+> *\*Note: Per-wave record rows sum to `642` (`16 + 33 + 17 + 28 + 22 + 35 + 457 + 34`); deduplicating the `10` paired `Author Correction` records in `OAC-20261209-003` that share a parent publication identifier yields **`632` unique public records**, while verified cell counts across waves are strictly disjoint and sum to **`10,333,677` cells**.*
+
+---
+
+## 2. Nine Reproducible Flagship Case Studies (`Case 01` + `SHOW-01`..`SHOW-08`)
+
+### 2.1 `Case 01`: Two-Sided Biophysical Sensitivity & OOXML Digit-Insertion Audit (`10.1038/s41586-026-10661-x`)
+
+- **Observed Facts:** Across all `10` official `Source Data` `.xlsx` workbooks (`28` sheets, `56,471` numeric cells), `2` supplementary PDFs, and `3` cryo-EM entries (`25IH/EMD-80133`, `25II/EMD-80134`, `25IJ/EMD-80135`):
+  1. *Concordant & robust elements:* `3/3` PDB/EMDB resolutions (`2.8 Å`, `2.5 Å`, `3.1 Å`) and `16` cross-sheet column pairs match `100.0%` (`0` PDF `8BIM` markers). Across `5` activation groups (`G1`–`G5`, `61` differing cells, `59/61 [96.7%]` on the `V >= -30 mV` plateau), matched-column Levenberg–Marquardt Boltzmann refitting shows **`4/5` groups (`G1, G3, G4, G5`) shift half-activation midpoint $V_{50}$ by `< 0.8%`** (`0.0004`–`0.34 mV`; `G2` shifts `+0.86 mV [2.92%]` overall and **`-0.0019 mV [0.007%]`** on its `367` strictly paired cells).
+  2. *Cross-sheet digit & residual structure:* All `5/5` activation groups are closer to `1.0` in Worksheet Set A; **`40/61` (`65.6%`)** are post-decimal non-prefix interior `+1`-digit insertions preserving `>= 3` identical trailing digits (e.g., `0.903766` vs `0.9903766`, `0.8309` vs `0.98309`), `16/61` pair integer `1` against multi-digit floats, and `1/61` is an exact sign inversion (`+0.4303` vs `-0.4303`). Plateau residual `SS` changes by **`15.96x` in `G3`** ($R^2$: `0.9414` vs `0.5342`) and **`3.55x` in `G5`** ($R^2$: `0.9624` vs `0.8842`).
+- **Mathematical & Baseline Tests:** Exact two-sided group-level sign test ($k = 5$): $p = 2 / 2^5 = 0.0625$ (one-sided $p = 0.03125$); $\pm 5$ row/column shift search matches `0/45` forward and `0/61` reverse. In `15` Open-Access *Nature Communications* control articles (`3,138,692` scanned cells; `107,208` paired cells), non-prefix interior `+1`-digit insertions (`>= 3` tail digits) occur in **`0 / 15` papers (`0 / 107,208` paired cells; `95% Rule-of-Three UCB < 2.80e-5`; `100/100` synthetic recall)**.
+- **Benign Technical Explanations:** Manual cross-workbook table consolidation, intermediate re-normalization re-entry, or keyboard transcription artifacts concentrated on the depolarized plateau where $V_{50}$ remains insensitive.
+
+---
+
+### 2.2 `SHOW-01`..`SHOW-04`: Published ANOVA Test-Statistic $\leftrightarrow p$ Reversals & Effect-Size Cross-Locks (`openaudit stat-verify`)
+
+Using pure-stdlib log-space modified Lentz continued fractions (`< 1e-13` accuracy against incomplete Beta $I_x(a, b)$) over closed input rounding intervals under both `ROUND_HALF_UP` and `ROUND_HALF_EVEN`:
+
+| Case ID | Public Article & Location | Published Triplet | Closed-Interval Recomputed $p$ (`openaudit stat-verify`) | Mathematical & Effect-Size Cross-Check |
+| :--- | :--- | :--- | :--- | :--- |
+| **`SHOW-01`** | *Nature Communications* (2024)<br>`PMC11126597` (`10.1038/s41467-024-48331-z`), Fig. 1e | `F(1, 17) = 3.57, p = 0.001`<br>`F(1, 17) = 0.78, p = 0.04` | Point **`p = 0.0760`**, interval **`[0.0758, 0.0762]`** (`76x`)<br>Point **`p = 0.3895`**, interval **`[0.3880, 0.3910]`** (`9.7x`) | Both consecutive two-way RM-ANOVA main/interaction triplets cross $\alpha = 0.05$ (`STAT_P_MISMATCH`). |
+| **`SHOW-02`** | *Scientific Reports* (2025)<br>`PMC11968998` (`10.1038/s41598-025-95948-1`), Fig. 4 | `F(19, 52) = 0.57, p < 0.01`,<br>`partial eta2 = 0.176` | Point **`p = 0.9106`**, interval **`[0.9072, 0.9139]`** (`> 91x`) | Identity $\eta_p^2 = \frac{19 \times 0.57}{19 \times 0.57 + 52} = \mathbf{0.1724} \approx 0.176$ algebraically confirms `F = 0.57` is not a `5.7` decimal typo (which would require $\eta_p^2 = 0.6756$). |
+| **`SHOW-03`** | *Frontiers in Neuroscience* (2023)<br>`PMC10461095` (`10.3389/fnins.2023.1228062`) | `F(2, 216) = 2.25, p = 0.05`,<br>`partial eta2 = 0.02` | Point **`p = 0.1079`**, interval **`[0.1073, 0.1084]`** (`2.16x`) | Crosses $\alpha = 0.05$; $\eta_p^2 = \frac{2 \times 2.25}{2 \times 2.25 + 216} = \mathbf{0.0204} \approx 0.02$ confirms `F = 2.25` (sphericity $\epsilon \le 1$ only increases $p$). |
+| **`SHOW-04`** | *PLOS ONE* (2025)<br>`PMC12367138` (`10.1371/journal.pone.0330874`) | `F(2, 42) = 1.184, p = 0.000`,<br>`partial eta2 = 0.867` | Point **`p = 0.3161`**, interval **`[0.3159, 0.3162]`** | Recomputed $\eta_p^2(1.184) = 0.0534$, whereas $\eta_p^2 = 0.867$ implies $F = \frac{42 \times 0.867}{2 \times 0.133} \approx \mathbf{136.9}$ (~`115x` internal ratio). |
+
+- **Benign Technical Explanations:** Row/column transposition when copying multi-row ANOVA software tables (e.g., pairing an interaction $F$ and $\eta_p^2$ with an adjacent main-effect or post-hoc $p$-value), decimal-point shift in $F$ (`SHOW-04`) paired with 3-decimal `p = 0.000` display truncation, or covariate/multiplicity-adjusted model outputs reported alongside unadjusted degrees of freedom.
+- **One-Command Reproduction:**
+  ```bash
+  openaudit stat-verify --type F --df1 1 --df2 17 --stat 3.57 --p 0.001
+  openaudit stat-verify --type F --df1 19 --df2 52 --stat 0.57 --op "<" --p 0.01
+  openaudit stat-verify --type F --df1 2 --df2 216 --stat 2.25 --p 0.05
+  openaudit stat-verify --type F --df1 2 --df2 42 --stat 1.184 --p 0.000
+  ```
+
+---
+
+### 2.3 `SHOW-05`: Phase 3 Clinical Registry Clopper–Pearson Dual Inversion (`ClinicalTrials.gov NCT05620823`)
+
+- **Observed Facts:** Across `78` public `ClinicalTrials.gov` v2 studies (`18` in `OAC-004` + `60` Phase 2/3 studies in `OAC-005`), prioritizing `class.denoms` longitudinal visit denominators and exempting continuous `%` means (`HbA1c %`, `LVEF %`), multiple imputation (MI), Kaplan–Meier survival estimates, and diagnostic sensitivity/specificity/PPV/NPV ratios eliminated `72 / 75` potential false positives while isolating **Phase 3 study `NCT05620823` (Povorcitinib, Week 42)**:
+  - **Week 36 row:** Denominator `N = 59`, response rate **`78.0%`**, 95% CI **`[65.3%, 87.7%]`**.
+  - **Week 42 row (immediately adjacent):** Denominator `N = 57`, response rate **`78.0%`**, 95% CI **`[65.3%, 87.7%]`**.
+- **Mathematical & Baseline Tests (`openaudit clinical-verify`):**
+  - At integer denominator $N = 57$: $44 / 57 = 77.1930\% \rightarrow \mathbf{77.2\%}$ (exact Clopper–Pearson 95% CI **`[64.16%, 87.26%]`** $\rightarrow$ `[64.2%, 87.3%]`) and $45 / 57 = 78.9474\% \rightarrow \mathbf{78.9\% / 79.0\%}$ (exact 95% CI **`[66.11%, 88.62%]`** $\rightarrow$ `[66.1%, 88.6%]`). No integer $k \in [0, 57]$ rounds to `78.0%` under either `ROUND_HALF_UP` or `ROUND_HALF_EVEN`.
+  - Inverting exact incomplete-Beta Clopper–Pearson bounds over $|n - 57| \le 25$ uniquely recovers **`k = 46, n = 59` (`46 / 59 = 77.9661% -> 78.0%`, 95% CI `[65.2743%, 87.7136%] -> [65.3%, 87.7%]`)**, matching the adjacent Week 36 (`N = 59`) row digit-for-digit.
+- **Benign Technical Explanations:** Clerical row-template copy during PRS results entry where the Week 42 observed visit denominator was updated (`59 -> 57`) without refreshing the copied percentage and 95% CI fields, or a full-cohort (`N = 59`) LOCF/MI point estimate paired with an observed-case `class.denoms` count (`N = 57`).
+
+---
+
+### 2.4 `SHOW-06` & `SHOW-07`: Supplement OOXML Formula Errors, Erratum Breaks & GraphPad Prism Mask Asymmetry
+
+- **Observed Facts:**
+  - **`OAC-003` (`22` *Nature*-portfolio 2026 Source Data & *Author Correction* workbooks, `1,743,311` cells):** Detected `1` summary-row arithmetic offset (`T0-10`) and `6` hardcoded literal breaks inside contiguous formula columns (`CORR-03`).
+  - **`SHOW-06` (Zenodo `10.5281/zenodo.14703641` & `10.5281/zenodo.17086441`):** Streaming OOXML inspection detected **`2,440` residual formula-error tokens** (`#NAME? = 1,396`, `#DIV/0! = 581` including summary header `B1 = #DIV/0!`, `#N/A = 380`, `#VALUE! = 83`) and **`793` formula `<f>` cells missing cached `<v>` values**.
+  - **`SHOW-07` (Dryad `10.25338/B8M32V` & `10.5061/dryad.9p8cz8wf7`):** Against a `15 / 18` zero-warning `.pzfx` baseline (after filtering empty `<d Excluded="1"/>` XML tags), `openaudit prism-lint` observed **`33.3%` single-arm numeric `Excluded="1"` mask asymmetry** (`4` masked numeric replicates in a single `TNF` treatment arm vs. `0%` in control).
+- **Mathematical & Structural Tests:** `post-correction` segments stacked subtables independently along blank/header boundaries and applies `0.5 ULP` IEEE-754 display-rounding tolerance on summary rows.
+- **Benign Technical Explanations:** Programmatic `openpyxl` / `xlsxwriter` / R exports write `<f>` strings without evaluating `<v>` caches unless resaved in desktop Excel; `#NAME?` tokens arise when modern `_xlfn.` / `_xludf.` Excel functions are opened in older spreadsheet engines; Prism `Excluded="1"` flags routinely reflect pre-specified ROUT/Grubbs outlier screening or documented technical well failures.
+
+---
+
+### 2.5 `SHOW-08` & `OA-BENCH`: Pre-Rounding Saves, Stale Summaries & Sampling Lattices Across `61` AI Technical Reports
+
+- **Observed Facts & 50-Digit `Decimal` Interval Tests (`17 + 17 + 27 = 61` AI Reports):**
+  1. **Pre-Rounding False-Positive Prevention (`Phi-3.5-mini-instruct` Table 1):** `Mistral-7B-Instruct-v0.3` lists 8 scores (`47.4, 15.0, 31.8, 43.9, 54.0, 57.2, 58.8, 75.5`) whose displayed mean is `47.95` vs. printed `47.9`. Propagating $\pm 0.05$ per cell yields feasible unrounded mean **`[47.90, 48.00]`**, intersecting `[47.85, 47.95]` (`PRE_ROUNDING_COMPATIBLE`).
+  2. **Out-of-Interval Summary Detection (`Phi-3.5-mini-instruct` Table 13):** `GPT-4o` (`62.54`) lies inside `[62.5308, 62.5558]`, whereas 6 adjacent columns fall outside their closed unweighted intervals (e.g., `Llama-3.1-8B-Instruct` printed **`29.29`** vs. feasible **`[33.3725, 33.3975]`**, `-4.10` points below its displayed sub-scores).
+  3. **`SHOW-08` Discrete Benchmark Sampling Lattices (`DeepSeek-V3`, `Llama-3`, `GLM-4-9B` & `AIME24`):**
+     - `DeepSeek-V3` (`arXiv:2412.19437`) reports **`24.5%`** on `SWE-bench Verified` ($N = 500$). At single-run $R = 1$, $122 / 500 = 24.4\%$ and $123 / 500 = 24.6\%$ (`0.2%` lattice step), whereas multi-run `avg@2` ($245 / 1000 = 24.50\%$) or even-$R$ averaging is exact.
+     - `GLM-4-9B-Chat` reports `71.8%` on `HumanEval` ($N = 164$; infeasible at $R \in \{1,2,3\}$, exact at $R = 4$ via $471 / 656 = 71.80\%$); Meta `Llama-3` (`arXiv:2407.21783`) aligns `9/11` in-house `HumanEval` columns to $k/164$ while `2` cited external baseline columns (`92.0%`, `68.0%`) reflect integer-rounded or multi-seed literature citations; Reasoning reports on `AIME24` ($N = 30$) exhibit `31 / 107` sub-lattice values consistent with `avg@64` stochastic decoding.
+  4. **Cross-Table Dual-Regime Reconciliation (`openaudit table-reconcile`):** Distinguishes benign `1`-decimal vs. `2`-decimal rounding (`81.5` vs. `81.48` $\rightarrow$ `TABLE_RECONCILE_CONSISTENT`) from `Qwen3` Thinking vs. Non-Thinking evaluation tables (`16 / 50` cross-table pairs).
+- **Benign Technical Explanations:** Unannotated `avg@R` (`temperature > 0`) multi-sample evaluation, task-weighted vs. macro-unweighted aggregation, or late-stage sub-row refreshes prior to regenerating Markdown summary rows.
+
+---
+
+## 3. Neuro-Symbolic Local Assist Benchmark (`Gemma-4-26B-A4B` `MLX rsLoRA`, Optional Layer)
+
+While `truthlens-openaudit` remains **100% deterministic Python standard library (`dependencies = []`)** so every finding is mathematically provable without GPUs or LLMs, we evaluated an optional local parser-assist front-end (`Gemma-4-26B-A4B-it-4bit` `MLX rsLoRA` trained in physical cleanroom isolation on Apple Silicon, zero overlap with the HMAC-sealed `OAC-20261209-006` holdout vault):
+- **Structured statistical slot extraction (`lora-openaudit-slot-v1`):** Reduced validation loss `1.585 -> 0.065` and improved out-of-distribution unseen template slot extraction by **`+30.6` percentage points** before handing extracted triplets to deterministic `openaudit stat-verify`.
+- **Multi-panel figure region proposal (`lora-openaudit-plot-v1`, frozen vision tower):** Improved OOD panel crop `IoU` `0.5276 -> 0.8261`, bar-height error `8.05% -> 1.00%`, and scatter-dot L2 error `142.3 -> 30.9 px` as an optional pre-locator ahead of deterministic `openaudit plot-reconcile`.

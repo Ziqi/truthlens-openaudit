@@ -69,7 +69,7 @@ runs:
           cat "$MD_PATH" >> "$GITHUB_STEP_SUMMARY"
         fi
 
-        VERDICT="$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print((d.get("post_correction_gate") or {}).get("verdict","READY_FOR_PUBLICATION"))' "$JSON_PATH")"
+        VERDICT="$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print((d.get("post_correction_check") or {}).get("verdict","READY_FOR_PUBLICATION"))' "$JSON_PATH")"
         echo "verdict=$VERDICT" >> "$GITHUB_OUTPUT"
         echo "report_json=$JSON_PATH" >> "$GITHUB_OUTPUT"
 

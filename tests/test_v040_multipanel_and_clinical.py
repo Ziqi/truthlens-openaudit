@@ -891,6 +891,22 @@ class TestV040MultipanelAndClinical(unittest.TestCase):
         )
         self.assertEqual(check_pdf_bar_dot_self_consistency(bare_pdf)["status"], PLOT_STATUS_CONSISTENT)
 
+        # 5. Acyclic Form XObject DAG expansion DoS guard (<= 512 expansions) + literal \n / row-label N=500 CLI check
+        dag_objs: list[tuple[int, bytes, bytes | None]] = [
+            (1, b"<< /Resources << /XObject << /F1 2 0 R >> >> >>", b"/F1 Do " * 10),
+            (2, b"<< /Subtype /Form /Resources << /XObject << /F2 3 0 R >> >> >>", b"/F2 Do " * 10),
+            (3, b"<< /Subtype /Form /Resources << /XObject << /F3 4 0 R >> >> >>", b"/F3 Do " * 10),
+            (4, b"<< /Subtype /Form >>", b"40 20 20 40 re f"),
+        ]
+        dag_pdf = _assemble_pdf_objects(dag_objs)
+        dag_res = check_pdf_bar_dot_self_consistency(dag_pdf)
+        self.assertEqual(dag_res["status"], PLOT_STATUS_INCONCLUSIVE_COMPLEX)
+
+        inline_esc = "| Benchmark | Score |\\n|---|---|\\n| SWE-Verified (N=500) | 24.5% |"
+        esc_res = verify_clinical_trial_summary(text=inline_esc)
+        self.assertEqual(esc_res["status"], CLINICAL_STATUS_DISCREPANCY)
+        self.assertEqual(esc_res["percentage_lattice_checked"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -217,7 +217,7 @@ def lint_source_path(
 
     if path.is_dir():
         for child in sorted(path.iterdir()):
-            if not child.is_file():
+            if child.is_symlink() or not child.is_file():
                 continue
             suf = child.suffix.lower()
             if suf == ".xlsx":
