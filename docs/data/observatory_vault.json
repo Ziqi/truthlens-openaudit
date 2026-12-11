@@ -1,5 +1,5 @@
 {
-  "schema": "truthlens-openaudit-observatory/v3.0",
+  "schema": "truthlens-openaudit-observatory/v3.1",
   "ui_framework": {
     "css_engine": "Tailwind CSS v4.3.5 (https://github.com/tailwindlabs/tailwindcss, MIT)",
     "theme_system": "omacom/omarchy official colors.toml palettes (https://github.com/omacom/omarchy, MIT)"
@@ -59,39 +59,39 @@
     ],
     "pattern_Chips": [
       {
-        "label_zh": "① 显著性跨 0.05 反转",
-        "label_en": "① Significance Flips (p vs 0.05)",
-        "query": "#p值跨0.05反转",
+        "label_zh": "① 统计显著性与三元组失配 (9)",
+        "label_en": "① Significance & Stat Triplets (9)",
+        "category": "anova_stat",
         "verdict": "DISCREPANT_GROUP"
       },
       {
-        "label_zh": "② 临床分母与有效率不符",
-        "label_en": "② Clinical Denominator Shifts",
-        "query": "ClinicalTrials.gov",
+        "label_zh": "② 临床分母与有效率不符 (7)",
+        "label_en": "② Clinical Denominator Shifts (7)",
+        "category": "clinical_ctgov",
         "verdict": "DISCREPANT_GROUP"
       },
       {
-        "label_zh": "③ 大模型均分偏差致排名反转",
-        "label_en": "③ AI Leaderboard Mean/Rank Diffs",
-        "query": "LiveCodeBench",
+        "label_zh": "③ 大模型榜单均分排名反转 (2)",
+        "label_en": "③ AI Leaderboard Mean/Rank Flips (2)",
+        "category": "ai_benchmark",
         "verdict": "DISCREPANT_GROUP"
       },
       {
-        "label_zh": "④ 补充表报错与跨表多 1 位",
-        "label_en": "④ Excel Errors & +1-Digit Inserts",
-        "query": "OOXML",
+        "label_zh": "④ 补充表报错/剔除与跨表差异 (9)",
+        "label_en": "④ Excel/Prism/PDF & Errata Diffs (9)",
+        "category": "CONTAINER_ERRATA_GROUP",
         "verdict": "DISCREPANT_GROUP"
       },
       {
-        "label_zh": "⑤ 良性两步舍入与惯例豁免",
-        "label_en": "⑤ Benign Rounding Exemptions",
-        "query": "",
+        "label_zh": "⑤ 合规两步舍入与惯例豁免 (18)",
+        "label_en": "⑤ Benign Rounding Exemptions (18)",
+        "category": "ALL",
         "verdict": "EXEMPT"
       },
       {
-        "label_zh": "⑥ 759 份核验无误单篇记录",
-        "label_en": "⑥ 759 Verified-Clean Records",
-        "query": "",
+        "label_zh": "⑥ 核验无误公开名单 (759)",
+        "label_en": "⑥ Verified-Clean Records (759)",
+        "category": "ALL",
         "verdict": "CONSISTENT"
       }
     ]

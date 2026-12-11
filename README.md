@@ -17,7 +17,7 @@ Deterministic, offline, **zero-dependency** (`Python >= 3.10` standard library o
 > ```
 > *If TruthLens OpenAudit saves your lab, editorial desk, or AI agent from a preventable erratum, please consider giving this repository a **Star** (`⭐`) so more researchers can run preflight checks before submission.*
 >
-> **`>_` Live Public Forensic Master Ledger, Plain-Language Guide & Zero-Exfiltration Browser Console (`Omarchy + Tailwind CSS v4 · v3.0 Mobile-First`):** **[`https://ziqi.github.io/truthlens-openaudit/`](https://ziqi.github.io/truthlens-openaudit/)** *(Search all `804` individually audited public records [`759` Verified Clean + `18` Benign Exemptions + `27` Discrepancies/Two-Sided = `632` baseline + `172` out-of-sample 2025–2026], `36` deep forensic dossiers with plain-language guides, `7` DigiCert `RFC 3161` wave logs, and `4` client-side solvers — 0 network calls, bilingual 中文/EN)*
+> **`>_` Live Public Forensic Master Ledger, Bilingual Original Study Titles & Zero-Exfiltration Browser Console (`Omarchy + Tailwind CSS v4 · v3.1 Mobile-First`):** **[`https://ziqi.github.io/truthlens-openaudit/`](https://ziqi.github.io/truthlens-openaudit/)** *(Opens directly to all `27` discrepancy & two-sided dossiers alongside `18` benign exemptions and `759` verified-clean records [`804` total = `632` baseline + `172` out-of-sample 2025–2026], each displaying the original published study/report title, zero-jargon plain-language overview, `7` DigiCert `RFC 3161` batch timestamp proofs, and `4` client-side solvers — 0 network calls, bilingual 中文/EN)*
 
 ![Multi-Domain 10.33M-Cell Empirical Calibration & Flagship Cases](figures/fig_v040_10m_flagship_cases_en.png)
 

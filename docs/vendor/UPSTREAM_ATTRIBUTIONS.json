@@ -18,7 +18,7 @@
   },
   "compiled_bundle": {
     "path": "docs/vendor/omarchy-tailwind.css",
-    "bytes": 28662,
-    "sha256": "c449c24b9b2ad8a497df9f1837288e1775cce17abfbaf9dd1b0b46b2fa570047"
+    "bytes": 30466,
+    "sha256": "eca3fdb9a670371d865c63162d49c9137aedff8be66bc6ad3016105afeb3a5c7"
   }
 }
