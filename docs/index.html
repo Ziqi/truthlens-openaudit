@@ -382,9 +382,15 @@
   <div id="mobile-detail-body" class="p-3.5 pb-14"></div>
 </div>
 
-<!-- COMPACT FOOTER -->
-<footer class="border-t border-om-border bg-om-surface/30 py-4 text-center font-mono text-[11px] text-om-fg-muted px-4">
-  TruthLens OpenAudit v0.4.0 (MIT · OpenSSF Silver #17730 · Zenodo 10.5281/zenodo.24943547) · 804 Public Records Audited · Built on Tailwind CSS v4 &amp; Omarchy Palettes
+<!-- COMPACT FOOTER WITH SISTER-PROJECT CROSS-LINK -->
+<footer class="border-t border-om-border bg-om-surface/30 py-4 text-center font-mono text-[11px] text-om-fg-muted px-4 space-y-1.5">
+  <div>TruthLens OpenAudit v0.4.0 (MIT · OpenSSF Silver #17730 · Zenodo 10.5281/zenodo.24943547) · 804 Public Records Audited · Built on Tailwind CSS v4 &amp; Omarchy Palettes</div>
+  <div>
+    Sister Project:
+    <a href="https://ziqi.github.io/starshield/" target="_blank" rel="noopener" class="text-om-cyan hover:text-om-accent underline underline-offset-4">StarShield Forensics (Zero-Dep Endpoint, LevelDB &amp; DKIM Triage) &nearr;</a>
+    &middot;
+    <a href="https://github.com/Ziqi/truthlens-openaudit" target="_blank" rel="noopener" class="text-om-fg-sec hover:text-om-accent underline underline-offset-4">GitHub Repository &nearr;</a>
+  </div>
 </footer>
 
 <div id="toast" class="hidden fixed bottom-4 right-4 z-50 px-3.5 py-2 bg-om-green text-om-bg font-mono text-xs font-bold shadow-lg">COPIED</div>
@@ -607,8 +613,14 @@ window.addEventListener("resize", () => syncAllScrollArrows());
 
 function findAnyEntry(id) {
   if (!id) return null;
-  const up = id.toUpperCase();
-  return FULL_LEDGER_804.find(x => x.id.toUpperCase() === up || (x.dossier_id && x.dossier_id.toUpperCase() === up))
+  const up = id.trim().toUpperCase();
+  return FULL_LEDGER_804.find(x =>
+      x.id.toUpperCase() === up ||
+      (x.card_badge && x.card_badge.toUpperCase() === up) ||
+      (x.dossier_id && x.dossier_id.toUpperCase() === up) ||
+      (x.public_id && x.public_id.toUpperCase() === up)
+    )
+    || FULL_LEDGER_804.find(x => x.public_id && up.length >= 6 && x.public_id.toUpperCase().includes(up))
     || VAULT.entries.find(x => x.id.toUpperCase() === up)
     || null;
 }
@@ -1300,10 +1312,15 @@ function buildDossierHtml(e) {
       <div class="flex flex-wrap gap-2">
         ${loadBtn}
         ${jumpWaveBtn}
+        <button type="button" onclick='copyText(${JSON.stringify("https://ziqi.github.io/truthlens-openaudit/?inspect=" + encodeURIComponent(e.id))})'
+          class="h-9 px-3.5 font-mono text-xs bg-om-surface border border-om-cyan text-om-cyan hover:border-om-accent cursor-pointer">
+          ${zh ? "复制本案分享直链" : "Copy Case Permalink"}
+        </button>
         <button type="button" onclick='copyText(${JSON.stringify(e.cli_cmd)})'
           class="h-9 px-3.5 font-mono text-xs bg-om-surface border border-om-border text-om-fg hover:border-om-accent cursor-pointer">
           ${zh ? "复制本地 CLI 命令" : "Copy CLI Command"}
         </button>
+        ${e.verdict !== "CONSISTENT" ? `<a href="https://github.com/Ziqi/truthlens-openaudit/issues/new?title=${encodeURIComponent("[Author/Peer Note] " + (e.card_badge || e.id) + " (" + e.public_id + ")")}" target="_blank" rel="noopener" class="h-9 px-3.5 inline-flex items-center font-mono text-xs bg-om-surface border border-om-border text-om-fg-sec hover:text-om-green hover:border-om-green">${zh ? "作者/同行良性补充说明 &nearr;" : "Author / Peer Clarification &nearr;"}</a>` : ""}
       </div>
       <div class="font-mono text-xs text-om-green overflow-x-auto whitespace-nowrap py-1">$ ${escHtml(e.cli_cmd)}</div>
     </div>
@@ -1633,7 +1650,8 @@ document.addEventListener("keydown", (ev) => {
     document.documentElement.lang = (LANG === "zh") ? "zh-CN" : "en";
   }
   if (FULL_LEDGER_804.length > 0) SELECTED_ID = FULL_LEDGER_804[0].id;
-  const qInspect = (params.get("inspect") || params.get("id") || "").trim();
+  const qInspect = (params.get("inspect") || params.get("id") || params.get("doi") || params.get("nct") || params.get("arxiv") || "").trim();
+  const qSearch = (params.get("q") || "").trim();
   const targetEntry = qInspect ? findAnyEntry(qInspect) : null;
   let autoWs = 0;
   if (targetEntry) {
@@ -1641,6 +1659,9 @@ document.addEventListener("keydown", (ev) => {
     if (targetEntry.verdict === "EXEMPT") autoWs = 2;
     else if (targetEntry.verdict === "CONSISTENT") autoWs = 3;
     else autoWs = 1;
+  } else if (qSearch || qInspect) {
+    document.getElementById("f-search").value = qSearch || qInspect;
+    autoWs = 4;
   }
   if (window.innerWidth < 1024) {
     OV_OPEN = false;
