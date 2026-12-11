@@ -1,5 +1,5 @@
 {
-  "schema": "truthlens-openaudit-observatory/v3.1",
+  "schema": "truthlens-openaudit-observatory/v3.2",
   "ui_framework": {
     "css_engine": "Tailwind CSS v4.3.5 (https://github.com/tailwindlabs/tailwindcss, MIT)",
     "theme_system": "omacom/omarchy official colors.toml palettes (https://github.com/omacom/omarchy, MIT)"
@@ -10,20 +10,20 @@
   "openssf_silver_id": 17730,
   "baseline_records": 632,
   "baseline_cells": 10333677,
-  "out_of_sample_records": 172,
-  "total_audited_public_records": 804,
+  "out_of_sample_records": 274,
+  "total_audited_public_records": 906,
   "verification_vectors": 1049,
-  "epistemic_contract": "3-part neutral reporting (Observed Facts -> Closed-Interval Math -> Candidate Benign Technical Explanations) + Full 804-Record Negative-Control Base-Rate Transparency",
+  "epistemic_contract": "3-part neutral reporting (Observed Facts -> Closed-Interval Math -> Candidate Benign Technical Explanations) + Full 906-Record Negative-Control Base-Rate Transparency",
   "catalog_804_url": "data/openaudit_804_public_catalog.json",
   "catalog_804_verdict_counts": {
     "TWO_SIDED": 1,
-    "DISCREPANCY": 26,
-    "EXEMPT": 18,
-    "CONSISTENT": 759
+    "DISCREPANCY": 31,
+    "EXEMPT": 32,
+    "CONSISTENT": 842
   },
   "featured_36_verdict_counts": {
     "TWO_SIDED": 1,
-    "DISCREPANCY": 19,
+    "DISCREPANCY": 24,
     "EXEMPT": 6,
     "CONSISTENT": 10
   },
@@ -31,16 +31,16 @@
     "badge_zh": "30 秒看懂全站 · 通俗取证总概述",
     "badge_en": "30-SECOND GUIDE · PLAIN-LANGUAGE FORENSIC OVERVIEW",
     "title_zh": "我们在查什么、整体发现了什么？（写给所有读者的白话查账指南）",
-    "title_en": "What We Audit & What We Found Across 804 Public Records (Plain-Language Guide)",
+    "title_en": "What We Audit & What We Found Across 906 Public Records (Plain-Language Guide)",
     "intro_zh": "科研论文、新药临床试验和大模型评测榜单在公开发表时，都会披露大量结果数字（如受试人数与有效率、统计显著性 p 值、多任务平均分、补充 Excel 表格）。本平台不猜测任何主观动机，而是像核对财务报表一样，以 50 位有效数字的区间精度把作者自己公布的数字重新验算一遍，客观区分「完全算对」「合规惯例豁免」与「确定性数字失配」。",
     "intro_en": "Published papers, clinical trial registries, and AI leaderboards report thousands of summary numbers—sample sizes, responder rates, p-values, macro-averages, and Excel supplements. Rather than speculating on intent, OpenAudit works like a deterministic balance-sheet check: we recompute authors' own published numbers at 50-digit interval precision to separate verified-clean records, benign domain conventions, and mathematical discrepancies.",
     "pillars": [
       {
-        "tag_zh": "基本盘结论 · 约 92% 严丝合缝（91.9%–93.0%）",
-        "tag_en": "BASE RATE · ~92% VERIFIED CLEAN (91.9%–93.0%)",
+        "tag_zh": "基本盘结论 · 92.9% 严丝合缝（含豁免达 96.5%）",
+        "tag_en": "BASE RATE · 92.9% VERIFIED CLEAN (96.5% WITH EXEMPTIONS)",
         "color": "green",
-        "body_zh": "在累计核验的 804 份公开记录（超 1,035 万格）中，759 份单篇全项无误，两轮独立样本外抽检的无误通过率稳定在 91.9%–93.0%，15 篇开放获取对照论文与 40 份野生附件均实现零一级误报。同步公开无误总账，显示本次抽检样本的算术基本盘整体健康。",
-        "body_en": "Across 804 audited public records (10.35M+ cells), 759 passed cleanly and two out-of-sample waves achieved 91.9%–93.0% clean rates, with 0 Tier-1 false alarms on 15 open-access control papers and 40 wild files. We publish clean records too, so the archive does not over-represent problems."
+        "body_zh": "在累计核验的 906 份公开记录（基线 632 份 / 1,033 万格 + 三轮样本外 274 份）中，842 份单篇全项无误，另有 32 份属合规惯例豁免，15 篇开放获取对照论文与 40 份野生附件均实现零一级误报。同步公开无误总账，显示科研与大模型评测算术基本盘整体健康。",
+        "body_en": "Across 906 audited public records (632 baseline records / 10.33M cells + 274 out-of-sample 2025–2026 records), 842 passed cleanly and 32 matched documented benign exemptions, with 0 Tier-1 false alarms on 15 open-access control papers and 40 wild files."
       },
       {
         "tag_zh": "防误伤机制 · 6 类良性惯例豁免",
@@ -59,20 +59,20 @@
     ],
     "pattern_Chips": [
       {
-        "label_zh": "① 统计显著性与三元组失配 (9)",
-        "label_en": "① Significance & Stat Triplets (9)",
+        "label_zh": "① 统计显著性与三元组失配 (11)",
+        "label_en": "① Significance & Stat Triplets (11)",
         "category": "anova_stat",
         "verdict": "DISCREPANT_GROUP"
       },
       {
-        "label_zh": "② 临床分母与有效率不符 (7)",
-        "label_en": "② Clinical Denominator Shifts (7)",
+        "label_zh": "② 临床分母与有效率不符 (8)",
+        "label_en": "② Clinical Denominator Shifts (8)",
         "category": "clinical_ctgov",
         "verdict": "DISCREPANT_GROUP"
       },
       {
-        "label_zh": "③ 大模型榜单均分排名反转 (2)",
-        "label_en": "③ AI Leaderboard Mean/Rank Flips (2)",
+        "label_zh": "③ 大模型榜单均分与比例失配 (4)",
+        "label_en": "③ AI Leaderboard Mean/Unit Diffs (4)",
         "category": "ai_benchmark",
         "verdict": "DISCREPANT_GROUP"
       },
@@ -83,14 +83,14 @@
         "verdict": "DISCREPANT_GROUP"
       },
       {
-        "label_zh": "⑤ 合规两步舍入与惯例豁免 (18)",
-        "label_en": "⑤ Benign Rounding Exemptions (18)",
+        "label_zh": "⑤ 合规两步舍入与惯例豁免 (32)",
+        "label_en": "⑤ Benign Rounding Exemptions (32)",
         "category": "ALL",
         "verdict": "EXEMPT"
       },
       {
-        "label_zh": "⑥ 核验无误公开名单 (759)",
-        "label_en": "⑥ Verified-Clean Records (759)",
+        "label_zh": "⑥ 核验无误公开名单 (842)",
+        "label_en": "⑥ Verified-Clean Records (842)",
         "category": "ALL",
         "verdict": "CONSISTENT"
       }
@@ -1494,6 +1494,315 @@
         }
       ],
       "tsa_serial": "DigiCert RFC 3161 serial 0x31F931976B333BFA535B73230EF988F4"
+    },
+    {
+      "id": "SHOW-22",
+      "wave": "OAC-009",
+      "domain": "ai_benchmark",
+      "domain_badge": "DR. GRPO · UNIT TYPO",
+      "source_title_en": "Understanding R1-Zero-Like Training / Dr. GRPO (arXiv:2503.20783) · Dual-Table Proportion-vs-Percentage Typo (AIME24 0.2 vs 20.0%)",
+      "source_title_zh": "Dr. GRPO 强化学习报告 (arXiv:2503.20783) · 双表比例与百分比单位混印（AIME24 印 0.2 实为 20.0% = 6/30）",
+      "public_id": "arXiv:2503.20783",
+      "public_url": "https://arxiv.org/abs/2503.20783",
+      "pubpeer_url": "",
+      "status_tag": "BENCHMARK CALIBRATION",
+      "observed_en": "In Tables tab:qwen_template_results (7/7 peer rows exact) and tab:bench_scores (22/22 peer rows exact), Qwen2.5-Math-7B (No template / *) prints AIME24 = 0.2 alongside AMC = 45.8, MATH500 = 69.0, Minerva = 21.3, OlympiadBench = 34.7, and Avg. = 38.2.",
+      "observed_zh": "在主表与附录总表中（其余 29 行均分全部精确），Qwen2.5-Math-7B（无模板）行的 AIME24 均印为 0.2，其余四项为 45.8、69.0、21.3、34.7，均分印为 38.2。",
+      "math_en": "Unweighted mean of printed cells is (0.2 + 45.8 + 69.0 + 21.3 + 34.7)/5 = 34.20% ([34.15%, 34.25%], -4.00 pp below 38.2%), and 0.2% is unattainable on AIME 2024 (N = 30: 1/30 = 3.3%). Restoring 0.2 -> 20.0% (6/30) yields (20.0 + 45.8 + 69.0 + 21.3 + 34.7)/5 = 38.16% -> 38.2%.",
+      "math_zh": "按字面值求五项均值为 34.20%（闭区间 [34.15%, 34.25%]，比所印 38.2 低 4.0 分），且 30 题 AIME24 不可能出现 0.2%；将 0.2 还原为百分比 20.0%（6/30）后五项均值为 38.16% -> 38.2%。",
+      "benign_en": "Consistent with entering AIME24 accuracy as a decimal proportion (0.2 = 6/30) instead of a percentage (20.0) in the LaTeX cell while computing Avg. from 20.0, with zero impact on conclusions.",
+      "benign_zh": "与将小数比例 0.2（6/30）未乘 100 直接填入 LaTeX 单元格、而汇总均分仍按百分比 20.0 计算这一良性排版笔误相容，不影响原论文结论。",
+      "cli_cmd": "openaudit grim 0.002 30",
+      "preset": {
+        "tab": "macro",
+        "vals": "0.2, 45.8, 69.0, 21.3, 34.7",
+        "avg": "38.2"
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-22",
+      "verdict": "DISCREPANCY",
+      "category": "ai_benchmark",
+      "venue": "arXiv",
+      "year": 2025,
+      "tags": [
+        "#比例与百分比混印",
+        "#Dr.GRPO报告",
+        "#AIME24格点锁定"
+      ],
+      "tags_en": [
+        "#proportion-vs-pct-typo",
+        "#Dr-GRPO",
+        "#AIME24-N30"
+      ],
+      "headline_zh": "Dr. GRPO 大模型报告双表单位混印：AIME24 印出比例 0.2（实为 20.0% = 6/30），而总均分 38.2 已按 20.0 计算",
+      "headline_en": "Dr. GRPO Report Dual-Table Unit Typo: AIME24 Printed as 0.2 (Proportion) Instead of 20.0% While Avg. = 38.2 Uses 20.0",
+      "lay_zh": "白话概述：在这篇广受关注的强化学习推理报告（arXiv:2503.20783）中，表 1 与附录表 2 的其余 29 行模型平均分全部精确无误，唯独 Qwen2.5-Math-7B（无模板）行的 AIME 2024 得分被印成了 0.2。在满题 30 道题的 AIME 上根本不可能出现 0.2% 的得分（1 题就是 3.3%）；而把 0.2 还原成百分比 20.0%（即答对 6/30 题）代入五项求均值，恰好得出表里印出的 38.2%。属于一眼可证的“小数比例 0.2 忘乘 100 转百分比”排版笔误，丝毫不影响原论文结论。",
+      "lay_en": "Plain summary: Across Tables 1 and 2 of the Dr. GRPO paper (arXiv:2503.20783), all 29 peer rows match exact unweighted means, except Qwen2.5-Math-7B (No template) where AIME 2024 is printed as 0.2 alongside Avg. = 38.2. Literal 0.2 averages to 34.2% (and 0.2% is impossible on N = 30), whereas 20.0% (6/30) averages to 38.16% -> 38.2%—pinpointing a harmless proportion-vs-percentage formatting slip.",
+      "plain_zh": "Dr. GRPO 双表 29 行均分全对，唯 Qwen2.5-Math-7B* 的 AIME24 印成比例 0.2（实为 20.0% = 6/30），而总均分 38.2 按 20.0 计算。",
+      "plain_en": "In Dr. GRPO (arXiv:2503.20783), 29/29 peer rows match exact unweighted means, whereas Qwen2.5-Math-7B* prints AIME24 = 0.2 (proportion 6/30) instead of 20.0% while Avg. = 38.2 uses 20.0.",
+      "evidence_rows": [
+        {
+          "loc": "Tables 1 & 2 (AIME24 N=30)",
+          "printed": "AIME24 = 0.2, Avg. = 38.2",
+          "recomputed": "(0.2+45.8+69.0+21.3+34.7)/5 = 34.20%",
+          "delta": "-4.00 pp (0.2% 亦违背 N=30)"
+        },
+        {
+          "loc": "Unit Recovery (0.2 -> 20.0%)",
+          "printed": "29/29 peer rows exact",
+          "recomputed": "(20.0+45.8+69.0+21.3+34.7)/5 = 38.16 -> 38.2",
+          "delta": "唯一还原 6/30 = 20.0%"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 serial 0x73E78E9F58CC15755F85C8FADF79A856"
+    },
+    {
+      "id": "SHOW-23",
+      "wave": "OAC-009",
+      "domain": "ai_benchmark",
+      "domain_badge": "UC BERKELEY · PROTECTIVE",
+      "source_title_en": "Structure Not Content Reasoning Report (arXiv:2502.07374) · Protective Baseline Macro-Average Check (56.7 vs 54.2)",
+      "source_title_zh": "UC Berkeley 推理示范消融报告 (arXiv:2502.07374) · 保护性基线均分校对（Original 印 56.7 实为 54.2）",
+      "public_id": "arXiv:2502.07374",
+      "public_url": "https://arxiv.org/abs/2502.07374",
+      "pubpeer_url": "",
+      "status_tag": "PROTECTIVE AUDIT",
+      "observed_en": "In example_paper.tex Table tab:perturbations, all 18 perturbation rows match exact 4-benchmark unweighted means (MATH500, AIME24, AMC23, OlympiadBench), whereas the Original baseline row prints (84.8, 16.7, 67.5, 47.6) with Avg. = 56.7.",
+      "observed_zh": "在扰动消融表 tab:perturbations 中，18 行训练实验的四基准等权均值全部精确吻合，唯首行未微调 Original 基线（84.8, 16.7, 67.5, 47.6）均分印为 56.7。",
+      "math_en": "Exact unweighted mean is (84.8 + 16.7 + 67.5 + 47.6)/4 = 216.6/4 = 54.1500% (closed interval [54.10%, 54.20%] -> 54.2%), 2.55 pp below printed 56.7% (note (84.8 + 16.7 + 67.5 + 57.6)/4 = 56.65% -> 56.7%).",
+      "math_zh": "精确四项算术均值为 216.6 / 4 = 54.1500%（闭区间 [54.10%, 54.20%] -> 54.2%），比所印 56.7 低 2.55 个百分点（若末项 47.6 误敲为 57.6 恰得 56.65 -> 56.7）。",
+      "benign_en": "Consistent with a manual digit slip when updating the baseline row; correcting 56.7 -> 54.2 conservatively strengthens the authors' reported fine-tuning gain over baseline by +2.5 pp.",
+      "benign_zh": "与手工计算器按键笔误这一候选良性解释相容；修正该基线均分后，作者微调方法相较原始基线的净提升幅度反而更大（+2.5 分）。",
+      "cli_cmd": "openaudit table-reconcile ./tab_perturbations.md ./tab_perturbations.md",
+      "preset": {
+        "tab": "macro",
+        "vals": "84.8, 16.7, 67.5, 47.6",
+        "avg": "56.7"
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-23",
+      "verdict": "DISCREPANCY",
+      "category": "ai_benchmark",
+      "venue": "arXiv",
+      "year": 2025,
+      "tags": [
+        "#保护性基线修正",
+        "#UCBerkeley推理报告",
+        "#宏平均闭区间"
+      ],
+      "tags_en": [
+        "#protective-baseline-fix",
+        "#NovaSky-Berkeley",
+        "#macro-avg-offset"
+      ],
+      "headline_zh": "UC Berkeley 推理消融表保护性发现：Original 基线均分多算 2.55 分（印 56.7 实为 54.2），作者自身微调增益其实更大",
+      "headline_en": "Protective Audit in UC Berkeley Reasoning Paper: Original Baseline Avg. Printed 56.7 vs. Exact 54.2 (+2.5 pp Stronger Gain)",
+      "lay_zh": "白话概述：在 UC Berkeley 团队著名推理微调论文（arXiv:2502.07374）的 19 行扰动消融表中，18 行训练实验的四基准平均分分毫不差，唯独第一行未微调 Original 基线（84.8, 16.7, 67.5, 47.6）把平均分印成了 56.7%（精确算术均值为 54.15% -> 54.2%）。若把第四项 47.6 按键误敲为 57.6 恰好得 56.65 -> 56.7。修正该笔误后，作者微调方法相对于原始基线的真实提升幅度反而还高出 2.5 个百分点。",
+      "lay_en": "Plain summary: In UC Berkeley/NovaSky's reasoning ablation table (arXiv:2502.07374), 18/18 perturbation rows match exact unweighted means, while the un-tuned Original baseline (84.8, 16.7, 67.5, 47.6) prints Avg. = 56.7 instead of 54.15 -> 54.2 (consistent with keying 47.6 as 57.6). Correcting this baseline typo actually increases the authors' reported fine-tuning improvement by +2.5 percentage points.",
+      "plain_zh": "UC Berkeley 推理消融表 18 行扰动实验均分全对，唯 Original 基线印 56.7%（精确均值 54.15% -> 54.2%），客观上低估了作者自身微调增益 2.5 分。",
+      "plain_en": "In arXiv:2502.07374 (tab:perturbations), 18/18 perturbation rows match exact unweighted means, while the Original baseline prints Avg. = 56.7 vs. exact 54.15% [54.10, 54.20]—conservatively understating the authors' fine-tuning gain by 2.5 pp.",
+      "evidence_rows": [
+        {
+          "loc": "tab:perturbations (Original)",
+          "printed": "Avg. = 56.7 (84.8, 16.7, 67.5, 47.6)",
+          "recomputed": "216.6 / 4 = 54.15% [54.10%, 54.20%]",
+          "delta": "+2.55 pp (18 同表行全对)"
+        },
+        {
+          "loc": "Candidate Digit Slip Check",
+          "printed": "OlympiadBench = 47.6",
+          "recomputed": "If keyed as 57.6 -> 226.6/4 = 56.65 -> 56.7",
+          "delta": "保护性校对：实际增益更大"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 serial 0x73E78E9F58CC15755F85C8FADF79A856"
+    },
+    {
+      "id": "SHOW-24",
+      "wave": "OAC-009",
+      "domain": "clinical_trial",
+      "domain_badge": "PHASE 2 CLINICAL · CT.GOV",
+      "source_title_en": "ClinicalTrials.gov NCT02782663 · AbbVie Phase 2 Upadacitinib Crohn's Longitudinal Visit Denominator Shift",
+      "source_title_zh": "ClinicalTrials.gov NCT02782663 · 艾伯维克罗恩病二期长期试验第 48/60 月纵向分母错行",
+      "public_id": "NCT02782663",
+      "public_url": "https://clinicaltrials.gov/study/NCT02782663",
+      "pubpeer_url": "",
+      "status_tag": "PUBLIC REGISTRY NOTE",
+      "observed_en": "IBDQ Response passes at 7/9 visits, while Month 48 posts N = (10, 19) with (90.9%, 80.0%) and Month 60 spikes to N = (29, 45) with (90.0%, 78.9%) before returning to N = (7, 16) at Month 72.",
+      "observed_zh": "IBDQ 应答表在其余 7 个访视点全部自洽，唯第 48 月登记 N=(10, 19) 报 (90.9%, 80.0%)、第 60 月登记 N=(29, 45) 报 (90.0%, 78.9%)。",
+      "math_en": "0/4 rates are attainable on their posted denominators (e.g., on N=10 every integer ratio ends in .0%; on N=29 nearest are 89.7%/93.1%). Month 60's (90.0%, 78.9%) match exact 9/10 and 15/19 (Month 48's posted denominators), while Month 48's rates match 10/11 and 16/20.",
+      "math_zh": "四格比率在各自所印分母下均无整数分子解；而第 60 月的 90.0% 与 78.9% 精确等于 9/10 与 15/19（即第 48 月所印分母），第 48 月比率则对应 10/11 与 16/20。",
+      "benign_en": "Consistent with a single-row upward denominator shift during PRS longitudinal table entry while responder percentage cells remained in their original visit rows.",
+      "benign_zh": "与临床注册系统录入长周期随访表时分母列整体上移一行、而百分比列保留原访视位置这一候选良性解释相容。",
+      "cli_cmd": "openaudit clinical-verify ./NCT02782663_v2.json",
+      "preset": null,
+      "is_featured": true,
+      "dossier_id": "SHOW-24",
+      "verdict": "DISCREPANCY",
+      "category": "clinical_ctgov",
+      "venue": "ClinicalTrials.gov",
+      "year": 2026,
+      "tags": [
+        "#纵向访视分母错行",
+        "#艾伯维克罗恩病二期",
+        "#四格连环互锁"
+      ],
+      "tags_en": [
+        "#longitudinal-row-shift",
+        "#AbbVie-Crohns",
+        "#4-cell-cross-lock"
+      ],
+      "headline_zh": "艾伯维克罗恩病长期临床试验：第 48 月与第 60 月四格有效率分母连环上移一行，90.0% 与 78.9% 精准锁回上行人数",
+      "headline_en": "AbbVie Phase 2 Crohn's Registry Table: 4-Cell Longitudinal Denominator Shift Between Month 48 and Month 60",
+      "lay_zh": "白话概述：在艾伯维（AbbVie）乌帕替尼治疗克罗恩病的长期随访注册表（NCT02782663）中，IBDQ 应答率在其余 7 个访视时间点全部严丝合缝，唯独第 48 月（N=10, 19 报 90.9%, 80.0%）和第 60 月（人数突增至 N=29, 45 报 90.0%, 78.9%）四格全部除不尽。交叉比对即可发现：第 60 月的 90.0% 和 78.9% 分毫不差就是 9/10 与 15/19（即第 48 月登记的分母），与注册系统填报纵向随访表时分母列整体上移一行的良性录入错位相容。",
+      "lay_en": "Plain summary: In AbbVie's long-term Crohn's trial (NCT02782663), IBDQ response passes at 7/9 visits, but all 4 cells at Month 48 (N=10, 19 -> 90.9%, 80.0%) and Month 60 (N=29, 45 -> 90.0%, 78.9%) fail on their posted denominators. Cross-row matching shows Month 60's rates equal exact 9/10 and 15/19—matching Month 48's posted denominators and pointing to a one-row longitudinal denominator shift.",
+      "plain_zh": "艾伯维克罗恩病长期试验 IBDQ 应答表：第 60 月 N=(29,45) 所印 (90.0%, 78.9%) 精确等于第 48 月表头分母 (9/10, 15/19)，揭示分母上移一行。",
+      "plain_en": "In AbbVie's Phase 2 Crohn's trial NCT02782663, 0/4 IBDQ rates at Months 48 & 60 fit their posted denominators, while Month 60's (90.0%, 78.9%) match Month 48's posted denominators (9/10, 15/19) exactly.",
+      "evidence_rows": [
+        {
+          "loc": "Month 48 (Posted N = 10, 19)",
+          "printed": "90.9% (N=10) & 80.0% (N=19)",
+          "recomputed": "Implies 10/11 = 90.91% & 16/20 = 80.00%",
+          "delta": "N=10,19 下两格均不可达"
+        },
+        {
+          "loc": "Month 60 (Posted N = 29, 45)",
+          "printed": "90.0% (N=29) & 78.9% (N=45)",
+          "recomputed": "Exact match to 9/10 = 90.0% & 15/19 = 78.9%",
+          "delta": "纵向分母向上错位 1 行"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 serial 0x73E78E9F58CC15755F85C8FADF79A856"
+    },
+    {
+      "id": "SHOW-25",
+      "wave": "OAC-009",
+      "domain": "biomed_stat",
+      "domain_badge": "NATURE PORTFOLIO · PROTECTIVE",
+      "source_title_en": "Scientific Reports (2026) · Protective Decimal-Shift Audit Isolating Printed p = 2.93 (> 1.0) & p = 0.06 (True 0.006)",
+      "source_title_zh": "Scientific Reports (2026) · 保护性小数点右移校对：检出 p = 2.93（> 1.0）与 p = 0.06（实为显著 0.006）",
+      "public_id": "PMC13661245 (10.1038/s41598-026-61087-4)",
+      "public_url": "https://doi.org/10.1038/s41598-026-61087-4",
+      "pubpeer_url": "",
+      "status_tag": "PROTECTIVE AUDIT",
+      "observed_en": "Two consecutive paired t-tests (N = 15) report FAST session t(14) = 3.26, p = 0.06, dz = 0.84 ('significantly greater') and SLOW session t(14) = 1.09, p = 2.93, dz = 0.28 ('no reliable difference').",
+      "observed_zh": "连续两项配对 t 检验（N=15）报告快节律组 t(14)=3.26, p=0.06, dz=0.84（正文称显著更大）与慢节律组 t(14)=1.09, p=2.93, dz=0.28（正文称无显著差异）。",
+      "math_en": "Closed-interval recomputation gives two-tailed p in [0.00564, 0.00576] (0.0057 -> 0.006) for t(14) = 3.26 and p in [0.2921, 0.2962] (0.294) for t(14) = 1.09, while dz = t/sqrt(15) matches 0.84 and 0.28 exactly. Both printed p-values are 10x right-shifted decimals.",
+      "math_zh": "双舍入闭区间重算得 t(14)=3.26 对应双尾 p=0.0057（约 0.006），t(14)=1.09 对应 p=0.294，且效应量 dz=t/sqrt(15) 与 0.84、0.28 完全吻合，证实两处 p 值均为小数点右移一位。",
+      "benign_en": "Protective proofreading finding: authors' qualitative prose conclusions, effect sizes, and 95% CIs are internally consistent; only the printed p-value decimal point shifted right by one place during typesetting.",
+      "benign_zh": "典型保护性校对发现：作者的正文定性结论、效应量与置信区间均内部自洽，仅排版录入时两处 p 值小数点同步右移一位（0.006->0.06、0.293->2.93）。",
+      "cli_cmd": "openaudit stat-verify --type t --df1 14 --stat 3.26 --p 0.06",
+      "preset": {
+        "tab": "stat",
+        "type": "t",
+        "df1": "14",
+        "df2": "",
+        "stat": "3.26",
+        "p": "0.06",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-25",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "Scientific Reports",
+      "year": 2026,
+      "tags": [
+        "#保护性小数点右移校对",
+        "#印出p=2.93超1概率",
+        "#效应量dz精确自洽"
+      ],
+      "tags_en": [
+        "#protective-decimal-shift",
+        "#p-greater-than-1",
+        "#dz-cross-lock"
+      ],
+      "headline_zh": "保护性排版校对：连续两项 t 检验印出 p=0.06 与“概率大于 1”的 p=2.93，重算实为 0.0057 与 0.294（小数点统一右移 1 位）",
+      "headline_en": "Protective Proofreading: Consecutive Paired t-Tests Print p = 0.06 and Impossible p = 2.93 (> 1.0) via 10x Decimal Shift",
+      "lay_zh": "白话概述：概率 p 值永远不可能超过 1。这篇 2026 年听觉感知论文在同一段里连续汇报：快节律组 t(14)=3.26“显著更大”却印出不显著的 p=0.06，慢节律组 t(14)=1.09“无显著差异”却印出 p=2.93。用原文效应量 dz=0.84 与 0.28 交叉核验，确认 t 值与自由度完全正确，真实 p 值为 0.0057（约 0.006）和 0.294——两处恰好都是小数点向右滑了 1 位（0.006->0.06、0.293->2.93），保护并印证了作者的正文结论。",
+      "lay_en": "Plain summary: Because probabilities cannot exceed 1, a printed p = 2.93 immediately signals a typesetting slip. In PMC13661245 (2026), FAST t(14) = 3.26 prints p = 0.06 (while claiming significance) and SLOW t(14) = 1.09 prints p = 2.93. Both effect sizes (dz = 0.84, 0.28) and 95% CIs are exact, and recomputed p-values (0.0057 -> 0.006 and 0.294) confirm a uniform 10x rightward decimal shift.",
+      "plain_zh": "保护性校对：连续两项 t 检验印出 p=0.06 与不可能概率 p=2.93（>1.0），重算实为 0.0057 与 0.294（均为小数点右移 1 位），原显著结论完全成立。",
+      "plain_en": "Protective finding in PMC13661245: consecutive paired t-tests print t(14)=3.26, p=0.06 and t(14)=1.09, p=2.93 (>1.0!). Recomputed p-values are 0.0057 (0.006) and 0.294 (exact 10x decimal shifts), confirming the authors' qualitative conclusions.",
+      "evidence_rows": [
+        {
+          "loc": "FAST Session Paired t-Test",
+          "printed": "t(14) = 3.26, p = 0.06, dz = 0.84",
+          "recomputed": "p in [0.00564, 0.00576] (0.006); dz = 0.842",
+          "delta": "10x 右移 (实为显著 p=0.006)"
+        },
+        {
+          "loc": "SLOW Session Paired t-Test",
+          "printed": "t(14) = 1.09, p = 2.93, dz = 0.28",
+          "recomputed": "p in [0.2921, 0.2962] (0.294); dz = 0.281",
+          "delta": "10x 右移 (p=2.93 > 1 概率越界)"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 serial 0x73E78E9F58CC15755F85C8FADF79A856"
+    },
+    {
+      "id": "SHOW-26",
+      "wave": "OAC-009",
+      "domain": "biomed_stat",
+      "domain_badge": "PSYCHIATRY · ANCOVA DF1",
+      "source_title_en": "Frontiers in Psychiatry (2026) · Paired IQ-Adjusted ANCOVA F(2, 57) Mismatches Locking onto SPSS Corrected Model df1 = 3",
+      "source_title_zh": "Frontiers in Psychiatry (2026) · 两项智商校正 ANCOVA F(2, 57) 跨越 0.05 阈值并同步锁定 SPSS 总模型 df1 = 3",
+      "public_id": "PMC13696399 (10.3389/fpsyt.2026.1918377)",
+      "public_url": "https://doi.org/10.3389/fpsyt.2026.1918377",
+      "pubpeer_url": "",
+      "status_tag": "METHODOLOGICAL TRIAGE",
+      "observed_en": "Two consecutive 3-group IQ-adjusted ANCOVAs report F(2, 57) = 2.91, p = 0.042 (negative symptoms) and F(2, 57) = 4.84, p = 0.005 (disorganized bizarre thinking).",
+      "observed_zh": "连续两项经智商协变量校正的三组 ANCOVA 报告 F(2, 57) = 2.91, p = 0.042（阴性症状总分）与 F(2, 57) = 4.84, p = 0.005（思维紊乱）。",
+      "math_en": "Under printed F(2, 57), F = 2.91 yields p in [0.0623, 0.0629] (point 0.0626, crossing alpha = 0.05) and F = 4.84 yields p = 0.0114. Evaluating under omnibus model df1 = 3 (2 group df + 1 IQ df) yields p = 0.0422 and p = 0.0045, matching both printed p-values to 3 decimals.",
+      "math_zh": "按所印自由度 F(2, 57) 重算，首项 p 位于 [0.0623, 0.0629]（未达 0.05 显著线），次项 p=0.0114；改按总模型自由度 F(3, 57) 重算则两项分别得 0.0422 与 0.0045，与所印 p 值精确吻合。",
+      "benign_en": "Consistent with transcribing F and p from SPSS's top 'Corrected Model' row (df1 = 3, combining group + IQ covariate) while writing the between-group numerator df1 = 2.",
+      "benign_zh": "与从 SPSS 协方差分析输出表首行 Corrected Model（df1=3，含组间与协变量联合效应）抄录统计量、而括号内填写组间自由度 df1=2 这一候选良性解释相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 2 --df2 57 --stat 2.91 --p 0.042",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "2",
+        "df2": "57",
+        "stat": "2.91",
+        "p": "0.042",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-26",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "Frontiers in Psychiatry",
+      "year": 2026,
+      "tags": [
+        "#ANCOVA自由度错列",
+        "#p值跨0.05反转",
+        "#SPSS总模型行反解"
+      ],
+      "tags_en": [
+        "#ANCOVA-df1-mismatch",
+        "#alpha-0.05-flip",
+        "#SPSS-Corrected-Model"
+      ],
+      "headline_zh": "两项智商协变量校正 ANCOVA 报 F(2,57) 显著（p=0.042），重算 p=0.0626 未达标：双双吻合 SPSS 总模型行自由度 df1=3",
+      "headline_en": "Paired IQ-Adjusted ANCOVAs Report F(2, 57), p = 0.042 (Recomputes to NS 0.0626) — Both Lock onto SPSS Model df1 = 3",
+      "lay_zh": "白话概述：在有 3 个分组外加 1 个协变量（智商 IQ）的协方差分析（ANCOVA）中，组间效应自由度是 df1=2，而“组间+智商”合并的总模型行（SPSS 首行 Corrected Model）自由度是 df1=3。这篇精神医学论文连续汇报 F(2,57)=2.91 (p=0.042) 和 F(2,57)=4.84 (p=0.005)；按 df1=2 重算首项 p=0.0626（超过 0.05 不显著），而代入 df1=3 则两项分别得出 0.0422 和 0.0045，与所印 p 值三位小数一致，提示抄表时可能误读了总模型行的 p 值。",
+      "lay_en": "Plain summary: In a 3-group ANCOVA adjusting for 1 covariate (IQ), the group main effect has df1 = 2 while SPSS's top 'Corrected Model' omnibus row (group + IQ combined) has df1 = 3. Here F(2, 57) = 2.91, p = 0.042 recomputes under df1 = 2 to non-significant p = 0.0626, whereas evaluating both F = 2.91 and F = 4.84 under df1 = 3 reproduces 0.0422 and 0.0045 to three decimals.",
+      "plain_zh": "两项 IQ 校正 ANCOVA 报 F(2,57)=2.91 (p=0.042) 与 4.84 (p=0.005)；按 df1=2 重算首项 p=0.0626 不显著，两项 p 均与 SPSS 总模型行 df1=3 精确吻合。",
+      "plain_en": "Two IQ-adjusted ANCOVAs report F(2,57)=2.91, p=0.042 (recomputes to p=0.0626, NS) and F(2,57)=4.84, p=0.005 (recomputes to 0.0114); testing df1=3 (group df=2 + IQ df=1) reproduces both printed p-values (0.0422 and 0.0045).",
+      "evidence_rows": [
+        {
+          "loc": "Negative Symptoms ANCOVA",
+          "printed": "F(2, 57) = 2.91, p = 0.042",
+          "recomputed": "df1=2 -> p=0.0626 (NS); df1=3 -> p=0.0422",
+          "delta": "跨 0.05 阈值 (吻合 df1=3)"
+        },
+        {
+          "loc": "Disorganized Thinking ANCOVA",
+          "printed": "F(2, 57) = 4.84, p = 0.005",
+          "recomputed": "df1=2 -> p=0.0114; df1=3 -> p=0.0045",
+          "delta": "双项同步锁定总模型 df1=3"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 serial 0x73E78E9F58CC15755F85C8FADF79A856"
     },
     {
       "id": "CLEAN-01",
@@ -3698,6 +4007,315 @@
         }
       ],
       "tsa_serial": "DigiCert RFC 3161 serial 0x31F931976B333BFA535B73230EF988F4"
+    },
+    {
+      "id": "SHOW-22",
+      "wave": "OAC-009",
+      "domain": "ai_benchmark",
+      "domain_badge": "DR. GRPO · UNIT TYPO",
+      "source_title_en": "Understanding R1-Zero-Like Training / Dr. GRPO (arXiv:2503.20783) · Dual-Table Proportion-vs-Percentage Typo (AIME24 0.2 vs 20.0%)",
+      "source_title_zh": "Dr. GRPO 强化学习报告 (arXiv:2503.20783) · 双表比例与百分比单位混印（AIME24 印 0.2 实为 20.0% = 6/30）",
+      "public_id": "arXiv:2503.20783",
+      "public_url": "https://arxiv.org/abs/2503.20783",
+      "pubpeer_url": "",
+      "status_tag": "BENCHMARK CALIBRATION",
+      "observed_en": "In Tables tab:qwen_template_results (7/7 peer rows exact) and tab:bench_scores (22/22 peer rows exact), Qwen2.5-Math-7B (No template / *) prints AIME24 = 0.2 alongside AMC = 45.8, MATH500 = 69.0, Minerva = 21.3, OlympiadBench = 34.7, and Avg. = 38.2.",
+      "observed_zh": "在主表与附录总表中（其余 29 行均分全部精确），Qwen2.5-Math-7B（无模板）行的 AIME24 均印为 0.2，其余四项为 45.8、69.0、21.3、34.7，均分印为 38.2。",
+      "math_en": "Unweighted mean of printed cells is (0.2 + 45.8 + 69.0 + 21.3 + 34.7)/5 = 34.20% ([34.15%, 34.25%], -4.00 pp below 38.2%), and 0.2% is unattainable on AIME 2024 (N = 30: 1/30 = 3.3%). Restoring 0.2 -> 20.0% (6/30) yields (20.0 + 45.8 + 69.0 + 21.3 + 34.7)/5 = 38.16% -> 38.2%.",
+      "math_zh": "按字面值求五项均值为 34.20%（闭区间 [34.15%, 34.25%]，比所印 38.2 低 4.0 分），且 30 题 AIME24 不可能出现 0.2%；将 0.2 还原为百分比 20.0%（6/30）后五项均值为 38.16% -> 38.2%。",
+      "benign_en": "Consistent with entering AIME24 accuracy as a decimal proportion (0.2 = 6/30) instead of a percentage (20.0) in the LaTeX cell while computing Avg. from 20.0, with zero impact on conclusions.",
+      "benign_zh": "与将小数比例 0.2（6/30）未乘 100 直接填入 LaTeX 单元格、而汇总均分仍按百分比 20.0 计算这一良性排版笔误相容，不影响原论文结论。",
+      "cli_cmd": "openaudit grim 0.002 30",
+      "preset": {
+        "tab": "macro",
+        "vals": "0.2, 45.8, 69.0, 21.3, 34.7",
+        "avg": "38.2"
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-22",
+      "verdict": "DISCREPANCY",
+      "category": "ai_benchmark",
+      "venue": "arXiv",
+      "year": 2025,
+      "tags": [
+        "#比例与百分比混印",
+        "#Dr.GRPO报告",
+        "#AIME24格点锁定"
+      ],
+      "tags_en": [
+        "#proportion-vs-pct-typo",
+        "#Dr-GRPO",
+        "#AIME24-N30"
+      ],
+      "headline_zh": "Dr. GRPO 大模型报告双表单位混印：AIME24 印出比例 0.2（实为 20.0% = 6/30），而总均分 38.2 已按 20.0 计算",
+      "headline_en": "Dr. GRPO Report Dual-Table Unit Typo: AIME24 Printed as 0.2 (Proportion) Instead of 20.0% While Avg. = 38.2 Uses 20.0",
+      "lay_zh": "白话概述：在这篇广受关注的强化学习推理报告（arXiv:2503.20783）中，表 1 与附录表 2 的其余 29 行模型平均分全部精确无误，唯独 Qwen2.5-Math-7B（无模板）行的 AIME 2024 得分被印成了 0.2。在满题 30 道题的 AIME 上根本不可能出现 0.2% 的得分（1 题就是 3.3%）；而把 0.2 还原成百分比 20.0%（即答对 6/30 题）代入五项求均值，恰好得出表里印出的 38.2%。属于一眼可证的“小数比例 0.2 忘乘 100 转百分比”排版笔误，丝毫不影响原论文结论。",
+      "lay_en": "Plain summary: Across Tables 1 and 2 of the Dr. GRPO paper (arXiv:2503.20783), all 29 peer rows match exact unweighted means, except Qwen2.5-Math-7B (No template) where AIME 2024 is printed as 0.2 alongside Avg. = 38.2. Literal 0.2 averages to 34.2% (and 0.2% is impossible on N = 30), whereas 20.0% (6/30) averages to 38.16% -> 38.2%—pinpointing a harmless proportion-vs-percentage formatting slip.",
+      "plain_zh": "Dr. GRPO 双表 29 行均分全对，唯 Qwen2.5-Math-7B* 的 AIME24 印成比例 0.2（实为 20.0% = 6/30），而总均分 38.2 按 20.0 计算。",
+      "plain_en": "In Dr. GRPO (arXiv:2503.20783), 29/29 peer rows match exact unweighted means, whereas Qwen2.5-Math-7B* prints AIME24 = 0.2 (proportion 6/30) instead of 20.0% while Avg. = 38.2 uses 20.0.",
+      "evidence_rows": [
+        {
+          "loc": "Tables 1 & 2 (AIME24 N=30)",
+          "printed": "AIME24 = 0.2, Avg. = 38.2",
+          "recomputed": "(0.2+45.8+69.0+21.3+34.7)/5 = 34.20%",
+          "delta": "-4.00 pp (0.2% 亦违背 N=30)"
+        },
+        {
+          "loc": "Unit Recovery (0.2 -> 20.0%)",
+          "printed": "29/29 peer rows exact",
+          "recomputed": "(20.0+45.8+69.0+21.3+34.7)/5 = 38.16 -> 38.2",
+          "delta": "唯一还原 6/30 = 20.0%"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 serial 0x73E78E9F58CC15755F85C8FADF79A856"
+    },
+    {
+      "id": "SHOW-23",
+      "wave": "OAC-009",
+      "domain": "ai_benchmark",
+      "domain_badge": "UC BERKELEY · PROTECTIVE",
+      "source_title_en": "Structure Not Content Reasoning Report (arXiv:2502.07374) · Protective Baseline Macro-Average Check (56.7 vs 54.2)",
+      "source_title_zh": "UC Berkeley 推理示范消融报告 (arXiv:2502.07374) · 保护性基线均分校对（Original 印 56.7 实为 54.2）",
+      "public_id": "arXiv:2502.07374",
+      "public_url": "https://arxiv.org/abs/2502.07374",
+      "pubpeer_url": "",
+      "status_tag": "PROTECTIVE AUDIT",
+      "observed_en": "In example_paper.tex Table tab:perturbations, all 18 perturbation rows match exact 4-benchmark unweighted means (MATH500, AIME24, AMC23, OlympiadBench), whereas the Original baseline row prints (84.8, 16.7, 67.5, 47.6) with Avg. = 56.7.",
+      "observed_zh": "在扰动消融表 tab:perturbations 中，18 行训练实验的四基准等权均值全部精确吻合，唯首行未微调 Original 基线（84.8, 16.7, 67.5, 47.6）均分印为 56.7。",
+      "math_en": "Exact unweighted mean is (84.8 + 16.7 + 67.5 + 47.6)/4 = 216.6/4 = 54.1500% (closed interval [54.10%, 54.20%] -> 54.2%), 2.55 pp below printed 56.7% (note (84.8 + 16.7 + 67.5 + 57.6)/4 = 56.65% -> 56.7%).",
+      "math_zh": "精确四项算术均值为 216.6 / 4 = 54.1500%（闭区间 [54.10%, 54.20%] -> 54.2%），比所印 56.7 低 2.55 个百分点（若末项 47.6 误敲为 57.6 恰得 56.65 -> 56.7）。",
+      "benign_en": "Consistent with a manual digit slip when updating the baseline row; correcting 56.7 -> 54.2 conservatively strengthens the authors' reported fine-tuning gain over baseline by +2.5 pp.",
+      "benign_zh": "与手工计算器按键笔误这一候选良性解释相容；修正该基线均分后，作者微调方法相较原始基线的净提升幅度反而更大（+2.5 分）。",
+      "cli_cmd": "openaudit table-reconcile ./tab_perturbations.md ./tab_perturbations.md",
+      "preset": {
+        "tab": "macro",
+        "vals": "84.8, 16.7, 67.5, 47.6",
+        "avg": "56.7"
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-23",
+      "verdict": "DISCREPANCY",
+      "category": "ai_benchmark",
+      "venue": "arXiv",
+      "year": 2025,
+      "tags": [
+        "#保护性基线修正",
+        "#UCBerkeley推理报告",
+        "#宏平均闭区间"
+      ],
+      "tags_en": [
+        "#protective-baseline-fix",
+        "#NovaSky-Berkeley",
+        "#macro-avg-offset"
+      ],
+      "headline_zh": "UC Berkeley 推理消融表保护性发现：Original 基线均分多算 2.55 分（印 56.7 实为 54.2），作者自身微调增益其实更大",
+      "headline_en": "Protective Audit in UC Berkeley Reasoning Paper: Original Baseline Avg. Printed 56.7 vs. Exact 54.2 (+2.5 pp Stronger Gain)",
+      "lay_zh": "白话概述：在 UC Berkeley 团队著名推理微调论文（arXiv:2502.07374）的 19 行扰动消融表中，18 行训练实验的四基准平均分分毫不差，唯独第一行未微调 Original 基线（84.8, 16.7, 67.5, 47.6）把平均分印成了 56.7%（精确算术均值为 54.15% -> 54.2%）。若把第四项 47.6 按键误敲为 57.6 恰好得 56.65 -> 56.7。修正该笔误后，作者微调方法相对于原始基线的真实提升幅度反而还高出 2.5 个百分点。",
+      "lay_en": "Plain summary: In UC Berkeley/NovaSky's reasoning ablation table (arXiv:2502.07374), 18/18 perturbation rows match exact unweighted means, while the un-tuned Original baseline (84.8, 16.7, 67.5, 47.6) prints Avg. = 56.7 instead of 54.15 -> 54.2 (consistent with keying 47.6 as 57.6). Correcting this baseline typo actually increases the authors' reported fine-tuning improvement by +2.5 percentage points.",
+      "plain_zh": "UC Berkeley 推理消融表 18 行扰动实验均分全对，唯 Original 基线印 56.7%（精确均值 54.15% -> 54.2%），客观上低估了作者自身微调增益 2.5 分。",
+      "plain_en": "In arXiv:2502.07374 (tab:perturbations), 18/18 perturbation rows match exact unweighted means, while the Original baseline prints Avg. = 56.7 vs. exact 54.15% [54.10, 54.20]—conservatively understating the authors' fine-tuning gain by 2.5 pp.",
+      "evidence_rows": [
+        {
+          "loc": "tab:perturbations (Original)",
+          "printed": "Avg. = 56.7 (84.8, 16.7, 67.5, 47.6)",
+          "recomputed": "216.6 / 4 = 54.15% [54.10%, 54.20%]",
+          "delta": "+2.55 pp (18 同表行全对)"
+        },
+        {
+          "loc": "Candidate Digit Slip Check",
+          "printed": "OlympiadBench = 47.6",
+          "recomputed": "If keyed as 57.6 -> 226.6/4 = 56.65 -> 56.7",
+          "delta": "保护性校对：实际增益更大"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 serial 0x73E78E9F58CC15755F85C8FADF79A856"
+    },
+    {
+      "id": "SHOW-24",
+      "wave": "OAC-009",
+      "domain": "clinical_trial",
+      "domain_badge": "PHASE 2 CLINICAL · CT.GOV",
+      "source_title_en": "ClinicalTrials.gov NCT02782663 · AbbVie Phase 2 Upadacitinib Crohn's Longitudinal Visit Denominator Shift",
+      "source_title_zh": "ClinicalTrials.gov NCT02782663 · 艾伯维克罗恩病二期长期试验第 48/60 月纵向分母错行",
+      "public_id": "NCT02782663",
+      "public_url": "https://clinicaltrials.gov/study/NCT02782663",
+      "pubpeer_url": "",
+      "status_tag": "PUBLIC REGISTRY NOTE",
+      "observed_en": "IBDQ Response passes at 7/9 visits, while Month 48 posts N = (10, 19) with (90.9%, 80.0%) and Month 60 spikes to N = (29, 45) with (90.0%, 78.9%) before returning to N = (7, 16) at Month 72.",
+      "observed_zh": "IBDQ 应答表在其余 7 个访视点全部自洽，唯第 48 月登记 N=(10, 19) 报 (90.9%, 80.0%)、第 60 月登记 N=(29, 45) 报 (90.0%, 78.9%)。",
+      "math_en": "0/4 rates are attainable on their posted denominators (e.g., on N=10 every integer ratio ends in .0%; on N=29 nearest are 89.7%/93.1%). Month 60's (90.0%, 78.9%) match exact 9/10 and 15/19 (Month 48's posted denominators), while Month 48's rates match 10/11 and 16/20.",
+      "math_zh": "四格比率在各自所印分母下均无整数分子解；而第 60 月的 90.0% 与 78.9% 精确等于 9/10 与 15/19（即第 48 月所印分母），第 48 月比率则对应 10/11 与 16/20。",
+      "benign_en": "Consistent with a single-row upward denominator shift during PRS longitudinal table entry while responder percentage cells remained in their original visit rows.",
+      "benign_zh": "与临床注册系统录入长周期随访表时分母列整体上移一行、而百分比列保留原访视位置这一候选良性解释相容。",
+      "cli_cmd": "openaudit clinical-verify ./NCT02782663_v2.json",
+      "preset": null,
+      "is_featured": true,
+      "dossier_id": "SHOW-24",
+      "verdict": "DISCREPANCY",
+      "category": "clinical_ctgov",
+      "venue": "ClinicalTrials.gov",
+      "year": 2026,
+      "tags": [
+        "#纵向访视分母错行",
+        "#艾伯维克罗恩病二期",
+        "#四格连环互锁"
+      ],
+      "tags_en": [
+        "#longitudinal-row-shift",
+        "#AbbVie-Crohns",
+        "#4-cell-cross-lock"
+      ],
+      "headline_zh": "艾伯维克罗恩病长期临床试验：第 48 月与第 60 月四格有效率分母连环上移一行，90.0% 与 78.9% 精准锁回上行人数",
+      "headline_en": "AbbVie Phase 2 Crohn's Registry Table: 4-Cell Longitudinal Denominator Shift Between Month 48 and Month 60",
+      "lay_zh": "白话概述：在艾伯维（AbbVie）乌帕替尼治疗克罗恩病的长期随访注册表（NCT02782663）中，IBDQ 应答率在其余 7 个访视时间点全部严丝合缝，唯独第 48 月（N=10, 19 报 90.9%, 80.0%）和第 60 月（人数突增至 N=29, 45 报 90.0%, 78.9%）四格全部除不尽。交叉比对即可发现：第 60 月的 90.0% 和 78.9% 分毫不差就是 9/10 与 15/19（即第 48 月登记的分母），与注册系统填报纵向随访表时分母列整体上移一行的良性录入错位相容。",
+      "lay_en": "Plain summary: In AbbVie's long-term Crohn's trial (NCT02782663), IBDQ response passes at 7/9 visits, but all 4 cells at Month 48 (N=10, 19 -> 90.9%, 80.0%) and Month 60 (N=29, 45 -> 90.0%, 78.9%) fail on their posted denominators. Cross-row matching shows Month 60's rates equal exact 9/10 and 15/19—matching Month 48's posted denominators and pointing to a one-row longitudinal denominator shift.",
+      "plain_zh": "艾伯维克罗恩病长期试验 IBDQ 应答表：第 60 月 N=(29,45) 所印 (90.0%, 78.9%) 精确等于第 48 月表头分母 (9/10, 15/19)，揭示分母上移一行。",
+      "plain_en": "In AbbVie's Phase 2 Crohn's trial NCT02782663, 0/4 IBDQ rates at Months 48 & 60 fit their posted denominators, while Month 60's (90.0%, 78.9%) match Month 48's posted denominators (9/10, 15/19) exactly.",
+      "evidence_rows": [
+        {
+          "loc": "Month 48 (Posted N = 10, 19)",
+          "printed": "90.9% (N=10) & 80.0% (N=19)",
+          "recomputed": "Implies 10/11 = 90.91% & 16/20 = 80.00%",
+          "delta": "N=10,19 下两格均不可达"
+        },
+        {
+          "loc": "Month 60 (Posted N = 29, 45)",
+          "printed": "90.0% (N=29) & 78.9% (N=45)",
+          "recomputed": "Exact match to 9/10 = 90.0% & 15/19 = 78.9%",
+          "delta": "纵向分母向上错位 1 行"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 serial 0x73E78E9F58CC15755F85C8FADF79A856"
+    },
+    {
+      "id": "SHOW-25",
+      "wave": "OAC-009",
+      "domain": "biomed_stat",
+      "domain_badge": "NATURE PORTFOLIO · PROTECTIVE",
+      "source_title_en": "Scientific Reports (2026) · Protective Decimal-Shift Audit Isolating Printed p = 2.93 (> 1.0) & p = 0.06 (True 0.006)",
+      "source_title_zh": "Scientific Reports (2026) · 保护性小数点右移校对：检出 p = 2.93（> 1.0）与 p = 0.06（实为显著 0.006）",
+      "public_id": "PMC13661245 (10.1038/s41598-026-61087-4)",
+      "public_url": "https://doi.org/10.1038/s41598-026-61087-4",
+      "pubpeer_url": "",
+      "status_tag": "PROTECTIVE AUDIT",
+      "observed_en": "Two consecutive paired t-tests (N = 15) report FAST session t(14) = 3.26, p = 0.06, dz = 0.84 ('significantly greater') and SLOW session t(14) = 1.09, p = 2.93, dz = 0.28 ('no reliable difference').",
+      "observed_zh": "连续两项配对 t 检验（N=15）报告快节律组 t(14)=3.26, p=0.06, dz=0.84（正文称显著更大）与慢节律组 t(14)=1.09, p=2.93, dz=0.28（正文称无显著差异）。",
+      "math_en": "Closed-interval recomputation gives two-tailed p in [0.00564, 0.00576] (0.0057 -> 0.006) for t(14) = 3.26 and p in [0.2921, 0.2962] (0.294) for t(14) = 1.09, while dz = t/sqrt(15) matches 0.84 and 0.28 exactly. Both printed p-values are 10x right-shifted decimals.",
+      "math_zh": "双舍入闭区间重算得 t(14)=3.26 对应双尾 p=0.0057（约 0.006），t(14)=1.09 对应 p=0.294，且效应量 dz=t/sqrt(15) 与 0.84、0.28 完全吻合，证实两处 p 值均为小数点右移一位。",
+      "benign_en": "Protective proofreading finding: authors' qualitative prose conclusions, effect sizes, and 95% CIs are internally consistent; only the printed p-value decimal point shifted right by one place during typesetting.",
+      "benign_zh": "典型保护性校对发现：作者的正文定性结论、效应量与置信区间均内部自洽，仅排版录入时两处 p 值小数点同步右移一位（0.006->0.06、0.293->2.93）。",
+      "cli_cmd": "openaudit stat-verify --type t --df1 14 --stat 3.26 --p 0.06",
+      "preset": {
+        "tab": "stat",
+        "type": "t",
+        "df1": "14",
+        "df2": "",
+        "stat": "3.26",
+        "p": "0.06",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-25",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "Scientific Reports",
+      "year": 2026,
+      "tags": [
+        "#保护性小数点右移校对",
+        "#印出p=2.93超1概率",
+        "#效应量dz精确自洽"
+      ],
+      "tags_en": [
+        "#protective-decimal-shift",
+        "#p-greater-than-1",
+        "#dz-cross-lock"
+      ],
+      "headline_zh": "保护性排版校对：连续两项 t 检验印出 p=0.06 与“概率大于 1”的 p=2.93，重算实为 0.0057 与 0.294（小数点统一右移 1 位）",
+      "headline_en": "Protective Proofreading: Consecutive Paired t-Tests Print p = 0.06 and Impossible p = 2.93 (> 1.0) via 10x Decimal Shift",
+      "lay_zh": "白话概述：概率 p 值永远不可能超过 1。这篇 2026 年听觉感知论文在同一段里连续汇报：快节律组 t(14)=3.26“显著更大”却印出不显著的 p=0.06，慢节律组 t(14)=1.09“无显著差异”却印出 p=2.93。用原文效应量 dz=0.84 与 0.28 交叉核验，确认 t 值与自由度完全正确，真实 p 值为 0.0057（约 0.006）和 0.294——两处恰好都是小数点向右滑了 1 位（0.006->0.06、0.293->2.93），保护并印证了作者的正文结论。",
+      "lay_en": "Plain summary: Because probabilities cannot exceed 1, a printed p = 2.93 immediately signals a typesetting slip. In PMC13661245 (2026), FAST t(14) = 3.26 prints p = 0.06 (while claiming significance) and SLOW t(14) = 1.09 prints p = 2.93. Both effect sizes (dz = 0.84, 0.28) and 95% CIs are exact, and recomputed p-values (0.0057 -> 0.006 and 0.294) confirm a uniform 10x rightward decimal shift.",
+      "plain_zh": "保护性校对：连续两项 t 检验印出 p=0.06 与不可能概率 p=2.93（>1.0），重算实为 0.0057 与 0.294（均为小数点右移 1 位），原显著结论完全成立。",
+      "plain_en": "Protective finding in PMC13661245: consecutive paired t-tests print t(14)=3.26, p=0.06 and t(14)=1.09, p=2.93 (>1.0!). Recomputed p-values are 0.0057 (0.006) and 0.294 (exact 10x decimal shifts), confirming the authors' qualitative conclusions.",
+      "evidence_rows": [
+        {
+          "loc": "FAST Session Paired t-Test",
+          "printed": "t(14) = 3.26, p = 0.06, dz = 0.84",
+          "recomputed": "p in [0.00564, 0.00576] (0.006); dz = 0.842",
+          "delta": "10x 右移 (实为显著 p=0.006)"
+        },
+        {
+          "loc": "SLOW Session Paired t-Test",
+          "printed": "t(14) = 1.09, p = 2.93, dz = 0.28",
+          "recomputed": "p in [0.2921, 0.2962] (0.294); dz = 0.281",
+          "delta": "10x 右移 (p=2.93 > 1 概率越界)"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 serial 0x73E78E9F58CC15755F85C8FADF79A856"
+    },
+    {
+      "id": "SHOW-26",
+      "wave": "OAC-009",
+      "domain": "biomed_stat",
+      "domain_badge": "PSYCHIATRY · ANCOVA DF1",
+      "source_title_en": "Frontiers in Psychiatry (2026) · Paired IQ-Adjusted ANCOVA F(2, 57) Mismatches Locking onto SPSS Corrected Model df1 = 3",
+      "source_title_zh": "Frontiers in Psychiatry (2026) · 两项智商校正 ANCOVA F(2, 57) 跨越 0.05 阈值并同步锁定 SPSS 总模型 df1 = 3",
+      "public_id": "PMC13696399 (10.3389/fpsyt.2026.1918377)",
+      "public_url": "https://doi.org/10.3389/fpsyt.2026.1918377",
+      "pubpeer_url": "",
+      "status_tag": "METHODOLOGICAL TRIAGE",
+      "observed_en": "Two consecutive 3-group IQ-adjusted ANCOVAs report F(2, 57) = 2.91, p = 0.042 (negative symptoms) and F(2, 57) = 4.84, p = 0.005 (disorganized bizarre thinking).",
+      "observed_zh": "连续两项经智商协变量校正的三组 ANCOVA 报告 F(2, 57) = 2.91, p = 0.042（阴性症状总分）与 F(2, 57) = 4.84, p = 0.005（思维紊乱）。",
+      "math_en": "Under printed F(2, 57), F = 2.91 yields p in [0.0623, 0.0629] (point 0.0626, crossing alpha = 0.05) and F = 4.84 yields p = 0.0114. Evaluating under omnibus model df1 = 3 (2 group df + 1 IQ df) yields p = 0.0422 and p = 0.0045, matching both printed p-values to 3 decimals.",
+      "math_zh": "按所印自由度 F(2, 57) 重算，首项 p 位于 [0.0623, 0.0629]（未达 0.05 显著线），次项 p=0.0114；改按总模型自由度 F(3, 57) 重算则两项分别得 0.0422 与 0.0045，与所印 p 值精确吻合。",
+      "benign_en": "Consistent with transcribing F and p from SPSS's top 'Corrected Model' row (df1 = 3, combining group + IQ covariate) while writing the between-group numerator df1 = 2.",
+      "benign_zh": "与从 SPSS 协方差分析输出表首行 Corrected Model（df1=3，含组间与协变量联合效应）抄录统计量、而括号内填写组间自由度 df1=2 这一候选良性解释相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 2 --df2 57 --stat 2.91 --p 0.042",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "2",
+        "df2": "57",
+        "stat": "2.91",
+        "p": "0.042",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-26",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "Frontiers in Psychiatry",
+      "year": 2026,
+      "tags": [
+        "#ANCOVA自由度错列",
+        "#p值跨0.05反转",
+        "#SPSS总模型行反解"
+      ],
+      "tags_en": [
+        "#ANCOVA-df1-mismatch",
+        "#alpha-0.05-flip",
+        "#SPSS-Corrected-Model"
+      ],
+      "headline_zh": "两项智商协变量校正 ANCOVA 报 F(2,57) 显著（p=0.042），重算 p=0.0626 未达标：双双吻合 SPSS 总模型行自由度 df1=3",
+      "headline_en": "Paired IQ-Adjusted ANCOVAs Report F(2, 57), p = 0.042 (Recomputes to NS 0.0626) — Both Lock onto SPSS Model df1 = 3",
+      "lay_zh": "白话概述：在有 3 个分组外加 1 个协变量（智商 IQ）的协方差分析（ANCOVA）中，组间效应自由度是 df1=2，而“组间+智商”合并的总模型行（SPSS 首行 Corrected Model）自由度是 df1=3。这篇精神医学论文连续汇报 F(2,57)=2.91 (p=0.042) 和 F(2,57)=4.84 (p=0.005)；按 df1=2 重算首项 p=0.0626（超过 0.05 不显著），而代入 df1=3 则两项分别得出 0.0422 和 0.0045，与所印 p 值三位小数一致，提示抄表时可能误读了总模型行的 p 值。",
+      "lay_en": "Plain summary: In a 3-group ANCOVA adjusting for 1 covariate (IQ), the group main effect has df1 = 2 while SPSS's top 'Corrected Model' omnibus row (group + IQ combined) has df1 = 3. Here F(2, 57) = 2.91, p = 0.042 recomputes under df1 = 2 to non-significant p = 0.0626, whereas evaluating both F = 2.91 and F = 4.84 under df1 = 3 reproduces 0.0422 and 0.0045 to three decimals.",
+      "plain_zh": "两项 IQ 校正 ANCOVA 报 F(2,57)=2.91 (p=0.042) 与 4.84 (p=0.005)；按 df1=2 重算首项 p=0.0626 不显著，两项 p 均与 SPSS 总模型行 df1=3 精确吻合。",
+      "plain_en": "Two IQ-adjusted ANCOVAs report F(2,57)=2.91, p=0.042 (recomputes to p=0.0626, NS) and F(2,57)=4.84, p=0.005 (recomputes to 0.0114); testing df1=3 (group df=2 + IQ df=1) reproduces both printed p-values (0.0422 and 0.0045).",
+      "evidence_rows": [
+        {
+          "loc": "Negative Symptoms ANCOVA",
+          "printed": "F(2, 57) = 2.91, p = 0.042",
+          "recomputed": "df1=2 -> p=0.0626 (NS); df1=3 -> p=0.0422",
+          "delta": "跨 0.05 阈值 (吻合 df1=3)"
+        },
+        {
+          "loc": "Disorganized Thinking ANCOVA",
+          "printed": "F(2, 57) = 4.84, p = 0.005",
+          "recomputed": "df1=2 -> p=0.0114; df1=3 -> p=0.0045",
+          "delta": "双项同步锁定总模型 df1=3"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 serial 0x73E78E9F58CC15755F85C8FADF79A856"
     }
   ],
   "audit_logs": [
@@ -3777,6 +4395,17 @@
       "tsa_serial": "DigiCert RFC 3161 0x31F931976B333BFA535B73230EF988F4",
       "summary_en": "Excluded 645 prior DOIs & 122 NCTs to audit 86 fresh 2025-2026 records (reaching 804 total audited public records): 80/86 (93.0%) clean, 6 showcases (SHOW-16..21); slot-v4 passed 20/20 holdout.",
       "summary_zh": "排除既往全部 DOI/NCT 后再检 86 份 2025–2026 新记录（总计核验达 804 份并全量逐条公开可搜）：80 份（93.0%）零异常通过，提炼 SHOW-16..21；slot-v4 满分通过 20/20 盲测。"
+    },
+    {
+      "ts": "2026-12-11T12:15Z",
+      "wave_id": "OAC-009",
+      "wave_label": "OAC-20261211-009 // 906 PUBLIC LEDGER",
+      "records": "+102 Fresh 2025-2026 Records (274 Cumulative OOS / 906 Total)",
+      "clean_summary": "97/102 (95.1%) Clean/Exempt (83 Clean + 14 Exempt); 5 Tier-1 Showcases",
+      "cells": "11,378 AI Table Cells + 3,691 Clinical + 502 Stat Triplets",
+      "tsa_serial": "DigiCert RFC 3161 0x73E78E9F58CC15755F85C8FADF79A856",
+      "summary_en": "Audited 102 strictly deduplicated 2025-2026 records (34 trending arXiv AI reports, 34 Phase 2/3 ClinicalTrials.gov trials, 34 PMC OA papers), pushing the public ledger to 906 records and isolating SHOW-22..26 (including Dr. GRPO unit typo, UC Berkeley protective baseline fix & PMC p=2.93 decimal shift).",
+      "summary_zh": "严格去重扩检 102 份 2025–2026 新公开记录（34 份热门大模型报告、34 项二/三期临床试验、34 篇开放获取论文），公开总账突破 906 份（97/102 无误或合规豁免），提炼 SHOW-22..26（含 Dr. GRPO 比例笔误、UC Berkeley 保护性基线修正与 p=2.93 小数点右移校对）。"
     }
   ]
 }
