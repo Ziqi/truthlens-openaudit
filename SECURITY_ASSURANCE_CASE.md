@@ -3,9 +3,9 @@ SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
 SPDX-License-Identifier: MIT
 -->
 
-# Security Assurance Case, Architecture & Epistemic Boundaries (`truthlens-openaudit v0.4.0`)
+# Security Assurance Case, Architecture & Epistemic Boundaries (`truthlens-openaudit v0.4.1`)
 
-> **Structured Software Assurance Case (per NIST IR 7608 & OpenSSF Best Practices Silver Criteria)** for `truthlens-openaudit` (`v0.4.0`).
+> **Structured Software Assurance Case (per NIST IR 7608 & OpenSSF Best Practices Silver Criteria)** for `truthlens-openaudit` (`v0.4.1`).
 
 ---
 
@@ -79,6 +79,6 @@ SPDX-License-Identifier: MIT
 | Claim ID | Security / Integrity Claim | Engineering Argument | Verifiable Evidence in Repository |
 | :--- | :--- | :--- | :--- |
 | **`C-1`** | Untrusted `.xlsx`, `.pzfx`, `.prism`, `.pdf`, `.abf`, `.fcs`, `.csv`, and `.json` inputs cannot trigger unbounded memory growth or XML entity expansion. | Upfront file-size gate (`<= 32 MiB` spreadsheets/PDFs, header-only reads for large `.abf`/`.fcs`), streaming ZIP/PDF decompression budget (`<= 64 MiB`, ratio `<= 100:1`, `<= 2,000` ZIP entries, `<= 4,096` PDF streams), upfront `<!DOCTYPE`/`<!ENTITY` rejection, and strict integer/decimal input bounds (`N <= 100,000`, `k <= 1,000`, `len <= 64`). | `truthlens_openaudit/{ooxml,prism_lint,plot_selfcheck,trace_header}.py`, `tests/test_adversarial.py`, `tests/fuzz_parsers.py` (`5,000` stdlib rounds) |
-| **`C-2`** | `GRIM / GRIMMER / SPRITE / stat-verify` never emit false mismatches due to candidate list slicing or rounding/denominator convention ambiguity. | Full closed-interval `[s_min, s_max]` evaluation, dual rounding (`HALF_UP` + `HALF_EVEN`), dual `ddof` (`N-1` + `N`), log-space Lentz continued-fraction CDFs (`< 1e-13`), full `(S, Q)` SPRITE traversal with `INCONCLUSIVE_*` budget fallback, and differential oracle verification. | `truthlens_openaudit/{grim,stat_verify}.py`, `scripts/verify_cross_tool_openaudit.py` (`1,049` vectors), `tests/test_adversarial.py` |
+| **`C-2`** | `GRIM / GRIMMER / CLOSURE-SPRITE / DEBIT / TIDES / stat-verify` never emit false mismatches due to recursion limits, candidate list slicing, or rounding/denominator convention ambiguity. | Full closed-interval `[s_min, s_max]` rational pre-image evaluation (`7` rounding modes, strict `N*k < 10^d` informativeness), exact $N \in \{1..4\}$ Diophantine sum-of-squares filters, orthogonal `sample (N-1)` vs `population (N)` `POPULATION_SD_ONLY` matrix, zero-recursion frequency-simplex `CLOSURE/SPRITE`, log-space Lentz + Temme/Peizer-Pratt CDFs (`df <= 10^8`), and `INCONCLUSIVE_*` / `ENGINE_LIMIT` budget fallback. | `truthlens_openaudit/{grim,stat_verify}.py`, `scripts/verify_cross_tool_openaudit.py` (`1,265` vectors), `tests/test_v041_lukas_and_competitor_parity.py` |
 | **`C-3`** | Benign scientific data-sharing patterns do not trigger Tier-1 automated anomaly alerts. | `duplicate_blocks.py` suppresses 5 empirically calibrated benign classes (`pvalue==padj`, monotonic physical axes, `t=0` baselines, discrete survival steps, and Main-to-Supp shared cohort replots) and isolates `D3` strictly to `TIER2_MANUAL_TRIAGE`. | `truthlens_openaudit/duplicate_blocks.py`, `VALIDATION_REPORT_CROSS_TOOL_STATISTICS.md` |
 | **`C-4`** | Distributed release artifacts are bit-for-bit reproducible and supply-chain attested with zero third-party runtime dependencies. | `pyproject.toml` declares `dependencies = []`; all GitHub Actions are pinned to full 40-char commit SHAs with `permissions: read-all`; `build_reproducible.py --verify` enforces deterministic `openaudit.pyz` digests. | `pyproject.toml`, `scripts/build_reproducible.py`, `scripts/generate_spdx_sbom.py`, `.github/workflows/{scorecard,codeql,attestations}.yml` |

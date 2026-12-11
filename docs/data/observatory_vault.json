@@ -1,10 +1,10 @@
 {
-  "schema": "truthlens-openaudit-observatory/v3.2",
+  "schema": "truthlens-openaudit-observatory/v3.3",
   "ui_framework": {
     "css_engine": "Tailwind CSS v4.3.5 (https://github.com/tailwindlabs/tailwindcss, MIT)",
     "theme_system": "omacom/omarchy official colors.toml palettes (https://github.com/omacom/omarchy, MIT)"
   },
-  "kernel_version": "0.4.0",
+  "kernel_version": "0.4.1",
   "license": "MIT",
   "zenodo_doi": "10.5281/zenodo.24943547",
   "openssf_silver_id": 17730,
@@ -12,7 +12,7 @@
   "baseline_cells": 10333677,
   "out_of_sample_records": 274,
   "total_audited_public_records": 906,
-  "verification_vectors": 1049,
+  "verification_vectors": 1265,
   "epistemic_contract": "3-part neutral reporting (Observed Facts -> Closed-Interval Math -> Candidate Benign Technical Explanations) + Full 906-Record Negative-Control Base-Rate Transparency",
   "catalog_804_url": "data/openaudit_804_public_catalog.json",
   "catalog_804_verdict_counts": {
@@ -257,7 +257,7 @@
         "df1": "19",
         "df2": "52",
         "stat": "0.57",
-        "p": "0.01",
+        "p": "<0.01",
         "eta": "0.176"
       },
       "is_featured": true,
@@ -1914,7 +1914,7 @@
           "delta": "PASS (高特异度)"
         }
       ],
-      "cli_cmd": "openaudit batch-audit ./wild_oa_corpus/",
+      "cli_cmd": "openaudit lint ./wild_oa_corpus/",
       "preset": null,
       "is_featured": true,
       "dossier_id": "CLEAN-02",
@@ -2026,7 +2026,7 @@
           "delta": "PASS (勘误修复闭环)"
         }
       ],
-      "cli_cmd": "openaudit watch-ledger diff ./t0_manifest.json ./t1_manifest.json",
+      "cli_cmd": "openaudit watch-ledger verify ./t0_manifest.json ./current_corpus/",
       "preset": null,
       "is_featured": true,
       "dossier_id": "CLEAN-04",
@@ -2146,7 +2146,7 @@
           "delta": "PASS (主流榜单合规)"
         }
       ],
-      "cli_cmd": "openaudit ai-bench ./leaderboard_table.md",
+      "cli_cmd": "openaudit table-reconcile ./main_leaderboard.md ./appendix_leaderboard.md",
       "preset": {
         "tab": "macro",
         "vals": "41.0, 56.2, 54.0, 64.0",
@@ -2380,7 +2380,7 @@
           "delta": "PASS (同表基准锁定)"
         }
       ],
-      "cli_cmd": "openaudit table-reconcile ./ablation_table.md",
+      "cli_cmd": "openaudit table-reconcile ./main_ablation.md ./appendix_ablation.md",
       "preset": {
         "tab": "macro",
         "vals": "41.0, 56.2, 54.0, 64.0",
@@ -2441,7 +2441,7 @@
           "delta": "EXEMPT (闭区间证明合规)"
         }
       ],
-      "cli_cmd": "openaudit table-reconcile ./benchmark_summary.md",
+      "cli_cmd": "openaudit table-reconcile ./main_benchmark.md ./appendix_benchmark.md",
       "preset": {
         "tab": "macro",
         "vals": "47.9, 48.0",
@@ -2770,7 +2770,7 @@
         "df1": "19",
         "df2": "52",
         "stat": "0.57",
-        "p": "0.01",
+        "p": "<0.01",
         "eta": "0.176"
       },
       "is_featured": true,

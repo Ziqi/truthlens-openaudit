@@ -38,6 +38,7 @@ from truthlens_openaudit.table_reconcile import (
     TABLE_STATUS_CONSISTENT,
     TABLE_STATUS_DISCREPANCY,
     TABLE_STATUS_NO_OVERLAP,
+    TABLE_STATUS_ROUNDING_DEPENDENT,
     check_dual_rounding_interval_pair,
     parse_grid_from_text,
     reconcile_table_files,
@@ -513,10 +514,11 @@ class TestV040ReconcileAndWatch(unittest.TestCase):
         self.assertFalse(c_ok["exact_match"])
         self.assertEqual(c_ok["intersection_interval"], ["78.375", "78.385"])
 
-        # Boundary tie: 78.4 [78.35..78.45] vs 78.5 [78.45..78.55] -> singleton [78.45, 78.45]
+        # Boundary tie: 78.4 [78.35..78.45] vs 78.5 [78.45..78.55] -> singleton [78.45, 78.45] requires differing rounding rules
         c_tie = check_dual_rounding_interval_pair("78.4", "78.5")
-        self.assertEqual(c_tie["status"], TABLE_STATUS_CONSISTENT)
+        self.assertEqual(c_tie["status"], TABLE_STATUS_ROUNDING_DEPENDENT)
         self.assertTrue(c_tie["boundary_tie"])
+        self.assertEqual(check_dual_rounding_interval_pair("12", "13")["status"], TABLE_STATUS_DISCREPANCY)
 
         # Strictly disjoint: 78.4 [78.35..78.45] vs 78.31 [78.305..78.315] -> CROSS_TABLE_INTERVAL_DISCREPANCY
         c_bad = check_dual_rounding_interval_pair("78.4", "78.31")

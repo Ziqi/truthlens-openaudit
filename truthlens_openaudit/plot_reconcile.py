@@ -35,10 +35,10 @@ from truthlens_openaudit.ooxml import (
 )
 from truthlens_openaudit.plot_selfcheck import (
     ClipBox,
-    _T95_CRIT,
     _bboxes_overlap,
     _decompress_pdf_flate_limited,
     _unescape_pdf_literal,
+    exact_t95_critical,
     parse_pdf_vector_scene,
 )
 
@@ -936,29 +936,52 @@ def reconcile_plot_groups_with_columns(
                 dots_ok = False
 
         bar_p = pg["bar_phys"]
+        bar_matches_mean = True
+        bar_matches_median = False
         bar_ok = True
         if bar_p is not None:
-            bar_ok = _within_tol(bar_p, xc["mean"], mult=1.2) or _within_tol(bar_p, xc["median"], mult=1.2)
+            bar_matches_mean = _within_tol(bar_p, xc["mean"], mult=1.2)
+            bar_matches_median = _within_tol(bar_p, xc["median"], mult=1.2)
+            bar_ok = bar_matches_mean or bar_matches_median
 
         eb_p = pg["errorbar_phys"]
         eb_kind = "NOT_PLOTTED"
+        eb_compat: list[str] = []
         eb_ok = True
         if eb_p is not None:
-            t_crit = _T95_CRIT.get(n_xlsx - 1, 1.96)
-            cands = [
-                ("SEM", xc["sem"]),
-                ("SD_SAMPLE", xc["sd_sample"]),
-                ("SD_POP", xc["sd_pop"]),
-                ("CI95_T", t_crit * xc["sem"]),
-            ]
-            best_name, best_val = min(cands, key=lambda kv: abs(eb_p - kv[1]))
-            eb_tol = max(abs_tol, rel_tol * max(best_val, eb_p))
-            if abs(eb_p - best_val) <= 1.5 * eb_tol:
-                eb_kind = best_name
-                eb_ok = True
+            if bar_p is not None and not bar_matches_mean and bar_matches_median:
+                s_xv = sorted(xvals)
+                iqr_h = 0.5 * (s_xv[((n_xlsx - 1) * 3) // 4] - s_xv[(n_xlsx - 1) // 4]) if n_xlsx >= 2 else 0.0
+                eb_tol_iqr = max(abs_tol, rel_tol * max(iqr_h, eb_p))
+                if abs(eb_p - iqr_h) <= 1.5 * eb_tol_iqr:
+                    eb_kind = "IQR_HALF"
+                    eb_compat = ["IQR_HALF"]
+                    eb_ok = True
+                else:
+                    eb_kind = "CROSS_SYSTEM_MEDIAN_PARAMETRIC_ERRORBAR"
+                    eb_ok = False
             else:
-                eb_kind = "MISMATCH_ALL_DISPERSION_CONVENTIONS"
-                eb_ok = False
+                t_crit = exact_t95_critical(n_xlsx - 1)
+                cands = [
+                    ("SEM", xc["sem"]),
+                    ("SD_SAMPLE", xc["sd_sample"]),
+                    ("SD_POP", xc["sd_pop"]),
+                    ("CI95_T", t_crit * xc["sem"]),
+                    ("CI95_Z", 1.959963984540054 * xc["sem"]),
+                ]
+                eb_compat = [
+                    cn for cn, cv in cands if abs(eb_p - cv) <= 1.5 * max(abs_tol, rel_tol * max(cv, eb_p))
+                ]
+                if eb_compat:
+                    best_name, _ = min(
+                        ((cn, cv) for cn, cv in cands if cn in eb_compat),
+                        key=lambda kv: abs(eb_p - kv[1]),
+                    )
+                    eb_kind = best_name
+                    eb_ok = True
+                else:
+                    eb_kind = "MISMATCH_ALL_DISPERSION_CONVENTIONS"
+                    eb_ok = False
 
         consistent = dots_ok and bar_ok and eb_ok
         rec = {
@@ -978,6 +1001,7 @@ def reconcile_plot_groups_with_columns(
             "xlsx_sd_sample": round(xc["sd_sample"], 6),
             "xlsx_sem": round(xc["sem"], 6),
             "matched_dispersion_kind": eb_kind,
+            "compatible_dispersion_kinds": eb_compat,
             "dots_consistent": dots_ok,
             "bar_consistent": bar_ok,
             "errorbar_consistent": eb_ok,
@@ -986,6 +1010,25 @@ def reconcile_plot_groups_with_columns(
         paired_reports.append(rec)
         if not consistent:
             discrepancies.append(rec)
+
+    # Per-panel intra-figure error-bar convention consistency check (reject convention shopping across bars in same panel)
+    for p_cal in active_panels:
+        pid = str(p_cal.get("panel_id") or "Panel_1")
+        p_ok_eb = [
+            set(r["compatible_dispersion_kinds"])
+            for r in paired_reports
+            if r["panel_id"] == pid
+            and r["consistent"]
+            and r["compatible_dispersion_kinds"]
+            and r["compatible_dispersion_kinds"] != ["IQR_HALF"]
+        ]
+        if len(p_ok_eb) >= 2 and not set.intersection(*p_ok_eb):
+            for r in paired_reports:
+                if r["panel_id"] == pid and r["consistent"] and r["compatible_dispersion_kinds"]:
+                    r["errorbar_consistent"] = False
+                    r["consistent"] = False
+                    r["convention_inconsistency"] = "INTRA_PANEL_ERRORBAR_CONVENTION_SHOPPING"
+                    discrepancies.append(r)
 
     panel_summaries: list[dict[str, Any]] = []
     for p_cal in active_panels:

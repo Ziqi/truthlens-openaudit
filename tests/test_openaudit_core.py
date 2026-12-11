@@ -21,6 +21,7 @@ from truthlens_openaudit import (
     GRIM_STATUS_INCONCLUSIVE_BUDGET,
     GRIM_STATUS_INCONCLUSIVE_DOMAIN,
     GRIM_STATUS_MISMATCH,
+    GRIM_STATUS_POPULATION_SD_ONLY,
     GRIM_STATUS_ROUNDING_DEPENDENT,
     STATUS_BENIGN_LOW_CARDINALITY,
     STATUS_BENIGN_MONOTONIC_GRID,
@@ -211,7 +212,7 @@ def build_xlsx_bytes(
 
 class TestOpenAuditCore(unittest.TestCase):
     def test_version_and_ooxml_helpers(self) -> None:
-        self.assertEqual(__version__, "0.4.0")
+        self.assertEqual(__version__, "0.4.1")
         self.assertEqual(col_to_idx("AA"), 27)
         self.assertEqual(idx_to_col(27), "AA")
         with self.assertRaises(ValueError):
@@ -284,7 +285,7 @@ class TestOpenAuditCore(unittest.TestCase):
         gm_d0 = check_grimmer("2.00", "1.10", 5)
         self.assertTrue(gm_d0["pop_ddof0_half_up_ok"])
         self.assertFalse(gm_d0["sample_ddof1_half_up_ok"])
-        self.assertEqual(gm_d0["status"], GRIM_STATUS_ROUNDING_DEPENDENT)
+        self.assertEqual(gm_d0["status"], GRIM_STATUS_POPULATION_SD_ONLY)
 
         # SPRITE direct exact feasibility, OOB sum, OOB Q, and DFS exhaustion
         sp_ok = check_sprite_feasibility(n=5, target_sum=15, target_sum_sq=55, scale_min=1, scale_max=5)
@@ -576,9 +577,9 @@ class TestOpenAuditCore(unittest.TestCase):
             # MCP server JSON-RPC 2.0 tests (all 9 tools + initialize + notification + error paths)
             self.assertIsNone(handle_jsonrpc_request({"jsonrpc": "2.0", "method": "notifications/initialized"}))
             r_init = handle_jsonrpc_request({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
-            self.assertEqual(r_init["result"]["serverInfo"]["version"], "0.4.0")
+            self.assertEqual(r_init["result"]["serverInfo"]["version"], "0.4.1")
             r_list = handle_jsonrpc_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
-            self.assertEqual(len(r_list["result"]["tools"]), 13)
+            self.assertEqual(len(r_list["result"]["tools"]), 16)
 
             for tool_name, targs in [
                 ("check_grim_grimmer_sprite", {"mean": "3.00", "sd": "1.58", "n": 5}),

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
 # SPDX-License-Identifier: MIT
-"""Zero-dependency stdlib JSON-RPC 2.0 stdio MCP server for truthlens-openaudit."""
+"""Zero-dependency stdlib JSON-RPC 2.0 stdio MCP server for truthlens-openaudit (v0.4.1, 16 tools)."""
 
 from __future__ import annotations
 
@@ -12,13 +12,17 @@ from typing import Any
 from truthlens_openaudit import __version__
 from truthlens_openaudit.clinical_verify import verify_clinical_trial_summary
 from truthlens_openaudit.duplicate_blocks import scan_duplicate_blocks
-from truthlens_openaudit.grim import check_grim_grimmer_sprite
+from truthlens_openaudit.grim import EngineLimitError, check_debit, check_grim_grimmer_sprite, check_tides_bounds
 from truthlens_openaudit.lint import _safe_eval_granularity_row, lint_source_path
 from truthlens_openaudit.ooxml import parse_xlsx_file
 from truthlens_openaudit.plot_reconcile import reconcile_pdf_plot_with_xlsx_files
 from truthlens_openaudit.plot_selfcheck import check_pdf_bar_dot_file, verify_bar_dot_errorbar_groups
 from truthlens_openaudit.prism_lint import audit_prism_file
-from truthlens_openaudit.stat_verify import scan_text_stat_triplets, verify_stat_triplet
+from truthlens_openaudit.stat_verify import (
+    scan_text_stat_triplets,
+    verify_stat_triplet,
+    verify_two_group_summary,
+)
 from truthlens_openaudit.t0_snapshot import create_t0_snapshot, diff_t0_snapshot
 from truthlens_openaudit.table_reconcile import reconcile_table_files, reconcile_table_texts
 from truthlens_openaudit.trace_header import inspect_trace_header_file
@@ -26,10 +30,22 @@ from truthlens_openaudit.watch_ledger import init_watch_ledger, verify_watch_led
 
 MCP_PROTOCOL_VERSION = "2024-11-05"
 
+_ROUNDING_ENUM = [
+    "either",
+    "half_up",
+    "half_even",
+    "half_down",
+    "trunc",
+    "anti_trunc",
+    "floor",
+    "ceiling",
+    "up_or_down",
+]
+
 TOOLS_SPEC: list[dict[str, Any]] = [
     {
         "name": "check_grim_grimmer_sprite",
-        "description": "Zero-truncation exact 50-digit Decimal GRIM / GRIMMER / SPRITE check (single or batch via items/records/entries).",
+        "description": "Zero-recursion exact rational/Decimal GRIM / GRIMMER / CLOSURE-SPRITE / DEBIT / TIDES check (single or batch via rows). Mean and dispersion MUST be JSON strings preserving trailing zeros.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -37,13 +53,60 @@ TOOLS_SPEC: list[dict[str, Any]] = [
                 "n": {"type": "integer"},
                 "dispersion": {"type": "string"},
                 "dispersion_kind": {"type": "string", "enum": ["SD", "SEM"], "default": "SD"},
+                "decimals_mean": {"type": "integer"},
+                "decimals_dispersion": {"type": "integer"},
                 "items_per_scale": {"type": "integer", "default": 1},
                 "scale_min": {"type": "integer"},
                 "scale_max": {"type": "integer"},
-                "items": {"type": "array"},
+                "sd_convention": {"type": "string", "enum": ["sample", "population", "either"], "default": "sample"},
+                "rounding": {"type": "string", "enum": _ROUNDING_ENUM, "default": "either"},
+                "bounds_type": {"type": "string", "enum": ["theoretical", "observed_range", "range"], "default": "theoretical"},
+                "reported_median": {"type": "string"},
+                "binary": {"type": "boolean", "default": False},
+                "rows": {"type": "array"},
                 "records": {"type": "array"},
                 "entries": {"type": "array"},
             },
+        },
+    },
+    {
+        "name": "check_debit",
+        "description": "Exact O(1) DEBIT binary {0, 1} mean & SD consistency check across sample/population SD and 7 rounding modes. Mean and sd MUST be JSON strings.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mean": {"type": "string"},
+                "sd": {"type": "string"},
+                "n": {"type": "integer"},
+                "dispersion_kind": {"type": "string", "enum": ["SD", "SEM"], "default": "SD"},
+                "decimals_mean": {"type": "integer"},
+                "decimals_sd": {"type": "integer"},
+                "sd_convention": {"type": "string", "enum": ["sample", "population", "either"], "default": "sample"},
+                "rounding": {"type": "string", "enum": _ROUNDING_ENUM, "default": "either"},
+                "label": {"type": "string", "default": ""},
+            },
+            "required": ["mean", "sd", "n"],
+        },
+    },
+    {
+        "name": "check_tides_bounds",
+        "description": "Exact O(1) finite-N continuous TIDES [sd_min, sd_max] bounded envelope on [scale_min, scale_max]^N under theoretical or observed_range bounds.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mean": {"type": "string"},
+                "n": {"type": "integer"},
+                "scale_min": {"type": "string"},
+                "scale_max": {"type": "string"},
+                "dispersion": {"type": "string"},
+                "dispersion_kind": {"type": "string", "enum": ["SD", "SEM"], "default": "SD"},
+                "decimals_mean": {"type": "integer"},
+                "decimals_dispersion": {"type": "integer"},
+                "sd_convention": {"type": "string", "enum": ["sample", "population", "either"], "default": "sample"},
+                "rounding": {"type": "string", "enum": _ROUNDING_ENUM, "default": "either"},
+                "bounds_type": {"type": "string", "enum": ["theoretical", "observed_range", "range"], "default": "theoretical"},
+            },
+            "required": ["mean", "n", "scale_min", "scale_max"],
         },
     },
     {
@@ -98,11 +161,11 @@ TOOLS_SPEC: list[dict[str, Any]] = [
     },
     {
         "name": "verify_stat_triplet",
-        "description": "Verify test-statistic <-> p-value dual-rounding interval consistency (t, F, chi2, r, z) or scan inline text.",
+        "description": "Verify test-statistic <-> p-value rounding pre-image consistency (t, F, chi2, Cochran's Q, r, z) or scan inline text with OneTailedTxt detection.",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "stat_type": {"type": "string", "enum": ["t", "f", "chi2", "r", "z"]},
+                "stat_type": {"type": "string", "enum": ["t", "f", "chi2", "q", "r", "z"]},
                 "stat": {"type": "string"},
                 "p": {"type": "string"},
                 "df1": {"type": "string"},
@@ -111,6 +174,30 @@ TOOLS_SPEC: list[dict[str, Any]] = [
                 "tails": {"type": "integer", "enum": [1, 2], "default": 2},
                 "text": {"type": "string"},
             },
+        },
+    },
+    {
+        "name": "verify_two_group_summary",
+        "description": "Verify single-row two-group summary <-> p-value consistency (continuous Mean+-SD Student/Welch t envelope or binary 2x2 Pearson/Yates/Fisher exact).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "outcome_type": {"type": "string", "enum": ["auto", "continuous", "binary"], "default": "auto"},
+                "mean1": {"type": "string"},
+                "sd1": {"type": "string"},
+                "n1": {"type": "integer"},
+                "mean2": {"type": "string"},
+                "sd2": {"type": "string"},
+                "n2": {"type": "integer"},
+                "k1": {"type": "integer"},
+                "k2": {"type": "integer"},
+                "p": {"type": "string"},
+                "p_operator": {"type": "string", "enum": ["=", "<", "<=", ">", ">="], "default": "="},
+                "tails": {"type": "integer", "enum": [1, 2], "default": 2},
+                "test_variant": {"type": "string", "default": "either"},
+                "label": {"type": "string", "default": ""},
+            },
+            "required": ["n1", "n2", "p"],
         },
     },
     {
@@ -204,7 +291,7 @@ TOOLS_SPEC: list[dict[str, Any]] = [
     },
     {
         "name": "verify_clinical_trial_summary",
-        "description": "Verify ClinicalTrials.gov v2 results JSON or clinical trial summary CSV/TSV/Markdown tables (percentage lattice, demographic/arm closure, and discrete rating-scale GRIM).",
+        "description": "Verify ClinicalTrials.gov v2 results JSON or clinical trial summary CSV/TSV/Markdown tables (file, directory, inline text, or payload).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -218,54 +305,149 @@ TOOLS_SPEC: list[dict[str, Any]] = [
 ]
 
 
+def _require_decimal_str(val: Any, field_name: str, *, allow_none: bool = False) -> str | None:
+    """Enforce JSON string representation for mean/dispersion so trailing zeros ('3.10') are never stripped."""
+    if val is None:
+        if allow_none:
+            return None
+        raise ValueError(f"Missing required string parameter {field_name!r}")
+    if not isinstance(val, str):
+        raise ValueError(
+            f"Parameter {field_name!r} MUST be a JSON string (e.g. \"3.10\") to preserve trailing decimal zeros; "
+            f"received {type(val).__name__} ({val!r})."
+        )
+    return val
+
+
+def _extract_disp_and_kind(obj: dict[str, Any]) -> tuple[Any, str]:
+    has_sd = obj.get("sd") is not None and str(obj.get("sd")).strip() != ""
+    has_sem = obj.get("sem") is not None and str(obj.get("sem")).strip() != ""
+    if has_sd and has_sem:
+        raise ValueError("'sd' and 'sem' are mutually exclusive; provide only one dispersion parameter.")
+    disp = obj.get("dispersion")
+    dkind = str(obj.get("dispersion_kind") or "SD").upper()
+    if disp is None and has_sd:
+        disp = obj["sd"]
+        dkind = "SD"
+    elif disp is None and has_sem:
+        disp = obj["sem"]
+        dkind = "SEM"
+    return disp, dkind
+
+
 def _dispatch_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
     if name == "check_grim_grimmer_sprite":
-        batch = args.get("items") or args.get("records") or args.get("entries")
+        # Disambiguate 'items' (deprecated batch alias ONLY when list) vs 'items_per_scale' (fixes Opus B3-17!)
+        if "items" in args and args["items"] is not None and not isinstance(args["items"], list):
+            raise ValueError(
+                "Ambiguous 'items' parameter: pass 'items_per_scale' (integer k) for multi-item scale granularity, "
+                "or 'rows' (array) for batch verification."
+            )
+
+        batch = None
+        for b_key in ("rows", "records", "entries", "items"):
+            if isinstance(args.get(b_key), list):
+                batch = args[b_key]
+                break
+
         if isinstance(batch, list):
             results = []
             for idx, entry in enumerate(batch, start=1):
                 if not isinstance(entry, dict):
                     continue
-                disp = entry.get("dispersion")
-                dkind = str(entry.get("dispersion_kind") or "SD").upper()
-                if disp is None and entry.get("sd") is not None:
-                    disp = entry["sd"]
-                    dkind = "SD"
-                elif disp is None and entry.get("sem") is not None:
-                    disp = entry["sem"]
-                    dkind = "SEM"
+                lbl = str(entry.get("label") or f"row#{idx}")
+                try:
+                    m_s = _require_decimal_str(entry.get("mean"), "mean")
+                    disp_raw, dkind = _extract_disp_and_kind(entry)
+                    d_s = _require_decimal_str(disp_raw, "dispersion", allow_none=True)
+                    rep_med = _require_decimal_str(entry.get("reported_median"), "reported_median", allow_none=True)
+                except ValueError as exc:
+                    results.append({"label": lbl, "status": "INPUT_ERROR", "error_code": "INPUT_ERROR", "error": str(exc)})
+                    continue
+
                 results.append(
                     _safe_eval_granularity_row(
                         {
-                            "label": str(entry.get("label") or f"item#{idx}"),
-                            "mean": entry.get("mean"),
+                            "label": lbl,
+                            "mean": m_s,
                             "n": entry.get("n"),
-                            "dispersion": disp,
+                            "dispersion": d_s,
                             "dispersion_kind": dkind,
-                            "items_per_scale": entry.get("items_per_scale", 1),
-                            "scale_min": entry.get("scale_min"),
-                            "scale_max": entry.get("scale_max"),
+                            "decimals_mean": entry.get("decimals_mean", args.get("decimals_mean")),
+                            "decimals_dispersion": entry.get(
+                                "decimals_dispersion", entry.get("decimals_sd", args.get("decimals_dispersion"))
+                            ),
+                            "items_per_scale": entry.get("items_per_scale", args.get("items_per_scale", 1)),
+                            "scale_min": entry.get("scale_min", args.get("scale_min")),
+                            "scale_max": entry.get("scale_max", args.get("scale_max")),
+                            "sd_convention": entry.get("sd_convention", args.get("sd_convention", "sample")),
+                            "rounding": entry.get("rounding", args.get("rounding", "either")),
+                            "bounds_type": entry.get("bounds_type", args.get("bounds_type", "theoretical")),
+                            "reported_median": rep_med,
+                            "binary": bool(entry.get("binary", args.get("binary", False))),
                         }
                     )
                 )
-            return {"mode": "BATCH_ITEMS", "count": len(results), "results": results}
+            return {"mode": "BATCH_ROWS", "count": len(results), "results": results}
 
-        disp_single = args.get("dispersion")
-        dkind_single = str(args.get("dispersion_kind") or "SD").upper()
-        if disp_single is None and args.get("sd") is not None:
-            disp_single = args["sd"]
-            dkind_single = "SD"
-        elif disp_single is None and args.get("sem") is not None:
-            disp_single = args["sem"]
-            dkind_single = "SEM"
+        mean_single = _require_decimal_str(args.get("mean"), "mean")
+        if mean_single is None:
+            raise ValueError("mean is required")
+        disp_raw_s, dkind_single = _extract_disp_and_kind(args)
+        disp_single = _require_decimal_str(disp_raw_s, "dispersion", allow_none=True)
+        med_single = _require_decimal_str(args.get("reported_median"), "reported_median", allow_none=True)
         return check_grim_grimmer_sprite(
-            mean=args["mean"],
+            mean=mean_single,
             n=args["n"],
             dispersion=disp_single,
             dispersion_kind=dkind_single,
+            decimals_mean=args.get("decimals_mean"),
+            decimals_dispersion=args.get("decimals_dispersion", args.get("decimals_sd")),
             items_per_scale=args.get("items_per_scale", 1),
             scale_min=args.get("scale_min"),
             scale_max=args.get("scale_max"),
+            sd_convention=args.get("sd_convention", "sample"),
+            rounding=args.get("rounding", "either"),
+            bounds_type=args.get("bounds_type", "theoretical"),
+            reported_median=med_single,
+            binary=bool(args.get("binary", False)),
+        )
+
+    if name == "check_debit":
+        m_d = _require_decimal_str(args.get("mean"), "mean")
+        s_d = _require_decimal_str(args.get("sd"), "sd")
+        if m_d is None or s_d is None:
+            raise ValueError("check_debit requires string 'mean' and 'sd'")
+        return check_debit(
+            m_d,
+            s_d,
+            args["n"],
+            dispersion_kind=str(args.get("dispersion_kind") or "SD"),
+            decimals_mean=args.get("decimals_mean"),
+            decimals_sd=args.get("decimals_sd"),
+            sd_convention=args.get("sd_convention", "sample"),
+            rounding=args.get("rounding", "either"),
+            label=str(args.get("label") or ""),
+        )
+
+    if name == "check_tides_bounds":
+        m_t = _require_decimal_str(args.get("mean"), "mean")
+        if m_t is None:
+            raise ValueError("check_tides_bounds requires string 'mean'")
+        disp_t_raw, dkind_t = _extract_disp_and_kind(args)
+        disp_t = _require_decimal_str(disp_t_raw, "dispersion", allow_none=True)
+        return check_tides_bounds(
+            m_t,
+            args["n"],
+            args["scale_min"],
+            args["scale_max"],
+            dispersion=disp_t,
+            dispersion_kind=dkind_t,
+            decimals_mean=args.get("decimals_mean"),
+            decimals_dispersion=args.get("decimals_dispersion", args.get("decimals_sd")),
+            sd_convention=args.get("sd_convention", "sample"),
+            rounding=args.get("rounding", "either"),
+            bounds_type=args.get("bounds_type", "theoretical"),
         )
 
     if name == "lint_source_data":
@@ -300,6 +482,32 @@ def _dispatch_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
             df2=args.get("df2"),
             p_operator=str(args.get("p_operator") or "="),
             tails=int(args.get("tails", 2)),
+        )
+
+    if name == "verify_two_group_summary":
+        m1 = _require_decimal_str(args.get("mean1"), "mean1", allow_none=True)
+        s1 = _require_decimal_str(args.get("sd1"), "sd1", allow_none=True)
+        m2 = _require_decimal_str(args.get("mean2"), "mean2", allow_none=True)
+        s2 = _require_decimal_str(args.get("sd2"), "sd2", allow_none=True)
+        raw_p = args.get("p") if args.get("p") is not None else args.get("p_str")
+        p_s = _require_decimal_str(raw_p, "p")
+        if p_s is None:
+            raise ValueError("verify_two_group_summary requires string 'p'")
+        return verify_two_group_summary(
+            p_str=p_s,
+            n1=args["n1"],
+            n2=args["n2"],
+            mean1=m1,
+            sd1=s1,
+            mean2=m2,
+            sd2=s2,
+            k1=args.get("k1"),
+            k2=args.get("k2"),
+            outcome_type=str(args.get("outcome_type") or "auto"),
+            test_variant=str(args.get("test_variant") or "either"),
+            p_operator=str(args.get("p_operator") or "="),
+            tails=int(args.get("tails", 2)),
+            label=str(args.get("label") or ""),
         )
 
     if name == "audit_prism_project":
@@ -424,12 +632,34 @@ def handle_jsonrpc_request(req: dict[str, Any]) -> dict[str, Any] | None:
                     "isError": False,
                 },
             }
-        except Exception as exc:
+        except EngineLimitError as exc:
+            err_obj = {"ok": False, "status": "ENGINE_LIMIT", "error_code": "ENGINE_LIMIT", "error": str(exc)}
             return {
                 "jsonrpc": "2.0",
                 "id": req_id,
                 "result": {
-                    "content": [{"type": "text", "text": json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False)}],
+                    "content": [{"type": "text", "text": json.dumps(err_obj, ensure_ascii=False)}],
+                    "isError": True,
+                },
+            }
+        except (ValueError, KeyError, TypeError) as exc:
+            err_obj = {"ok": False, "status": "INPUT_ERROR", "error_code": "INPUT_ERROR", "error": str(exc)}
+            return {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "result": {
+                    "content": [{"type": "text", "text": json.dumps(err_obj, ensure_ascii=False)}],
+                    "isError": True,
+                },
+            }
+        except Exception as exc:
+            err_code = "INPUT_ERROR" if isinstance(exc, OSError) else "ENGINE_LIMIT"
+            err_obj = {"ok": False, "status": err_code, "error_code": err_code, "error": str(exc)}
+            return {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "result": {
+                    "content": [{"type": "text", "text": json.dumps(err_obj, ensure_ascii=False)}],
                     "isError": True,
                 },
             }

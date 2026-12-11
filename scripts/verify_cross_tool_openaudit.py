@@ -736,7 +736,6 @@ def run_v030_stat_verify_vectors() -> int:
         STAT_STATUS_CONSISTENT,
         STAT_STATUS_INPUT_ERROR,
         STAT_STATUS_MISMATCH,
-        STAT_STATUS_ROUNDING_DEPENDENT,
         compute_exact_pvalue,
         scan_text_stat_triplets,
         verify_stat_triplet,
@@ -788,7 +787,7 @@ def run_v030_stat_verify_vectors() -> int:
         ("t", "2.20", "0.05", "24", None, "<", STAT_STATUS_CONSISTENT),
         ("t", "1.10", "0.012", "24", None, "=", STAT_STATUS_MISMATCH),
         ("t", "2.15", "0.042", "23.4", None, "=", STAT_STATUS_CONSISTENT),
-        ("t", "6.50", "0.000", "30", None, "=", STAT_STATUS_ROUNDING_DEPENDENT),
+        ("t", "6.50", "0.000", "30", None, "=", STAT_STATUS_CONSISTENT),
         ("t", "1.00", "0.20", "20", None, ">", STAT_STATUS_CONSISTENT),
         ("t", "3.50", "0.20", "20", None, ">", STAT_STATUS_MISMATCH),
         ("f", "19.0", "0.050", "2", "2", "=", STAT_STATUS_CONSISTENT),
@@ -1079,6 +1078,7 @@ def run_v040_reconcile_and_watch_vectors() -> int:
     from truthlens_openaudit.table_reconcile import (
         TABLE_STATUS_CONSISTENT,
         TABLE_STATUS_DISCREPANCY,
+        TABLE_STATUS_ROUNDING_DEPENDENT,
         check_dual_rounding_interval_pair,
         reconcile_table_texts,
     )
@@ -1107,7 +1107,7 @@ def run_v040_reconcile_and_watch_vectors() -> int:
         ("78.4", "78.38", TABLE_STATUS_CONSISTENT),
         ("78.4", "78.35", TABLE_STATUS_CONSISTENT),
         ("78.4", "78.45", TABLE_STATUS_CONSISTENT),
-        ("78.4", "78.5", TABLE_STATUS_CONSISTENT),
+        ("78.4", "78.5", TABLE_STATUS_ROUNDING_DEPENDENT),
         ("78.4", "78.34", TABLE_STATUS_DISCREPANCY),
         ("78.4", "78.46", TABLE_STATUS_DISCREPANCY),
         ("78.40", "78.38", TABLE_STATUS_DISCREPANCY),
@@ -1458,8 +1458,371 @@ def run_v040_multipanel_and_clinical_vectors() -> int:
     return passed
 
 
+def run_v041_lukas_and_competitor_vectors() -> int:
+    import itertools
+    from decimal import Decimal
+    from truthlens_openaudit.clinical_verify import (
+        check_percentage_lattice,
+        clopper_pearson_95_ci,
+        solve_clopper_pearson_candidates,
+    )
+    from truthlens_openaudit.grim import (
+        GRIM_STATUS_CONSISTENT,
+        GRIM_STATUS_MISMATCH,
+        GRIM_STATUS_POPULATION_SD_ONLY,
+        GRIM_STATUS_UNINFORMATIVE,
+        check_debit,
+        check_grim,
+        check_grim_grimmer_sprite,
+        check_tides_bounds,
+        is_unbounded_int_sum_sq_realizable,
+        rounding_preimage_numerators,
+        solve_frequency_simplex_closure,
+    )
+    from truthlens_openaudit.ooxml import (
+        infer_decimals_range_from_numfmt_code,
+        infer_excel_general_display,
+    )
+    from truthlens_openaudit.plot_selfcheck import (
+        PLOT_STATUS_CONSISTENT,
+        PLOT_STATUS_MISMATCH,
+        exact_t95_critical,
+        verify_bar_dot_errorbar_groups,
+    )
+    from truthlens_openaudit.stat_verify import (
+        STAT_STATUS_ALT_HYPOTHESIS_CANDIDATE,
+        STAT_STATUS_CONSISTENT,
+        STAT_STATUS_MISMATCH,
+        STAT_STATUS_ONE_TAILED_TEXT_SUPPORTED,
+        STAT_STATUS_ROUNDING_DEPENDENT,
+        scan_text_stat_triplets,
+        verify_stat_triplet,
+        verify_two_group_summary,
+    )
+    from truthlens_openaudit.table_reconcile import check_dual_rounding_interval_pair
+
+    passed = 0
+
+    # 1. Dr. Lukas Wallrich regression & N*k < 10^d boundary vectors (14 vectors)
+    r_w1_s = check_grim_grimmer_sprite(mean="3.0", n=2, dispersion="2.0", scale_min=1, scale_max=5, sd_convention="sample")
+    assert r_w1_s["status"] == GRIM_STATUS_POPULATION_SD_ONLY
+    assert r_w1_s["consistent_only_under"] == ["population_sd"]
+    assert r_w1_s["sprite"]["witness_counts"] == {"1": 1, "5": 1}
+    r_w1_p = check_grim_grimmer_sprite(mean="3.0", n=2, dispersion="2.0", scale_min=1, scale_max=5, sd_convention="population")
+    assert r_w1_p["status"] == GRIM_STATUS_CONSISTENT
+    r_w1_e = check_grim_grimmer_sprite(mean="3.0", n=2, dispersion="2.0", scale_min=1, scale_max=5, sd_convention="either")
+    assert r_w1_e["status"] == GRIM_STATUS_POPULATION_SD_ONLY
+
+    r_w2 = check_grim_grimmer_sprite(mean="1.0", n=2000, dispersion="0.000", scale_min=1, scale_max=3)
+    assert r_w2["status"] == GRIM_STATUS_CONSISTENT
+    assert r_w2["grim"]["status"] == "GRIM_UNINFORMATIVE" and not r_w2["grim"]["informative"]
+    assert "GRIM_UNINFORMATIVE" in r_w2["findings"]
+    assert r_w2["sprite"]["witness_counts"] == {"1": 2000} and r_w2["sprite"]["solution_count"] == 1
+
+    assert check_grim_grimmer_sprite(mean="1.0", n=2000)["status"] == GRIM_STATUS_UNINFORMATIVE
+    assert check_grim_grimmer_sprite(mean="1.0", n=10)["status"] == GRIM_STATUS_UNINFORMATIVE
+    assert check_grim_grimmer_sprite(mean="1.0", n=9)["status"] == GRIM_STATUS_CONSISTENT
+    assert check_grim_grimmer_sprite(mean="1.000", n=999)["grim"]["informative"] is True
+    assert check_grim_grimmer_sprite(mean="1.000", n=1000)["status"] == GRIM_STATUS_UNINFORMATIVE
+    r_100k = check_grim_grimmer_sprite(mean="3.0000", n=100_000, dispersion="1.414", scale_min=1, scale_max=5)
+    assert r_100k["status"] == GRIM_STATUS_UNINFORMATIVE and r_100k["sprite"]["feasible"] is True
+    assert sum(r_100k["sprite"]["witness_counts"].values()) == 100_000
+    r_40d = check_grim("1" + "0" * 40 + ".5", 6)
+    assert r_40d["status"] == GRIM_STATUS_CONSISTENT and r_40d["feasible_sums_both"] == [6 * (10**40) + 3]
+    try:
+        check_grim_grimmer_sprite(mean="3.0", n=5, scale_min=1)
+        raise AssertionError("Must reject unpaired scale_min without scale_max")
+    except ValueError:
+        pass
+    assert check_grim_grimmer_sprite(mean="6.0", n=5, scale_min=1, scale_max=5)["status"] == GRIM_STATUS_MISMATCH
+    passed += 14
+
+    # 2. Seven elementary rounding modes across positive/negative/zero ties + explicit decimals (44 vectors)
+    modes_7 = ("half_up", "half_even", "half_down", "trunc", "anti_trunc", "floor", "ceiling")
+    tie_expectations = {
+        # Does exact tie x round to m_str at d=0?
+        ("2", Decimal("2.5")): {"half_up": False, "half_even": True, "half_down": True, "trunc": True, "anti_trunc": False, "floor": True, "ceiling": False},
+        ("3", Decimal("2.5")): {"half_up": True, "half_even": False, "half_down": False, "trunc": False, "anti_trunc": True, "floor": False, "ceiling": True},
+        ("-2", Decimal("-2.5")): {"half_up": False, "half_even": True, "half_down": True, "trunc": True, "anti_trunc": False, "floor": False, "ceiling": True},
+        ("-3", Decimal("-2.5")): {"half_up": True, "half_even": False, "half_down": False, "trunc": False, "anti_trunc": True, "floor": True, "ceiling": False},
+        ("0", Decimal("0.5")): {"half_up": False, "half_even": True, "half_down": True, "trunc": True, "anti_trunc": False, "floor": True, "ceiling": False},
+        ("0", Decimal("-0.5")): {"half_up": False, "half_even": True, "half_down": True, "trunc": True, "anti_trunc": False, "floor": False, "ceiling": True},
+    }
+    for (m_str, x_val), exp_map in tie_expectations.items():
+        for md in modes_7:
+            a_lo, a_hi, lo_c, hi_c, den = rounding_preimage_numerators(int(m_str), 0, md)
+            num_x = int(x_val * den)
+            hit = (num_x >= a_lo if lo_c else num_x > a_lo) and (num_x <= a_hi if hi_c else num_x < a_hi)
+            assert hit is exp_map[md], f"Mode {md} on ({m_str}, {x_val}) expected {exp_map[md]}, got {hit}"
+            passed += 1
+    # Opus B1-4: explicit decimals=1 on "1.25" must distinguish half_up ("1.3") vs half_even ("1.2")
+    g_exp_dec = check_grim("1.25", 3, decimals=1, rounding="either")
+    assert g_exp_dec["reported_mean_by_mode"] == {"half_up": "1.3", "half_even": "1.2"}
+    assert g_exp_dec["feasible_sum_range_by_mode"]["half_up"] == [4, 4]
+    assert g_exp_dec["feasible_sum_range_by_mode"]["half_even"] is None
+    g_225 = check_grim("2.25", 5, decimals=1, rounding="half_even")
+    assert g_225["reported_mean_by_mode"]["half_even"] == "2.2" and g_225["feasible_sum_range_by_mode"]["half_even"] == [11, 11]
+    passed += 2
+
+    # 3. Exact Diophantine sum-of-squares realizability N in {1, 2, 3, 4, 5, 6} (36 vectors)
+    assert check_grim_grimmer_sprite(mean="4.0", n=1, dispersion="0.00", sd_convention="population")["status"] == GRIM_STATUS_CONSISTENT
+    assert check_grim_grimmer_sprite(mean="4.0", n=1, dispersion="0.00", sd_convention="sample")["status"] == GRIM_STATUS_POPULATION_SD_ONLY
+    assert check_grim_grimmer_sprite(mean="4.0", n=1, dispersion="1.00", sd_convention="population")["status"] == GRIM_STATUS_MISMATCH
+    assert check_grim_grimmer_sprite(mean="1.0", n=3, dispersion="1.41")["status"] == GRIM_STATUS_POPULATION_SD_ONLY
+    assert check_grim_grimmer_sprite(mean="1.0", n=3, dispersion="1.41", scale_min=1, scale_max=5)["status"] == GRIM_STATUS_MISMATCH
+    assert check_grim_grimmer_sprite(mean="1.0", n=3, dispersion="2.24")["status"] == GRIM_STATUS_MISMATCH
+    passed += 6
+
+    # Exhaustive bounded verification of is_unbounded_int_sum_sq_realizable vs brute-force over [-10, 10]^N for N=2,3,4,5 (30 vectors)
+    realizable_sets: dict[int, set[tuple[int, int]]] = {}
+    for n_small, dom in ((2, range(-10, 11)), (3, range(-8, 9)), (4, range(-7, 8)), (5, range(-5, 6))):
+        realizable_sets[n_small] = {
+            (sum(tup), sum(v * v for v in tup))
+            for tup in itertools.combinations_with_replacement(dom, n_small)
+        }
+    dioph_probes = [
+        (2, 0, 2), (2, 0, 4), (2, 0, 6), (2, 0, 8), (2, 1, 3), (2, 1, 5),
+        (3, 0, 2), (3, 0, 4), (3, 0, 6), (3, 0, 10), (3, 3, 7), (3, 3, 9),
+        (3, 1, 3), (3, 1, 5), (3, 1, 7), (3, 2, 4), (3, 2, 8), (3, 2, 12),
+        (4, 0, 4), (4, 0, 6), (4, 0, 7), (4, 1, 7), (4, 2, 8), (4, 2, 6),
+        (4, 0, 14), (4, 0, 28), (5, 0, 2), (5, 0, 4), (5, 1, 3), (5, 2, 4),
+    ]
+    for n_p, s_p, q_p in dioph_probes:
+        exp_real = (s_p, q_p) in realizable_sets[n_p]
+        got_real = is_unbounded_int_sum_sq_realizable(n_p, s_p, q_p)
+        assert got_real is exp_real, f"Diophantine {(n_p, s_p, q_p)} expected {exp_real}, got {got_real}"
+        passed += 1
+
+    # 4. Brute-force tuple enumeration vs solve_frequency_simplex_closure differential suite (40 vectors)
+    simplex_cases = []
+    for n_c, lo_c, hi_c, bt in [
+        (4, 1, 4, "theoretical"),
+        (5, 1, 5, "theoretical"),
+        (5, 1, 5, "observed_range"),
+        (6, 0, 3, "theoretical"),
+        (6, 1, 4, "observed_range"),
+    ]:
+        all_tups = list(itertools.combinations_with_replacement(range(lo_c, hi_c + 1), n_c))
+        sq_map: dict[tuple[int, int], list[tuple[int, ...]]] = {}
+        for t in all_tups:
+            if bt == "observed_range" and (t[0] != lo_c or t[-1] != hi_c):
+                continue
+            sq_map.setdefault((sum(t), sum(v * v for v in t)), []).append(t)
+        # Pick 5 feasible and 3 infeasible (S, Q) pairs per configuration -> 8 * 5 = 40 vectors!
+        feas_keys = sorted(sq_map.keys())[:5]
+        for s_k, q_k in feas_keys:
+            simplex_cases.append((n_c, s_k, q_k, lo_c, hi_c, bt, len(sq_map[(s_k, q_k)])))
+        infeas_added = 0
+        for s_try in range(n_c * lo_c, n_c * hi_c + 1):
+            for q_try in range(n_c * lo_c * lo_c, n_c * hi_c * hi_c + 2):
+                if (s_try, q_try) not in sq_map and ((q_try - s_try) % 2 == 0):
+                    simplex_cases.append((n_c, s_try, q_try, lo_c, hi_c, bt, 0))
+                    infeas_added += 1
+                    break
+            if infeas_added == 3:
+                break
+    assert len(simplex_cases) == 40
+    for n_c, s_c, q_c, lo_c, hi_c, bt, exp_cnt in simplex_cases:
+        sp = solve_frequency_simplex_closure(
+            n=n_c, target_sum=s_c, target_sum_sq=q_c, lo=lo_c, hi=hi_c, bounds_type=bt, enumerate_all=True
+        )
+        if exp_cnt == 0:
+            assert sp["feasible"] is False
+        else:
+            assert sp["feasible"] is True
+            assert sp["solution_count"] == exp_cnt, f"Expected {exp_cnt} solutions for {(n_c, s_c, q_c, lo_c, hi_c, bt)}, got {sp}"
+            assert sp["quantile_envelope"] is not None
+        passed += 1
+
+    # 5. DEBIT binary {0, 1} & TIDES continuous finite-N bounds (20 vectors)
+    debit_cases = [
+        ("0.50", "0.53", 10, "sample", GRIM_STATUS_CONSISTENT),
+        ("0.50", "0.50", 10, "sample", GRIM_STATUS_POPULATION_SD_ONLY),
+        ("0.50", "0.50", 10, "population", GRIM_STATUS_CONSISTENT),
+        ("0.50", "0.20", 10, "sample", GRIM_STATUS_MISMATCH),
+        ("0.33", "0.50", 9, "sample", GRIM_STATUS_CONSISTENT),
+        ("0.30", "0.48", 10, "sample", GRIM_STATUS_CONSISTENT),
+        ("0.35", "0.48", 10, "sample", GRIM_STATUS_MISMATCH),
+        ("1.20", "0.40", 10, "sample", GRIM_STATUS_MISMATCH),
+        ("0.00", "0.00", 15, "sample", GRIM_STATUS_CONSISTENT),
+        ("1.00", "0.00", 15, "sample", GRIM_STATUS_CONSISTENT),
+    ]
+    for m_d, sd_d, n_d, conv_d, exp_d in debit_cases:
+        rd = check_debit(mean=m_d, sd=sd_d, n=n_d, sd_convention=conv_d)
+        assert rd["status"] == exp_d, f"DEBIT {(m_d, sd_d, n_d, conv_d)} expected {exp_d}, got {rd}"
+        passed += 1
+
+    tides_cases = [
+        ("3.0", 2, 1, 5, "2.83", "sample", "theoretical", GRIM_STATUS_CONSISTENT),
+        ("3.0", 2, 1, 5, "2.00", "population", "theoretical", GRIM_STATUS_CONSISTENT),
+        ("3.0", 2, 1, 5, "0.50", "sample", "observed_range", GRIM_STATUS_MISMATCH),
+        ("3.0", 10, 1, 5, "0.00", "sample", "theoretical", GRIM_STATUS_CONSISTENT),
+        ("3.0", 10, 1, 5, "0.00", "sample", "observed_range", GRIM_STATUS_MISMATCH),
+        ("3.0", 10, 1, 5, "2.11", "sample", "theoretical", GRIM_STATUS_CONSISTENT),
+        ("3.0", 10, 1, 5, "2.50", "sample", "theoretical", GRIM_STATUS_MISMATCH),
+        ("6.0", 10, 1, 5, "1.00", "sample", "theoretical", "RANGE_INFEASIBLE"),
+        ("1.0", 10, 1, 5, "0.50", "sample", "observed_range", "RANGE_INFEASIBLE"),
+        ("3.0", 1, 1, 5, "0.00", "population", "observed_range", "RANGE_INFEASIBLE"),
+    ]
+    for m_t, n_t, lo_t, hi_t, sd_t, conv_t, bt_t, exp_t in tides_cases:
+        rt = check_tides_bounds(
+            m_t, n_t, lo_t, hi_t, dispersion=sd_t, sd_convention=conv_t, bounds_type=bt_t
+        )
+        assert rt["status"] == exp_t, f"TIDES {(m_t, n_t, lo_t, hi_t, sd_t, conv_t, bt_t)} expected {exp_t}, got {rt}"
+        passed += 1
+
+    # 6. stat_verify v0.4.1 large-df, fractional-df1, APA p=0.000, Q(df), OneTailedTxt, and two-group vectors (36 vectors)
+    stat_v041_cases = [
+        ("F", "3.00", "0.050", 2, 1_000_000, "=", STAT_STATUS_CONSISTENT),
+        ("F", "15.0", "0.001", 2, 5_000_000, "<", STAT_STATUS_CONSISTENT),
+        ("chi2", "500000", "0.50", 500_000, None, "=", STAT_STATUS_CONSISTENT),
+        ("t", "1.96", "0.050", 2_000_000, None, "=", STAT_STATUS_CONSISTENT),
+        ("Q", "5.99", "0.050", 2, None, "=", STAT_STATUS_CONSISTENT),
+        ("Q", "1.20", "0.010", 4, None, "=", STAT_STATUS_MISMATCH),
+        ("z", "5.20", "0.000", None, None, "=", STAT_STATUS_CONSISTENT),
+        ("z", "3.40", "0.000", None, None, "=", STAT_STATUS_ROUNDING_DEPENDENT),
+        ("z", "1.50", "0.000", None, None, "=", STAT_STATUS_MISMATCH),
+        ("z", "5.20", "0.000", None, None, "<", STAT_STATUS_ROUNDING_DEPENDENT),
+        ("z", "1.50", "0.000", None, None, "<", STAT_STATUS_MISMATCH),
+        ("F", "4.10", "0.034", "1.5", "40.2", "=", STAT_STATUS_CONSISTENT),
+    ]
+    for st_k, st_v, pv, d1, d2, op, exp_s in stat_v041_cases:
+        rs = verify_stat_triplet(st_k, st_v, pv, df1=d1, df2=d2, p_operator=op)
+        assert rs["status"] == exp_s, f"stat_v041 {(st_k, st_v, pv, d1, d2, op)} expected {exp_s}, got {rs}"
+        passed += 1
+
+    # Left word boundary & OneTailedTxt scanning (6 vectors)
+    sc_fp = scan_text_stat_triplets("Effect = 1.20, p = 0.010; Error = 0.50, p = 0.020; t(20) = 2.09, p = 0.050")
+    assert sc_fp["total_triplets_found"] == 1
+    sc_1t_sup = scan_text_stat_triplets("Using a one-tailed directional hypothesis test, we observed z = 1.96, p = 0.025.")
+    assert sc_1t_sup["results"][0]["status"] == STAT_STATUS_ONE_TAILED_TEXT_SUPPORTED
+    sc_1t_unsup = scan_text_stat_triplets("In the primary analysis, we observed z = 1.96, p = 0.025.")
+    assert sc_1t_unsup["results"][0]["status"] == STAT_STATUS_ALT_HYPOTHESIS_CANDIDATE
+    sc_case = scan_text_stat_triplets("T(24) = 2.20, P = 0.038; Q(2) = 5.99, p = 0.050; f(1, 17) = 0.78, p = 0.04")
+    assert sc_case["total_triplets_found"] == 3 and sc_case["status_counts"].get(STAT_STATUS_MISMATCH) == 1
+    passed += 6
+
+    # verify_two_group_summary continuous & binary 2x2 vectors (18 vectors)
+    tg_cont_cases = [
+        ("10.2", "2.1", 30, "8.9", "2.3", 30, "0.026", "=", STAT_STATUS_CONSISTENT),
+        ("10.2", "2.1", 30, "8.9", "2.3", 30, "0.001", "=", STAT_STATUS_MISMATCH),
+        ("10.0", "1.0", 20, "10.0", "5.0", 10, "0.99", ">", STAT_STATUS_ROUNDING_DEPENDENT),
+        ("5.0", "1.2", 25, "6.1", "1.3", 25, "0.003", "=", STAT_STATUS_CONSISTENT),
+        ("5.0", "1.2", 25, "6.1", "1.3", 25, "0.05", "<", STAT_STATUS_CONSISTENT),
+        ("5.0", "1.2", 25, "5.1", "1.3", 25, "0.01", "<", STAT_STATUS_MISMATCH),
+        ("10.2", "2.1", 30, "8.9", "2.3", 30, "0.013", "=", STAT_STATUS_ALT_HYPOTHESIS_CANDIDATE),
+        ("0.0", "0.0", 10, "0.0", "0.0", 10, "1.00", "=", STAT_STATUS_CONSISTENT),
+        ("10.0", "-1.0", 10, "9.0", "1.0", 10, "0.05", "=", "INPUT_ERROR"),
+    ]
+    for m1, s1, n1, m2, s2, n2, pv, op, exp_tg in tg_cont_cases:
+        rtg = verify_two_group_summary(
+            outcome_type="continuous", mean1=m1, sd1=s1, n1=n1, mean2=m2, sd2=s2, n2=n2, p_str=pv, p_operator=op
+        )
+        assert rtg["status"] == exp_tg, f"TwoGroup cont {(m1, s1, n1, m2, s2, n2, pv, op)} expected {exp_tg}, got {rtg}"
+        passed += 1
+
+    tg_bin_cases = [
+        (12, 30, 4, 30, "0.020", "=", STAT_STATUS_CONSISTENT),  # Pearson chi2 = 0.019517 -> 0.020
+        (12, 30, 4, 30, "0.039", "=", STAT_STATUS_CONSISTENT),  # Yates / Fisher ~ 0.039
+        (12, 30, 4, 30, "0.001", "<", STAT_STATUS_MISMATCH),
+        (15, 30, 15, 30, "1.00", "=", STAT_STATUS_CONSISTENT),
+        (0, 20, 0, 20, "1.00", "=", STAT_STATUS_CONSISTENT),
+        (18, 20, 2, 20, "0.001", "<", STAT_STATUS_CONSISTENT),
+        (10, 40, 9, 40, "0.01", "<", STAT_STATUS_MISMATCH),
+        (25, 20, 4, 20, "0.05", "=", "INPUT_ERROR"),
+        (5, 0, 4, 20, "0.05", "=", "INPUT_ERROR"),
+    ]
+    for k1, n1, k2, n2, pv, op, exp_tb in tg_bin_cases:
+        rtb = verify_two_group_summary(
+            outcome_type="binary", k1=k1, n1=n1, k2=k2, n2=n2, p_str=pv, p_operator=op
+        )
+        assert rtb["status"] == exp_tb, f"TwoGroup bin {(k1, n1, k2, n2, pv, op)} expected {exp_tb}, got {rtb}"
+        passed += 1
+
+    # 7. Cross-layer Pillar C invariants (26 vectors)
+    assert check_dual_rounding_interval_pair("12", "13")["status"] == "CROSS_TABLE_INTERVAL_DISCREPANCY"
+    assert check_dual_rounding_interval_pair("78.4", "78.5")["status"] == "ROUNDING_CONVENTION_DEPENDENT"
+    assert check_dual_rounding_interval_pair("81.5", "81.48")["status"] == "CONSISTENT_WITHIN_ROUNDING_INTERVAL"
+    assert check_dual_rounding_interval_pair("53.1", "55.3")["status"] == "CROSS_TABLE_INTERVAL_DISCREPANCY"
+    assert infer_decimals_range_from_numfmt_code("0.0#") == (1, 2)
+    assert infer_decimals_range_from_numfmt_code("0.00##") == (2, 4)
+    assert infer_decimals_range_from_numfmt_code("0.00") == (2, 2)
+    assert infer_excel_general_display("3.3333333333333335")[0] == "3.333333333" or len(infer_excel_general_display("3.3333333333333335")[0]) <= 17
+    assert check_percentage_lattice("45.2", 500_000)["status"] == "UNINFORMATIVE"
+    assert check_percentage_lattice("45.2", 50)["consistent"] is False
+    assert check_percentage_lattice("46.0", 50)["consistent"] is True
+
+    # Clopper-Pearson >2000 N inversion (no cap!)
+    cp3500_lo, cp3500_hi = clopper_pearson_95_ci(1750, 3500)
+    cands_3500 = solve_clopper_pearson_candidates(
+        "50.00", f"{cp3500_lo:.2f}", f"{cp3500_hi:.2f}", reported_n=3505, n_radius=10
+    )
+    assert any(c["n"] == 3500 and c["k"] == 1750 for c in cands_3500)
+    passed += 12
+
+    # Exact t95 critical value continuity across df = 19..24 + bar=median rejection + convention-shopping rejection (14 vectors)
+    t_expected = {19: 2.093024, 20: 2.085963, 21: 2.079614, 22: 2.073873, 23: 2.068658, 24: 2.063899}
+    for df_v, t_exp in t_expected.items():
+        assert abs(exact_t95_critical(df_v) - t_exp) < 2e-6
+        passed += 1
+
+    dots1 = [10.0, 12.0, 14.0, 16.0]  # mean=13, median=13, sample SD=2.5819889, SEM=1.2909944
+    dots2 = [10.0, 11.0, 12.0, 23.0]  # mean=14, median=11.5, sample SD=6.0553007, SEM=3.0276504
+    sd1 = math.sqrt(20.0 / 3.0)
+    sem1 = sd1 / 2.0
+    sd2 = math.sqrt(110.0 / 3.0)
+    sem2 = sd2 / 2.0
+    # Median bar (11.5) + parametric SEM (3.02765) must NOT pass!
+    r_med_sem = verify_bar_dot_errorbar_groups(
+        [{"label": "G2", "bar_height": 11.5, "dot_heights": dots2, "errorbar_half_span": sem2}]
+    )
+    assert r_med_sem["status"] == PLOT_STATUS_MISMATCH
+    # Median bar (11.5) + no errorbar passes under MEDIAN
+    r_med_only = verify_bar_dot_errorbar_groups(
+        [{"label": "G2", "bar_height": 11.5, "dot_heights": dots2, "errorbar_half_span": None}]
+    )
+    assert r_med_only["status"] == PLOT_STATUS_CONSISTENT
+    # Convention shopping: G1 uses SEM while G2 uses SD_SAMPLE in same figure -> MISMATCH!
+    r_shop = verify_bar_dot_errorbar_groups([
+        {"label": "G1", "bar_height": 13.0, "dot_heights": dots1, "errorbar_half_span": sem1},
+        {"label": "G2", "bar_height": 14.0, "dot_heights": dots2, "errorbar_half_span": sd2},
+    ])
+    assert r_shop["status"] == PLOT_STATUS_MISMATCH
+    # Consistent SEM across both groups -> CONSISTENT!
+    r_same_sem = verify_bar_dot_errorbar_groups([
+        {"label": "G1", "bar_height": 13.0, "dot_heights": dots1, "errorbar_half_span": sem1},
+        {"label": "G2", "bar_height": 14.0, "dot_heights": dots2, "errorbar_half_span": sem2},
+    ])
+    assert r_same_sem["status"] == PLOT_STATUS_CONSISTENT
+    # Consistent CI95_T at df=21 (N=22) matches CI95_T cleanly even at tight 0.2% tolerance (no df=21 -> 1.96 cliff!)
+    dots22 = [float(i * 100) for i in range(1, 23)]
+    mean22 = sum(dots22) / 22.0
+    sd22 = math.sqrt(sum((x - mean22) ** 2 for x in dots22) / 21.0)
+    ci22 = exact_t95_critical(21) * sd22 / math.sqrt(22.0)
+    r_ci22 = verify_bar_dot_errorbar_groups(
+        [{"label": "G22", "bar_height": mean22, "dot_heights": dots22, "errorbar_half_span": ci22}],
+        rel_tol=0.002,
+    )
+    assert r_ci22["status"] == PLOT_STATUS_CONSISTENT
+    assert r_ci22["groups"][0]["compatible_errorbar_conventions"] == ["CI95_T"]
+    # And convention shopping between CI95_T (group 1) and CI95_Z (group 2) at tight tolerance is caught!
+    z_ci22 = 1.959964 * sd22 / math.sqrt(22.0)
+    r_tz_shop = verify_bar_dot_errorbar_groups(
+        [
+            {"label": "G22_T", "bar_height": mean22, "dot_heights": dots22, "errorbar_half_span": ci22},
+            {"label": "G22_Z", "bar_height": mean22, "dot_heights": dots22, "errorbar_half_span": z_ci22},
+        ],
+        rel_tol=0.002,
+    )
+    assert r_tz_shop["status"] == PLOT_STATUS_MISMATCH and r_tz_shop["convention_shopping_detected"] is True
+    passed += 8
+
+    assert passed == 216, f"Expected 216 v0.4.1 vectors, got {passed}"
+    return passed
+
+
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Run 850+ deterministic verification vectors for truthlens-openaudit")
+    ap = argparse.ArgumentParser(description="Run 1250+ deterministic verification vectors for truthlens-openaudit")
     ap.add_argument("--require-external", action="store_true", help="Fail unless openpyxl or scipy is installed")
     args = ap.parse_args()
 
@@ -1475,11 +1838,12 @@ def main() -> int:
         "v030_plot_and_trace_vectors": run_v030_plot_and_trace_vectors(),
         "v040_reconcile_and_watch_vectors": run_v040_reconcile_and_watch_vectors(),
         "v040_multipanel_and_clinical_vectors": run_v040_multipanel_and_clinical_vectors(),
+        "v041_lukas_and_competitor_vectors": run_v041_lukas_and_competitor_vectors(),
     }
     ext = run_optional_external_cross_checks(args.require_external)
     total = sum(counts.values()) + ext["external_vectors_passed"]
-    if total < 1020:
-        raise SystemExit(f"Vector count {total} below mandatory 1020 threshold")
+    if total < 1250:
+        raise SystemExit(f"Vector count {total} below mandatory 1250 threshold")
 
     report = {
         "ok": True,

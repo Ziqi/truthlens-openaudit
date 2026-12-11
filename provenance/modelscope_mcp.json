@@ -3,11 +3,11 @@
   "name": "truthlens-openaudit",
   "display_name_zh": "TruthLens OpenAudit 科研与大模型数据确定性核验 MCP",
   "display_name_en": "TruthLens OpenAudit — Zero-Dependency Scientific & AI Benchmark Verifier MCP",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "author": "Ziqi Xiao (@Ziqi / @sinoziqi)",
   "homepage": "https://ziqi.github.io/truthlens-openaudit/",
   "repository": "https://github.com/Ziqi/truthlens-openaudit",
-  "pypi": "https://pypi.org/project/truthlens-openaudit/0.4.0/",
+  "pypi": "https://pypi.org/project/truthlens-openaudit/0.4.1/",
   "doi": "10.5281/zenodo.24943547",
   "openssf_best_practices_badge": "https://www.bestpractices.dev/projects/17730",
   "transport": "stdio",
@@ -20,14 +20,14 @@
     "biostatistics",
     "developer-tools"
   ],
-  "description_zh": "纯 Python 标准库零第三方依赖的离线科研数据、临床试验注册表与开源大模型评测榜单确定性核验 MCP 服务端（13 个只读工具）：支持 50 位精度 GRIM/GRIMMER/SPRITE 离散均值可行性求解、(F, t, chi2, r, z)<->p 闭区间与偏效应量三角互锁、ClinicalTrials.gov v2 精确 Clopper-Pearson 二项置信区间分母反解、PDF 矢量柱点图与 Excel Source Data 仿射几何对账、GraphPad Prism 工程自检及 T0 零版权 Merkle 列指纹存证。未发表手稿零字节外传。",
-  "description_en": "Deterministic, air-gapped, zero-dependency (Python >=3.10 stdlib only) stdio MCP server exposing 13 read-only scientific, clinical-trial, and AI-leaderboard verification tools: 50-digit GRIM/GRIMMER/SPRITE, closed-interval (F, t, chi2, r, z)<->p & partial-eta^2 cross-locks, ClinicalTrials.gov v2 Clopper-Pearson 95% CI denominator inversion, multi-panel PDF<->XLSX affine plot reconciliation, OOXML/GraphPad Prism pre-submission linting, and zero-copyright T0 Merkle watch ledgers.",
+  "description_zh": "纯 Python 标准库零第三方依赖的离线科研数据、临床试验注册表与开源大模型评测榜单确定性核验 MCP 服务端（16 个只读工具）：支持 50 位精度 GRIM/GRIMMER/SPRITE 离散均值可行性求解、(F, t, chi2, r, z)<->p 闭区间与偏效应量三角互锁、ClinicalTrials.gov v2 精确 Clopper-Pearson 二项置信区间分母反解、PDF 矢量柱点图与 Excel Source Data 仿射几何对账、GraphPad Prism 工程自检及 T0 零版权 Merkle 列指纹存证。未发表手稿零字节外传。",
+  "description_en": "Deterministic, air-gapped, zero-dependency (Python >=3.10 stdlib only) stdio MCP server exposing 16 read-only scientific, clinical-trial, and AI-leaderboard verification tools: 50-digit GRIM/GRIMMER/SPRITE, closed-interval (F, t, chi2, r, z)<->p & partial-eta^2 cross-locks, ClinicalTrials.gov v2 Clopper-Pearson 95% CI denominator inversion, multi-panel PDF<->XLSX affine plot reconciliation, OOXML/GraphPad Prism pre-submission linting, and zero-copyright T0 Merkle watch ledgers.",
   "mcpServers": {
     "truthlens-openaudit": {
       "command": "uvx",
       "args": [
         "--from",
-        "truthlens-openaudit==0.4.0",
+        "truthlens-openaudit==0.4.1",
         "openaudit-mcp"
       ]
     }

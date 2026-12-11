@@ -85,10 +85,10 @@ repository:
       url: https://github.com/Ziqi/truthlens-openaudit/blob/main/LICENSE
       expression: MIT
     distribution-points:
-      - uri: pkg:pypi/truthlens-openaudit@0.4.0
+      - uri: pkg:pypi/truthlens-openaudit@0.4.1
         comment: >
           Official PyPI Trusted Publisher distribution with PEP 740 digital
-          provenance attestations (https://pypi.org/project/truthlens-openaudit/0.4.0/).
+          provenance attestations (https://pypi.org/project/truthlens-openaudit/0.4.1/).
       - uri: https://github.com/Ziqi/truthlens-openaudit/releases
         comment: >
           Official GitHub Releases with reproducible openaudit.pyz, wheel, sdist,

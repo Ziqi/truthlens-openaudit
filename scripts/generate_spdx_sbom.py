@@ -18,8 +18,8 @@ if str(REPO_ROOT) not in sys.path:
 
 from truthlens_openaudit import __version__ as OPENAUDIT_VERSION  # noqa: E402
 
-RELEASE_VERSION = "0.4.0"
-CREATED_UTC = "2026-12-09T00:00:00Z"
+RELEASE_VERSION = "0.4.1"
+CREATED_UTC = "2026-12-12T00:00:00Z"
 
 
 def _sha256_file(path: Path) -> str:

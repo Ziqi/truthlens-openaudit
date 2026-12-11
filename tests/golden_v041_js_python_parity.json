@@ -1,0 +1,243 @@
+{
+  "schema": "truthlens-openaudit/golden-js-python-parity/v0.4.1",
+  "spdx_license_identifier": "MIT",
+  "vectors": [
+    {
+      "id": "LUKAS-01-SAMPLE",
+      "solver": "grim_suite",
+      "input": {"mode": "scale", "mean": "3.0", "n": "2", "dispType": "sd", "sd": "2.0", "min": "1", "max": "5", "k": "1", "sdConv": "sample", "boundsType": "theoretical"},
+      "expected_status": "POPULATION_SD_ONLY",
+      "expected_grim_informative": true,
+      "expected_witness": {"1": 1, "5": 1}
+    },
+    {
+      "id": "LUKAS-01-POPULATION",
+      "solver": "grim_suite",
+      "input": {"mode": "scale", "mean": "3.0", "n": "2", "dispType": "sd", "sd": "2.0", "min": "1", "max": "5", "k": "1", "sdConv": "population", "boundsType": "theoretical"},
+      "expected_status": "CONSISTENT",
+      "expected_grim_informative": true,
+      "expected_witness": {"1": 1, "5": 1}
+    },
+    {
+      "id": "LUKAS-01-EITHER",
+      "solver": "grim_suite",
+      "input": {"mode": "scale", "mean": "3.0", "n": "2", "dispType": "sd", "sd": "2.0", "min": "1", "max": "5", "k": "1", "sdConv": "either", "boundsType": "theoretical"},
+      "expected_status": "POPULATION_SD_ONLY",
+      "expected_grim_informative": true,
+      "expected_witness": {"1": 1, "5": 1}
+    },
+    {
+      "id": "LUKAS-01-SEM-SAMPLE",
+      "solver": "grim_suite",
+      "input": {"mode": "scale", "mean": "3.0", "n": "2", "dispType": "sem", "sd": "2.00", "min": "1", "max": "5", "k": "1", "sdConv": "sample", "boundsType": "theoretical"},
+      "expected_status": "CONSISTENT",
+      "expected_grim_informative": true,
+      "expected_witness": {"1": 1, "5": 1}
+    },
+    {
+      "id": "LUKAS-02-ZERO-SD-N2000",
+      "solver": "grim_suite",
+      "input": {"mode": "scale", "mean": "1.0", "n": "2000", "dispType": "sd", "sd": "0.000", "min": "1", "max": "3", "k": "1", "sdConv": "sample", "boundsType": "theoretical"},
+      "expected_status": "CONSISTENT",
+      "expected_grim_informative": false,
+      "expected_witness": {"1": 2000}
+    },
+    {
+      "id": "LUKAS-02-NO-SD-UNINFORMATIVE",
+      "solver": "grim_suite",
+      "input": {"mode": "scale", "mean": "1.0", "n": "2000", "min": "1", "max": "3", "k": "1", "sdConv": "sample", "boundsType": "theoretical"},
+      "expected_status": "UNINFORMATIVE_GRANULARITY",
+      "expected_grim_informative": false
+    },
+    {
+      "id": "GRIM-BOUNDARY-N9-D1",
+      "solver": "grim_suite",
+      "input": {"mode": "scale", "mean": "2.0", "n": "9", "k": "1"},
+      "expected_status": "CONSISTENT",
+      "expected_grim_informative": true
+    },
+    {
+      "id": "GRIM-BOUNDARY-N10-D1-OFFBYONE",
+      "solver": "grim_suite",
+      "input": {"mode": "scale", "mean": "2.0", "n": "10", "k": "1"},
+      "expected_status": "UNINFORMATIVE_GRANULARITY",
+      "expected_grim_informative": false
+    },
+    {
+      "id": "GRIM-BOUNDARY-N993-D3",
+      "solver": "grim_suite",
+      "input": {"mode": "scale", "mean": "2.004", "n": "993", "k": "1"},
+      "expected_status": "CONSISTENT",
+      "expected_grim_informative": true
+    },
+    {
+      "id": "GRIM-BOUNDARY-N1000-D3",
+      "solver": "grim_suite",
+      "input": {"mode": "scale", "mean": "2.004", "n": "1000", "k": "1"},
+      "expected_status": "UNINFORMATIVE_GRANULARITY",
+      "expected_grim_informative": false
+    },
+    {
+      "id": "GRIM-N3-LOESCHIAN-UNBOUNDED",
+      "solver": "grim_suite",
+      "input": {"mode": "scale", "mean": "1.0", "n": "3", "dispType": "sd", "sd": "1.41", "k": "1", "sdConv": "sample"},
+      "expected_status": "POPULATION_SD_ONLY",
+      "expected_grim_informative": true
+    },
+    {
+      "id": "GRIM-N3-LOESCHIAN-BOUNDED",
+      "solver": "grim_suite",
+      "input": {"mode": "scale", "mean": "1.0", "n": "3", "dispType": "sd", "sd": "1.41", "min": "1", "max": "5", "k": "1", "sdConv": "sample"},
+      "expected_status": "GRANULARITY_MISMATCH",
+      "expected_grim_informative": true
+    },
+    {
+      "id": "GRIM-N3-LOESCHIAN-M15-REFUTED",
+      "solver": "grim_suite",
+      "input": {"mode": "scale", "mean": "1.0", "n": "3", "dispType": "sd", "sd": "2.24", "k": "1", "sdConv": "sample"},
+      "expected_status": "GRANULARITY_MISMATCH",
+      "expected_grim_informative": true
+    },
+    {
+      "id": "GRIM-OBSERVED-RANGE-ZERO-SD-REFUTED",
+      "solver": "grim_suite",
+      "input": {"mode": "scale", "mean": "3.0", "n": "5", "dispType": "sd", "sd": "0.00", "min": "1", "max": "5", "k": "1", "sdConv": "sample", "boundsType": "observed_range"},
+      "expected_status": "GRANULARITY_MISMATCH",
+      "expected_grim_informative": true
+    },
+    {
+      "id": "GRIM-UNPAIRED-MIN-ERROR",
+      "solver": "grim_suite",
+      "input": {"mode": "scale", "mean": "3.0", "n": "5", "min": "1", "max": "", "k": "1"},
+      "expected_status": "INPUT_ERROR"
+    },
+    {
+      "id": "DEBIT-FEASIBLE-SAMPLE",
+      "solver": "grim_suite",
+      "input": {"mode": "debit", "mean": "0.30", "n": "10", "sd": "0.48", "sdConv": "sample"},
+      "expected_status": "CONSISTENT",
+      "expected_witness": {"0": 7, "1": 3}
+    },
+    {
+      "id": "DEBIT-POPULATION-ONLY",
+      "solver": "grim_suite",
+      "input": {"mode": "debit", "mean": "0.50", "n": "10", "sd": "0.50", "sdConv": "sample"},
+      "expected_status": "POPULATION_SD_ONLY",
+      "expected_witness": {"0": 5, "1": 5}
+    },
+    {
+      "id": "DEBIT-INFEASIBLE",
+      "solver": "grim_suite",
+      "input": {"mode": "debit", "mean": "0.50", "n": "10", "sd": "0.20", "sdConv": "sample"},
+      "expected_status": "GRANULARITY_MISMATCH"
+    },
+    {
+      "id": "PCT-LATTICE-UNINFORMATIVE",
+      "solver": "grim_suite",
+      "input": {"mode": "pct", "mean": "45.2", "n": "50000"},
+      "expected_status": "UNINFORMATIVE_GRANULARITY"
+    },
+    {
+      "id": "PCT-LATTICE-MISMATCH",
+      "solver": "grim_suite",
+      "input": {"mode": "pct", "mean": "24.5", "n": "500"},
+      "expected_status": "GRANULARITY_MISMATCH"
+    },
+    {
+      "id": "STAT-LT-001-AT-T010-MISMATCH",
+      "solver": "stat",
+      "input": {"type": "t", "df1": "20", "df2": "", "stat": "0.10", "p": "<.001"},
+      "expected_status": "STAT_P_MISMATCH"
+    },
+    {
+      "id": "STAT-EMPTY-DF-ERROR",
+      "solver": "stat",
+      "input": {"type": "t", "df1": "", "df2": "", "stat": "2.50", "p": "0.021"},
+      "expected_status": "INPUT_ERROR"
+    },
+    {
+      "id": "STAT-SCIENTIFIC-NOTATION-1E-4",
+      "solver": "stat",
+      "input": {"type": "z", "df1": "", "df2": "", "stat": "3.89", "p": "1e-4"},
+      "expected_status": "CONSISTENT"
+    },
+    {
+      "id": "STAT-P000-TIER1-APA",
+      "solver": "stat",
+      "input": {"type": "z", "df1": "", "df2": "", "stat": "5.20", "p": "0.000"},
+      "expected_status": "CONSISTENT"
+    },
+    {
+      "id": "STAT-P000-TIER2-TRUNCATION",
+      "solver": "stat",
+      "input": {"type": "z", "df1": "", "df2": "", "stat": "3.40", "p": "0.000"},
+      "expected_status": "ROUNDING_CONVENTION_DEPENDENT"
+    },
+    {
+      "id": "STAT-PLT000-ZERO-THRESHOLD",
+      "solver": "stat",
+      "input": {"type": "z", "df1": "", "df2": "", "stat": "5.20", "p": "< 0.000"},
+      "expected_status": "ROUNDING_CONVENTION_DEPENDENT"
+    },
+    {
+      "id": "STAT-COCHRAN-Q",
+      "solver": "stat",
+      "input": {"type": "Q", "df1": "2", "df2": "", "stat": "5.99", "p": "0.050"},
+      "expected_status": "CONSISTENT"
+    },
+    {
+      "id": "STAT-LARGE-DF-1M",
+      "solver": "stat",
+      "input": {"type": "F", "df1": "2", "df2": "1000000", "stat": "3.00", "p": "0.050"},
+      "expected_status": "CONSISTENT"
+    },
+    {
+      "id": "CLINICAL-NCT05620823-SHOW05",
+      "solver": "clinical",
+      "input": {"n": "57", "pct": "78.0", "lo": "65.3", "hi": "87.7"},
+      "expected_status": "DISCREPANCY"
+    },
+    {
+      "id": "CLINICAL-NCT05620823-RECOVERED-59",
+      "solver": "clinical",
+      "input": {"n": "59", "pct": "78.0", "lo": "65.3", "hi": "87.7"},
+      "expected_status": "CONSISTENT"
+    },
+    {
+      "id": "TWOGROUP-CONT-CONSISTENT",
+      "solver": "twogroup",
+      "input": {"outcomeType": "continuous", "mean1": "10.2", "sd1": "2.1", "n1": "30", "mean2": "8.9", "sd2": "2.3", "n2": "30", "p": "0.026"},
+      "expected_status": "CONSISTENT"
+    },
+    {
+      "id": "TWOGROUP-CONT-MISMATCH",
+      "solver": "twogroup",
+      "input": {"outcomeType": "continuous", "mean1": "10.2", "sd1": "2.1", "n1": "30", "mean2": "8.9", "sd2": "2.3", "n2": "30", "p": "0.001"},
+      "expected_status": "STAT_P_MISMATCH"
+    },
+    {
+      "id": "TWOGROUP-BIN-PEARSON",
+      "solver": "twogroup",
+      "input": {"outcomeType": "binary", "k1": "12", "n1": "30", "k2": "4", "n2": "30", "p": "0.020"},
+      "expected_status": "CONSISTENT"
+    },
+    {
+      "id": "TWOGROUP-BIN-FISHER",
+      "solver": "twogroup",
+      "input": {"outcomeType": "binary", "k1": "12", "n1": "30", "k2": "4", "n2": "30", "p": "0.039"},
+      "expected_status": "CONSISTENT"
+    },
+    {
+      "id": "TWOGROUP-BIN-MISMATCH",
+      "solver": "twogroup",
+      "input": {"outcomeType": "binary", "k1": "12", "n1": "30", "k2": "4", "n2": "30", "p": "0.001"},
+      "expected_status": "STAT_P_MISMATCH"
+    },
+    {
+      "id": "TWOGROUP-BIN-INVALID-K-GT-N",
+      "solver": "twogroup",
+      "input": {"outcomeType": "binary", "k1": "35", "n1": "30", "k2": "4", "n2": "30", "p": "0.05"},
+      "expected_status": "INPUT_ERROR"
+    }
+  ]
+}

@@ -3,21 +3,21 @@ SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
 SPDX-License-Identifier: MIT
 -->
 
-# Cross-Tool & Mathematical Specification Validation Summary (`truthlens-openaudit v0.4.0`)
+# Cross-Tool & Mathematical Specification Validation Summary (`truthlens-openaudit v0.4.1`)
 
 > [!IMPORTANT]
-> **Scope & Non-Endorsement Notice**: Open-source engineering and mathematical verification summary documenting reproducible execution of `scripts/verify_cross_tool_openaudit.py` (**1,049 deterministic verification vectors** across `GRIM`, `GRIMMER`, `SPRITE`, closed-interval `stat-verify` test-statistic $\leftrightarrow p$ checks, streaming `OOXML` & compound-formula parsing, GraphPad Prism `.pzfx`/`.prism` residual audit, PDF vector `plot-selfcheck` & multi-panel `plot-reconcile` (`W/W*` + nested `Form XObject`) geometry, `.abf`/`.fcs` binary trace headers, `ClinicalTrials.gov` v2 & Clopper–Pearson `clinical-verify`, cross-table `table-reconcile`, 5-class benign scientific reuse suppression, and `T0` structural snapshots + Merkle `watch-ledger` + strict ASN.1 DER `RFC 3161` checks, including optional differential checks against isolated QA installations of `scipy` and `openpyxl` via `--require-external`). **This document is an open-source technical verification record, NOT a claim of laboratory accreditation, regulatory certification, or endorsement by OpenSSF, DigiCert, Zenodo, or external grantmakers.**
+> **Scope & Non-Endorsement Notice**: Open-source engineering and mathematical verification summary documenting reproducible execution of `scripts/verify_cross_tool_openaudit.py` (**1,265 deterministic verification vectors** across `GRIM`, `GRIMMER`, zero-recursion `CLOSURE-SPRITE`, `DEBIT`, `TIDES`, closed-interval `stat-verify` & `verify_two_group_summary` test-statistic $\leftrightarrow p$ checks, streaming `OOXML` & compound-formula parsing, GraphPad Prism `.pzfx`/`.prism` residual audit, PDF vector `plot-selfcheck` & multi-panel `plot-reconcile` (`W/W*` + nested `Form XObject`) geometry, `.abf`/`.fcs` binary trace headers, `ClinicalTrials.gov` v2 & Clopper–Pearson `clinical-verify`, cross-table `table-reconcile`, 5-class benign scientific reuse suppression, and `T0` structural snapshots + Merkle `watch-ledger` + strict ASN.1 DER `RFC 3161` checks, including optional differential checks against isolated QA installations of `scipy` and `openpyxl` via `--require-external`). **This document is an open-source technical verification record, NOT a claim of laboratory accreditation, regulatory certification, or endorsement by OpenSSF, DigiCert, Zenodo, or external grantmakers.**
 
 ---
 
-## 1. Technical Scope & Architectural Invariants (`v0.4.0`)
+## 1. Technical Scope & Architectural Invariants (`v0.4.1`)
 
-`truthlens-openaudit` (`v0.4.0`) is a zero-dependency Python >= 3.10 standard-library framework comprising twelve deterministic auditing modules (`14` CLI subcommands & `13` read-only MCP tools):
+`truthlens-openaudit` (`v0.4.1`) is a zero-dependency Python >= 3.10 standard-library framework comprising twelve deterministic auditing modules (`16` CLI subcommands & `16` read-only MCP tools):
 
-1. **Zero-Truncation Integer-Granularity Summary Statistics (`truthlens_openaudit/grim.py`)**:
-   - **GRIM** (Brown & Heathers, 2017): 50-digit `Decimal` binary search over complete feasible integer-sum closed intervals $[S_{\min}, S_{\max}]$ under both `ROUND_HALF_UP` and IEEE-754 `ROUND_HALF_EVEN`, explicitly flagging effective domain membership ($N \cdot k \le 10^d$).
-   - **GRIMMER** (Anaya, 2016; Allard, 2018): Full closed-interval traversal across all GRIM-compatible integer sums $S$ (up to `max_enumerated_sums = 10,000`, emitting `INCONCLUSIVE_DOMAIN_TOO_WIDE` rather than false mismatches above budget), supporting both sample ($N - 1$) and population ($N$) denominators, `SD` and `SEM` inputs, and the parity invariant $(Q - S) \equiv 0 \pmod 2$ across multi-item scales ($k \ge 1$).
-   - **SPRITE** (Heathers et al., 2018): Complete $(S, Q)$ candidate-set feasibility verification within bounded integer scales $[L, U]^N$ via $O(1)$ envelope pruning + non-decreasing memoized exact DFS, returning constructive witness vectors when feasible and `INCONCLUSIVE_BUDGET_LIMITED` whenever any candidate exceeds search node budgets.
+1. **Zero-Truncation & Zero-Recursion Integer-Granularity Summary Statistics (`truthlens_openaudit/grim.py`)**:
+   - **GRIM** (Brown & Heathers, 2017): Exact rational numerator pre-image `[S_min, S_max]` across 7 elementary rounding modes (`half_up`, `half_even`, `half_down`, `trunc`, `anti_trunc`, `floor`, `ceiling`), enforcing strict informativeness ($N \cdot k < 10^d$, emitting `GRIM_UNINFORMATIVE` / `UNINFORMATIVE_GRANULARITY`).
+   - **GRIMMER** (Anaya, 2016; Allard, 2018): Exact rational squared-preimage traversal with exact Diophantine sum-of-squares realizability for $N=1$, $N=2$ ($2Q-S^2=r^2$), $N=3$ ($M=(3Q-S^2)/2$ Loeschian via deterministic 64-bit Miller–Rabin + Pollard–Brent $\rho$), $N=4$ ($4Q-S^2 \ne 4^a(8b+7)$), and $N \ge 5$, defaulting to sample SD ($N-1$) while co-evaluating population SD ($N$) to report `POPULATION_SD_ONLY`.
+   - **CLOSURE / SPRITE, DEBIT & TIDES** (Heathers et al., 2018; Jung, 2025): Zero-recursion frequency-simplex solver (`solution_count`, Type-7 `quantile_envelope`, `horns` index, `theoretical` vs. `observed_range`), exact $O(1)$ binary `{0, 1}` `DEBIT`, and exact $O(1)$ finite-$N$ continuous `TIDES` `[sd_min, sd_max]` bounds.
 2. **Bounded OOXML (`.xlsx`) Consistency, `numFmt` Display Precision & Stacked-Subtable Erratum Gate (`truthlens_openaudit/ooxml.py`, `lint.py` & `post_correction.py`)**:
    - Enforces `<= 32 MiB` input size, `<= 64 MiB` cumulative ZIP decompression, `<= 100:1` entry inflation ratio, `<= 2,000` ZIP entries, and upfront UTF-8/16/32 `<!DOCTYPE` / `<!ENTITY` XML rejection.
    - Extracts raw `<v>` cached literals, `<f>` formula expressions, `xl/calcChain.xml` state, residual Excel error tokens (`#DIV/0!`, `#REF!`, `#VALUE!`, `#NAME?`, `#N/A`), `xl/styles.xml` `numFmt` display precision, stacked-subtable formula-break segmentation, and `0.5 ULP` summary-row display rounding tolerance.
@@ -36,7 +36,7 @@ SPDX-License-Identifier: MIT
 
 ---
 
-## 2. Verification Matrix Summary (`1,049` Deterministic Vectors)
+## 2. Verification Matrix Summary (`1,265` Deterministic Vectors)
 
 | Suite ID | Verification Domain | Vector Count | Reference Oracle / Comparator | Verified Gate Criterion |
 | :--- | :--- | ---: | :--- | :--- |
@@ -51,3 +51,4 @@ SPDX-License-Identifier: MIT
 | **`V9-PLOT-TRACE`** | PDF `q/Q/cm` CTM vector `Bar+Dot+ErrorBar` self-consistency + Axon `.abf` (`v1`/`v2`) & `.fcs` (`2.0`–`3.2`) binary header bounds | `68` | Synthetic rotated/clipped PDFs + synthetic & wild OA `.abf`/`.fcs` headers | `100%` truncation/mean-shift detection; `0` wild OA false positives |
 | **`V10-RECONCILE-WATCH`** | Single-panel linear/`10^k`-log `plot-reconcile`, cross-precision `table-reconcile`, and zero-copyright Merkle `watch-ledger` (`< 1 ms`) | `104` | Exact affine coordinate transformations, transposed Markdown/CSV/OOXML pairs & Merkle tree tamper vectors | `100%` dual-rounding interval accuracy; `0` raw cell retention |
 | **`V11-MULTIPANEL-CLINICAL`** | Multi-panel PDF `W/W*` clip-box & nested `Form XObject` (`depth <= 8`) unrolling + `ClinicalTrials.gov` v2 & Clopper–Pearson `clinical-verify` | `170` | Nested `/Form` CTM fixtures + Phase 2/3 `ClinicalTrials.gov` v2 lattice, MI/KM exemption & exact incomplete-Beta CI inversion | `100%` panel separation & `NCT05620823` recovery; `0` continuous-`%` false alarms |
+| **`V12-LUKAS-COMPETITOR-PARITY`** | Wallrich `POPULATION_SD_ONLY` & `N=2000` zero-recursion regression, `7` rounding modes, $N \in \{1..5\}$ Diophantine brute-force oracle, `CLOSURE` simplex differential oracle, `DEBIT`, `TIDES`, Temme/Peizer–Pratt large-`df`, `verify_two_group_summary`, exact $t_{0.975,\text{df}}$ & anti-convention-shopping | `216` | Exhaustive `itertools.combinations_with_replacement` oracles, CRAN `rsprite2`/`scrutiny`/`unsum`/`strait` specs & analytical identities | `100%` exact parity (`1,265/1,265` total) |

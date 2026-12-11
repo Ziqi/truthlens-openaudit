@@ -238,6 +238,7 @@ def run_post_correction_check(
     cache_desyncs: list[dict[str, Any]] = []
     hardcoded_breaks: list[dict[str, Any]] = []
     summary_mismatches: list[dict[str, Any]] = []
+    population_sd_warnings: list[dict[str, Any]] = []
 
     for wb in workbooks:
         fname = str(wb.get("filename") or "")
@@ -405,12 +406,9 @@ def run_post_correction_check(
                         exp_p = statistics.pstdev(block)
                         exp_s_d = statistics.stdev(block_disp)
                         exp_p_d = statistics.pstdev(block_disp)
-                        if min(
-                            abs(reported - exp_s),
-                            abs(reported - exp_p),
-                            abs(reported - exp_s_d),
-                            abs(reported - exp_p_d),
-                        ) > tol_use:
+                        matches_sample = min(abs(reported - exp_s), abs(reported - exp_s_d)) <= tol_use
+                        matches_pop = min(abs(reported - exp_p), abs(reported - exp_p_d)) <= tol_use
+                        if not matches_sample and not matches_pop:
                             summary_mismatches.append(
                                 {
                                     "file": fname,
@@ -423,12 +421,37 @@ def run_post_correction_check(
                                     "n_replicates": len(block),
                                 }
                             )
+                        elif matches_pop and not matches_sample:
+                            population_sd_warnings.append(
+                                {
+                                    "file": fname,
+                                    "sheet": sname,
+                                    "ref": str(target_cell.get("ref") or f"{idx_to_col(c)}{r}"),
+                                    "metric": "POPULATION_SD_ONLY",
+                                    "reported": reported,
+                                    "recomputed_sample_sd": round(exp_s, 6),
+                                    "recomputed_pop_sd": round(exp_p, 6),
+                                    "n_replicates": len(block),
+                                    "note": "Summary SD matches population SD (pstdev, denominator N) rather than standard sample SD (stdev, denominator N-1).",
+                                }
+                            )
 
     grim_mismatches = [
         {"label": g.get("label", ""), "status": g.get("status", "")}
         for g in (granularity_checks or [])
         if g.get("status") == "GRANULARITY_MISMATCH"
     ]
+
+    for g in (granularity_checks or []):
+        if g.get("status") == "POPULATION_SD_ONLY":
+            population_sd_warnings.append(
+                {
+                    "label": g.get("label", ""),
+                    "metric": "GRANULARITY_POPULATION_SD_ONLY",
+                    "status": "POPULATION_SD_ONLY",
+                    "note": "Summary granularity check is consistent ONLY under population SD (denominator N), not sample SD (denominator N-1).",
+                }
+            )
 
     total_blocking = (
         len(formula_errors)
@@ -448,9 +471,11 @@ def run_post_correction_check(
         "hardcoded_breaks_count": len(hardcoded_breaks),
         "summary_arithmetic_mismatch_count": len(summary_mismatches),
         "granularity_mismatch_count": len(grim_mismatches),
+        "population_sd_warnings_count": len(population_sd_warnings),
         "formula_errors": formula_errors,
         "formula_cache_desyncs": cache_desyncs,
         "hardcoded_breaks": hardcoded_breaks,
         "summary_mismatches": summary_mismatches,
         "granularity_mismatches": grim_mismatches,
+        "population_sd_warnings": population_sd_warnings,
     }

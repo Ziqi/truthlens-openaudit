@@ -489,7 +489,8 @@ def diff_watch_ledgers(baseline_ledger: dict[str, Any], current_ledger: dict[str
             silent_replacement_ranges.append(f"{label}::[REMOVED_FILE]")
             continue
 
-        assert f0 is not None and f1 is not None
+        if f0 is None or f1 is None:
+            continue
         # Fast O(1) SHA-256 short-circuit
         if f0["sha256"] == f1["sha256"] and f0["file_merkle_root"] == f1["file_merkle_root"]:
             file_reports.append(

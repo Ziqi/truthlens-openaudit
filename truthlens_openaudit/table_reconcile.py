@@ -20,18 +20,20 @@ from __future__ import annotations
 import csv
 import io
 import re
-from decimal import Decimal, InvalidOperation, localcontext
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, localcontext
 from pathlib import Path
 from typing import Any
 
 from truthlens_openaudit.ooxml import (
     MAX_UPLOAD_FILE_BYTES,
     SourceSecurityError,
+    infer_excel_general_display,
     parse_xlsx_bytes,
     sha256_bytes,
 )
 
 TABLE_STATUS_CONSISTENT = "CONSISTENT_WITHIN_ROUNDING_INTERVAL"
+TABLE_STATUS_ROUNDING_DEPENDENT = "ROUNDING_CONVENTION_DEPENDENT"
 TABLE_STATUS_DISCREPANCY = "CROSS_TABLE_INTERVAL_DISCREPANCY"
 TABLE_STATUS_NO_OVERLAP = "INCONCLUSIVE_NO_ALIGNED_CELLS"
 
@@ -167,28 +169,45 @@ def check_dual_rounding_interval_pair(main_cell: str, appendix_cell: str) -> dic
         point_delta = abs(p_main["value"] - p_app["value"])
 
         disp_ok = True
+        disp_tie_status: str | None = None
         disp_note = None
         if p_main["dispersion"] is not None and p_app["dispersion"] is not None:
             dm, da = p_main["dispersion"], p_app["dispersion"]
             d_lo = max(dm["lo"], da["lo"])
             d_hi = min(dm["hi"], da["hi"])
             disp_ok = d_lo <= d_hi
+            if disp_ok and d_lo == d_hi and dm["decimals"] == da["decimals"] and dm["value"] != da["value"]:
+                if dm["decimals"] == 0:
+                    disp_ok = False
+                    disp_tie_status = TABLE_STATUS_DISCREPANCY
+                else:
+                    disp_tie_status = TABLE_STATUS_ROUNDING_DEPENDENT
             disp_note = {
                 "main_dispersion_interval": [_dec_str(dm["lo"]), _dec_str(dm["hi"])],
                 "appendix_dispersion_interval": [_dec_str(da["lo"]), _dec_str(da["hi"])],
-                "consistent": disp_ok,
+                "consistent": disp_ok and disp_tie_status != TABLE_STATUS_DISCREPANCY,
+                "boundary_tie": bool(d_lo == d_hi and dm["value"] != da["value"]) if (d_lo <= d_hi) else False,
             }
 
-    consistent = primary_overlap and disp_ok
-    exact_match = (p_main["value"] == p_app["value"]) and (p_main["decimals"] == p_app["decimals"]) and disp_ok
-    boundary_tie = primary_overlap and (lo_cap == hi_cap)
+    exact_match = (p_main["value"] == p_app["value"]) and (p_main["decimals"] == p_app["decimals"]) and disp_ok and (disp_tie_status is None)
+    boundary_tie = primary_overlap and (lo_cap == hi_cap) and (p_main["value"] != p_app["value"])
+
+    if not primary_overlap or not disp_ok:
+        cell_status = TABLE_STATUS_DISCREPANCY
+    elif boundary_tie and p_main["decimals"] == p_app["decimals"]:
+        # Same-precision unequal values touching only at a half-ULP tie cannot both hold under a single fixed rounding rule
+        cell_status = TABLE_STATUS_DISCREPANCY if p_main["decimals"] == 0 else TABLE_STATUS_ROUNDING_DEPENDENT
+    elif disp_tie_status == TABLE_STATUS_ROUNDING_DEPENDENT:
+        cell_status = TABLE_STATUS_ROUNDING_DEPENDENT
+    else:
+        cell_status = TABLE_STATUS_CONSISTENT
 
     return {
         "comparable": True,
-        "status": TABLE_STATUS_CONSISTENT if consistent else TABLE_STATUS_DISCREPANCY,
+        "status": cell_status,
         "exact_match": exact_match,
         "boundary_tie": boundary_tie,
-        "stale_appendix_cell_candidate": not consistent,
+        "stale_appendix_cell_candidate": cell_status == TABLE_STATUS_DISCREPANCY,
         "main_raw": main_cell.strip(),
         "appendix_raw": appendix_cell.strip(),
         "main_decimals": p_main["decimals"],
@@ -297,11 +316,14 @@ def parse_grid_from_xlsx_bytes(raw_bytes: bytes, *, filename: str = "table.xlsx"
                     if cell.get("is_percentage_format"):
                         dv = dv * Decimal(100)
                     s_dec = cell.get("style_decimals")
+                    s_rng = cell.get("style_decimals_range")
                     if isinstance(s_dec, int) and 0 <= s_dec <= 12:
                         q_step = Decimal(1) if s_dec == 0 else Decimal(10) ** (-s_dec)
-                        txt_v = format(dv.quantize(q_step), "f")
+                        txt_v = format(dv.quantize(q_step, rounding=ROUND_HALF_UP), "f")
+                    elif isinstance(s_rng, (list, tuple)) and len(s_rng) == 2:
+                        txt_v, _, _ = infer_excel_general_display(format(dv, "f"), (int(s_rng[0]), int(s_rng[1])))
                     else:
-                        txt_v = _dec_str(dv)
+                        txt_v, _, _ = infer_excel_general_display(format(dv, "f"))
                 row_vals.append(txt_v)
             elif cell.get("val") is not None:
                 row_vals.append(str(cell["val"]).strip())
@@ -380,6 +402,7 @@ def reconcile_table_grids(
 
     aligned_cells: list[dict[str, Any]] = []
     discrepancies: list[dict[str, Any]] = []
+    rounding_dep_cells: list[dict[str, Any]] = []
     exact_cnt = 0
     cross_prec_cnt = 0
 
@@ -403,6 +426,8 @@ def reconcile_table_grids(
                     exact_cnt += 1
                 else:
                     cross_prec_cnt += 1
+            elif chk["status"] == TABLE_STATUS_ROUNDING_DEPENDENT:
+                rounding_dep_cells.append(rec)
             else:
                 discrepancies.append(rec)
 
@@ -410,6 +435,8 @@ def reconcile_table_grids(
         status = TABLE_STATUS_NO_OVERLAP
     elif discrepancies:
         status = TABLE_STATUS_DISCREPANCY
+    elif rounding_dep_cells:
+        status = TABLE_STATUS_ROUNDING_DEPENDENT
     else:
         status = TABLE_STATUS_CONSISTENT
 
@@ -421,6 +448,7 @@ def reconcile_table_grids(
         "aligned_numeric_cells": len(aligned_cells),
         "exact_match_count": exact_cnt,
         "cross_precision_compatible_count": cross_prec_cnt,
+        "rounding_dependent_count": len(rounding_dep_cells),
         "discrepancy_count": len(discrepancies),
         "unmatched_keys": {
             "main_only_rows": unmatched_main_rows,
@@ -429,6 +457,7 @@ def reconcile_table_grids(
             "appendix_only_cols": unmatched_app_cols,
         },
         "cells": aligned_cells,
+        "rounding_dependent_cells": rounding_dep_cells,
         "discrepancies": discrepancies,
         "observed_facts": (
             f"Aligned {len(aligned_cells)} numeric cell pair(s) across {len(common_rows)} row(s) and {len(common_cols)} column(s) "

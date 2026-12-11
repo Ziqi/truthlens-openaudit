@@ -23,10 +23,19 @@ from typing import Any, Sequence
 
 from truthlens_openaudit.grim import (
     GRIM_STATUS_CONSISTENT,
+    GRIM_STATUS_INCONCLUSIVE_BUDGET,
+    GRIM_STATUS_INCONCLUSIVE_DOMAIN,
     GRIM_STATUS_MISMATCH,
+    GRIM_STATUS_POPULATION_SD_ONLY,
+    GRIM_STATUS_RANGE_INFEASIBLE,
     GRIM_STATUS_ROUNDING_DEPENDENT,
+    GRIM_STATUS_UNINFORMATIVE,
+    _ceil_div,
+    _intersect_interval,
+    _union_interval,
     check_grim,
     check_grim_grimmer_sprite,
+    rounding_preimage_numerators,
 )
 from truthlens_openaudit.ooxml import MAX_UPLOAD_FILE_BYTES, SourceSecurityError, sha256_bytes
 from truthlens_openaudit.stat_verify import reg_incomplete_beta
@@ -298,8 +307,10 @@ def solve_clopper_pearson_candidates(
     tol_hi = 0.5 * (10.0 ** (-d_hi)) + 1e-6
 
     matches: list[dict[str, Any]] = []
+    if reported_n > 10_000_000:
+        return []
     n_lo = max(2, reported_n - n_radius)
-    n_hi = min(2000, reported_n + n_radius)
+    n_hi = min(10_000_000, reported_n + n_radius)
     for n_cand in range(n_lo, n_hi + 1):
         k_est = round(n_cand * p_val / 100.0)
         for k_cand in range(max(0, k_est - 1), min(n_cand, k_est + 1) + 1):
@@ -371,7 +382,8 @@ def check_percentage_lattice(
         }
 
     quant = Decimal(1) if d == 0 else (Decimal(10) ** (-d))
-    half_ulp = Decimal("0.5") * quant
+    ten_d = 10 ** d
+    informative = denom_n < (100 * ten_d)
 
     with localcontext() as ctx:
         ctx.prec = 50
@@ -380,6 +392,7 @@ def check_percentage_lattice(
                 return {
                     "status": "PERCENTAGE_LATTICE_MISMATCH",
                     "consistent": False,
+                    "informative": True,
                     "denom_n": denom_n,
                     "count_k": count_k,
                     "reported_pct": clean,
@@ -399,6 +412,7 @@ def check_percentage_lattice(
             return {
                 "status": st,
                 "consistent": up_ok or ev_ok,
+                "informative": True,
                 "denom_n": denom_n,
                 "count_k": count_k,
                 "reported_pct": clean,
@@ -408,53 +422,63 @@ def check_percentage_lattice(
                 "feasible_counts_any": [count_k] if (up_ok or ev_ok) else [],
             }
 
-        lo_pct = max(Decimal(0), p_dec - half_ulp)
-        hi_pct = min(Decimal(100), p_dec + half_ulp)
-        k_min = max(0, int(((Decimal(denom_n) * lo_pct) / Decimal(100)).to_integral_value(rounding="ROUND_CEILING")))
-        k_max = min(denom_n, int(((Decimal(denom_n) * hi_pct) / Decimal(100)).to_integral_value(rounding="ROUND_FLOOR")))
+        # Exact O(1) rational pre-image for 100 * k / denom_n under ROUND_HALF_UP and ROUND_HALF_EVEN
+        m_int = int((p_dec * Decimal(ten_d)).to_integral_value(rounding=ROUND_HALF_EVEN))
+        mode_rngs: dict[str, tuple[int, int] | None] = {}
+        for em in ("half_up", "half_even"):
+            a_lo, a_hi, lo_c, hi_c, den = rounding_preimage_numerators(m_int, d, em)
+            den_k = 100 * den
+            k_lo = _ceil_div(a_lo * denom_n, den_k) if lo_c else _ceil_div(a_lo * denom_n + 1, den_k)
+            k_hi = (a_hi * denom_n) // den_k if hi_c else (a_hi * denom_n - 1) // den_k
+            mode_rngs[em] = _intersect_interval((k_lo, k_hi), (0, denom_n))
 
-        # Dense large-N fast path: when step 100/N < 0.5 * 10^-d, interior integer counts always exist
-        if k_max - k_min > 5_000:
-            k_mid = (k_min + k_max) // 2
-            return {
-                "status": "CONSISTENT",
-                "consistent": True,
-                "denom_n": denom_n,
-                "reported_pct": clean,
-                "half_up_ok": True,
-                "half_even_ok": True,
-                "feasible_counts_any": [k_min, k_mid, k_max],
-            }
+        rng_hu = mode_rngs["half_up"]
+        rng_he = mode_rngs["half_even"]
+        rng_any = _union_interval(rng_hu, rng_he)
+        up_ok_b = rng_hu is not None
+        ev_ok_b = rng_he is not None
 
-        up_hits: list[int] = []
-        ev_hits: list[int] = []
-        for k in range(max(0, k_min - 1), min(denom_n, k_max + 1) + 1):
-            cand_pct = (Decimal(100) * Decimal(k)) / Decimal(denom_n)
-            if cand_pct.quantize(quant, rounding=ROUND_HALF_UP) == p_dec:
-                up_hits.append(k)
-            if cand_pct.quantize(quant, rounding=ROUND_HALF_EVEN) == p_dec:
-                ev_hits.append(k)
-
-        any_hits = sorted(set(up_hits) | set(ev_hits))
-        if up_hits and ev_hits:
-            st = "CONSISTENT"
-        elif any_hits:
-            st = "ROUNDING_DEPENDENT"
+        if rng_any is None:
+            any_hits: list[int] = []
+            total_cnt = 0
         else:
-            st = "PERCENTAGE_LATTICE_MISMATCH"
+            total_cnt = rng_any[1] - rng_any[0] + 1
+            if total_cnt <= 50:
+                s_set: set[int] = set()
+                if rng_hu is not None:
+                    s_set.update(range(rng_hu[0], rng_hu[1] + 1))
+                if rng_he is not None:
+                    s_set.update(range(rng_he[0], rng_he[1] + 1))
+                any_hits = sorted(s_set)
+                total_cnt = len(any_hits)
+            else:
+                any_hits = [rng_any[0], (rng_any[0] + rng_any[1]) // 2, rng_any[1]]
 
+        if not (up_ok_b or ev_ok_b):
+            st = "PERCENTAGE_LATTICE_MISMATCH"
+        elif not informative:
+            st = "UNINFORMATIVE"
+        elif up_ok_b and ev_ok_b:
+            st = "CONSISTENT"
+        else:
+            st = "ROUNDING_DEPENDENT"
+
+        k_floor = max(0, min(denom_n, (m_int * denom_n) // (100 * ten_d)))
+        k_ceil = min(denom_n, k_floor + 1)
         nearest_k = min(
-            range(max(0, k_min - 2), min(denom_n, k_max + 2) + 1),
-            key=lambda k: abs((Decimal(100) * Decimal(k)) / Decimal(denom_n) - p_dec),
+            (k_floor, k_ceil),
+            key=lambda kv: abs((Decimal(100) * Decimal(kv)) / Decimal(denom_n) - p_dec),
         )
         nearest_pct = (Decimal(100) * Decimal(nearest_k)) / Decimal(denom_n)
         return {
             "status": st,
-            "consistent": bool(any_hits),
+            "consistent": bool(up_ok_b or ev_ok_b),
+            "informative": informative,
             "denom_n": denom_n,
             "reported_pct": clean,
-            "half_up_ok": bool(up_hits),
-            "half_even_ok": bool(ev_hits),
+            "half_up_ok": up_ok_b,
+            "half_even_ok": ev_ok_b,
+            "feasible_counts_total_count": total_cnt,
             "feasible_counts_any": any_hits,
             "nearest_integer_k": nearest_k,
             "nearest_exact_pct": f"{nearest_pct:.4f}",
@@ -537,18 +561,39 @@ def evaluate_clinical_scale_grim(
 
     k_use = items_per_scale if (items_per_scale is not None and items_per_scale >= 1) else 1
     clean_sd = sd_str.strip() if (sd_str and _PCT_NUM_RE.match(sd_str.strip())) else None
-    res = check_grim_grimmer_sprite(
-        mean=clean_mean,
-        n=n,
-        dispersion=clean_sd if k_use == 1 else None,
-        dispersion_kind=dispersion_kind,
-        items_per_scale=k_use,
-    )
+    try:
+        res = check_grim_grimmer_sprite(
+            mean=clean_mean,
+            n=n,
+            dispersion=clean_sd,
+            dispersion_kind=dispersion_kind,
+            items_per_scale=k_use,
+        )
+    except Exception as exc:
+        return {
+            "status": "SKIPPED_N_ABOVE_ENGINE_LIMIT",
+            "grim_raw_status": "ENGINE_LIMIT",
+            "exempt": False,
+            "consistent": False,
+            "uninformative": True,
+            "population_sd_only": False,
+            "title": title,
+            "mean": clean_mean,
+            "sd": clean_sd,
+            "n": n,
+            "items_per_scale": k_use,
+            "isolated_warning": str(exc),
+            "composite_scale_candidate_k": [],
+        }
+
     st = res["status"]
-    consistent = st != GRIM_STATUS_MISMATCH
+    is_mismatch = st in {GRIM_STATUS_MISMATCH, GRIM_STATUS_RANGE_INFEASIBLE}
+    is_pop_only = st == GRIM_STATUS_POPULATION_SD_ONLY
+    is_uninf = st in {GRIM_STATUS_UNINFORMATIVE, GRIM_STATUS_INCONCLUSIVE_DOMAIN, GRIM_STATUS_INCONCLUSIVE_BUDGET}
+    is_strict_consistent = st in {GRIM_STATUS_CONSISTENT, GRIM_STATUS_ROUNDING_DEPENDENT}
 
     cand_ks: list[int] = []
-    if st == GRIM_STATUS_MISMATCH and k_use == 1 and n <= 500:
+    if is_mismatch and k_use == 1 and n <= 500:
         for k_cand in range(2, 31):
             g_c = check_grim(clean_mean, n, items_per_scale=k_cand)
             if g_c["status"] in (GRIM_STATUS_CONSISTENT, GRIM_STATUS_ROUNDING_DEPENDENT):
@@ -556,11 +601,22 @@ def evaluate_clinical_scale_grim(
                 if len(cand_ks) >= 5:
                     break
 
+    if is_strict_consistent:
+        pub_st = "CONSISTENT"
+    elif is_pop_only:
+        pub_st = "POPULATION_SD_ONLY"
+    elif is_uninf:
+        pub_st = "UNINFORMATIVE"
+    else:
+        pub_st = "SCALE_GRIM_DISCREPANCY"
+
     return {
-        "status": "CONSISTENT" if consistent else "SCALE_GRIM_DISCREPANCY",
+        "status": pub_st,
         "grim_raw_status": st,
         "exempt": False,
-        "consistent": consistent,
+        "consistent": is_strict_consistent,
+        "uninformative": is_uninf,
+        "population_sd_only": is_pop_only,
         "title": title,
         "mean": clean_mean,
         "sd": clean_sd,
@@ -776,7 +832,9 @@ def _audit_single_ctgov_study(study: dict[str, Any], acc: dict[str, Any]) -> Non
                             if n_denom >= 1:
                                 p_chk = check_percentage_lattice(val_raw, n_denom)
                                 acc["percentage_lattice_checked"] += 1
-                                if p_chk["consistent"]:
+                                if p_chk["status"] == "UNINFORMATIVE":
+                                    acc["percentage_lattice_uninformative"] += 1
+                                elif p_chk["consistent"]:
                                     acc["percentage_lattice_consistent"] += 1
                                 else:
                                     ci_lo = str(meas.get("lowerLimit") or "").strip()
@@ -822,10 +880,17 @@ def _audit_single_ctgov_study(study: dict[str, Any], acc: dict[str, Any]) -> Non
                             )
                             if s_chk.get("exempt"):
                                 acc["exempt_composite_scale_count"] += 1
+                            elif s_chk.get("status") == "SKIPPED_N_ABOVE_ENGINE_LIMIT":
+                                acc["isolated_warnings"].append({"nct_id": nct_id, "label": item_lbl, **s_chk})
                             else:
                                 acc["scale_grim_checked"] += 1
                                 if s_chk["consistent"]:
                                     acc["scale_grim_consistent"] += 1
+                                elif s_chk.get("uninformative"):
+                                    acc["scale_grim_uninformative"] += 1
+                                elif s_chk.get("population_sd_only"):
+                                    acc["scale_grim_population_sd_only"] += 1
+                                    acc["isolated_warnings"].append({"nct_id": nct_id, "kind": "SCALE_POPULATION_SD_ONLY", "label": item_lbl, **s_chk})
                                 else:
                                     acc["discrepancies"].append(
                                         {"nct_id": nct_id, "kind": "CLINICAL_SCALE_GRIM", "label": item_lbl, **s_chk}
@@ -898,13 +963,17 @@ def _new_accumulator() -> dict[str, Any]:
         "measures_scanned": 0,
         "percentage_lattice_checked": 0,
         "percentage_lattice_consistent": 0,
+        "percentage_lattice_uninformative": 0,
         "filtered_continuous_pct_count": 0,
         "exempt_derived_pct_count": 0,
         "subgroup_closure_checked": 0,
         "subgroup_closure_consistent": 0,
         "scale_grim_checked": 0,
         "scale_grim_consistent": 0,
+        "scale_grim_uninformative": 0,
+        "scale_grim_population_sd_only": 0,
         "exempt_composite_scale_count": 0,
+        "isolated_warnings": [],
         "discrepancies": [],
     }
 
@@ -936,13 +1005,18 @@ def _finalize_clinical_report(acc: dict[str, Any], *, fmt: str, source_name: str
         "measures_scanned": acc["measures_scanned"],
         "percentage_lattice_checked": acc["percentage_lattice_checked"],
         "percentage_lattice_consistent": acc["percentage_lattice_consistent"],
+        "percentage_lattice_uninformative": acc["percentage_lattice_uninformative"],
         "filtered_continuous_pct_count": acc["filtered_continuous_pct_count"],
         "exempt_derived_pct_count": acc["exempt_derived_pct_count"],
         "subgroup_closure_checked": acc["subgroup_closure_checked"],
         "subgroup_closure_consistent": acc["subgroup_closure_consistent"],
         "scale_grim_checked": acc["scale_grim_checked"],
         "scale_grim_consistent": acc["scale_grim_consistent"],
+        "scale_grim_uninformative": acc["scale_grim_uninformative"],
+        "scale_grim_population_sd_only": acc["scale_grim_population_sd_only"],
         "exempt_composite_scale_count": acc["exempt_composite_scale_count"],
+        "isolated_warnings_count": len(acc["isolated_warnings"]),
+        "isolated_warnings": acc["isolated_warnings"],
         "discrepancy_count": len(disc),
         "discrepancies": disc,
         "observed_facts": (
@@ -1145,7 +1219,9 @@ def verify_clinical_table_text(
                 if n_arm >= 1:
                     p_chk = check_percentage_lattice(p_only, n_arm)
                     acc["percentage_lattice_checked"] += 1
-                    if p_chk["consistent"]:
+                    if p_chk["status"] == "UNINFORMATIVE":
+                        acc["percentage_lattice_uninformative"] += 1
+                    elif p_chk["consistent"]:
                         acc["percentage_lattice_consistent"] += 1
                     else:
                         acc["discrepancies"].append({"kind": "PERCENTAGE_LATTICE", "label": cell_lbl, **p_chk})
@@ -1157,8 +1233,9 @@ def verify_clinical_table_text(
             m_pm = _MEAN_PM_SD_RE.match(cell_txt)
             m_pr = _MEAN_PAREN_SD_RE.match(cell_txt) if (not m_pm and row_is_mean_sd) else None
             if m_pm or m_pr:
-                mm = m_pm or m_pr
-                assert mm is not None
+                mm = m_pm if m_pm is not None else m_pr
+                if mm is None:
+                    continue
                 mean_s, sd_s = mm.group(1), mm.group(2)
                 if "%" in full_title or "percent" in full_title.lower():
                     acc["filtered_continuous_pct_count"] += 1
@@ -1174,10 +1251,17 @@ def verify_clinical_table_text(
                     )
                     if s_chk.get("exempt"):
                         acc["exempt_composite_scale_count"] += 1
+                    elif s_chk.get("status") == "SKIPPED_N_ABOVE_ENGINE_LIMIT":
+                        acc["isolated_warnings"].append({"label": cell_lbl, **s_chk})
                     else:
                         acc["scale_grim_checked"] += 1
                         if s_chk["consistent"]:
                             acc["scale_grim_consistent"] += 1
+                        elif s_chk.get("uninformative"):
+                            acc["scale_grim_uninformative"] += 1
+                        elif s_chk.get("population_sd_only"):
+                            acc["scale_grim_population_sd_only"] += 1
+                            acc["isolated_warnings"].append({"kind": "SCALE_POPULATION_SD_ONLY", "label": cell_lbl, **s_chk})
                         else:
                             acc["discrepancies"].append({"kind": "CLINICAL_SCALE_GRIM", "label": cell_lbl, **s_chk})
                 continue
@@ -1192,10 +1276,17 @@ def verify_clinical_table_text(
                 s_chk = evaluate_clinical_scale_grim(cell_txt, n_arm, title=full_title)
                 if s_chk.get("exempt"):
                     acc["exempt_composite_scale_count"] += 1
+                elif s_chk.get("status") == "SKIPPED_N_ABOVE_ENGINE_LIMIT":
+                    acc["isolated_warnings"].append({"label": cell_lbl, **s_chk})
                 else:
                     acc["scale_grim_checked"] += 1
                     if s_chk["consistent"]:
                         acc["scale_grim_consistent"] += 1
+                    elif s_chk.get("uninformative"):
+                        acc["scale_grim_uninformative"] += 1
+                    elif s_chk.get("population_sd_only"):
+                        acc["scale_grim_population_sd_only"] += 1
+                        acc["isolated_warnings"].append({"kind": "SCALE_POPULATION_SD_ONLY", "label": cell_lbl, **s_chk})
                     else:
                         acc["discrepancies"].append({"kind": "CLINICAL_SCALE_GRIM", "label": cell_lbl, **s_chk})
 
@@ -1271,6 +1362,55 @@ def verify_clinical_trial_summary(
         raise ValueError("Provide either 'target' (file path or JSON object) or 'text'")
 
     p = Path(target)
+    if p.is_dir():
+        supported_exts = {".json", ".csv", ".tsv", ".md", ".markdown"}
+        children = [
+            child
+            for child in sorted(p.iterdir())
+            if not child.is_symlink() and child.is_file() and child.suffix.lower() in supported_exts
+        ]
+        file_results: list[dict[str, Any]] = []
+        cons_f = 0
+        disc_f = 0
+        inc_f = 0
+        err_f = 0
+        total_disc_items = 0
+        for child in children:
+            try:
+                f_rep = verify_clinical_trial_summary(child, fmt=fmt)
+                file_results.append(f_rep)
+                st_f = f_rep.get("status")
+                if st_f == CLINICAL_STATUS_CONSISTENT:
+                    cons_f += 1
+                elif st_f == CLINICAL_STATUS_DISCREPANCY:
+                    disc_f += 1
+                    total_disc_items += int(f_rep.get("discrepancy_count") or 0)
+                else:
+                    inc_f += 1
+            except Exception as exc:
+                err_f += 1
+                file_results.append({"source": child.name, "status": "INPUT_ERROR", "error": str(exc)})
+        if not children:
+            dir_st = CLINICAL_STATUS_INCONCLUSIVE
+        elif disc_f > 0:
+            dir_st = CLINICAL_STATUS_DISCREPANCY
+        elif cons_f > 0:
+            dir_st = CLINICAL_STATUS_CONSISTENT
+        else:
+            dir_st = CLINICAL_STATUS_INCONCLUSIVE
+        return {
+            "mode": "DIRECTORY_BATCH",
+            "source": p.name,
+            "status": dir_st,
+            "files_checked": len(children),
+            "consistent_files": cons_f,
+            "discrepancy_files": disc_f,
+            "inconclusive_files": inc_f,
+            "error_files": err_f,
+            "discrepancy_count": total_disc_items,
+            "results": file_results,
+        }
+
     if p.stat().st_size > MAX_UPLOAD_FILE_BYTES:
         raise SourceSecurityError(f"Clinical summary file {p.name} exceeds 32 MiB limit")
     raw_bytes = p.read_bytes()

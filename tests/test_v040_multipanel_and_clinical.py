@@ -344,7 +344,8 @@ class TestV040MultipanelAndClinical(unittest.TestCase):
         self.assertEqual(check_percentage_lattice("50.0", 10, count_k=5)["status"], "CONSISTENT")
         self.assertEqual(check_percentage_lattice("55.0", 10, count_k=5)["status"], "PERCENTAGE_LATTICE_MISMATCH")
         self.assertEqual(check_percentage_lattice("50.0", 10, count_k=12)["status"], "PERCENTAGE_LATTICE_MISMATCH")
-        self.assertEqual(check_percentage_lattice("45.2", 500_000)["status"], "CONSISTENT")  # dense large-N fast path
+        self.assertEqual(check_percentage_lattice("45.2", 500_000)["status"], "UNINFORMATIVE")
+        self.assertFalse(check_percentage_lattice("45.2", 500_000)["informative"])
         self.assertEqual(check_percentage_lattice("105.0", 20)["status"], "PERCENTAGE_OUT_OF_RANGE")
         self.assertEqual(check_percentage_lattice("bad", 20)["status"], "INPUT_ERROR")
 

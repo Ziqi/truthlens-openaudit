@@ -3,6 +3,7 @@
 include LICENSE
 include REUSE.toml
 include README.md
+include CHANGELOG.md
 include SECURITY.md
 include SECURITY-INSIGHTS.yml
 include SECURITY_ASSURANCE_CASE.md
@@ -19,5 +20,5 @@ recursive-include benchmarks *.json *.md *.py
 recursive-include provenance *.json *.txt *.tsr
 recursive-include LICENSES *.txt
 recursive-include paper *.md *.bib
-recursive-include tests *.py
+recursive-include tests *.py *.json
 recursive-include scripts *.py

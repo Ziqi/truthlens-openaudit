@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Any
 
 from truthlens_openaudit.ooxml import MAX_UPLOAD_FILE_BYTES, SourceSecurityError, sha256_bytes
+from truthlens_openaudit.stat_verify import reg_incomplete_beta
 
 PLOT_STATUS_CONSISTENT = "CONSISTENT_GEOMETRY"
 PLOT_STATUS_MISMATCH = "GEOMETRIC_BAR_DOT_MISMATCH"
@@ -69,13 +70,37 @@ PLOT_ALT_EXPLANATIONS_EN: tuple[str, ...] = (
     "Stroke line-width, marker anchor offsets, or post-export Illustrator alignment nudges can introduce ~1–2% visual coordinate shifts.",
 )
 
-# Critical two-tailed 95% t-multipliers for small n (df = n - 1 = 1..20)
+# Cache of exact two-tailed 95% Student t multipliers for arbitrary df >= 1 (eliminates df=21 5.8% cliff!)
 _T95_CRIT: dict[int, float] = {
-    1: 12.7062, 2: 4.3027, 3: 3.1824, 4: 2.7764, 5: 2.5706,
-    6: 2.4469, 7: 2.3646, 8: 2.3060, 9: 2.2622, 10: 2.2281,
-    11: 2.2010, 12: 2.1788, 13: 2.1604, 14: 2.1448, 15: 2.1314,
-    16: 2.1199, 17: 2.1098, 18: 2.1009, 19: 2.0930, 20: 2.0860,
+    1: 12.7062047364, 2: 4.3026527299, 3: 3.1824463053, 4: 2.7764451052, 5: 2.5705818366,
+    6: 2.4469118511, 7: 2.3646242516, 8: 2.3060041352, 9: 2.2621571628, 10: 2.2281388520,
+    11: 2.2009851601, 12: 2.1788128297, 13: 2.1603686565, 14: 2.1447866879, 15: 2.1314495455,
+    16: 2.1199052992, 17: 2.1098155778, 18: 2.1009220402, 19: 2.0930240544, 20: 2.0859634473,
 }
+
+
+def exact_t95_critical(df: int | float) -> float:
+    """Compute exact two-tailed t_{0.975, df} for ANY df >= 1 via reg_incomplete_beta bisection."""
+    if df < 1:
+        return 12.7062047364
+    if isinstance(df, int) and df in _T95_CRIT:
+        return _T95_CRIT[df]
+    df_f = float(df)
+    if df_f > 1.0e7:
+        return 1.959963984540054
+    a_half = 0.5 * df_f
+    lo, hi = 0.0, 1.0
+    for _ in range(60):
+        mid = 0.5 * (lo + hi)
+        if reg_incomplete_beta(mid, a_half, 0.5) < 0.05:
+            lo = mid
+        else:
+            hi = mid
+    x_star = max(1.0e-300, 0.5 * (lo + hi))
+    t_val = math.sqrt(df_f * (1.0 - x_star) / x_star)
+    if isinstance(df, int) and len(_T95_CRIT) < 2048:
+        _T95_CRIT[df] = t_val
+    return t_val
 
 ClipBox = tuple[float, float, float, float]
 
@@ -800,6 +825,7 @@ def verify_bar_dot_errorbar_groups(
 
     group_reports: list[dict[str, Any]] = []
     mismatches: list[dict[str, Any]] = []
+    parametric_err_sets: list[set[str]] = []
 
     for idx, g in enumerate(groups, 1):
         lbl = str(g.get("label") or f"Bar_{idx}")
@@ -811,38 +837,63 @@ def verify_bar_dot_errorbar_groups(
             continue
 
         n = len(dots)
+        s_dots = sorted(dots)
         dot_mean = sum(dots) / n
-        dot_median = statistics.median(dots)
+        dot_median = statistics.median(s_dots)
+        q25 = s_dots[(n - 1) // 4]
+        q75 = s_dots[((n - 1) * 3) // 4]
+        iqr_half = 0.5 * (q75 - q25)
         sd_sample = statistics.stdev(dots)
         sd_pop = statistics.pstdev(dots)
         sem = sd_sample / math.sqrt(n)
-        t_mult = _T95_CRIT.get(n - 1, 1.96)
+        t_mult = exact_t95_critical(n - 1)
         ci95_t = t_mult * sem
-        ci95_z = 1.96 * sem
+        ci95_z = 1.959963984540054 * sem
 
         mean_diff = abs(bar_h - dot_mean)
         median_ok = abs(bar_h - dot_median) <= abs_tol
         mean_ok = mean_diff <= abs_tol
 
         matched_err_kind = "NOT_PLOTTED"
+        compatible_err_kinds: list[str] = []
         err_ok = True
         if err_h is not None and err_h >= 0.0:
-            candidates = [
-                ("SEM", sem),
-                ("SD_SAMPLE", sd_sample),
-                ("SD_POP", sd_pop),
-                ("CI95_T", ci95_t),
-                ("CI95_Z", ci95_z),
-            ]
-            best_name, best_val = min(candidates, key=lambda kv: abs(err_h - kv[1]))
-            if abs(err_h - best_val) <= max(abs_tol, rel_tol * max(best_val, err_h)):
-                matched_err_kind = best_name
-                err_ok = True
+            if mean_ok:
+                candidates = [
+                    ("SEM", sem),
+                    ("SD_SAMPLE", sd_sample),
+                    ("SD_POP", sd_pop),
+                    ("CI95_T", ci95_t),
+                    ("CI95_Z", ci95_z),
+                ]
+                compatible_err_kinds = [
+                    cname for cname, cval in candidates if abs(err_h - cval) <= max(abs_tol, rel_tol * max(cval, err_h))
+                ]
+                if compatible_err_kinds:
+                    best_name, _ = min(
+                        ((cn, cv) for cn, cv in candidates if cn in compatible_err_kinds),
+                        key=lambda kv: abs(err_h - kv[1]),
+                    )
+                    matched_err_kind = best_name
+                    err_ok = True
+                    parametric_err_sets.append(set(compatible_err_kinds))
+                else:
+                    matched_err_kind = "MISMATCH_ALL_CONVENTIONS"
+                    err_ok = False
+            elif median_ok:
+                # Reject cross-system bar=median + parametric SEM/SD mix-and-match; allow only non-parametric IQR whisker
+                if abs(err_h - iqr_half) <= max(abs_tol, rel_tol * max(iqr_half, err_h)):
+                    matched_err_kind = "IQR_HALF"
+                    compatible_err_kinds = ["IQR_HALF"]
+                    err_ok = True
+                else:
+                    matched_err_kind = "CROSS_SYSTEM_MEDIAN_PARAMETRIC_ERRORBAR"
+                    err_ok = False
             else:
-                matched_err_kind = "MISMATCH_ALL_CONVENTIONS"
+                matched_err_kind = "BAR_MISMATCH"
                 err_ok = False
 
-        grp_ok = (mean_ok or median_ok) and err_ok
+        grp_ok = (mean_ok or (median_ok and err_h is None) or (median_ok and matched_err_kind == "IQR_HALF")) and err_ok
         rec = {
             "label": lbl,
             "n_dots": n,
@@ -853,6 +904,7 @@ def verify_bar_dot_errorbar_groups(
             "dot_sd_sample": round(sd_sample, 6),
             "plotted_errorbar": None if err_h is None else round(err_h, 6),
             "matched_errorbar_convention": matched_err_kind,
+            "compatible_errorbar_conventions": compatible_err_kinds,
             "bar_matches_mean": mean_ok,
             "bar_matches_median": median_ok,
             "consistent": grp_ok,
@@ -860,6 +912,22 @@ def verify_bar_dot_errorbar_groups(
         group_reports.append(rec)
         if not grp_ok:
             mismatches.append(rec)
+
+    # Anti-Convention-Shopping: all parametric bars in the same figure must share at least one common error-bar convention
+    common_conventions: list[str] | None = None
+    convention_shopping_detected = False
+    if len(parametric_err_sets) >= 2 and not mismatches:
+        common_set = set.intersection(*parametric_err_sets)
+        common_conventions = sorted(common_set)
+        if not common_set:
+            convention_shopping_detected = True
+            for rec in group_reports:
+                if rec["compatible_errorbar_conventions"]:
+                    rec["consistent"] = False
+                    rec["convention_inconsistency"] = "INTRA_PLOT_ERRORBAR_CONVENTION_SHOPPING"
+                    mismatches.append(rec)
+    elif len(parametric_err_sets) == 1:
+        common_conventions = sorted(parametric_err_sets[0])
 
     if not group_reports:
         status = PLOT_STATUS_INCONCLUSIVE_NO_PLOT
@@ -872,6 +940,8 @@ def verify_bar_dot_errorbar_groups(
         "status": status,
         "groups_checked": len(group_reports),
         "mismatch_count": len(mismatches),
+        "common_errorbar_conventions": common_conventions,
+        "convention_shopping_detected": convention_shopping_detected,
         "groups": group_reports,
         "mismatches": mismatches,
         "observed_facts": (

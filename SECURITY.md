@@ -11,7 +11,7 @@ SPDX-License-Identifier: MIT
 | Version | Supported |
 | :--- | :--- |
 | `0.4.x` (latest) | Supported |
-| `< 0.4.0` | Upgrade to `0.4.0` |
+| `< 0.4.1` | Upgrade to `0.4.1` |
 
 ## 2. Private Vulnerability Reporting
 

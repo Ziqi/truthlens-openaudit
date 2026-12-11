@@ -287,8 +287,8 @@ def is_percentage_numfmt_code(fmt_code: str) -> bool:
     return "%" in cleaned
 
 
-def infer_decimals_from_numfmt_code(fmt_code: str) -> int | None:
-    """Extract displayed decimal places from an Excel custom numFmt formatCode (e.g. '0.00', '#,##0.000')."""
+def infer_decimals_range_from_numfmt_code(fmt_code: str) -> tuple[int, int] | None:
+    """Extract (min_decimals, max_decimals) from an Excel custom numFmt formatCode (handling optional '#' digits)."""
     code = (fmt_code or "").strip()
     if not code or code.lower() == "general" or "@" in code:
         return None
@@ -300,26 +300,105 @@ def infer_decimals_from_numfmt_code(fmt_code: str) -> int | None:
     if re.search(r"[ymdhHsS]", cleaned) and not re.search(r"[0#]", cleaned):
         return None
     if "." not in cleaned:
-        return 0 if re.search(r"[0#]", cleaned) else None
+        return (0, 0) if re.search(r"[0#]", cleaned) else None
     frac_part = cleaned.split(".", 1)[1]
     frac_part = re.split(r"[eE%]", frac_part, maxsplit=1)[0]
     digits = re.findall(r"[0#?]", frac_part)
-    return min(len(digits), 12) if digits else 0
+    if not digits:
+        return (0, 0)
+    min_d = min(12, sum(1 for ch in digits if ch in ("0", "?")))
+    max_d = min(12, len(digits))
+    return (min_d, max_d)
 
 
-def _parse_style_format_map(styles_xml_bytes: bytes) -> list[tuple[int | None, bool]]:
-    """Parse xl/styles.xml to map cell style index `s` -> (displayed_decimals, is_percentage_format)."""
+def infer_decimals_from_numfmt_code(fmt_code: str) -> int | None:
+    """Extract fixed displayed decimal places from an Excel custom numFmt formatCode (None if optional '#' varies)."""
+    rng = infer_decimals_range_from_numfmt_code(fmt_code)
+    if rng is None:
+        return None
+    return rng[0] if rng[0] == rng[1] else None
+
+
+def infer_excel_general_display(raw_v_str: str, decimals_range: tuple[int, int] | None = None) -> tuple[str, int, str]:
+    """Normalize an OOXML raw <v> string under Excel 'General' or optional '#' format (10-11 significant digits).
+
+    Prevents IEEE-754 16-digit float tails (e.g. '3.3333333333333335' or '12.300000000000001') from exceeding
+    MAX_DECIMALS=12 while accurately modeling Excel's displayed precision (fixes Opus B3-19).
+    """
+    from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, localcontext
+
+    s = (raw_v_str or "").strip()
+    try:
+        with localcontext() as ctx:
+            ctx.prec = 50
+            dv = Decimal(s)
+    except InvalidOperation:
+        return (s, 0, "literal")
+
+    if not dv.is_finite():
+        return (s, 0, "literal")
+
+    # Strip IEEE-754 15-digit representation noise first (e.g. 12.300000000000001 -> 12.3)
+    raw_frac_len = len(s.split(".", 1)[1]) if ("." in s and "e" not in s.lower()) else 0
+    with localcontext() as ctx:
+        ctx.prec = 50
+        abs_v = abs(dv)
+        int_part_str = str(int(abs_v.to_integral_value(rounding="ROUND_DOWN")))
+        int_digits = 0 if abs_v < Decimal(1) else len(int_part_str)
+
+        if decimals_range is not None:
+            min_d, max_d = decimals_range
+            q_max = Decimal(1) if max_d == 0 else (Decimal(10) ** (-max_d))
+            q_val = dv.quantize(q_max, rounding=ROUND_HALF_UP)
+            txt = format(q_val, f".{max_d}f")
+            if "." in txt and max_d > min_d:
+                head, tail = txt.split(".", 1)
+                while len(tail) > min_d and tail.endswith("0"):
+                    tail = tail[:-1]
+                txt = f"{head}.{tail}" if tail else head
+            d_eff = len(txt.split(".", 1)[1]) if "." in txt else 0
+            return (txt, d_eff, "numfmt_optional")
+
+        if raw_frac_len <= 10 and "e" not in s.lower():
+            return (s, raw_frac_len, "literal")
+
+        # Try 12-significant-digit clean float roundtrip (collapses 12.300000000000001 -> 12.3)
+        clean_12_places = max(0, min(12, 12 - int_digits))
+        q12 = Decimal(1) if clean_12_places == 0 else (Decimal(10) ** (-clean_12_places))
+        cand_12 = format(dv.quantize(q12, rounding=ROUND_HALF_UP), f".{clean_12_places}f")
+        if "." in cand_12:
+            cand_12_strip = cand_12.rstrip("0").rstrip(".")
+        else:
+            cand_12_strip = cand_12
+        d_c12 = len(cand_12_strip.split(".", 1)[1]) if "." in cand_12_strip else 0
+        if d_c12 <= 8:
+            return (cand_12_strip, d_c12, "general_clean")
+
+        # Genuine repeating/irrational float in General cell (e.g. =10/3 -> 3.333333333, 10 sig figs in 11-char cell)
+        gen_places = max(0, min(9, 10 - int_digits))
+        q_gen = Decimal(1) if gen_places == 0 else (Decimal(10) ** (-gen_places))
+        gen_txt = format(dv.quantize(q_gen, rounding=ROUND_HALF_UP), f".{gen_places}f")
+        if "." in gen_txt:
+            gen_txt = gen_txt.rstrip("0").rstrip(".")
+        d_gen = len(gen_txt.split(".", 1)[1]) if "." in gen_txt else 0
+        return (gen_txt, d_gen, "general_sigfig")
+
+
+def _parse_style_format_map(styles_xml_bytes: bytes) -> list[tuple[int | None, tuple[int, int] | None, bool]]:
+    """Parse xl/styles.xml to map cell style index `s` -> (fixed_decimals, decimals_range, is_percentage_format)."""
     root = safe_parse_xml_bytes(styles_xml_bytes, member_name="xl/styles.xml")
-    custom_fmts: dict[int, tuple[int | None, bool]] = {}
+    custom_fmts: dict[int, tuple[int | None, tuple[int, int] | None, bool]] = {}
     for nf in root.findall(".//m:numFmts/m:numFmt", _OOXML_NS):
         try:
             fid = int(nf.attrib.get("numFmtId", "-1"))
         except ValueError:
             continue
         fcode = nf.attrib.get("formatCode", "")
-        custom_fmts[fid] = (infer_decimals_from_numfmt_code(fcode), is_percentage_numfmt_code(fcode))
+        d_rng = infer_decimals_range_from_numfmt_code(fcode)
+        d_fix = d_rng[0] if (d_rng is not None and d_rng[0] == d_rng[1]) else None
+        custom_fmts[fid] = (d_fix, d_rng, is_percentage_numfmt_code(fcode))
 
-    xf_formats: list[tuple[int | None, bool]] = []
+    xf_formats: list[tuple[int | None, tuple[int, int] | None, bool]] = []
     cell_xfs = root.find("m:cellXfs", _OOXML_NS)
     if cell_xfs is not None:
         for xf in cell_xfs.findall("m:xf", _OOXML_NS):
@@ -330,7 +409,9 @@ def _parse_style_format_map(styles_xml_bytes: bytes) -> list[tuple[int | None, b
             if fid in custom_fmts:
                 xf_formats.append(custom_fmts[fid])
             else:
-                xf_formats.append((_BUILTIN_EXCEL_NUMFMT_DECIMALS.get(fid), fid in _BUILTIN_PERCENTAGE_FMT_IDS))
+                b_dec = _BUILTIN_EXCEL_NUMFMT_DECIMALS.get(fid)
+                b_rng = (b_dec, b_dec) if b_dec is not None else None
+                xf_formats.append((b_dec, b_rng, fid in _BUILTIN_PERCENTAGE_FMT_IDS))
     return xf_formats
 
 
@@ -453,11 +534,12 @@ def parse_xlsx_bytes(
                 t = c.attrib.get("t", "")
                 s_attr = c.attrib.get("s", "")
                 style_dec: int | None = None
+                style_dec_rng: tuple[int, int] | None = None
                 is_pct_fmt = False
                 if s_attr.isdigit():
                     s_idx = int(s_attr)
                     if 0 <= s_idx < len(style_formats_map):
-                        style_dec, is_pct_fmt = style_formats_map[s_idx]
+                        style_dec, style_dec_rng, is_pct_fmt = style_formats_map[s_idx]
 
                 f_el = c.find("m:f", _OOXML_NS)
                 v_el = c.find("m:v", _OOXML_NS)
@@ -514,6 +596,7 @@ def parse_xlsx_bytes(
                     "cell_type": t,
                     "is_error": is_error,
                     "style_decimals": style_dec,
+                    "style_decimals_range": list(style_dec_rng) if style_dec_rng is not None else None,
                     "is_percentage_format": is_pct_fmt,
                 }
 

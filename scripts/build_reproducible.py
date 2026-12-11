@@ -219,6 +219,7 @@ def build_deterministic_wheel(out_path: Path) -> str:
 
 def _collect_sdist_source_files() -> list[Path]:
     explicit_top = (
+        "CHANGELOG.md",
         "CITATION.cff",
         "CODE_OF_CONDUCT.md",
         "CONTRIBUTING.md",
@@ -252,7 +253,7 @@ def _collect_sdist_source_files() -> list[Path]:
         ("benchmarks", {".json", ".md", ".py"}),
         ("paper", {".md", ".bib"}),
         ("provenance", {".json", ".txt", ".tsr"}),
-        ("tests", {".py"}),
+        ("tests", {".py", ".json"}),
         ("scripts", {".py"}),
     ):
         base_d = REPO_ROOT / sub

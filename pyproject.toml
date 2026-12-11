@@ -7,8 +7,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "truthlens-openaudit"
-version = "0.4.0"
-description = "Zero-dependency, deterministic scientific, clinical & AI benchmark source-data verifier: 50-digit Decimal GRIM/GRIMMER/SPRITE, stat-verify, ClinicalTrials.gov v2 verifier, cross-table dual-rounding reconciler, multi-panel PDF<->xlsx affine plot reconciler, GraphPad Prism & OOXML linter, T0 Merkle watch ledger, and 13-tool MCP server."
+version = "0.4.1"
+description = "Zero-dependency, deterministic scientific, clinical & AI benchmark source-data verifier: exact rational/Decimal GRIM/GRIMMER/CLOSURE-SPRITE/DEBIT/TIDES, stat-verify & two-group p-value verifier, ClinicalTrials.gov v2 verifier, cross-table dual-rounding reconciler, multi-panel PDF<->xlsx affine plot reconciler, GraphPad Prism & OOXML linter, T0 Merkle watch ledger, and 16-tool MCP server."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

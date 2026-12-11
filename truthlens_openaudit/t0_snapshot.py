@@ -306,7 +306,7 @@ def request_rfc3161_timestamp(
         data=tsq,
         headers={
             "Content-Type": "application/timestamp-query",
-            "User-Agent": "truthlens-openaudit/0.4.0",
+            "User-Agent": "truthlens-openaudit/0.4.1",
         },
         method="POST",
     )
@@ -490,7 +490,7 @@ def create_t0_snapshot(
     """Create a zero-copyright T0 structural snapshot for a local .xlsx/.pdf/dir or public https:// URL."""
     target_str = str(target).strip()
     if target_str.startswith("https://"):
-        req = urllib.request.Request(target_str, headers={"User-Agent": "truthlens-openaudit/0.4.0"})
+        req = urllib.request.Request(target_str, headers={"User-Agent": "truthlens-openaudit/0.4.1"})
         with urllib.request.urlopen(req, timeout=timeout, context=_build_tls_context()) as resp:  # nosec B310
             blob = resp.read(MAX_UPLOAD_FILE_BYTES + 1)
             if len(blob) > MAX_UPLOAD_FILE_BYTES:
@@ -561,7 +561,8 @@ def diff_t0_snapshots(t0_snapshot: dict[str, Any], current_snapshot: dict[str, A
             any_change = True
             file_diffs.append({"file": label, "change_kind": "REMOVED_FILE", "t0_sha256": f0["sha256"]})
             continue
-        assert f0 is not None and f1 is not None
+        if f0 is None or f1 is None:
+            continue
         sha_changed = f0["sha256"] != f1["sha256"]
         if sha_changed:
             any_change = True

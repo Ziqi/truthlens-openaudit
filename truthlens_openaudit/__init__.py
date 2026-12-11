@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-__version__ = "0.4.0"
+__version__ = "0.4.1"
 
 from truthlens_openaudit.clinical_verify import (
     CLINICAL_STATUS_CONSISTENT,
@@ -23,7 +23,6 @@ from truthlens_openaudit.clinical_verify import (
     verify_clinical_table_text,
     verify_clinical_trial_summary,
 )
-
 from truthlens_openaudit.duplicate_blocks import (
     STATUS_BENIGN_LOW_CARDINALITY,
     STATUS_BENIGN_MONOTONIC_GRID,
@@ -36,21 +35,36 @@ from truthlens_openaudit.duplicate_blocks import (
 )
 from truthlens_openaudit.grim import (
     GRIM_STATUS_CONSISTENT,
+    GRIM_STATUS_ENGINE_LIMIT,
     GRIM_STATUS_INCONCLUSIVE_BUDGET,
     GRIM_STATUS_INCONCLUSIVE_DOMAIN,
     GRIM_STATUS_INPUT_ERROR,
     GRIM_STATUS_MISMATCH,
+    GRIM_STATUS_POPULATION_SD_ONLY,
+    GRIM_STATUS_RANGE_INFEASIBLE,
     GRIM_STATUS_ROUNDING_DEPENDENT,
+    GRIM_STATUS_SUB_UNINFORMATIVE,
+    GRIM_STATUS_UNINFORMATIVE,
+    check_debit,
     check_grim,
     check_grim_grimmer_sprite,
     check_grimmer,
     check_sprite_feasibility,
+    check_tides_bounds,
+    is_unbounded_int_sum_sq_realizable,
+    normalize_bounds_type,
+    normalize_rounding_mode,
+    normalize_sd_convention,
     parse_strict_int,
     parse_summary_table_text,
+    rounding_preimage_numerators,
+    solve_frequency_simplex_closure,
 )
 from truthlens_openaudit.lint import lint_source_path, render_lint_markdown
 from truthlens_openaudit.ooxml import (
     SourceSecurityError,
+    infer_decimals_range_from_numfmt_code,
+    infer_excel_general_display,
     inspect_pdf_bytes,
     parse_xlsx_bytes,
     parse_xlsx_file,
@@ -75,6 +89,7 @@ from truthlens_openaudit.plot_selfcheck import (
     PLOT_STATUS_MISMATCH,
     check_pdf_bar_dot_file,
     check_pdf_bar_dot_self_consistency,
+    exact_t95_critical,
     verify_bar_dot_errorbar_groups,
 )
 from truthlens_openaudit.post_correction import (
@@ -94,10 +109,12 @@ from truthlens_openaudit.stat_verify import (
     STAT_STATUS_INCONCLUSIVE,
     STAT_STATUS_INPUT_ERROR,
     STAT_STATUS_MISMATCH,
+    STAT_STATUS_ONE_TAILED_TEXT_SUPPORTED,
     STAT_STATUS_ROUNDING_DEPENDENT,
     compute_exact_pvalue,
     scan_text_stat_triplets,
     verify_stat_triplet,
+    verify_two_group_summary,
 )
 from truthlens_openaudit.t0_snapshot import (
     build_rfc3161_tsq,
@@ -111,6 +128,7 @@ from truthlens_openaudit.table_reconcile import (
     TABLE_STATUS_CONSISTENT,
     TABLE_STATUS_DISCREPANCY,
     TABLE_STATUS_NO_OVERLAP,
+    TABLE_STATUS_ROUNDING_DEPENDENT,
     check_dual_rounding_interval_pair,
     reconcile_table_files,
     reconcile_table_grids,
@@ -140,11 +158,16 @@ from truthlens_openaudit.watch_ledger import (
 __all__ = [
     "__version__",
     "GRIM_STATUS_CONSISTENT",
+    "GRIM_STATUS_POPULATION_SD_ONLY",
     "GRIM_STATUS_ROUNDING_DEPENDENT",
+    "GRIM_STATUS_UNINFORMATIVE",
+    "GRIM_STATUS_SUB_UNINFORMATIVE",
+    "GRIM_STATUS_RANGE_INFEASIBLE",
     "GRIM_STATUS_MISMATCH",
     "GRIM_STATUS_INCONCLUSIVE_DOMAIN",
     "GRIM_STATUS_INCONCLUSIVE_BUDGET",
     "GRIM_STATUS_INPUT_ERROR",
+    "GRIM_STATUS_ENGINE_LIMIT",
     "STATUS_BENIGN_PVAL_PADJ",
     "STATUS_BENIGN_MONOTONIC_GRID",
     "STATUS_BENIGN_SHARED_T0",
@@ -156,10 +179,20 @@ __all__ = [
     "SourceSecurityError",
     "parse_strict_int",
     "parse_summary_table_text",
+    "normalize_rounding_mode",
+    "normalize_sd_convention",
+    "normalize_bounds_type",
+    "rounding_preimage_numerators",
+    "is_unbounded_int_sum_sq_realizable",
+    "solve_frequency_simplex_closure",
     "check_grim",
     "check_grimmer",
     "check_sprite_feasibility",
+    "check_debit",
+    "check_tides_bounds",
     "check_grim_grimmer_sprite",
+    "infer_decimals_range_from_numfmt_code",
+    "infer_excel_general_display",
     "parse_xlsx_bytes",
     "parse_xlsx_file",
     "inspect_pdf_bytes",
@@ -178,6 +211,7 @@ __all__ = [
     "render_lint_markdown",
     "STAT_STATUS_CONSISTENT",
     "STAT_STATUS_ROUNDING_DEPENDENT",
+    "STAT_STATUS_ONE_TAILED_TEXT_SUPPORTED",
     "STAT_STATUS_ALT_HYPOTHESIS_CANDIDATE",
     "STAT_STATUS_MISMATCH",
     "STAT_STATUS_INCONCLUSIVE",
@@ -185,6 +219,7 @@ __all__ = [
     "compute_exact_pvalue",
     "verify_stat_triplet",
     "scan_text_stat_triplets",
+    "verify_two_group_summary",
     "PRISM_STATUS_CLEAN",
     "PRISM_STATUS_OBSERVED",
     "audit_prism_bytes",
@@ -193,6 +228,7 @@ __all__ = [
     "PLOT_STATUS_MISMATCH",
     "PLOT_STATUS_INCONCLUSIVE_COMPLEX",
     "PLOT_STATUS_INCONCLUSIVE_NO_PLOT",
+    "exact_t95_critical",
     "verify_bar_dot_errorbar_groups",
     "check_pdf_bar_dot_self_consistency",
     "check_pdf_bar_dot_file",
@@ -221,6 +257,7 @@ __all__ = [
     "diff_watch_ledgers",
     "verify_watch_ledger",
     "TABLE_STATUS_CONSISTENT",
+    "TABLE_STATUS_ROUNDING_DEPENDENT",
     "TABLE_STATUS_DISCREPANCY",
     "TABLE_STATUS_NO_OVERLAP",
     "check_dual_rounding_interval_pair",
