@@ -45,7 +45,7 @@ When a published summary triplet fails a mathematical consistency check, **arith
 4. **Lab Questions**:
    - A naive `statcheck` scan sees $F(2, 42) = 1.184$ ($p \approx 0.316$) vs. printed $p = 0.000$ and might hastily call the result a "false positive."
    - Now check the algebraic effect-size inversion: what true $F$-statistic corresponds to $\eta_p^2 \in [0.8665, 0.8675]$ with $\mathrm{df} = (2, 42)$?
-   - How does three-way $(F, p, \eta_p^2)$ triangulation distinguish a decimal-shift typo in $F$ (e.g., `~136.9` or `118.4` typed as `1.184` while the underlying effect is genuinely $p < 10^{-18}$) from an unsupported significance claim?
+   - How does three-way $(F, p, \eta_p^2)$ triangulation distinguish an isolated transcription mismatch in the printed $F$ cell (where $p = 0.000$ and $\eta_p^2 = 0.867$ agree with each other on a genuinely strong effect $F \in [136.30, 137.49], p < 10^{-18}$) from an unsupported significance claim?
 
 ---
 
@@ -88,7 +88,7 @@ When a published summary triplet fails a mathematical consistency check, **arith
 | Exercise | Exact Mathematical Result | Candidate Benign Mechanism |
 | :--- | :--- | :--- |
 | **Ex 1 (`SHOW-02`)** | $p \in [0.9072, 0.9139]$ ($\alpha=0.05$ crossed); $\eta_p^2(0.57) = 0.1724 \approx 0.176$ (whereas $F=5.7 \Rightarrow 0.6756$) | Adjacent significant contrast's `p < 0.01` threshold pasted onto a non-significant omnibus row |
-| **Ex 2 (`SHOW-04`)** | $\eta_p^2 = 0.867 \Rightarrow F \in [136.30, 137.49]$, where $p < 10^{-18}$ (`0.000`) | Decimal-point / digit typo in printed $F$ (`1.184`), while underlying statistical effect is genuinely strong |
+| **Ex 2 (`SHOW-04`)** | $\eta_p^2 = 0.867 \Rightarrow F \in [136.30, 137.49]$, where $p < 10^{-18}$ (`0.000`) | Transcription or cell-paste mismatch in printed $F$ (`1.184`), while printed $p$ and $\eta_p^2$ agree on a genuinely strong statistical effect |
 | **Ex 3 (`SHOW-13`)** | $58/97 = 59.79\%$, $59/97 = 60.82\%$; exact CP inversion uniquely yields **$58/96 = 60.42\%$ `[49.9%, 70.3%]`** | 1 participant without post-baseline assessment excluded from cell denominator without adding a footnote to header `N = 97` |
 | **Ex 4 (`GRIM`)** | $48/14 = 3.43$, $49/14 = 3.50$ (infeasible at $N=14, k=1$); feasible at **$38/11 = 3.4545$** or **$k=4$ (`193/56 = 3.4464`)** | Unreported item-level missing responses ($N=11$) or multi-item composite subscale ($k \ge 4$) |
 | **Ex 5 (`SHOW-21`)** | Unweighted mean = **$55.30$** (`[55.25, 55.35]`) vs. printed `53.1` (`-2.20 pp`); `avg@64` on $N=30$ yields $0.052\%$ step | Summary `Avg.` cell not refreshed after updating one model column during revision |
