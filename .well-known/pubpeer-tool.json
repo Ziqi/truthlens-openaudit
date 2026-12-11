@@ -1,0 +1,34 @@
+{
+  "schema": "pubpeer-tool-verification/v0-draft",
+  "tool_name": "TruthLens OpenAudit",
+  "package_name": "truthlens-openaudit",
+  "latest_version": "0.4.0",
+  "license": "MIT",
+  "repository": "https://github.com/Ziqi/truthlens-openaudit",
+  "pypi_project": "https://pypi.org/project/truthlens-openaudit/",
+  "zenodo_doi": "10.5281/zenodo.24943547",
+  "release_tag": "v0.4.0",
+  "release_tag_commit": "98aec6686ad7b6c0c4ee7685c63a27a92d525063",
+  "openssf_best_practices_id": 17730,
+  "ed25519_release_public_key_path": "KEYS.pub",
+  "ed25519_public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKz9qGDNELwOsoNnmZIpLKQ+5HOqdE4ilZaTRA/1LR7a",
+  "maintainer": {
+    "name": "Ziqi Xiao",
+    "github_handle": "Ziqi",
+    "community_handle": "sinoziqi",
+    "initiative": "TruthLens OpenAudit Initiative"
+  },
+  "submission_governance": {
+    "runtime_dependencies": "python>=3.10 standard library only (zero external packages)",
+    "human_in_the_loop_required": true,
+    "tier1_only_closed_interval_math": true,
+    "mandatory_three_part_neutrality": [
+      "1_observed_facts_and_coordinates",
+      "2_dual_rounding_and_dual_denominator_closed_interval_tests",
+      "3_benign_clerical_or_technical_explanations"
+    ],
+    "intent_or_misconduct_attribution": "strictly_prohibited",
+    "empirical_calibration_records": 632,
+    "empirical_calibration_cells": 10333677
+  }
+}

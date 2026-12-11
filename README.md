@@ -8,6 +8,15 @@ SPDX-License-Identifier: MIT
 
 Deterministic, offline, **zero-dependency** (`Python >= 3.10` standard library only, `dependencies = []`) pre-submission preflight linter, cross-layer reproducibility toolkit (`14` CLI subcommands), and read-only Model Context Protocol (`MCP`) server (`13` tools) for scientific Source Data workbooks (`.xlsx`), GraphPad Prism projects (`.pzfx`/`.prism`), `ClinicalTrials.gov` v2 results & clinical summary tables (`.json`/`.csv`/`.tsv`/`.md`), multi-panel vector bar-dot PDF figures (`.pdf` $\leftrightarrow$ `.xlsx`), binary instrument headers (`.abf`/`.fcs`), AI evaluation leaderboards, and zero-copyright `T0` Merkle watch ledgers.
 
+> **10-Second Pre-Submission Safety Check (Air-Gapped · Unpublished Data Never Leaves Your Machine)**
+> ```bash
+> pip install -U truthlens-openaudit
+> openaudit stat-verify --type F --df1 19 --df2 52 --stat 0.57 --op "<" --p 0.01
+> # -> STAT_P_MISMATCH (alpha=0.05 crossed): exact closed interval p in [0.90723, 0.91395] vs reported p < 0.01
+> openaudit lint ./Source_Data.xlsx --post-correction-check --mask-author
+> ```
+> *If TruthLens OpenAudit saves your lab, editorial desk, or AI agent from a preventable erratum, please consider giving this repository a **Star** (`⭐`) so more researchers can run preflight checks before submission.*
+
 ![Multi-Domain 10.33M-Cell Empirical Calibration & Flagship Cases](figures/fig_v040_10m_flagship_cases_en.png)
 
 ## Scientific Neutrality & Epistemic Boundaries

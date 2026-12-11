@@ -1,21 +1,21 @@
 ---
-title: 'TruthLens OpenAudit: A Zero-Dependency Python Framework for Deterministic Scientific Spreadsheet Consistency, Integer-Granularity Statistics, and Biophysical Curve-Fit Sensitivity Auditing'
+title: 'TruthLens OpenAudit: Zero-Dependency Deterministic Verification of Scientific Data Artifacts'
 tags:
   - Python
   - reproducible research
-  - scientific data integrity
+  - scientific data verification
   - OOXML spreadsheets
+  - clinical trials
   - GRIM
-  - GRIMMER
-  - SPRITE
+  - Model Context Protocol
   - meta-science
 authors:
   - name: Ziqi Xiao
     affiliation: 1
 affiliations:
- - name: TruthLens OpenAudit Initiative
-   index: 1
-date: 9 December 2026
+  - name: TruthLens OpenAudit Initiative
+    index: 1
+date: 11 December 2026
 bibliography: paper.bib
 ---
 <!--
@@ -25,23 +25,35 @@ SPDX-License-Identifier: MIT
 
 # Summary
 
-Leading scientific journals increasingly mandate the publication of raw figure-level `Source Data` spreadsheets (OOXML `.xlsx`) alongside manuscripts. While open data availability enables post-publication verification and pre-submission quality control, existing auditing scripts suffer from two opposing failure modes: naive string or metadata checks generate severe false-positive alarms on routine scientific workflows (such as formula-free Prism/R exports, non-sequential `sheetId` attributes, trailing decimal rounding, or shared control curves re-plotted across main and supplementary panels), whereas manual spot-checking misses subtle formula-cache desynchronizations, residual `#DIV/0!` errors in corrected supplements, or mathematically impossible integer-granularity summary means and standard deviations.
+Scientific journals, public clinical trial registries (`ClinicalTrials.gov`), and machine-learning leaderboards increasingly publish multi-layer quantitative records—OOXML `Source Data` workbooks (`.xlsx` [@ECMA376]), GraphPad Prism archives (`.pzfx`/`.prism`), multi-panel vector PDF plots (`.pdf`), binary instrument recordings (`.abf`/`.fcs`), and registry JSON summaries. `TruthLens OpenAudit` (`truthlens-openaudit` v0.4.0) is an MIT-licensed, zero-dependency Python $\ge 3.10$ toolkit (`dependencies = []`) providing `14` CLI subcommands, a Python API, an offline Composite GitHub Action, and a `13`-tool read-only Model Context Protocol (`MCP`) server for pre-submission laboratory self-auditing and reproducible meta-science research:
 
-`TruthLens OpenAudit` (`truthlens-openaudit`) is an open-source (MIT), zero-dependency Python $\ge 3.10$ command-line toolkit, library, Composite GitHub Action, and Model Context Protocol (`MCP`) server designed for both **pre-submission laboratory self-auditing** (`openaudit lint`) and **reproducible cross-layer meta-science benchmarking**. Using only the Python standard library, it combines bounded streaming OOXML `<v>`/`<f>`/`numFmt` and compound-formula inspection, read-only GraphPad Prism (`.pzfx`/`.prism`) excluded-value and curve-fit constraint auditing, 50-digit `Decimal` full-interval `GRIM` [@Brown2017GRIM], `GRIMMER` [@Anaya2016GRIMMER], exact-pruning `SPRITE` [@Heathers2018SPRITE], and Lentz continued-fraction test-statistic $\leftrightarrow p$ (`stat-verify`) solvers, single-panel PDF vector `Bar+Dot+ErrorBar` geometry self-checks, binary `.abf`/`.fcs` instrument header verification, empirically calibrated benign-reuse suppression, Levenberg–Marquardt curve-fit sensitivity analysis, and copyright-safe `T0` structural SHA-256 / `RFC 3161` [@RFC3161] snapshot diffing.
+- **Granularity, Statistical & Clinical Interval Solvers:** 50-digit `Decimal` closed-interval `GRIM` [@Brown2017GRIM], `GRIMMER` [@Anaya2016GRIMMER], and untruncated `SPRITE` [@Heathers2018SPRITE] checks; log-space modified Lentz continued-fraction evaluators [@Press2007NR] for $(t, F, \chi^2, r, z) \leftrightarrow p$ and $\eta_p^2$ cross-locks (`stat-verify`); cross-precision table reconciliation (`table-reconcile`); and `ClinicalTrials.gov` v2 longitudinal denominator and exact binomial confidence-interval inversion (`clinical-verify` [@Clopper1934]).
+- **Container, Vector-Plot & Provenance Auditors:** Streaming anti-zip-bomb/XXE OOXML `<v>`/`<f>`/`numFmt` and erratum stacked-subtable auditing (`lint`), Prism exclusion asymmetry checks (`prism-lint`), bounded multi-panel PDF subplot-to-spreadsheet affine registration (`plot-reconcile`, `plot-selfcheck`), Levenberg–Marquardt curve-fit sensitivity [@More1978LM], binary `.abf`/`.fcs` header checks (`trace-header`), five-class benign duplicate-reuse suppression (`duplicates`), and RFC 6962 Merkle watch ledgers (`watch-ledger` [@RFC6962]) storing column SHA-256 digests (no raw cell values) anchored via `RFC 3161` timestamps [@RFC3161].
 
 # Statement of Need
 
-Researchers, peer reviewers, and journal data editors lack a single, lightweight, air-gapped preflight linter (`pip install truthlens-openaudit` or single-file `openaudit.pyz`) that simultaneously checks spreadsheet container integrity and summary-table mathematical granularity without uploading unpublished manuscripts to third-party cloud servers or installing heavy compiled dependency trees. Furthermore, meta-science tools frequently conflate rounding conventions (`ROUND_HALF_UP` versus IEEE-754 `ROUND_HALF_EVEN`), sample versus population variance denominators ($N-1$ versus $N$), or Excel display formatting (`xl/styles.xml` `numFmt`) versus raw IEEE-754 cached floats, producing preventable false accusations.
+Researchers, medical writers, and peer reviewers need a deterministic, fully offline preflight linter (`pip install truthlens-openaudit` or single-file `openaudit.pyz`) that checks spreadsheet containers, statistical text, clinical tables, and vector figures together without uploading confidential manuscripts to external servers or installing compiled C/Fortran stacks. Moreover, because large language models (LLMs) frequently hallucinate tail probabilities and rounding bounds in token space, exposing exact 50-digit interval solvers via a read-only `stdio` `MCP` server decouples unstructured document parsing from deterministic mathematical verification.
 
-`TruthLens OpenAudit` addresses these gaps through four principled engineering decisions:
+# State of the Field
 
-1. **Zero-Truncation Interval Arithmetic & Dual-Convention Tolerance:** Unlike implementations that slice candidate integer sums before variance testing, `TruthLens OpenAudit` evaluates complete closed integer intervals $[S_{\min}, S_{\max}]$ across dual rounding modes and dual variance denominators, emitting explicit `INCONCLUSIVE_*` bounds rather than false mismatches whenever wide-domain inputs exceed enumeration budgets.
-2. **Empirical Background Calibration Across $>6.6\times 10^6$ Open-Access Cells:** Auditing multi-sheet Open-Access life-science workbooks [@TruthLens2026Zenodo] established that zero live formulas (`46.7%`–`70.0%`), non-sequential `sheetId` attributes (`80.0%`–`90.0%`), trailing rounding (`3,387` raw `Levenshtein=1` hits), and five recurring sub-vector reuse archetypes (`pvalue == p.adjust`, monotonic physical axes, `t=0` baselines, discrete survival steps, and Main-to-Supplementary reference replots) are routine benign features that must be deterministically suppressed from Tier-1 alerts.
-3. **Two-Sided Scientific Sensitivity & Mandatory Alternative Explanations:** Every diagnostic report separates Tier-1 deterministic mismatches from Tier-2 manual-triage cues, pairs numerical discrepancies with downstream model parameter sensitivity, and mandates a neutral three-part structure (*Observed Facts*, *Mathematical Tests*, *Legitimate Technical Alternative Explanations*) with zero inference of intent.
-4. **Copyright-Safe `T0` Structural Snapshots:** Because publishers overwrite supplementary `.xlsx` files in place in up to `80%` of author corrections without versioned archival, `openaudit snapshot-t0` records column-level cryptographic digests and optional `RFC 3161` timestamps without storing copyrighted data.
+Existing open-source consistency tools primarily operate within R on extracted scalar summaries: `statcheck` [@Nuijten2016Statcheck] recomputes APA $p$-values from regular-expression text matches, `scrutiny` [@Jung2024Scrutiny] provides a rigorous R framework for `GRIM`/`GRIMMER` and rounding-bound simulation, and `rsprite2` [@Wallrich2024Rsprite2] reconstructs discrete `SPRITE` [@Heathers2018SPRITE] distributions in R. Conversely, general Python libraries target separate single-layer tasks without domain-calibrated scientific verification rules: `SciPy` and `PyMuPDF` ship compiled C/C++ extensions, whereas pure-Python `openpyxl` converts raw XML `<v>` numeral strings into binary `float`/`int` objects upon load.
+
+`TruthLens OpenAudit` complements the R meta-science ecosystem by bringing `scrutiny`-compatible dual-rounding (`ROUND_HALF_UP` and IEEE-754 `ROUND_HALF_EVEN`) and dual-denominator ($N-1$ and $N$) interval arithmetic natively into zero-dependency Python CI/CD and `MCP` agent workflows, while directly inspecting raw OOXML `<v>` literals, Prism archives, `ClinicalTrials.gov` v2 JSON longitudinal denominators, and multi-panel vector PDF affine geometry.
+
+# Software Design
+
+All container parsers enforce streaming zip-bomb, anti-XXE, symlink, and acyclic PDF `Form XObject` expansion budgets (`depth <= 8`, `expansions <= 512`). Version `0.4.0` passes `1,049` cross-tool verification vectors, `5,000` structure-aware stdlib fuzzing rounds, and `95.60%` statement / `88.01%` branch coverage (OpenSSF Best Practices Silver `#17730`, Scorecard `8.0/10`). Outer PDF incremental-revision (`%%EOF` / `/ObjStm`) and `8BIM` metadata triage interoperate with `StarShield Forensics v0.4.1` [@Xiao2026StarShield].
+
+# Research Impact Statement
+
+Auditing `632` unique public biomedical, clinical (`78` trials), materials, psychology, and AI (`61` reports) records (`10,333,677` primary cells [@TruthLens2026Zenodo])—plus a `20`-article, `4,738,000`-cell duplicate-reuse ablation corpus (`92.96%` background noise reduction)—established quantitative false-positive guards (`0` Tier-1 false alerts across `40` wild multi-modal files). Every diagnostic mandates a neutral three-part output (*Observed Facts*, *Dual-Convention Mathematical Tests*, *Benign Technical Explanations*) with explicit `INCONCLUSIVE_*` abstention outside decidable bounds. Post-publication methodological notes generated and verified with `TruthLens OpenAudit` have passed independent human moderation on PubPeer, and the package is distributed on Official PyPI (`PEP 740` attested) for laboratory CI and `MCP` workflows.
+
+# AI Usage Disclosure
+
+Generative AI coding and editorial assistants were used under human supervision during test-case scaffolding, documentation copy-editing, and adversarial manuscript review. All core mathematical interval solvers, container parsers, verification vectors (`1,049/1,049`), and empirical outputs were deterministically verified and authored under direct human engineering review; the `truthlens-openaudit` runtime itself executes `100%` deterministic symbolic Python standard-library code with zero generative AI calls.
 
 # Acknowledgements
 
-Supplementary PDF and JPEG `8BIM` container structure checks in benchmark case studies interoperate with `StarShield Forensics v0.4.1` [@Xiao2026StarShield]. This work is independent unfunded methodological research with no conflict of interest.
+`TruthLens OpenAudit` (`<= v0.4.0`) was developed as independent unfunded research with no conflict of interest (prospective open-science grant proposals for future `v0.5+` extensions are currently under review).
 
 # References
