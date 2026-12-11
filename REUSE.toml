@@ -13,7 +13,7 @@ SPDX-License-Identifier = "MIT"
 path = "docs/vendor/**"
 precedence = "override"
 SPDX-FileCopyrightText = [
-  "2025 WebTUI Contributors (https://github.com/webtui/webtui)",
+  "2025 Tailwind Labs Inc. (https://github.com/tailwindlabs/tailwindcss)",
   "2025 Omacom / Basecamp Omarchy Contributors (https://github.com/omacom/omarchy)"
 ]
 SPDX-License-Identifier = "MIT"

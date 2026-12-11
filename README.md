@@ -17,7 +17,7 @@ Deterministic, offline, **zero-dependency** (`Python >= 3.10` standard library o
 > ```
 > *If TruthLens OpenAudit saves your lab, editorial desk, or AI agent from a preventable erratum, please consider giving this repository a **Star** (`⭐`) so more researchers can run preflight checks before submission.*
 >
-> **`>_` Live Public Forensic Master Index, Negative-Control Base Rates & Zero-Exfiltration Browser Console (`Omarchy + WebTUI v2.0`):** **[`https://ziqi.github.io/truthlens-openaudit/`](https://ziqi.github.io/truthlens-openaudit/)** *(Indexes `804` audited public records = `632` baseline + `172` out-of-sample 2025–2026 deposits across `36` 4-state dossiers [`Verified Consistent`, `Benign Exempt`, `Deterministic Discrepancy`, `Two-Sided`], `7` DigiCert `RFC 3161` wave logs, and `4` client-side solvers — 0 network calls, bilingual 中文/EN)*
+> **`>_` Live Public Forensic Master Index, Negative-Control Base Rates & Zero-Exfiltration Browser Console (`Omarchy + Tailwind CSS v4 · v2.5 Mobile-First`):** **[`https://ziqi.github.io/truthlens-openaudit/`](https://ziqi.github.io/truthlens-openaudit/)** *(Indexes `804` audited public records = `632` baseline + `172` out-of-sample 2025–2026 deposits across `36` 4-state dossiers [`Verified Consistent`, `Benign Exempt`, `Deterministic Discrepancy`, `Two-Sided`], `7` DigiCert `RFC 3161` wave logs, and `4` client-side solvers — 0 network calls, mobile card+drawer & desktop split-pane, bilingual 中文/EN)*
 
 ![Multi-Domain 10.33M-Cell Empirical Calibration & Flagship Cases](figures/fig_v040_10m_flagship_cases_en.png)
 

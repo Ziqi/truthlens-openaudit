@@ -1,7 +1,7 @@
 {
-  "schema": "truthlens-openaudit-observatory/v2",
+  "schema": "truthlens-openaudit-observatory/v2.5",
   "ui_framework": {
-    "css_library": "@webtui/css v0.1.10 (https://github.com/webtui/webtui, MIT)",
+    "css_engine": "Tailwind CSS v4.3.5 (https://github.com/tailwindlabs/tailwindcss, MIT)",
     "theme_system": "omacom/omarchy official colors.toml palettes (https://github.com/omacom/omarchy, MIT)"
   },
   "kernel_version": "0.4.0",
@@ -27,7 +27,7 @@
       "domain": "ooxml_container",
       "domain_badge": "OOXML / BIOPHYSICAL",
       "source_title_en": "Nature (2026) · Cryo-EM & Electrophysiology Supplementary Source Data (10 Workbooks, 56,471 Numeric Cells)",
-      "source_title_zh": "Nature (2026) · 冷冻电镜与电生理 10 份官方补充 Excel 源数据（56,471 个数值格双向审计）",
+      "source_title_zh": "Nature (2026) · 冷冻电镜与电生理 10 份补充 Excel 源数据（56,471 个数值格双向核验）",
       "public_id": "10.1038/s41586-026-10661-x",
       "public_url": "https://doi.org/10.1038/s41586-026-10661-x",
       "pubpeer_url": "https://pubpeer.com/publications/F4D1EA0330551BBF1E3DAE5CDBC329",
@@ -37,7 +37,7 @@
       "math_en": "Pure-stdlib Levenberg-Marquardt Boltzmann refitting confirms plateau residual sum-of-squares shifts by 15.96x (G3) and 3.55x (G5) while V50 remains stable; across a 15-paper (3,138,692-cell / 107,208-pair) Open-Access control baseline, interior +1-digit insertions occur at 0/107,208 (95% Rule-of-Three UCB < 2.80e-5).",
       "math_zh": "纯标准库 Levenberg-Marquardt 重拟合证实 G3/G5 平台区残差平方和变化 15.96 倍与 3.55 倍，而核心半激活电压 V50 保持稳健；在 15 篇开放获取控制组（3,138,692 格 / 107,208 对跨表复核）中，同类内部 +1 位数字插入基线发生率为 0/107,208（95% 上界 < 2.80e-5）。",
       "benign_en": "Core biophysical V50 conclusions remain robust (<0.8% shift in 4/5 groups); differences are consistent with manual multi-sheet consolidation or intermediate normalization re-entry prior to submission.",
-      "benign_zh": "核心生物物理参数 V50 结论高度稳健（4/5 组偏移 <0.8%）；上述平台区数值差异与多面板 Source Data 汇总制表时的手工重录或中间归一化转录特征相符。",
+      "benign_zh": "核心参数 V50 结论稳健（4/5 组偏移 <0.8%）；平台区数值差异与多面板 Source Data 汇总制表时的手工重录或中间归一化转录这一候选良性解释相容。",
       "cli_cmd": "python3 benchmarks/reproduce_flagship_cases.py",
       "preset": null,
       "verdict": "TWO_SIDED",
@@ -56,8 +56,8 @@
         "#Boltzmann-refit",
         "#interior-digit-insert"
       ],
-      "plain_zh": "10份补充Excel共5.6万格中，冷冻电镜与核心半激活电压V50结论稳健（<0.8%偏移），但跨表复核检出40处平台区非前缀内部多1位数字（15篇OA对照组发生率为0/107,208）。",
-      "plain_en": "Across 10 supplementary .xlsx files (56,471 cells), cryo-EM and Boltzmann V50 parameters remain stable (<0.8% shift), while 40/61 cross-sheet differences show interior +1-digit insertions (0/107,208 in 15-paper OA controls).",
+      "plain_zh": "10份补充表5.6万格：冷冻电镜与V50结论稳健（偏移<0.8%）；40处跨表差异为内部多1位数字，OA对照0/107,208。",
+      "plain_en": "Across 10 supplementary .xlsx files (56,471 cells), cryo-EM and Boltzmann V50 parameters are stable (<0.8% shift), while 40/61 cross-sheet differences are interior +1-digit insertions (0/107,208 in 15-paper OA controls).",
       "evidence_rows": [
         {
           "loc": "Cryo-EM & 16 Sheet Pairs",
@@ -92,7 +92,7 @@
       "domain": "biomed_stat",
       "domain_badge": "NATURE PORTFOLIO · ANOVA",
       "source_title_en": "Nature Communications (2024) · Figure 1e Two-Way Repeated-Measures ANOVA Triplets",
-      "source_title_zh": "Nature Communications (2024) · 图 1e 双因素重复测量方差分析统计三元组",
+      "source_title_zh": "Nature Communications (2024) · 图 1e 双因素重复测量方差分析三元组",
       "public_id": "PMC11126597 (10.1038/s41467-024-48331-z)",
       "public_url": "https://doi.org/10.1038/s41467-024-48331-z",
       "pubpeer_url": "https://pubpeer.com/publications/52DD24225C25DECBE529AF1C46799D",
@@ -100,9 +100,9 @@
       "observed_en": "Figure 1e reports two consecutive significant RM-ANOVA effects: F(1, 17) = 3.57, p = 0.001 and F(1, 17) = 0.78, p = 0.04.",
       "observed_zh": "图 1e 连续报告两项显著（p < 0.05）方差分析结果：F(1, 17) = 3.57, p = 0.001 与 F(1, 17) = 0.78, p = 0.04。",
       "math_en": "50-digit closed-interval F(1, 17) evaluation over [3.565, 3.575] yields p in [0.0758, 0.0762] (point 0.0760, 76x printed 0.001); over [0.775, 0.785] yields p in [0.3880, 0.3910] (point 0.3895, crossing alpha = 0.05 in both tests).",
-      "math_zh": "在双舍入闭区间 [3.565, 3.575] 与 [0.775, 0.785] 上求解 F(1, 17) 右尾概率，可行 p 值分别为 [0.0758, 0.0762]（点值 0.0760）与 [0.3880, 0.3910]（点值 0.3895），两项均跨越 alpha = 0.05 显著性阈值。",
+      "math_zh": "在双舍入闭区间 [3.565, 3.575] 与 [0.775, 0.785] 上求解 F(1, 17) 右尾概率，可行 p 值分别为 [0.0758, 0.0762]（点值 0.0760）与 [0.3880, 0.3910]（点值 0.3895），两项均高于 0.05 显著性阈值。",
       "benign_en": "Consistent with cross-column transcription or pairing post-hoc pairwise contrast p-values with omnibus main-effect F-ratios during figure-legend assembly.",
-      "benign_zh": "与整理多列统计输出表时的跨列抄录、或将事后成对比较 p 值与主效应 F 值混排的情形相符。",
+      "benign_zh": "与整理多列统计输出表时的跨列抄录，或将事后成对比较 p 值与主效应 F 值混排这一候选良性解释相容。",
       "cli_cmd": "openaudit stat-verify --type F --df1 1 --df2 17 --stat 0.78 --p 0.04",
       "preset": {
         "tab": "stat",
@@ -127,8 +127,8 @@
         "#RM-ANOVA",
         "#PubPeer-pending"
       ],
-      "plain_zh": "图1e连续报告两项“显著（p<0.05）”方差分析结果，但按印出的F(1,17)=3.57和0.78精确重算，真实p值分别为0.076和0.390，双双高于0.05不显著。",
-      "plain_en": "Figure 1e reports two significant (p < 0.05) RM-ANOVA results, but closed-interval recomputation for F(1,17)=3.57 and 0.78 yields p = 0.0760 and p = 0.3895 (both > 0.05).",
+      "plain_zh": "图1e两项方差分析标为显著（p<0.05），但按F(1,17)=3.57与0.78重算，p分别为0.076与0.390，均>0.05。",
+      "plain_en": "Figure 1e reports two RM-ANOVA results as significant (p < 0.05), but closed-interval recomputation from F(1,17)=3.57 and 0.78 yields p = 0.0760 and p = 0.3895 (both > 0.05).",
       "evidence_rows": [
         {
           "loc": "Figure 1e Effect 1",
@@ -151,7 +151,7 @@
       "domain": "biomed_stat",
       "domain_badge": "NATURE PORTFOLIO · LIVE ON PUBPEER",
       "source_title_en": "Scientific Reports (2025) · Figure 4 RM-ANOVA Triplet & Partial Eta-Squared Cross-Lock",
-      "source_title_zh": "Scientific Reports (2025) · 图 4 方差分析三元组与偏效应量代数互锁（PubPeer 已过审公开）",
+      "source_title_zh": "Scientific Reports (2025) · 图 4 方差分析三元组与偏效应量代数校验（PubPeer 已过审公开）",
       "public_id": "PMC11968998 (10.1038/s41598-025-95948-1)",
       "public_url": "https://doi.org/10.1038/s41598-025-95948-1",
       "pubpeer_url": "https://pubpeer.com/publications/672A8914110BBA41290F7076ADB238",
@@ -159,9 +159,9 @@
       "observed_en": "Reports F(19, 52) = 0.57, p < 0.01, partial eta^2 = 0.176.",
       "observed_zh": "正文报告 F(19, 52) = 0.57, p < 0.01, 偏效应量 partial eta^2 = 0.176。",
       "math_en": "Over F in [0.565, 0.575], F(19, 52) upper-tail p lies in [0.9072, 0.9139] (point 0.9106, incompatible with printed p < 0.01). Under RM-ANOVA identity (df1*F)/(df1*F+df2), F in [0.565, 0.575] gives [0.1711, 0.1736] (point 0.1724)—close in magnitude to printed 0.176 (which corresponds to F ≈ 0.58–0.59) and far from 0.6756 for F = 5.7.",
-      "math_zh": "F(19, 52) 在 [0.565, 0.575] 上的闭区间 p 值为 [0.9072, 0.9139]（点值 0.9106，整体远高于 0.05，与 <0.01 不相容）；偏效应量恒等式得出 [0.1711, 0.1736]（点值 0.1724），与所印 0.176 数量级接近（0.176 对应 F≈0.58–0.59；若 F=5.7 则高达 0.6756）。",
+      "math_zh": "F(19, 52) 在 [0.565, 0.575] 上的闭区间 p 值为 [0.9072, 0.9139]（点值 0.9106，远高于 0.05，与 <0.01 不相容）；偏效应量恒等式得出 [0.1711, 0.1736]（点值 0.1724），与所印 0.176 数量级接近（0.176 对应 F≈0.58–0.59；若 F=5.7 则高达 0.6756）。",
       "benign_en": "Consistent with pasting an adjacent significant contrast's p < 0.01 threshold onto a non-significant omnibus row.",
-      "benign_zh": "与排版多行统计软件结果表时误贴相邻显著对比行的 p < 0.01 标记相符。",
+      "benign_zh": "与排版多行统计软件结果表时误贴相邻显著对比行 p < 0.01 标记这一候选良性解释相容。",
       "cli_cmd": "openaudit stat-verify --type F --df1 19 --df2 52 --stat 0.57 --op '<' --p 0.01",
       "preset": {
         "tab": "stat",
@@ -186,8 +186,8 @@
         "#partial-eta2-check",
         "#PubPeer-LIVE"
       ],
-      "plain_zh": "正文印出 F(19,52)=0.57, p<0.01（极显著），但 F=0.57 真实 p 高达 0.911（完全不显著），且偏效应量 0.176 也确证 F 确实在 0.58 附近而非 5.7（若 5.7 则效应量达 0.6756）。",
-      "plain_en": "Prints F(19,52)=0.57, p<0.01, eta_p^2=0.176; true p is 0.9106 (>0.05), while algebraic eta_p^2=0.1724 corroborates F~0.57-0.59 rather than F=5.7 (0.6756).",
+      "plain_zh": "印出F(19,52)=0.57, p<0.01；重算p=0.911，偏效应量0.176支持F在0.58附近而非5.7（对应0.6756）。",
+      "plain_en": "Prints F(19,52)=0.57, p<0.01, eta_p^2=0.176; the true p is 0.9106 (>0.05), and algebraic eta_p^2=0.1724 corroborates F~0.57-0.59 rather than F=5.7 (0.6756).",
       "evidence_rows": [
         {
           "loc": "Fig 4 RM-ANOVA Tail p",
@@ -220,7 +220,7 @@
       "math_en": "Closed-interval F(2, 216) evaluation over [2.245, 2.255] yields p in [0.1073, 0.1084] (point 0.1079), while 2*2.25/(2*2.25+216) = 0.0204 matches printed eta_p^2 = 0.02 (and Greenhouse-Geisser epsilon <= 1 only increases p).",
       "math_zh": "F(2, 216) 在 [2.245, 2.255] 上闭区间 p 值为 [0.1073, 0.1084]（点值 0.1079），偏效应量反推 0.0204 与所印 0.02 吻合，且球形度校正只会令 p 值进一步增大。",
       "benign_en": "Consistent with transcribing a follow-up simple-effect p = 0.05 value onto the omnibus three-way interaction line.",
-      "benign_zh": "与误将后续简单效应成对比较的 p = 0.05 填入总三因素交互项相符。",
+      "benign_zh": "与将后续简单效应成对比较的 p = 0.05 填入三因素交互项这一候选良性解释相容。",
       "cli_cmd": "openaudit stat-verify --type F --df1 2 --df2 216 --stat 2.25 --p 0.05",
       "preset": {
         "tab": "stat",
@@ -237,7 +237,7 @@
       "year": 2023,
       "tags": [
         "#p值跨0.05反转",
-        "#效应量代数锁死",
+        "#效应量代数锚定",
         "#球形度单调上界"
       ],
       "tags_en": [
@@ -245,8 +245,8 @@
         "#partial-eta2-lock",
         "#sphericity-bound"
       ],
-      "plain_zh": "三因素交互作用印出 F(2,216)=2.25, p=0.05，偏效应量 0.02 精确吻合 F=2.25，但真实 p 为 0.1079（且任何球形度校正只会让 p 更大）。",
-      "plain_en": "Three-way interaction F(2,216)=2.25, p=0.05 has exact eta_p^2=0.0204 match, but closed-interval p is [0.1073, 0.1084] (and sphericity epsilon <= 1 only increases p).",
+      "plain_zh": "三因素交互项印出F(2,216)=2.25, p=0.05；偏效应量0.02与F吻合，但重算p为0.1079，球形度校正仅会使p增大。",
+      "plain_en": "The three-way interaction F(2,216)=2.25, p=0.05 matches eta_p^2=0.0204 exactly, but the closed-interval p is [0.1073, 0.1084]; sphericity correction (epsilon <= 1) can only increase p.",
       "evidence_rows": [
         {
           "loc": "3-Way Interaction p",
@@ -269,7 +269,7 @@
       "domain": "biomed_stat",
       "domain_badge": "BIOMED · TRIPLET LOCK",
       "source_title_en": "PLOS ONE (2025) · Decimal-Shift F-Statistic vs. Eta-Squared Diagnostic",
-      "source_title_zh": "PLOS ONE (2025) · F 值小数点错位与高效应量三角诊断",
+      "source_title_zh": "PLOS ONE (2025) · F 值小数点错位与高效应量双向三角诊断",
       "public_id": "PMC12367138 (10.1371/journal.pone.0330874)",
       "public_url": "https://doi.org/10.1371/journal.pone.0330874",
       "pubpeer_url": "https://pubpeer.com/publications/9474F5D6AEB316C1A4CC4704284386",
@@ -277,9 +277,9 @@
       "observed_en": "Reports F(2, 42) = 1.184, p = 0.000, partial eta^2 = 0.867.",
       "observed_zh": "报告 F(2, 42) = 1.184, p = 0.000, partial eta^2 = 0.867。",
       "math_en": "At F(2, 42) = 1.184, feasible p lies in [0.3159, 0.3162] and eta_p^2 = 0.0534; conversely, printed partial eta^2 in [0.8665, 0.8675] implies F in [136.30, 137.49] (where p < 1e-18 -> 0.000).",
-      "math_zh": "若 F(2, 42) = 1.184，则 p 位于 [0.3159, 0.3162] 且效应量仅为 0.0534；反之，由所印效应量 0.867 反解可得真实 F 位于 [136.30, 137.49]（此时 p < 1e-18 显示为 0.000）。",
+      "math_zh": "若 F(2, 42) = 1.184，则 p 位于 [0.3159, 0.3162] 且效应量仅为 0.0534；反之，由所印效应量 0.867 反解可得真实 F 位于 [136.30, 137.49]（此时 p < 1e-18 截断显示为 0.000）。",
       "benign_en": "Effect-size triangulation distinguishes a decimal/digit typo in printed F (e.g., ~136.9 or 118.4 printed as 1.184 while p=0.000 and eta_p^2=0.867 reflect a genuinely strong effect) from a false significance claim.",
-      "benign_zh": "效应量三角互锁双向还原出该处与 F 值本身的录入小数点差错相容（真实效应确实极强，而非虚报显著性），体现了中立双向取证的价值。",
+      "benign_zh": "效应量三角互锁反推结果与 F 值本身的小数点录入差异相容，提示原效应可能确实很强、显著性结论未必受影响，体现双向取证的中立价值。",
       "cli_cmd": "openaudit stat-verify --type F --df1 2 --df2 42 --stat 1.184 --p 0.000",
       "preset": {
         "tab": "stat",
@@ -304,8 +304,8 @@
         "#F-decimal-typo",
         "#eta2-inversion"
       ],
-      "plain_zh": "印出 F(2,42)=1.184 却配了 p=0.000 和高达 0.867 的效应量；效应量反解出真实 F 约 136.9（或 118.4），证明作者真实效应确实极强，只是 F 统计量打错了小数点！",
-      "plain_en": "Prints F(2,42)=1.184 with p=0.000 and eta_p^2=0.867; inverting eta_p^2=[0.8665,0.8675] yields F in [136.3,137.5] (p<1e-18), showing a decimal typo in F rather than false significance.",
+      "plain_zh": "印出F(2,42)=1.184、p=0.000，效应量却达0.867；反解得F约136.9（或118.4），与F值小数点录入差异相容。",
+      "plain_en": "Prints F(2,42)=1.184 with p=0.000 and eta_p^2=0.867; inverting eta_p^2=[0.8665,0.8675] yields F in [136.3,137.5] (p<1e-18), consistent with a decimal-entry discrepancy in F rather than overstated significance.",
       "evidence_rows": [
         {
           "loc": "Direct F -> p Check",
@@ -328,7 +328,7 @@
       "domain": "clinical_trial",
       "domain_badge": "PHASE 3 CLINICAL · CT.GOV",
       "source_title_en": "ClinicalTrials.gov NCT05620823 · Incyte Phase 3 Povorcitinib Week 42 Clopper-Pearson Inversion",
-      "source_title_zh": "ClinicalTrials.gov NCT05620823 · Incyte 三期临床第 42 周百分比与精确二项置信区间反解",
+      "source_title_zh": "ClinicalTrials.gov NCT05620823 · 三期临床第 42 周百分比与精确二项置信区间反解",
       "public_id": "NCT05620823",
       "public_url": "https://clinicaltrials.gov/study/NCT05620823",
       "pubpeer_url": "",
@@ -336,9 +336,9 @@
       "observed_en": "Week 42 responder table lists Analyzed N = 57, 78.0%, exact 95% CI [65.3%, 87.7%], directly beneath Week 36 (N = 59, 78.0% [65.3%, 87.7%]).",
       "observed_zh": "第 42 周维持应答栏登记分析人数 N = 57、应答率 78.0%、精确 95% CI [65.3%, 87.7%]，紧邻上一行第 36 周（N = 59, 78.0% [65.3%, 87.7%]）。",
       "math_en": "At N = 57, 44/57 = 77.19% [64.2%, 87.3%] and 45/57 = 78.95% [66.1%, 88.6%]—no integer k produces 78.0%. Joint (pct + Clopper-Pearson 95% CI) inversion uniquely recovers k = 46, n = 59 (77.97% -> 78.0%, CI [65.27%, 87.71%]).",
-      "math_zh": "在 N = 57 下，44/57 = 77.2%、45/57 = 78.9%，无整数分子可得 78.0%；联合百分比与 Clopper-Pearson 95% CI 反解唯一锁定 46 / 59 = 77.97% [65.3%, 87.7%]，与上一行第 36 周完全一致。",
+      "math_zh": "在 N = 57 下，44/57 = 77.2%、45/57 = 78.9%，无整数分子可得 78.0%；联合百分比与 Clopper-Pearson 95% CI 反解唯一对应 46 / 59 = 77.97% [65.3%, 87.7%]，与相邻第 36 周数值一致。",
       "benign_en": "Consistent with PRS registry row copy-paste carryover where the Week 42 denominator was updated (59 -> 57) without refreshing the copied rate and 95% CI cells.",
-      "benign_zh": "与临床注册系统跨访视行复制填报时更新了分母（59 -> 57）但未同步刷新百分比与置信区间字段这一候选良性解释相容。",
+      "benign_zh": "与临床注册系统跨访视行复制填报时更新了分母（59 -> 57）而未同步刷新百分比与置信区间字段这一候选良性解释相容。",
       "cli_cmd": "openaudit clinical-verify ./NCT05620823_v2.json",
       "preset": {
         "tab": "clinical",
@@ -361,8 +361,8 @@
         "#Phase3-registry",
         "#row-carryover"
       ],
-      "plain_zh": "Incyte 三期临床第42周填报分母 N=57、应答率 78.0% [65.3%, 87.7%]；57人除不出 78.0%，二项区间反解唯一锁定 46/59，恰与上一行第36周（N=59）数值一模一样。",
-      "plain_en": "Week 42 lists N=57, 78.0% [65.3%, 87.7%], impossible at N=57 (44/57=77.2%, 45/57=78.9%); Clopper-Pearson inversion uniquely locks 46/59, matching adjacent Week 36 (N=59).",
+      "plain_zh": "Incyte三期第42周N=57、78.0% [65.3%, 87.7%]：57人下无解，反解唯一为46/59，同第36周（N=59）。",
+      "plain_en": "In an Incyte Phase 3 entry, Week 42 lists N=57, 78.0% [65.3%, 87.7%], unattainable at N=57 (44/57=77.2%, 45/57=78.9%); Clopper-Pearson inversion uniquely yields 46/59, matching adjacent Week 36 (N=59).",
       "evidence_rows": [
         {
           "loc": "Week 42 @ Header N=57",
@@ -393,9 +393,9 @@
       "observed_en": "Raw XML inspection across 10,688 formula cells detects 2,440 residual error tokens (#NAME?=1,396, #DIV/0!=581, #N/A=380, #VALUE!=83) and 793 <f> cells lacking cached <v> values.",
       "observed_zh": "对 10,688 个公式单元格的底层 XML 扫描检出 2,440 个残留错误词元（#NAME?=1,396, #DIV/0!=581, #N/A=380, #VALUE!=83）及 793 个缺失 <v> 缓存值的公式格。",
       "math_en": "Streaming zipfile + xml.etree parser isolates missing _xludf.MINIFS namespace bindings and unguarded zero denominators without executing macros or external libraries.",
-      "math_zh": "流式 zipfile + xml.etree 解析器在不执行宏的零信任模式下精确定位 _xludf.MINIFS 命名空间缺失与未加零保护的除零行。",
+      "math_zh": "流式 zipfile + xml.etree 解析器在不执行宏的零信任模式下精确定位 _xludf.MINIFS 命名空间缺失与零分母公式行。",
       "benign_en": "Arises routinely when workbooks authored in newer Excel 365 builds or programmatic writers (openpyxl/XlsxWriter) are exported without full desktop recalculation.",
-      "benign_zh": "常见于跨版本 Excel 函数（如 MINIFS）兼容差异或程序化导出工作簿未经桌面端重算保存的良性软件工程现象。",
+      "benign_zh": "与跨版本 Excel 函数（如 MINIFS）兼容差异，或程序化导出工作簿未经桌面端重算保存这一常见良性软件现象相容。",
       "cli_cmd": "openaudit lint ./Supplementary_Data.xlsx --post-correction-check",
       "preset": null,
       "verdict": "DISCREPANCY",
@@ -412,8 +412,8 @@
         "#uncached-formulas",
         "#zero-macro-xml"
       ],
-      "plain_zh": "公开补充 Excel 工作簿底层 XML 扫描直接揪出 2,440 个残留报错格（#NAME? / #DIV/0! / #N/A）和 793 个未重算保存的空缓存公式格。",
-      "plain_en": "Streaming OOXML XML audit across 10,688 formula cells isolates 2,440 residual error tokens (#NAME?, #DIV/0!, #N/A, #VALUE!) and 793 <f> cells missing cached <v> values.",
+      "plain_zh": "公开补充Excel底层XML扫描检出2,440个残留错误值（#NAME?/#DIV/0!/#N/A）及793个无缓存值的公式格。",
+      "plain_en": "A streaming OOXML audit of 10,688 formula cells isolates 2,440 residual error tokens (#NAME?, #DIV/0!, #N/A, #VALUE!) and 793 <f> cells lacking cached <v> values.",
       "evidence_rows": [
         {
           "loc": "OOXML <v> Error Tokens",
@@ -442,11 +442,11 @@
       "pubpeer_url": "",
       "status_tag": "CONTAINER CALIBRATION",
       "observed_en": "Against a 15/18 zero-alert OA Prism baseline, in-memory XML parsing isolates 4 numeric <d Excluded=\"1\"> masks concentrated in a single treatment arm (33.3% exclusion vs. 0% in control) while filtering blank placeholder tags.",
-      "observed_zh": "在 15/18 份控制组 .pzfx 零告警基线下，内存态 XML 解析定位单一处理组含 4 个有效数值 Excluded=\"1\" 掩码（剔除率 33.3% vs 对照组 0%），并自动豁免空白占位剔除标签。",
+      "observed_zh": "在 15/18 份控制组 .pzfx 零告警基线下，内存态 XML 解析定位单一处理组含 4 个有效数值 Excluded=\"1\" 掩码（剔除率 33.3% vs 对照组 0%），并自动豁免空白占位标签。",
       "math_en": "Deterministic subcolumn mask parser computes per-arm numeric exclusion ratios and flags >=25% inter-arm asymmetry.",
-      "math_zh": "确定性子列掩码解析器精确计算各组有效数值剔除比例，在组间剔除率差 >=25% 时提示作者投稿前核对图注说明。",
-      "benign_en": "May reflect pre-specified ROUT/Grubbs outlier removal or a documented technical well failure that authors can transparently note in the figure legend before submission.",
-      "benign_zh": "可能对应预设 ROUT/Grubbs 离群点检验或单孔实验故障剔除，投稿前自检可提醒作者在图注中透明注明。",
+      "math_zh": "确定性子列掩码解析器精确计算各组有效数值剔除比例，在组间剔除率差 >=25% 时生成图注核对提示。",
+      "benign_en": "Consistent with pre-specified ROUT/Grubbs outlier removal or a documented technical well failure that authors can note in the figure legend before submission.",
+      "benign_zh": "与预设 ROUT/Grubbs 离群值检验或单孔实验故障剔除相容；投稿前自检可提示作者在图注中注明剔除标准。",
       "cli_cmd": "openaudit prism-lint ./Figure3.pzfx",
       "preset": null,
       "verdict": "DISCREPANCY",
@@ -463,8 +463,8 @@
         "#asymmetric-exclusion",
         "#blank-tag-guard"
       ],
-      "plain_zh": "解析原生 GraphPad Prism (.pzfx) 实验工程文件，在过滤掉无害空白占位标签后，精准定位某处理组被静默标记剔除了 33.3% 的数据点（对照组剔除率为 0%）。",
-      "plain_en": "In-memory .pzfx XML parser filters empty placeholder tags (15/18 clean baseline) and isolates 4 numeric Excluded='1' points in one treatment arm (33.3% vs 0% control).",
+      "plain_zh": "解析GraphPad Prism (.pzfx)工程文件，排除空白占位标签后，某处理组33.3%数据点被标记剔除，对照组为0%。",
+      "plain_en": "An in-memory .pzfx XML parser filters empty placeholder tags (15/18 clean baseline) and isolates 4 numeric Excluded='1' points in one treatment arm (33.3% vs 0% in control).",
       "evidence_rows": [
         {
           "loc": "OA Prism Baseline (18 files)",
@@ -487,17 +487,17 @@
       "domain": "ai_benchmark",
       "domain_badge": "FRONTIER LLM · LATTICE",
       "source_title_en": "DeepSeek-V3 (arXiv:2412.19437) & Meta Llama-3 (arXiv:2407.21783) · Mixed Single-Run / Multi-Run Table Regimes",
-      "source_title_zh": "DeepSeek-V3 与 Llama-3 技术报告 · 主评测表单轮格点与多轮采样混合口径指纹",
+      "source_title_zh": "DeepSeek-V3 与 Llama-3 技术报告 · 主评测表单轮格点与多轮采样混合口径识别",
       "public_id": "arXiv:2412.19437 & arXiv:2407.21783",
       "public_url": "https://arxiv.org/abs/2412.19437",
       "pubpeer_url": "",
       "status_tag": "BENIGN REGIME EXEMPT",
       "observed_en": "On SWE-bench Verified (fixed N = 500), DeepSeek-V3 Table 6 prints 24.5% for a baseline model; on HumanEval (N = 164), Llama-3 prints 92.0% and 68.0% alongside 9 columns that hit exact k/164 points.",
-      "observed_zh": "在固定 N = 500 题的 SWE-bench Verified 上，表 6 某基线列印出 24.5%；在 N = 164 的 HumanEval 上，同表 9 列精确踩中 k/164 格点，仅 2 列外部竞品为 92.0% 与 68.0%。",
+      "observed_zh": "在固定 N = 500 题的 SWE-bench Verified 上，表 6 某基线列印出 24.5%；在 N = 164 的 HumanEval 上，同表 9 列踩中 k/164 格点，2 列外部对比列印为 92.0% 与 68.0%。",
       "math_en": "At N = 500, 122/500 = 24.4% and 123/500 = 24.6%—24.5% lies at the exact midpoint (infeasible at R = 1, feasible at R >= 2 avg@R = 245/1000 or R = 4 -> 490/2000).",
-      "math_zh": "在 N = 500 单轮评测下，122/500 = 24.4%、123/500 = 24.6%，24.5% 恰好落在两整数格点正中点（R=1 无解，R>=2 多轮均值如 245/1000 即精确成立）。",
-      "benign_en": "Identifies tables mixing in-house pass@1 evaluations with multi-seed avg@R scores or integer-rounded external vendor citations without per-cell R annotations.",
-      "benign_zh": "客观识别出大模型主表混合了本方单轮评测与多随机种子均值（avg@R）或外部转引整数位得分的常见评测口径差异。",
+      "math_zh": "在 N = 500 单轮评测下，122/500 = 24.4%、123/500 = 24.6%，24.5% 位于两整数格点正中点（R=1 不可达，R>=2 多轮均值如 245/1000 精确成立）。",
+      "benign_en": "Consistent with tables mixing in-house pass@1 evaluations with multi-seed avg@R scores or integer-rounded external vendor citations without per-cell R annotations.",
+      "benign_zh": "与主表混合本方单轮评测、多随机种子均值（avg@R）或外部转引整数位得分这一常见评测口径差异相容。",
       "cli_cmd": "openaudit grim 0.245 500",
       "preset": {
         "tab": "grim",
@@ -518,8 +518,8 @@
         "#sampling-regime",
         "#benign-convention"
       ],
-      "plain_zh": "500道题的 SWE-bench 单次做题得分只能是 0.2% 的整数倍（如 24.4% 或 24.6%），表里出现 24.5% 并非算错，而是精准识别出该列采用了 R>=2 多轮随机种子取平均（245/1000）！",
-      "plain_en": "On SWE-bench Verified (N=500), 24.5% is impossible in a single pass (122/500=24.4%, 123/500=24.6%)—identifying an unannotated R>=2 multi-seed avg@R score (245/1000) rather than an error.",
+      "plain_zh": "SWE-bench（N=500）单次得分应为0.2%整数倍；24.5%对应R>=2多种子均值（245/1000），非计算差错。",
+      "plain_en": "On SWE-bench Verified (N=500), 24.5% is unattainable in a single pass (122/500=24.4%, 123/500=24.6%), identifying an unannotated R>=2 multi-seed avg@R score (245/1000) rather than an error.",
       "evidence_rows": [
         {
           "loc": "SWE-bench Verified (N=500)",
@@ -542,7 +542,7 @@
       "domain": "biomed_stat",
       "domain_badge": "OAC-007 · TRIPLE ANOVA/Z",
       "source_title_en": "Frontiers in Neuroscience (2025) · Triple alpha = 0.05 Crossing Across Tables 2, 3, and 4 with Exact 3-Decimal Eta^2 Lock",
-      "source_title_zh": "Frontiers in Neuroscience (2025) · 表 2/3/4 三处跨越 0.05 阈值且三位小数效应量精确自洽",
+      "source_title_zh": "Frontiers in Neuroscience (2025) · 表 2/3/4 三处跨越 0.05 阈值且三位小数效应量自洽",
       "public_id": "PMC12714972 (10.3389/fnins.2025.1729495)",
       "public_url": "https://doi.org/10.3389/fnins.2025.1729495",
       "pubpeer_url": "",
@@ -550,9 +550,9 @@
       "observed_en": "Table 3 prints F(1, 17) = 2.953, p = 0.012, partial eta^2 = 0.148; Table 4 prints F(1, 17) = 3.988, p = 0.042, partial eta^2 = 0.190; Table 2 prints Wilcoxon Z = -1.90, p = 0.048.",
       "observed_zh": "表 3 印出 F(1, 17) = 2.953, p = 0.012, partial eta^2 = 0.148；表 4 印出 F(1, 17) = 3.988, p = 0.042, partial eta^2 = 0.190；表 2 印出 Wilcoxon Z = -1.90, p = 0.048。",
       "math_en": "Recomputed closed intervals all cross alpha = 0.05: F(1,17)=2.953 -> p in [0.10385, 0.10390] (while 2.953/19.953 = 0.1480 matches printed 0.148); F(1,17)=3.988 -> p in [0.06208, 0.06211] (while 3.988/20.988 = 0.1900 matches printed 0.190); asymptotic two-sided |Z|=1.90 -> p in [0.05678, 0.05809].",
-      "math_zh": "三项闭区间重算值均跨越 0.05：F(1,17)=2.953 对应 p in [0.10385, 0.10390]（且 2.953/19.953 = 0.1480 与三位小数效应量严丝合缝）；F(1,17)=3.988 对应 p in [0.06208, 0.06211]（3.988/20.988 = 0.1900 精确吻合）；渐近双侧 |Z|=1.90 对应 p in [0.05678, 0.05809]。",
+      "math_zh": "三项闭区间重算值均高于 0.05：F(1,17)=2.953 对应 p in [0.10385, 0.10390]（且 2.953/19.953 = 0.1480 与所印效应量精确吻合）；F(1,17)=3.988 对应 p in [0.06208, 0.06211]（效应量 0.1900 精确吻合）；渐近双侧 |Z|=1.90 对应 p in [0.05678, 0.05809]。",
       "benign_en": "Exact 3-decimal agreement between F, df=(1,17), and partial eta^2 is consistent with pasting adjacent contrast p-values during manual table formatting, and possible exact small-sample (N=18) permutation/tie handling on Table 2.",
-      "benign_zh": "表 3、表 4 的 F、自由度与三位小数效应量高度自洽，与手工排版多行方差分析输出时串行粘贴 p 值这一候选解释相容；表 2 则可能涉及小样本（N=18）精确置换分布或结值处理差异。",
+      "benign_zh": "表 3、表 4 的 F、自由度与三位小数效应量高度自洽，与手工排版多行方差分析输出时错行粘贴 p 值这一候选解释相容；表 2 则可能与小样本（N=18）精确置换分布或结值处理差异相容。",
       "cli_cmd": "openaudit stat-verify --type F --df1 1 --df2 17 --stat 2.953 --p 0.012",
       "preset": {
         "tab": "stat",
@@ -569,7 +569,7 @@
       "year": 2025,
       "tags": [
         "#p值跨0.05反转",
-        "#效应量三位锁死",
+        "#三位小数效应量锚定",
         "#OAC-007样本外"
       ],
       "tags_en": [
@@ -577,8 +577,8 @@
         "#3dec-eta2-lock",
         "#OAC-007"
       ],
-      "plain_zh": "表2/3/4连续三处声称显著（p<0.05），但三位小数偏效应量（0.148 与 0.190）分毫不差锁死了 F(1,17) 无误，重算真实 p 值分别为 0.104、0.062 和 0.057，全部大于 0.05。",
-      "plain_en": "Three tests in Tables 2-4 print p < 0.05, yet exact 3-decimal partial eta^2 values (0.1480, 0.1900) lock F(1,17) while true p-values (0.1039, 0.0621, 0.0574) all exceed 0.05.",
+      "plain_zh": "表2–4三处标p<0.05，偏效应量0.148/0.190确证F(1,17)；重算p=0.104、0.062、0.057，均>0.05。",
+      "plain_en": "Three tests in Tables 2-4 print p < 0.05, yet exact 3-decimal partial eta^2 values (0.1480, 0.1900) constrain F(1,17), and the true p-values (0.1039, 0.0621, 0.0574) all exceed 0.05.",
       "evidence_rows": [
         {
           "loc": "Table 3 Time Main Effect",
@@ -607,17 +607,17 @@
       "domain": "biomed_stat",
       "domain_badge": "NATURE PORTFOLIO · OAC-007",
       "source_title_en": "Translational Psychiatry (2025) · Figure 5A Treatment Main-Effect ANOVA & Asymptotic Chi-Square Floor",
-      "source_title_zh": "Translational Psychiatry (2025) · 图 5A 主效应 F(1,7)=3.51 与渐近卡方下界证明",
+      "source_title_zh": "Translational Psychiatry (2025) · 图 5A 主效应 F(1,7)=3.51 与渐近卡方下界核验",
       "public_id": "PMC11914586 (10.1038/s41398-025-03271-0)",
       "public_url": "https://doi.org/10.1038/s41398-025-03271-0",
       "pubpeer_url": "",
       "status_tag": "PUBPEER BATCH-2 READY",
       "observed_en": "Figure 5A legend reports consistent interaction F(4, 28) = 2.02, P = 0.119 (recomputes to 0.1189) alongside treatment main effect F(1, 7) = 3.51, P = 0.011.",
-      "observed_zh": "图 5A 图注同一段内交互项 F(4, 28) = 2.02, P = 0.119 完全自洽（复算 0.1189），而主效应印为 F(1, 7) = 3.51, P = 0.011。",
+      "observed_zh": "图 5A 图注同一段内交互项 F(4, 28) = 2.02, P = 0.119 精确自洽（复算 0.1189），而主效应印为 F(1, 7) = 3.51, P = 0.011。",
       "math_en": "Over F in [3.505, 3.515], F(1, 7) upper-tail p lies in [0.10294, 0.10335] (point 0.10315, ~9.4x printed 0.011); even as df2 -> infinity, the chi^2(1) asymptotic lower bound is p = 0.0610 > 0.05.",
       "math_zh": "F(1, 7) 在 [3.505, 3.515] 上闭区间 p 值为 [0.10294, 0.10335]（点值 0.10315，约为所印 0.011 的 9.4 倍）；即便分母自由度趋于无穷大，卡方渐近下界仍为 0.0610 > 0.05。",
       "benign_en": "Consistent with a digit transcription difference in F (e.g., F(1,7) ≈ 11.8 yields p ≈ 0.011) or pairing F with a p-value from another contrast row.",
-      "benign_zh": "与 F 统计量誊抄时的数字差异（如 F(1,7) 约为 11.8 时对应 p 约 0.011）或误配另一对比检验行 P 值这一候选良性解释相容。",
+      "benign_zh": "与 F 统计量誊抄时的数字差异（如 F(1,7) 约为 11.8 时 p 约为 0.011），或误配另一对比检验行 P 值这一候选良性解释相容。",
       "cli_cmd": "openaudit stat-verify --type F --df1 1 --df2 7 --stat 3.51 --p 0.011",
       "preset": {
         "tab": "stat",
@@ -642,8 +642,8 @@
         "#chi2-asymptotic-floor",
         "#OAC-007"
       ],
-      "plain_zh": "图5A同一段内交互项 F(4,28)=2.02, P=0.119 算得极准，唯独主效应 F(1,7)=3.51 印成 P=0.011——真实 p 为 0.103（就算样本量无穷大，卡方极限下界也是 0.061 > 0.05）。",
-      "plain_en": "Fig 5A interaction F(4,28)=2.02, P=0.119 is exact (0.1189), whereas main effect F(1,7)=3.51 prints P=0.011 against true p=0.1032 (even at df2->inf, chi^2(1) floor is 0.0610 > 0.05).",
+      "plain_zh": "图5A交互项P=0.119无误，主效应F(1,7)=3.51却印P=0.011；重算p=0.103，df2→∞下界亦为0.061。",
+      "plain_en": "In Fig 5A, the interaction F(4,28)=2.02, P=0.119 is exact (0.1189), whereas the main effect F(1,7)=3.51 prints P=0.011 against a true p=0.1032 (even as df2->inf, the chi^2(1) floor is 0.0610 > 0.05).",
       "evidence_rows": [
         {
           "loc": "Fig 5A Interaction (同段对照)",
@@ -665,18 +665,18 @@
       "wave": "OAC-007",
       "domain": "biomed_stat",
       "domain_badge": "NATURE PORTFOLIO · OAC-007",
-      "source_title_en": "Communications Biology (2025) · Non-Significant Prose Conclusion vs. Printed P = 0.009 Typo Proof",
-      "source_title_zh": "Communications Biology (2025) · 正文明写对照组“不显著”却误印 P = 0.009 的双向保护性核验",
+      "source_title_en": "Communications Biology (2025) · Non-Significant Prose Conclusion vs. Printed P = 0.009 Proofread Check",
+      "source_title_zh": "Communications Biology (2025) · 正文明写对照组“不显著”而括号印为 P = 0.009 的校样核验",
       "public_id": "PMC12722742 (10.1038/s42003-025-09208-z)",
       "public_url": "https://doi.org/10.1038/s42003-025-09208-z",
       "pubpeer_url": "",
       "status_tag": "PUBPEER BATCH-2 READY",
       "observed_en": "Narrative for Fig. S2l-n explicitly states no significant changes occurred in the EGFP control condition (adjacent P = 0.905, P = 0.984), while printing F(1, 12) = 0.002, P = 0.009.",
-      "observed_zh": "图 S2l-n 正文明确论述 EGFP 对照组“无显著变化”（相邻项 P = 0.905、P = 0.984），括号内却印出 F(1, 12) = 0.002, P = 0.009。",
+      "observed_zh": "图 S2l-n 正文明确表述 EGFP 对照组“无显著变化”（相邻项 P = 0.905、P = 0.984），括号内印为 F(1, 12) = 0.002, P = 0.009。",
       "math_en": "Over F in [0.0015, 0.0025], F(1, 12) upper-tail p lies in [0.96094, 0.96974] (point 0.96506).",
       "math_zh": "在闭区间 [0.0015, 0.0025] 上，F(1, 12) 对应的理论 p 值为 [0.96094, 0.96974]（点值 0.96506）。",
       "benign_en": "Because the authors' own prose interprets the control test as non-significant, P = 0.009 is consistent with a benign proofread typo for ~0.965 and does not affect conclusions.",
-      "benign_zh": "因作者正文已明确判定对照组无显著变化，所印 0.009 与校样录入差异（理论值约 0.965）相容，完全不改变论文定性结论。",
+      "benign_zh": "鉴于正文已明确判定对照组无显著变化，所印 0.009（理论值约 0.965）与校样录入差异相容，不改变论文定性结论。",
       "cli_cmd": "openaudit stat-verify --type F --df1 1 --df2 12 --stat 0.002 --p 0.009",
       "preset": {
         "tab": "stat",
@@ -701,8 +701,8 @@
         "#proofread-typo",
         "#conclusion-unaffected"
       ],
-      "plain_zh": "作者在正文里明确写着对照组“没有任何显著变化”，结果括号里把 F(1,12)=0.002 的 P≈0.965 误印成了 P=0.009——帮作者澄清这只是单纯校样笔误，不影响结论。",
-      "plain_en": "Authors' prose explicitly states no significant change occurred in the EGFP control, but prints F(1,12)=0.002, P=0.009 instead of true P=0.9651—a harmless proofreading typo.",
+      "plain_zh": "正文明述EGFP对照组无显著变化，但F(1,12)=0.002处印为P=0.009；重算P≈0.965，与校样录入差异相容，不影响结论。",
+      "plain_en": "The authors state that no significant change occurred in the EGFP control, yet print F(1,12)=0.002, P=0.009 instead of the true P=0.9651, consistent with a proofreading slip that leaves the conclusion unchanged.",
       "evidence_rows": [
         {
           "loc": "Fig S2l-n Adjacent Controls",
@@ -725,7 +725,7 @@
       "domain": "clinical_trial",
       "domain_badge": "PHASE 3 CLINICAL · 2026-11",
       "source_title_en": "ClinicalTrials.gov NCT05620836 (2026-11-05) · Phase 3 Skin Pain NRS30 Evaluable Denominator Recovery (59/96 vs N=103)",
-      "source_title_zh": "ClinicalTrials.gov NCT05620836 (2026-11-05 新披露) · 三期临床第 24 周可评估分母精确反解（59/96 vs N=103）",
+      "source_title_zh": "ClinicalTrials.gov NCT05620836 (2026-11-05) · 三期临床第 24 周可评估分母反解（59/96 vs N=103）",
       "public_id": "NCT05620836",
       "public_url": "https://clinicaltrials.gov/study/NCT05620836",
       "pubpeer_url": "",
@@ -733,9 +733,9 @@
       "observed_en": "81/82 percentages and 196/196 GRIM checks pass across the trial; Week 24 Skin Pain NRS30 (OG002) lists header N = 103, 61.5%, exact Clopper-Pearson 95% CI [51.0%, 71.2%].",
       "observed_zh": "全试验 81/82 项百分比与 196/196 项 GRIM 全部通过；仅第 24 周皮肤疼痛 NRS30 栏表头登记 N = 103、61.5%、精确 95% CI [51.0%, 71.2%]。",
       "math_en": "At N = 103, 63/103 = 61.2% and 64/103 = 62.1%; joint (pct + Clopper-Pearson 95% CI) inversion over [78, 128] uniquely solves to k = 59, n = 96 (61.46% -> 61.5%, exact CI [50.97%, 71.22%] -> [51.0%, 71.2%]).",
-      "math_zh": "N = 103 下 63/103 = 61.2%、64/103 = 62.1% 均不吻合；联合百分比与精确二项 95% CI 上下界在候选窗口内唯一解出 k = 59, n = 96（61.46% -> 61.5%，CI [50.97%, 71.22%]）。",
+      "math_zh": "N = 103 下 63/103 = 61.2%、64/103 = 62.1% 均不吻合；联合百分比与精确二项 95% CI 在候选窗口内唯一解出 k = 59, n = 96（61.46% -> 61.5%，CI [50.97%, 71.22%]）。",
       "benign_en": "Consistent with the measure note 'Only participants with available data were analyzed' (7 of 103 participants lacking Week 24 evaluable scores while the group header retained N = 103).",
-      "benign_zh": "与该指标备注“仅分析有可用数据受试者”（103 人中 7 人缺失第 24 周可评估评分，按 96 人计算而表头沿用 103）这一良性解释高度相容。",
+      "benign_zh": "与该指标备注“仅分析有可用数据的受试者”（103 人中 7 人缺失第 24 周可评估评分，按 96 人计算而表头沿用 103）这一候选良性解释相容。",
       "cli_cmd": "python3 benchmarks/reproduce_flagship_cases.py",
       "preset": {
         "tab": "clinical",
@@ -758,8 +758,8 @@
         "#Phase3-2026",
         "#evaluable-denominator"
       ],
-      "plain_zh": "2026年11月新披露三期临床：全表 81/82 个百分比全对，仅一栏表头写 N=103、61.5% [51.0%, 71.2%]，二项反解唯一算出实际有效人数是 59/96（恰好7人缺第24周评分）。",
-      "plain_en": "81/82 percentages pass; Week 24 Skin Pain lists N=103, 61.5% [51.0%, 71.2%], uniquely inverting via Clopper-Pearson to k=59, n_eff=96 (7 participants missing Week-24 scores).",
+      "plain_zh": "2026年11月三期试验：81/82项通过；N=103、61.5% [51.0%, 71.2%]唯一反解为59/96，7人缺第24周评分。",
+      "plain_en": "In a Phase 3 trial disclosed in November 2026, 81/82 percentages pass; Week 24 Skin Pain lists N=103, 61.5% [51.0%, 71.2%], which Clopper-Pearson inversion uniquely resolves to k=59, n_eff=96 (7 participants missing Week-24 scores).",
       "evidence_rows": [
         {
           "loc": "Trial-Wide Baseline Checks",
@@ -782,17 +782,17 @@
       "domain": "clinical_trial",
       "domain_badge": "PHASE 2 VACCINE · 2026-12",
       "source_title_en": "ClinicalTrials.gov NCT06864143 (2026-12-10) · Moderna mRNA-1083 Three-Arm Simultaneous N_eff = N - 1 Convergence",
-      "source_title_zh": "ClinicalTrials.gov NCT06864143 (2026-12-10 新披露) · mRNA-1083 疫苗三剂量组同时唯一收敛至 N_eff = N - 1",
+      "source_title_zh": "ClinicalTrials.gov NCT06864143 (2026-12-10) · mRNA-1083 疫苗三剂量组同步收敛至 N_eff = N - 1",
       "public_id": "NCT06864143",
       "public_url": "https://clinicaltrials.gov/study/NCT06864143",
       "pubpeer_url": "",
       "status_tag": "PUBLIC REGISTRY NOTE",
       "observed_en": "82/82 demographic subtotals close 100%; in SARS-CoV-2 Seroresponse Rate, three arms list OG000 (N=97): 60.4% [49.9%, 70.3%], OG001 (N=91): 77.8% [67.8%, 85.9%], and OG006 (N=93): 66.3% [55.7%, 75.8%].",
-      "observed_zh": "全表 82 项人口学分布 100% 闭合；仅新冠中和抗体应答率三组同时出现表头 N（97 / 91 / 93）与比率 [95% CI]（60.4% [49.9, 70.3]、77.8% [67.8, 85.9]、66.3% [55.7, 75.8]）偏离格点。",
+      "observed_zh": "全表 82 项人口学分布 100% 闭合；新冠中和抗体应答率三组表头 N（97 / 91 / 93）与比率 [95% CI]（60.4% [49.9, 70.3]、77.8% [67.8, 85.9]、66.3% [55.7, 75.8]）偏离格点。",
       "math_en": "Joint (pct + Clopper-Pearson 95% CI) inversion converges uniquely to N_eff = N - 1 across all three arms simultaneously: 58/96 (60.42%, [49.92%, 70.25%]), 70/90 (77.78%, [67.79%, 85.87%]), and 61/92 (66.30%, [55.70%, 75.83%]).",
-      "math_zh": "联合百分比与精确二项 95% CI 逆向求解在三个剂量组上同时唯一锁定“表头人数减 1”：58/96、70/90 与 61/92。",
+      "math_zh": "联合百分比与精确二项 95% CI 反解在三个剂量组上同步唯一对应“表头人数减 1”：58/96、70/90 与 61/92。",
       "benign_en": "Consistent with one participant per Per-Protocol arm lacking a paired evaluable serology titer for that specific antigen while the outcome header retained overall PP counts.",
-      "benign_zh": "与多抗原免疫原性试验中每组 1 名受试者缺失该单项配对滴度样本（按 96/90/92 计算而表头保留总符合方案集人数 97/91/93）这一候选良性解释相容。",
+      "benign_zh": "与多抗原免疫原性试验中每组 1 名受试者缺失该单项配对滴度样本（按 96/90/92 计算，而表头保留总符合方案集人数 97/91/93）这一候选良性解释相容。",
       "cli_cmd": "python3 benchmarks/reproduce_flagship_cases.py",
       "preset": {
         "tab": "clinical",
@@ -815,8 +815,8 @@
         "#three-arm-N-minus-1",
         "#vaccine-trial"
       ],
-      "plain_zh": "Moderna mRNA-1083 疫苗试验三个剂量组表头写 N=97 / 91 / 93，经置信区间同时唯一反解出三组真实分母全部是“表头减1”（58/96、70/90、61/92），每组恰好少1份配对血清。",
-      "plain_en": "Across three vaccine arms (headers N=97, 91, 93), joint Clopper-Pearson inversion simultaneously locks N_eff = N - 1 in every arm: 58/96, 70/90, and 61/92.",
+      "plain_zh": "Moderna mRNA-1083三组表头N=97/91/93，区间联合反解分母均为表头减1（58/96、70/90、61/92）。",
+      "plain_en": "Across three vaccine arms (header N=97, 91, 93), joint Clopper-Pearson inversion consistently yields N_eff = N - 1 in every arm: 58/96, 70/90, and 61/92.",
       "evidence_rows": [
         {
           "loc": "Arm OG000 (Header N=97)",
@@ -845,7 +845,7 @@
       "domain": "clinical_trial",
       "domain_badge": "NIH PHASE 2 · 2026-11",
       "source_title_en": "ClinicalTrials.gov NCT05480228 (2026-11-12) · ITT Started vs. Completer Denominator Swap & >1.0 Contrast CI Paste",
-      "source_title_zh": "ClinicalTrials.gov NCT05480228 (2026-11-12 新披露) · ITT 入组与完成人数混填及上界 >1.0 比值区间错贴",
+      "source_title_zh": "ClinicalTrials.gov NCT05480228 (2026-11-12) · ITT 入组与完成分母混填及 >1.0 比值区间错位",
       "public_id": "NCT05480228",
       "public_url": "https://clinicaltrials.gov/study/NCT05480228",
       "pubpeer_url": "",
@@ -853,9 +853,9 @@
       "observed_en": "Four Week-12 pain responder cells list Number Analyzed = 61 with rates 41.3%, 40.6%, 25.4%, 28.1% and single-arm 95% CIs [0.41, 1.83] and [0.32, 1.73].",
       "observed_zh": "第 12 周疼痛缓解率四格登记分析人数 N = 61，百分比为 41.3%、40.6%、25.4%、28.1%，单臂 95% CI 填为 [0.41, 1.83] 与 [0.32, 1.73]。",
       "math_en": "0/4 rates lie on the N = 61 lattice, whereas 4/4 match Participant Flow STARTED counts (63 and 64): 26/63=41.27%, 26/64=40.625%, 16/63=25.40%, 18/64=28.125%. Moreover, upper bounds 1.83 and 1.73 exceed 1.0 (>100% on proportion scale, far below 25.4% on percent scale).",
-      "math_zh": "0/4 项在 N = 61 下成立，但与受试者流程图初始入组人数 63、64 呈现 4/4 精确吻合（26/63、26/64、16/63、18/64）；且单臂区间上界 1.83/1.73 > 1.0（按比例刻度超过 100%，按百分比刻度远低于点估计）。",
+      "math_zh": "0/4 项在 N = 61 下成立，但 4/4 项与受试者流程图初始入组人数 63、64 精确吻合（26/63、26/64、16/63、18/64）；且单臂区间上界 1.83/1.73 > 1.0（按比例刻度超 100%，按百分比刻度低于点估计）。",
       "benign_en": "Consistent with computing ITT responder rates (N=63/64) while entering completer N=61 in the denominator box, and pasting between-arm Adjusted Odds Ratio 95% CIs centered around 1.0 into single-arm dispersion fields.",
-      "benign_zh": "与按 ITT 全入组人群（N=63/64）计算应答率却在分母栏填入完成人数 61，并将组间比值比（Adjusted OR）置信区间误填入单臂离散度栏这一候选解释相容。",
+      "benign_zh": "与按 ITT 全入组人群（N=63/64）计算应答率、分母栏却填入完成人数 61，并将组间比值比（Adjusted OR）置信区间置于单臂离散度栏这一候选良性解释相容。",
       "cli_cmd": "python3 benchmarks/reproduce_flagship_cases.py",
       "preset": {
         "tab": "grim",
@@ -876,8 +876,8 @@
         "#OR-CI-paste",
         "#bound-gt-1"
       ],
-      "plain_zh": "四个缓解率格分母填了完成人数 N=61（无一能除尽），实际全是用初始入组人数 63/64 算的（4/4精确吻合）；且单臂百分比区间竟填入了 [0.41, 1.83] 的组间比值比（OR）！",
-      "plain_en": "4/4 rates miss N=61 but match ITT Started counts N=63/64 (26/63, 26/64, 16/63, 18/64), while single-arm CIs print [0.41, 1.83] and [0.32, 1.73] (between-arm Odds Ratio CIs > 1.0).",
+      "plain_zh": "四个缓解率均无法以完成数N=61得出，却与入组数63/64精确吻合（4/4）；单臂区间栏所列[0.41, 1.83]为组间OR区间。",
+      "plain_en": "All 4 rates are unattainable at N=61 but match ITT Started counts N=63/64 (26/63, 26/64, 16/63, 18/64), while the single-arm CIs [0.41, 1.83] and [0.32, 1.73] exceed 1.0, consistent with between-arm odds-ratio CIs.",
       "evidence_rows": [
         {
           "loc": "4 Responder Rates @ N=61",
@@ -900,17 +900,17 @@
       "domain": "ai_benchmark",
       "domain_badge": "MULTIMODAL LLM · 2025",
       "source_title_en": "InternVL3 (arXiv:2504.10479) & Phi-4-Mini (arXiv:2503.01743) · HumanEval (N=164) Two-Stage Decimal ROUND_HALF_UP Signature",
-      "source_title_zh": "InternVL3 与 Phi-4-Mini 技术报告 · HumanEval (N=164) “78.1%” 十进制两阶段四舍五入特征指纹",
+      "source_title_zh": "InternVL3 与 Phi-4-Mini 技术报告 · HumanEval (N=164) 十进制两阶段四舍五入豁免识别",
       "public_id": "arXiv:2504.10479 & arXiv:2503.01743",
       "public_url": "https://arxiv.org/abs/2504.10479",
       "pubpeer_url": "",
       "status_tag": "BENIGN ROUNDING EXEMPT",
       "observed_en": "On HumanEval (fixed N = 164), 10/12 models in InternVL3's code table hit exact k/164 single-rounding points, whereas InternVL3-8B and 14B print 78.1% (and Phi-4-Mini table prints 67.5% for Ministral-3B).",
-      "observed_zh": "在固定 N = 164 题的 HumanEval 代码榜上，同表 10/12 个模型踩准 k/164 单次舍入格点，而 InternVL3-8B/14B 印出 78.1%（Phi-4-Mini 表中某基线印出 67.5%）。",
+      "observed_zh": "在固定 N = 164 题的 HumanEval 代码榜上，同表 10/12 个模型落在 k/164 单步舍入格点，而 InternVL3-8B/14B 印为 78.1%（Phi-4-Mini 表某基线印为 67.5%）。",
       "math_en": "128/164 = 78.04878% (rounds in one step to 78.0% under both ROUND_HALF_UP and ROUND_HALF_EVEN; 129/164 = 78.7%). Under two-stage decimal ROUND_HALF_UP, 78.04878% -> 78.05% (2 decimals) -> 78.1% (1 decimal; note IEEE-754 binary float / ROUND_HALF_EVEN maps 78.05 -> 78.0).",
-      "math_zh": "128/164 = 78.04878%（单步保留一位小数在双规则下均为 78.0%）；若评测日志先保留两位小数得 78.05%，再经电子表格或十进制 ROUND_HALF_UP 缩减为一位小数即进位成 78.1%（银行家舍入仍为 78.0%）。",
+      "math_zh": "128/164 = 78.04878%（单步保留一位小数在双规则下均为 78.0%）；经十进制两步四舍五入（先保留两位得 78.05%，再保留一位）即进位为 78.1%（银行家舍入仍为 78.0%）。",
       "benign_en": "Consistent with a two-stage decimal ROUND_HALF_UP formatting pipeline (eval harness 2-decimal export -> spreadsheet 1-decimal ROUND) rather than a raw-count discrepancy.",
-      "benign_zh": "与“评测脚本先出两位小数 78.05% -> 制表环节十进制四舍五入进位为 78.1%”的两阶段工具链特征相容，是区分良性舍入链路与算术异常的典型范例。",
+      "benign_zh": "与“评测脚本先输出两位小数 78.05%，制表环节再按十进制四舍五入为 78.1%”的两阶段工具链相容，可作为区分良性舍入链路与算术异常的典型范例。",
       "cli_cmd": "python3 benchmarks/reproduce_flagship_cases.py",
       "preset": {
         "tab": "grim",
@@ -931,8 +931,8 @@
         "#HumanEval-N164",
         "#false-alarm-guard"
       ],
-      "plain_zh": "HumanEval 共164题，答对128题是 78.0488%（一步舍入必为 78.0%），模型印出 78.1% 是因为评测脚本先出两位小数 78.05%，制表再四舍五入进位成 78.1%——属于良性两步舍入豁免！",
-      "plain_en": "On HumanEval (N=164), 128/164=78.04878% rounds to 78.0% in one step, but 78.0488% -> 78.05% -> 78.1% under two-stage decimal ROUND_HALF_UP (vs 78.0% in IEEE-754 half-even).",
+      "plain_zh": "HumanEval（N=164）128/164=78.0488%，一步舍入为78.0%；经78.05%两步舍入得78.1%，属良性豁免。",
+      "plain_en": "On HumanEval (N=164), 128/164=78.04878% rounds to 78.0% in one step, but becomes 78.0488% -> 78.05% -> 78.1% under two-stage decimal ROUND_HALF_UP (vs 78.0% under IEEE-754 half-even).",
       "evidence_rows": [
         {
           "loc": "Single-Step Rounding (N=164)",
@@ -955,17 +955,17 @@
       "domain": "biomed_stat",
       "domain_badge": "OAC-008 · 2026 RM-ANOVA",
       "source_title_en": "Frontiers in Nutrition (2026) · Bidirectional alpha = 0.05 Crossing & Prose Contradiction in Repeated-Sprint RM-ANOVA",
-      "source_title_zh": "Frontiers in Nutrition (2026) · 同文双向显著性反转（F(3,28)=2.89 跨过 0.05 与非显著结论印出 P=0.02）",
+      "source_title_zh": "Frontiers in Nutrition (2026) · 同文双向显著性反转（F(3,28)=2.89 跨过 0.05 与非显著叙述印出 P=0.02）",
       "public_id": "PMC13230036 (10.3389/fnut.2026.1766546)",
       "public_url": "https://doi.org/10.3389/fnut.2026.1766546",
       "pubpeer_url": "",
       "status_tag": "OAC-008 VERIFIED",
       "observed_en": "Results claim a significant main effect of taurine dose with F(3, 28) = 2.89, P = 0.047 (partial eta^2 = 0.23), and later state no significant main effect for female fatigue index time while printing F(5, 24) = 3.09, P = 0.02.",
-      "observed_zh": "正文宣称牛磺酸剂量主效应显著并报告 F(3, 28) = 2.89, P = 0.047（partial eta^2 = 0.23）；后文又称女性疲劳指数时间主效应“不显著”，却印出 F(5, 24) = 3.09, P = 0.02。",
+      "observed_zh": "正文称牛磺酸剂量主效应显著并报告 F(3, 28) = 2.89, P = 0.047（partial eta^2 = 0.23）；后文称女性疲劳指数时间主效应“不显著”，却印出 F(5, 24) = 3.09, P = 0.02。",
       "math_en": "Over F in [2.885, 2.895], F(3, 28) upper-tail p lies in [0.05276, 0.05332] (point 0.05304 > 0.05, crossing alpha = 0.05; 3*2.89/(3*2.89+28) = 0.2364 matches 0.23, and sphericity epsilon <= 1 only increases p). For F(5, 24) = 3.09, feasible p lies in [0.02698, 0.02733] (point 0.02716 < 0.05).",
-      "math_zh": "F(3, 28) = 2.89 闭区间 p 值为 [0.05276, 0.05332]（点值 0.05304 > 0.05，跨越显著性阈值，且球形度校正只会令 p 更大）；而 F(5, 24) = 3.09 闭区间 p 值为 [0.02698, 0.02733]（点值 0.02716），与正文“不显著”叙述相反。",
+      "math_zh": "F(3, 28) = 2.89 闭区间 p 值为 [0.05276, 0.05332]（点值 0.05304 > 0.05，且球形度校正只会令 p 更大）；而 F(5, 24) = 3.09 闭区间 p 值为 [0.02698, 0.02733]（点值 0.02716 < 0.05）。",
       "benign_en": "Consistent with manual transcription or row swapping across SPSS 27.0 multi-table ANOVA outputs when drafting adjacent subgroup narratives.",
-      "benign_zh": "与从 SPSS 27.0 多张重复测量方差分析输出表手工摘录相邻亚组结果时的串行录入差异这一候选解释相容。",
+      "benign_zh": "与从 SPSS 27.0 多张重复测量方差分析输出表手工摘录相邻亚组结果时的错行录入这一候选良性解释相容。",
       "cli_cmd": "openaudit stat-verify --type F --df1 3 --df2 28 --stat 2.89 --p 0.047",
       "preset": {
         "tab": "stat",
@@ -990,8 +990,8 @@
         "#OAC-008",
         "#RM-ANOVA"
       ],
-      "plain_zh": "同一篇2026新论文里出现双向错位：正文宣称“显著”的 F(3,28)=2.89 真实 p=0.053（不显著），而后文宣称“不显著”的 F(5,24)=3.09 却印着 P=0.02（真实 0.027 显著）。",
-      "plain_en": "Bidirectional swap in one 2026 paper: claimed-significant F(3,28)=2.89, P=0.047 recomputes to p=0.0530 (>0.05), while claimed-nonsignificant F(5,24)=3.09 prints P=0.02 (p=0.0272 < 0.05).",
+      "plain_zh": "2026年某文双向错位：标显著的F(3,28)=2.89实为p=0.053；标不显著的F(5,24)=3.09实为p=0.027。",
+      "plain_en": "Bidirectional swap within one 2026 paper: the claimed-significant F(3,28)=2.89, P=0.047 recomputes to p=0.0530 (>0.05), whereas the claimed-nonsignificant F(5,24)=3.09 prints P=0.02 (true p=0.0272 < 0.05).",
       "evidence_rows": [
         {
           "loc": "Taurine Dose Main Effect",
@@ -1014,7 +1014,7 @@
       "domain": "biomed_stat",
       "domain_badge": "OAC-008 · df1=1 ETA^2 LOCK",
       "source_title_en": "Frontiers in Nutrition (2026) · Two-Level (df1=1) RM-ANOVA 7.8x p-Value Offset Locked to 3 Decimals by Partial Eta^2",
-      "source_title_zh": "Frontiers in Nutrition (2026) · 二水平 (df1=1) 方差分析三位小数效应量自洽锁定下的 7.8 倍 p 值偏移",
+      "source_title_zh": "Frontiers in Nutrition (2026) · 二水平 (df1=1) 方差分析三位小数效应量自洽下的 7.8 倍 p 值偏移",
       "public_id": "PMC13624110 (10.3389/fnut.2026.1954306)",
       "public_url": "https://doi.org/10.3389/fnut.2026.1954306",
       "pubpeer_url": "",
@@ -1022,9 +1022,9 @@
       "observed_en": "2x2 RM-ANOVA (R 4.4.1, N = 10) reports F(1, 9) = 11.58, p = 0.001, partial eta^2 = 0.563 (Table 3) and F(1, 9) = 5.14, p = 0.049, partial eta^2 = 0.364 (Fig. 2A).",
       "observed_zh": "2x2 重复测量方差分析（N = 10）报告 F(1, 9) = 11.58, p = 0.001, partial eta^2 = 0.563（表 3）及 F(1, 9) = 5.14, p = 0.049, partial eta^2 = 0.364（图 2A）。",
       "math_en": "Because df1 = 1, sphericity epsilon == 1 identically. Exact df1*F/(df1*F+df2) yields 11.58/20.58 = 0.5627 -> 0.563 and 5.14/14.14 = 0.3635 -> 0.364, confirming F and df; yet F(1,9)=11.58 gives p in [0.007828, 0.007846] (7.84x printed 0.001) and F(1,9)=5.14 gives p in [0.049504, 0.049683] (rounds to 0.050).",
-      "math_zh": "因 df1 = 1，球形度系数恒等于 1；偏效应量公式分别算出 0.5627 -> 0.563 与 0.3635 -> 0.364，三位小数精确锁定 F 与自由度一致；但前者闭区间 p 为 [0.007828, 0.007846]（差 7.84 倍），后者为 [0.049504, 0.049683]（双规则下均舍入为 0.050 而非 0.049）。",
+      "math_zh": "因 df1 = 1，球形度系数恒等于 1；偏效应量公式分别算出 0.5627 -> 0.563 与 0.3635 -> 0.364，三位小数确认 F 与自由度一致；但前者闭区间 p 为 [0.007828, 0.007846]（差 7.84 倍），后者为 [0.049504, 0.049683]（双规则下均舍入为 0.050）。",
       "benign_en": "Consistent with copying p = 0.001 from an adjacent row (e.g., end-tidal CO2 F(1,9) = 22.21) and downward truncation (floor) of 0.04959 to 0.049.",
-      "benign_zh": "与跨行录入相邻显著指标 p=0.001 以及将 0.04959 向下截断保留三位小数为 0.049 这一候选良性解释相容。",
+      "benign_zh": "与跨行录入相邻显著指标的 p=0.001，以及将 0.04959 截断（而非四舍五入）为 0.049 这一候选良性解释相容。",
       "cli_cmd": "openaudit stat-verify --type F --df1 1 --df2 9 --stat 11.58 --p 0.001",
       "preset": {
         "tab": "stat",
@@ -1041,7 +1041,7 @@
       "year": 2026,
       "tags": [
         "#df1=1球形度恒为1",
-        "#效应量三位锁死",
+        "#三位小数效应量锚定",
         "#p值偏移7.8倍"
       ],
       "tags_en": [
@@ -1049,8 +1049,8 @@
         "#3dec-eta2-lock",
         "#OAC-008"
       ],
-      "plain_zh": "二水平实验（df1=1 彻底排除球形度干扰）中，偏效应量 0.563 三位小数死死锁住 F(1,9)=11.58 无误，但真实 p 为 0.0078，与表中印出的 p=0.001 相差 7.84 倍。",
-      "plain_en": "With df1=1 (sphericity epsilon==1), 11.58/(11.58+9)=0.5627->0.563 locks F(1,9)=11.58 to 3 decimals, yet true p=0.00784 is 7.84x printed p=0.001 (and F=5.14 gives 0.0496->0.050 vs 0.049).",
+      "plain_zh": "df1=1排除球形度影响，偏效应量0.563锁定F(1,9)=11.58，但重算p=0.0078，为所印p=0.001的7.84倍。",
+      "plain_en": "With df1=1 (sphericity epsilon==1), 11.58/(11.58+9)=0.5627->0.563 constrains F(1,9)=11.58 to 3 decimals, yet the true p=0.00784 is 7.84x the printed p=0.001 (and F=5.14 gives 0.0496->0.050 vs printed 0.049).",
       "evidence_rows": [
         {
           "loc": "Table 3 Main Effect (df1=1)",
@@ -1073,7 +1073,7 @@
       "domain": "clinical_trial",
       "domain_badge": "PHASE 2/3 RSV · 2026-09",
       "source_title_en": "ClinicalTrials.gov NCT05127434 (2026-09-29) · Moderna Pivotal Phase 2/3 RSV Vaccine (mRNA-1345) Day-181 Denominator Inversion",
-      "source_title_zh": "ClinicalTrials.gov NCT05127434 (2026-09-29 新披露) · mRNA-1345 呼吸道合胞病毒疫苗二/三期临床分母反解（73/465 vs N=468）",
+      "source_title_zh": "ClinicalTrials.gov NCT05127434 (2026-09-29) · mRNA-1345 RSV 疫苗二/三期临床分母反解（73/465 vs N=468）",
       "public_id": "NCT05127434",
       "public_url": "https://clinicaltrials.gov/study/NCT05127434",
       "pubpeer_url": "",
@@ -1081,9 +1081,9 @@
       "observed_en": "Part B Placebo RSV-A Seroresponse at BD Day 181 posts Analyzed N = 468, 15.7%, 95% CI [12.5%, 19.3%], whereas the adjacent RSV-B BD Day 181 row for the same arm posts N = 465.",
       "observed_zh": "Part B 安慰剂组第 181 天 RSV-A 血清应答栏登记 N = 468、15.7% [12.5%, 19.3%]，而紧邻同组第 181 天 RSV-B 栏登记分母为 N = 465。",
       "math_en": "At N = 468, 73/468 = 15.60% (15.6%) and 74/468 = 15.81% (15.8%)—15.7% is unattainable. Joint Clopper-Pearson 95% CI inversion recovers k = 73, n = 465 (15.6989% -> 15.7%, exact CI [12.51%, 19.33%]) and n = 466, matching the adjacent 3-subject assay count difference.",
-      "math_zh": "N = 468 下相邻整数为 73/468 = 15.6% 与 74/468 = 15.8%；联合 Clopper-Pearson 95% CI 反解恢复出 k = 73, n = 465（15.6989% -> 15.7%，CI [12.51%, 19.33%]），恰与紧邻 RSV-B 行相差的 3 名可评估受试者人数吻合。",
+      "math_zh": "N = 468 下相邻整数为 73/468 = 15.6% 与 74/468 = 15.8%；联合 Clopper-Pearson 95% CI 反解恢复出 k = 73, n = 465（15.70%，CI [12.51%, 19.33%]），与相邻 RSV-B 行相差的 3 例样本量吻合。",
       "benign_en": "Consistent with 3 placebo participants missing paired Day-181 RSV-A evaluable titers (n_eff = 465/466 in statistical output) while the PRS measure header retained N = 468.",
-      "benign_zh": "与同臂 3 名受试者缺失第 181 天配对 RSV-A 滴度（按可评估人数 465/466 计算，而登记表头保留 468）这一候选良性解释相容。",
+      "benign_zh": "与同组 3 名受试者缺少第 181 天配对 RSV-A 滴度（按可评估人数 465/466 计算，表头仍保留 468）这一候选良性解释相容。",
       "cli_cmd": "python3 benchmarks/reproduce_flagship_cases.py",
       "preset": {
         "tab": "clinical",
@@ -1106,8 +1106,8 @@
         "#mRNA-1345-RSV",
         "#OAC-008"
       ],
-      "plain_zh": "Moderna 二/三期 RSV 疫苗试验第181天 RSV-A 栏表头写 N=468（除不出 15.7%），反解出实际是 73/465 = 15.70%，与紧邻下一行 RSV-B 登记的 N=465（少3份血样）严丝合缝！",
-      "plain_en": "Moderna Phase 2/3 RSV trial posts N=468, 15.7% [12.5%, 19.3%] (73/468=15.6%, 74/468=15.8%); Clopper-Pearson inversion recovers 73/465=15.70% [12.51,19.33], matching adjacent RSV-B N=465.",
+      "plain_zh": "Moderna RSV 疫苗二/三期试验第181天 RSV-A 栏表头 N=468 无法得出 15.7%；反推为 73/465 = 15.70%，与相邻 RSV-B 栏 N=465 一致。",
+      "plain_en": "Moderna's Phase 2/3 RSV trial reports N=468 with 15.7% [12.5%, 19.3%], yet 73/468=15.6% and 74/468=15.8%. Clopper-Pearson inversion recovers 73/465=15.70% [12.51,19.33], which matches the adjacent RSV-B row's N=465.",
       "evidence_rows": [
         {
           "loc": "RSV-A Day 181 @ Header N=468",
@@ -1130,7 +1130,7 @@
       "domain": "clinical_trial",
       "domain_badge": "PHASE 1/2 H5N1 · 2026-09",
       "source_title_en": "ClinicalTrials.gov NCT06602531 (2026-09-04) · Self-Amplifying RNA H5N1 Vaccine Unique N-1 Recovery & Two-Stage Double Rounding",
-      "source_title_zh": "ClinicalTrials.gov NCT06602531 (2026-09-04 新披露) · 自扩增 RNA 禽流感疫苗唯一 N-1 反解与两处两阶段双重舍入",
+      "source_title_zh": "ClinicalTrials.gov NCT06602531 (2026-09-04) · 自扩增 RNA 禽流感疫苗唯一 N-1 反解与两步舍入分流",
       "public_id": "NCT06602531",
       "public_url": "https://clinicaltrials.gov/study/NCT06602531",
       "pubpeer_url": "",
@@ -1138,9 +1138,9 @@
       "observed_en": "Day 240 HAI 12 ug posts N = 23, 9.1% [1.1%, 29.2%]; Day 56 HAI 5 ug posts N = 22, 4.6%; Day 240 ELLA 1.5 ug posts N = 19, 79.0% [54.4%, 94.0%].",
       "observed_zh": "第 240 天 HAI 12 ug 组登记 N = 23, 9.1% [1.1%, 29.2%]；第 56 天 HAI 5 ug 组登记 N = 22, 4.6%；第 240 天 ELLA 1.5 ug 组登记 N = 19, 79.0% [54.4%, 94.0%]。",
       "math_en": "At N = 23, 2/23 = 8.70% [1.1%, 28.0%]; Clopper-Pearson inversion uniquely locks k = 2, n = 22 (9.09% -> 9.1%, exact CI [1.12%, 29.16%]). Meanwhile, 1/22 = 4.5455% -> 4.55% -> 4.6% and 15/19 = 78.9474% -> 78.95% -> 79.0% match two-stage decimal ROUND_HALF_UP.",
-      "math_zh": "第一格联合精确二项区间唯一锁定 k = 2, n = 22（即 N - 1：9.09% -> 9.1%, CI [1.12%, 29.16%]）；其余两格（1/22 = 4.5455% -> 4.55% -> 4.6% 与 15/19 = 78.9474% -> 78.95% -> 79.0%）则精确对应十进制两阶段四舍五入。",
+      "math_zh": "第一格联合精确二项区间唯一对应 k = 2, n = 22（9.09% -> 9.1%, CI [1.12%, 29.16%]）；其余两格（1/22 -> 4.55% -> 4.6% 与 15/19 -> 78.95% -> 79.0%）精确匹配十进制两阶段四舍五入。",
       "benign_en": "Simultaneously separates a 1-participant Day-240 evaluable denominator difference (n=22 vs N=23) from two benign two-stage rounding cells (2 decimals -> 1 decimal) within the same registry record.",
-      "benign_zh": "在同一份临床试验记录内精准区分出“1 例随访可评估分母差异（n=22 vs N=23）”与“两处两位小数转一位小数的良性两阶段舍入”。",
+      "benign_zh": "9.1% 与 1 名受试者缺少可评估随访数据（n=22 vs N=23）这一候选良性解释相容；另两格与先保留两位小数、再舍入至一位小数的两阶段舍入相容。",
       "cli_cmd": "python3 benchmarks/reproduce_flagship_cases.py",
       "preset": {
         "tab": "clinical",
@@ -1163,8 +1163,8 @@
         "#two-stage-separation",
         "#H5N1-saRNA"
       ],
-      "plain_zh": "H5N1 疫苗同一张表里 3 个看似异常的百分比被精准分流：9.1% [1.1, 29.2] 唯一锁定少 1 人（2/22 vs 表头 N=23），另外两格（4.6% 和 79.0%）则被证明是良性两步四舍五入！",
-      "plain_en": "Separates a true N-1 evaluable shift (N=23, 9.1% [1.1,29.2] -> uniquely 2/22) from two benign two-stage rounding cells (1/22->4.55%->4.6% and 15/19->78.95%->79.0%) in the same trial.",
+      "plain_zh": "H5N1 疫苗同表 3 个百分比分别判定：9.1% [1.1, 29.2] 唯一对应 2/22（表头 N=23）；4.6% 与 79.0% 属良性两步舍入。",
+      "plain_en": "Separates one N-1 evaluable-denominator shift (N=23; 9.1% [1.1,29.2] -> uniquely 2/22) from two benign two-stage rounding cells (1/22->4.55%->4.6%; 15/19->78.95%->79.0%) in the same trial.",
       "evidence_rows": [
         {
           "loc": "Day 240 HAI 12 ug (N=23)",
@@ -1187,17 +1187,17 @@
       "domain": "ai_benchmark",
       "domain_badge": "GLM-4.5 REPORT · 2025",
       "source_title_en": "GLM-4.5 Technical Report (arXiv:2508.06471) · Hierarchical Agentic Average Inconsistency (50.1 vs 51.0) & SWE-bench N=500 Odd Tenth",
-      "source_title_zh": "GLM-4.5 技术报告 (arXiv:2508.06471) · Agentic 综合均分不一致（50.1 vs 51.0）与 SWE-bench 单双轮混排指纹",
+      "source_title_zh": "GLM-4.5 技术报告 (arXiv:2508.06471) · Agentic 综合均分差异（50.1 vs 51.0）与 SWE-bench 多轮转引识别",
       "public_id": "arXiv:2508.06471",
       "public_url": "https://arxiv.org/abs/2508.06471",
       "pubpeer_url": "",
       "status_tag": "BENCHMARK CALIBRATION",
       "observed_en": "In Table tab:agentic_coding, 9/10 model columns match ((TAU-Retail + TAU-Airline)/2 + BFCL_V3 + BrowseComp)/3, whereas o4-mini (65.6, 49.2, 67.2, 28.3) prints Average = 50.1; in Table tab:swe_terminal (SWE-bench Verified N=500), o3 prints 69.1% alongside 8 models all ending in even tenths.",
-      "observed_zh": "Agentic 评测表中其余 9 列均满足固定层次均值公式，唯独 o4-mini 列（65.6, 49.2, 67.2, 28.3）综合分印为 50.1；同时 SWE-bench Verified（N=500）表中 8 个模型小数位均为偶数，仅 o3 列印为 69.1%。",
+      "observed_zh": "Agentic 评测表中其余 9 列均满足固定层次均值公式，仅 o4-mini 列（65.6, 49.2, 67.2, 28.3）综合分印为 50.1；SWE-bench Verified（N=500）表中 8 个模型小数位均为偶数，o3 列印为 69.1%。",
       "math_en": "Evaluating ((65.6+49.2)/2 + 67.2 + 28.3)/3 gives 50.9667% (closed rounding interval [50.9167%, 51.0167%] -> 51.0%, -0.87 pp delta; 4-row unweighted mean is 52.58%). On N = 500, 100*k/500 = 0.2*k forces even tenths at R = 1 (345/500=69.0%, 346/500=69.2%).",
-      "math_zh": "代入同表公式得 50.9667%（闭区间 [50.92%, 51.02%] -> 应为 51.0%，与所印 50.1 相差 0.87 个百分点）；而在 N=500 单轮格点下 100*k/500 = 0.2*k 必为偶数十分位（345/500=69.0%, 346/500=69.2%）。",
+      "math_zh": "代入同表公式得 50.9667%（闭区间 [50.92%, 51.02%] -> 51.0%，与所印 50.1 相差 0.87 个百分点）；在 N=500 单轮格点下 100*k/500 = 0.2*k 必为偶数十分位（345/500=69.0%, 346/500=69.2%）。",
       "benign_en": "50.1 vs 51.0 is consistent with a candidate LaTeX digit transposition on an external baseline column, while 69.1% is consistent with quoting a multi-run system-card average alongside single-pass N=500 runs.",
-      "benign_zh": "50.1 vs 51.0 与手工录入外部基线均分时的末两位数字换位这一候选排版解释相容；69.1% 则与转引官方系统卡多轮均值而未加脚注相容。",
+      "benign_zh": "50.1 vs 51.0 与手工录入外部基线均分时末两位数字换位这一候选排版解释相容；69.1% 与直接转引官方系统卡多轮均值而未加脚注相容。",
       "cli_cmd": "openaudit grim 0.691 500",
       "preset": {
         "tab": "grim",
@@ -1218,8 +1218,8 @@
         "#GLM-4.5",
         "#SWE-bench-N500"
       ],
-      "plain_zh": "GLM-4.5 报告 Agentic 表其余 9 个模型均分公式完全一致，唯独外部对比列 o4-mini 算出来是 51.0 却印成了 50.1（疑似末两位数字换位笔误）。",
-      "plain_en": "In GLM-4.5's agentic table, 9/10 columns match the exact hierarchical mean formula, whereas o4-mini computes to 50.97 -> 51.0 but prints 50.1 (plus o3 69.1% odd tenth on N=500 SWE-bench).",
+      "plain_zh": "GLM-4.5 Agentic 表 10 列中 9 列均分与层级公式一致；外部基线 o4-mini 列重算为 51.0，表中印为 50.1。",
+      "plain_en": "In GLM-4.5's agentic table, 9/10 columns match the hierarchical mean formula exactly. o4-mini computes to 50.97 -> 51.0 but is printed as 50.1. Separately, o3's 69.1% has an unexpected tenths digit for the N=500 SWE-bench.",
       "evidence_rows": [
         {
           "loc": "Table agentic_coding (o4-mini)",
@@ -1242,17 +1242,17 @@
       "domain": "ai_benchmark",
       "domain_badge": "LIVECODEBENCH · RANK FLIP",
       "source_title_en": "S* Code Generation Report (arXiv:2502.14382) · Baseline Macro-Average Summary Discrepancy (53.1 vs 55.3) Reversing Method Ranking",
-      "source_title_zh": "S* 代码生成报告 (arXiv:2502.14382) · 基线列宏平均汇总格不一致（53.1 vs 55.3）导致对比方法排名反转",
+      "source_title_zh": "S* 代码生成报告 (arXiv:2502.14382) · 基线列宏平均汇总格失配（53.1 vs 55.3）引致方法排名反转",
       "public_id": "arXiv:2502.14382",
       "public_url": "https://arxiv.org/abs/2502.14382",
       "pubpeer_url": "",
       "status_tag": "BENCHMARK CALIBRATION",
       "observed_en": "In ablation.tex Table tab:diff_selection (LiveCodeBench v4), the Generated Tests baseline column lists four models (42.3, 57.8, 55.2, 65.9) with Avg. = 53.1, ranking it below Public Only (Avg. = 53.8; exact 53.80).",
-      "observed_zh": "在消融表 tab:diff_selection（LiveCodeBench v4）中，Generated Tests 对比列四模型得分为（42.3, 57.8, 55.2, 65.9），底部 Avg. 印为 53.1，排名低于相邻 Public Only 列（53.8）。",
+      "observed_zh": "在消融表 tab:diff_selection（LiveCodeBench v4）中，Generated Tests 基线列四模型得分为（42.3, 57.8, 55.2, 65.9），底部 Avg. 印为 53.1，排名低于相邻 Public Only 列（53.8）。",
       "math_en": "Exact unweighted mean across the four identical-benchmark rows is (42.3 + 57.8 + 55.2 + 65.9)/4 = 221.2/4 = 55.3000% (closed interval [55.25%, 55.35%]), placing Generated Tests +1.5 pp above Public Only (53.8%).",
-      "math_zh": "四行等权算术均值为 221.2 / 4 = 55.3000%（闭区间 [55.25%, 55.35%]），比所印 53.1 高出 2.20 个百分点，使该基线算术均值反超 Public Only（53.8）1.5 个百分点。",
+      "math_zh": "四行等权算术均值为 221.2 / 4 = 55.3000%（闭区间 [55.25%, 55.35%]），高于所印 53.1 达 2.20 个百分点，使该基线算术均值反超 Public Only（53.8）1.5 个百分点。",
       "benign_en": "Consistent with one candidate benign explanation such as updating individual per-model cells in a LaTeX table during draft revision without refreshing the manual Avg. row cell.",
-      "benign_zh": "与“修稿阶段更新了单模型得分后未同步刷新 LaTeX 手写汇总行”这一候选良性解释相容（投稿前运行 table-reconcile 即可在 0.1 秒内复核）。",
+      "benign_zh": "与修订阶段更新单模型得分后未同步更新 LaTeX 手工汇总行这一候选良性解释相容；投稿前运行 table-reconcile 可在 0.1 秒内复核。",
       "cli_cmd": "python3 benchmarks/reproduce_flagship_cases.py",
       "preset": {
         "tab": "macro",
@@ -1273,8 +1273,8 @@
         "#stale-LaTeX-avg",
         "#LiveCodeBench"
       ],
-      "plain_zh": "LiveCodeBench 消融表里，基线 Generated Tests 四模型得分 (42.3, 57.8, 55.2, 65.9) 平均本是 55.3%，表底却漏刷印成 53.1%，直接导致它和相邻方法（53.8%）的优劣排名倒挂！",
-      "plain_en": "On LiveCodeBench v4, baseline 'Generated Tests' (42.3, 57.8, 55.2, 65.9) has exact mean 55.3% [55.25, 55.35] but prints Avg.=53.1%, flipping its ranking below 'Public Only' (53.8%).",
+      "plain_zh": "LiveCodeBench 消融表中，Generated Tests 四项得分均值应为 55.3%，汇总行印为 53.1%，致其排名低于相邻 Public Only（53.8%）。",
+      "plain_en": "On LiveCodeBench v4, the baseline 'Generated Tests' (42.3, 57.8, 55.2, 65.9) has an exact mean of 55.3% [55.25, 55.35] but prints Avg.=53.1%, which ranks it below 'Public Only' (53.8%).",
       "evidence_rows": [
         {
           "loc": "Generated Tests Avg. Cell",
@@ -1312,8 +1312,8 @@
       ],
       "source_title_en": "15-Paper Open-Access Biophysical .xlsx Control Cohort (24 Workbooks, 558 Sheets, 3,138,692 Cells)",
       "source_title_zh": "15 篇开放获取生物物理补充 Excel 阴性对照基线库（24 份工作簿 / 558 张表 / 3,138,692 格）",
-      "plain_zh": "核验无误基线：在 15 篇同领域开放获取论文的 313.8 万个单元格、107,208 对跨表数值配对中，非前缀内部 +1 位数字插入发生率为 0 / 107,208（零误报）。",
-      "plain_en": "Verified negative-control baseline: across 3,138,692 cells and 107,208 aligned cross-sheet cell pairs in 15 Open-Access papers, interior +1-digit insertions occur at 0 / 107,208.",
+      "plain_zh": "阴性对照基线：15 篇同领域开放获取论文、313.8 万个单元格中，107,208 对跨表配对的非前缀内部 +1 位数字插入为 0 / 107,208。",
+      "plain_en": "Verified negative-control baseline: across 3,138,692 cells and 107,208 aligned cross-sheet cell pairs in 15 Open-Access papers, interior +1-digit insertions occurred at 0 / 107,208.",
       "public_id": "15 OA Control Papers (3,138,692 cells)",
       "public_url": "https://github.com/Ziqi/truthlens-openaudit/blob/main/benchmarks/CASE02_BENCHMARK_REPORT.md",
       "pubpeer_url": "",
@@ -1323,7 +1323,7 @@
       "math_en": "3,387 benign display-rounding differences (e.g., float precision truncation) were deterministically separated and exempted; non-prefix interior +1-digit insertions = 0 / 107,208 (95% Rule-of-Three upper confidence bound < 2.80e-5).",
       "math_zh": "3,387 处正常的末尾浮点显示截断被闭区间求解器 100% 识别并豁免；非前缀内部 +1 位数字插入检出数为 0 / 107,208（95% 三法则统计上界 < 2.80e-5）。",
       "benign_en": "Establishes empirical base rates for normal scientific spreadsheet authoring (46.7% value-only exports without formulas; 80.0% non-consecutive sheetId gaps from routine tab deletion).",
-      "benign_zh": "确立了正常科研制表的经验基线率（46.7% 的合规论文导出纯数值无公式表，80.0% 存在日常删表留下的 sheetId 跳号，均绝不应被误判为异常）。",
+      "benign_zh": "确立常规科研制表的经验基线：46.7% 的论文导出无公式纯数值表，80.0% 存在删表遗留的 sheetId 跳号，二者均不应判为异常。",
       "evidence_rows": [
         {
           "loc": "Total Scanned OA Control Cells",
@@ -1369,8 +1369,8 @@
       ],
       "source_title_en": "OAC-001 Wild Multi-Modal Open-Access Calibration Corpus (40 Files / 33 Records / 2,455,539 Cells)",
       "source_title_zh": "OAC-001 野生多模态开放获取校准集（40 份原件 / 33 篇论文 / 2,455,539 格 · 零一级误报）",
-      "plain_zh": "核验无误基线：随机抽取 40 份野生公开科研附件（涵盖 Excel、GraphPad Prism、矢量 PDF 图表、电生理 .abf 与流式细胞 .fcs 仪器文件），0 崩溃、0 一级误报。",
-      "plain_en": "Verified clean wild calibration: across 40 uncurated Open-Access files (.xlsx, .pzfx, vector PDF, .abf, .fcs; 2,455,539 cells), the kernel achieved 0 crashes and 0 Tier-1 false alarms.",
+      "plain_zh": "真实数据校准：随机抽取 40 份公开科研附件（Excel、GraphPad Prism、矢量 PDF、.abf、.fcs），0 崩溃、0 一级误报。",
+      "plain_en": "Verified real-world calibration: across 40 uncurated Open-Access files (.xlsx, .pzfx, vector PDF, .abf, .fcs; 2,455,539 cells), the kernel produced 0 crashes and 0 Tier-1 false alarms.",
       "public_id": "OAC-001 (40 Wild Multi-Modal Files)",
       "public_url": "https://github.com/Ziqi/truthlens-openaudit",
       "pubpeer_url": "",
@@ -1380,7 +1380,7 @@
       "math_en": "0 parser crashes, 0 Tier-1 false positives, and deterministic honest abstention (INCONCLUSIVE_NO_PLOT) on 3 raster-only scanned PDFs.",
       "math_zh": "全量解析 0 崩溃、0 一级算术误报；对其中 3 份纯光栅扫描版 PDF 诚实输出 INCONCLUSIVE_NO_PLOT 弃权码，绝不强行猜测。",
       "benign_en": "Validates five-class D3 duplicate-block semantic suppression (92.96% background candidate reduction on index columns, zero-baseline padding, and template headers).",
-      "benign_zh": "实证验证了五类语义降噪规则（剔除序号列、零基线填充、模板表头等，消除 92.96% 背景重复块噪声）在真实野生数据上的零误报可靠性。",
+      "benign_zh": "在真实数据上验证五类语义降噪规则（剔除序号列、零基线填充、模板表头等，消除 92.96% 背景重复块噪声）未引入误报。",
       "evidence_rows": [
         {
           "loc": "Multi-Modal Container Parse",
@@ -1418,8 +1418,8 @@
         "#plot-sheet-match",
         "#clean-registration"
       ],
-      "plain_zh": "核验一致记录：26 份多子图矢量 PDF 论文插图中，有界图形状态机成功展开 92.3% 的嵌套 XObject 裁剪框，将柱状散点图几何坐标精确配准回官方 Excel 源数据列。",
-      "plain_en": "Verified figure-to-sheet registration: across 26 vector multi-panel PDFs and 28 workbooks (1,738,838 cells), our bounded W/W* + /Form Do state machine registered bar-dot geometry cleanly to .xlsx columns.",
+      "plain_zh": "图表配准一致：26 份多子图矢量 PDF 中，有界状态机展开 92.3% 的嵌套 XObject 裁剪框，柱点坐标与 Excel 源数据列一致。",
+      "plain_en": "Verified figure-to-sheet registration: across 26 vector multi-panel PDFs and 28 workbooks (1,738,838 cells), the bounded W/W* + /Form Do state machine registered bar-dot geometry to .xlsx columns with no discrepancy.",
       "public_id": "OAC-002 (26 Vector PDFs + 28 Workbooks)",
       "public_url": "https://github.com/Ziqi/truthlens-openaudit",
       "pubpeer_url": "",
@@ -1429,7 +1429,7 @@
       "math_en": "Acyclic 5-limit PDF interpreter (depth <= 8, expansions <= 512, primitives <= 100,000) unrolls affine CTM matrices and matches bar heights / scatter medians back to raw OOXML <v> columns.",
       "math_zh": "五重有界无环 PDF 图形状态机（深度 <=8、展开 <=512）精确解算仿射变换矩阵，确认已发表矢量柱高/散点坐标与 Excel 源数据列一致闭合。",
       "benign_en": "Demonstrates why naive flat-stream PDF regex parsers miss 92.3% of modern Illustrator/Matplotlib/Prism figures without XObject CTM unrolling.",
-      "benign_zh": "证明了不展开嵌套 Form XObject 的传统扁平文本流脚本会漏掉 92.3% 的现代科研矢量图，而展开后即可客观确认图数一致性。",
+      "benign_zh": "表明不展开嵌套 Form XObject 的扁平文本流脚本会遗漏 92.3% 的现代矢量科研图；展开后可客观确认图数一致。",
       "evidence_rows": [
         {
           "loc": "Vector PDF XObject Unrolling",
@@ -1469,8 +1469,8 @@
       ],
       "source_title_en": "OAC-003 Paired Author Correction Supplements · Post-Erratum Clean Verification via RFC 6962 Merkle Fingerprints",
       "source_title_zh": "OAC-003 10 组官方勘误（Author Correction）修复后源数据复验通过台账（1,083 列哈希 0.389ms 闭环）",
-      "plain_zh": "勘误修复复验通过：对 10 组已发布官方 Author Correction 的论文对比修复前后补充表，确认作者更新版已完整消除原汇总偏移与缓存失步，其余未改动列哈希 100% 一致。",
-      "plain_en": "Post-correction clean verification: across 10 paired Author Correction workbooks (1,743,311 cells, 1,083 column digests), post-erratum files resolve pre-correction diffs while preserving untouched columns.",
+      "plain_zh": "勘误复验通过：10 组 Author Correction 论文的修订版补充表已消除原汇总偏移与缓存失步，未改动列哈希 100% 一致。",
+      "plain_en": "Post-correction verification: across 10 paired Author Correction workbooks (1,743,311 cells, 1,083 column digests), post-erratum files resolve the pre-correction differences, and untouched columns keep a 100% digest match.",
       "public_id": "OAC-003 (10 Paired Author Corrections)",
       "public_url": "https://github.com/Ziqi/truthlens-openaudit",
       "pubpeer_url": "",
@@ -1480,7 +1480,7 @@
       "math_en": "1,083 column SHA-256 digests compared in 0.389 ms: pinpointed the exact 1 corrected summary column and 6 refreshed formula-cache columns while confirming 1,076 untouched columns remained bit-identical.",
       "math_zh": "1,083 个列哈希在 0.389 毫秒内完成比对：精准验证勘误说明所涉 1 处汇总列与 6 处缓存列已修复完毕，其余 1,076 列 100% 零改动。",
       "benign_en": "Provides journals and authors a positive cryptographic receipt proving that an Author Correction fixed the exact stated table cells and nothing else.",
-      "benign_zh": "为作者和期刊编辑部提供正向密码学证明：客观证实勘误补丁已精确修复声明位置且未引入任何意外变动。",
+      "benign_zh": "为作者与编辑部提供基于列哈希的正向核验依据：勘误仅修改了声明位置，未引入其他变动。",
       "evidence_rows": [
         {
           "loc": "Untouched Columns (T0 == T1)",
@@ -1520,8 +1520,8 @@
       ],
       "source_title_en": "OAC-004 Clean Clinical & AI Calibration Cohort (18 ClinicalTrials.gov v2 Studies + 17 AI Technical Reports)",
       "source_title_zh": "OAC-004 零异常临床注册与大模型技术报告通过批次（18 项临床试验 + 17 份 AI 报告 · 100% 闭合）",
-      "plain_zh": "核验无误批次：本波次 18 项 ClinicalTrials.gov 临床试验与 17 份 AI 报告（6,327 格）中，41/41 项百分比格点与 59/59 项人口学亚组加总 100% 精确闭合，零差异通过！",
-      "plain_en": "100% clean audit wave: across all 18 ClinicalTrials.gov v2 studies and 17 AI reports in OAC-004 (6,327 cells), 41/41 percentage lattices and 59/59 demographic partitions closed with zero discrepancies.",
+      "plain_zh": "批次零差异：18 项 ClinicalTrials.gov 试验与 17 份 AI 报告（6,327 格）中，41/41 项百分比格点与 59/59 项人口学亚组加总全部闭合。",
+      "plain_en": "Clean audit wave: across all 18 ClinicalTrials.gov v2 studies and 17 AI reports in OAC-004 (6,327 cells), 41/41 percentage lattices and 59/59 demographic partitions closed with zero discrepancies.",
       "public_id": "OAC-004 (35 Clean Public Records)",
       "public_url": "https://clinicaltrials.gov/",
       "pubpeer_url": "",
@@ -1531,7 +1531,7 @@
       "math_en": "41 / 41 discrete binomial percentage lattices and 59 / 59 baseline demographic arm partitions (sex, race, age strata summing to arm N) passed with 0 discrepancies.",
       "math_zh": "41 / 41 项离散二项百分比格点与 59 / 59 项基线人口学亚组人数加总（性别、年龄分层之和等于入组总人数 N）100.0% 精确通过。",
       "benign_en": "Demonstrates that well-maintained clinical statistical pipelines and automated LLM evaluation harnesses pass OpenAudit with zero noise.",
-      "benign_zh": "直观展示了规范的药企生物统计流水线与自动化大模型评测脚本在 OpenAudit 下可实现 100% 零告警绿灯通过。",
+      "benign_zh": "表明规范的药企生物统计流程与自动化大模型评测脚本可在 OpenAudit 下实现零告警通过。",
       "evidence_rows": [
         {
           "loc": "Binomial Percentage Lattices",
@@ -1577,8 +1577,8 @@
       ],
       "source_title_en": "OA-BENCH-01 Verified-Consistent Open-Weights LLM Benchmark Tables (20/27 Macro-Averages & 13/14 GRIM Rows Exact)",
       "source_title_zh": "OA-BENCH-01 核验无误开源大模型评测榜单组（20/27 宏平均行与 13/14 离散格点行 100% 精确闭合）",
-      "plain_zh": "核验无误榜单：首轮核验的 17 份主流开源大模型报告（62 张表）中，绝大多数（20/27 汇总行与 13/14 单轮格点行）算术均分与题目整数格点分毫不差。",
-      "plain_en": "Verified-clean LLM benchmark baseline: across 17 open-weights LLM technical reports (62 tables, 2,060 cells), 20/27 macro-average rows and 13/14 discrete pass@1 rows matched exact arithmetic.",
+      "plain_zh": "大模型榜单基线：17 份开源模型报告（62 张表）中，20/27 汇总行与 13/14 单轮格点行的算术结果精确吻合。",
+      "plain_en": "Verified LLM benchmark baseline: across 17 open-weights LLM technical reports (62 tables, 2,060 cells), 20/27 macro-average rows and 13/14 discrete pass@1 rows matched exact arithmetic.",
       "public_id": "OA-BENCH-01 Clean Majority (17 LLM Reports)",
       "public_url": "https://github.com/Ziqi/truthlens-openaudit/blob/main/benchmarks/AI_LEADERBOARD_BENCHMARK_REPORT_2026.md",
       "pubpeer_url": "",
@@ -1588,7 +1588,7 @@
       "math_en": "20/27 summary rows matched displayed unweighted means exactly under ROUND_HALF_UP/EVEN, 1/27 was saved from false alarm by pre-rounding interval [47.90, 48.00], and 13/14 pass@1 rows hit exact k/N points.",
       "math_zh": "20/27 条综合均分行在双舍入规则下精确相等，1/27 条经舍入前闭区间验证合规豁免，13/14 条单轮 pass@1 评测行 100% 踩准 k/N 离散整数格点。",
       "benign_en": "Confirms that automated LaTeX table generation scripts from evaluation JSON logs produce 100% arithmetically reproducible leaderboards.",
-      "benign_zh": "证实直接由评测 JSON 日志自动生成 LaTeX 表格的团队均可保持 100% 算术自洽，为行业提供了正向参考标准。",
+      "benign_zh": "显示由评测 JSON 日志自动生成 LaTeX 表格的流程可达到 100% 算术自洽，可作行业正向参照。",
       "evidence_rows": [
         {
           "loc": "Discrete pass@1 Lattice Check",
@@ -1632,8 +1632,8 @@
       ],
       "source_title_en": "Internal Figure-Legend Control Verification · F(4, 28) = 2.02, P = 0.119 Recomputes to 0.11887 (Exact 3-Decimal Match)",
       "source_title_zh": "论文同图注内部阳性精度对照 · F(4, 28) = 2.02, P = 0.119 重算得 0.11887（三位小数 100% 吻合）",
-      "plain_zh": "同段内无误对照：在同一篇论文图5A图注中，交互项 F(4,28)=2.02 印出 P=0.119，内核重算精确值为 0.11887（四舍五入恰为 0.119），证明同实验自由度与算法模型本身完全正常。",
-      "plain_en": "Within-figure clean control: in PMC11914586 Fig 5A, the interaction term F(4,28)=2.02, P=0.119 recomputes to p=0.11887 (exact to 3 decimals), confirming the experimental degrees of freedom.",
+      "plain_zh": "同图注对照：PMC11914586 图5A 交互项 F(4,28)=2.02 印 P=0.119，重算为 0.11887，舍入后一致，自由度设定无误。",
+      "plain_en": "Within-figure clean control: in PMC11914586 Fig 5A, the interaction term F(4,28)=2.02, P=0.119 recomputes to p=0.11887 (matching to 3 decimals), confirming the experimental degrees of freedom.",
       "public_id": "PMC11914586 (Fig 5A Interaction Control)",
       "public_url": "https://doi.org/10.1038/s41398-025-03271-0",
       "pubpeer_url": "",
@@ -1643,7 +1643,7 @@
       "math_en": "50-digit modified Lentz continued-fraction evaluation over F in [2.015, 2.025] yields p in [0.11815, 0.11959] (point p = 0.11887), containing printed P = 0.119 [0.1185, 0.1195].",
       "math_zh": "在舍入原像 [2.015, 2.025] 上求解 F(4, 28) 右尾概率得 [0.11815, 0.11959]（点值 0.11887），与所印 P = 0.119 的闭区间 [0.1185, 0.1195] 精确相交闭合。",
       "benign_en": "Recording clean adjacent triplets alongside discrepant ones prevents misattributing a single-row transcription slip to a misunderstanding of experimental design.",
-      "benign_zh": "同时记录同一图注内完全自洽的相邻统计量，能够客观证明作者实验自由度设定正确，从而将异常收敛到单行抄录环节。",
+      "benign_zh": "同一图注中相邻统计量自洽，可佐证自由度设定正确，从而将差异定位至单行抄录环节。",
       "evidence_rows": [
         {
           "loc": "Fig 5A Interaction Term",
@@ -1685,8 +1685,8 @@
       ],
       "source_title_en": "OAC-007 Out-of-Sample Clean Majority (79/86 Newly Posted 2025-2026 Records & 1,414/1,414 Subtotal Checks Clean)",
       "source_title_zh": "OAC-007 样本外核验无误主体记录群（79/86 份 2025–2026 新公开记录与 1,414/1,414 项分项加总 100% 通过）",
-      "plain_zh": "样本外无误主体：首批 86 份 2025–2026 盲抽新记录中，79 份（91.9%）全项零一级差异通过，且全部 1,414 项临床人口学与亚组加总核验 100% 闭合零误报。",
-      "plain_en": "Out-of-sample clean majority: across 86 newly harvested 2025-2026 records in OAC-007 (9,443 cells), 79/86 records (91.9%) had zero Tier-1 discrepancies and 1,414/1,414 clinical subtotal checks closed.",
+      "plain_zh": "样本外主体无误：86 份 2025–2026 盲抽新记录中 79 份（91.9%）零一级差异，1,414 项人口学与亚组加总全部闭合。",
+      "plain_en": "Out-of-sample clean majority: across 86 newly harvested 2025-2026 records in OAC-007 (9,443 cells), 79/86 records (91.9%) had zero Tier-1 discrepancies, and 1,414/1,414 clinical subtotal checks closed.",
       "public_id": "OAC-007 Clean Majority (79/86 Records)",
       "public_url": "https://ziqi.github.io/truthlens-openaudit/data/observatory_vault.json",
       "pubpeer_url": "",
@@ -1696,7 +1696,7 @@
       "math_en": "1,414 / 1,414 clinical subtotal/demographic closure checks passed with 0 false alarms; 79 / 86 (91.9%) records passed every Tier-1 arithmetic check cleanly.",
       "math_zh": "1,414 / 1,414 项临床基线与结局分项加总核验 0 误报全过；79 / 86 份记录（91.9%）通过全部一级算术闭区间检验。",
       "benign_en": "Reporting the 91.9% clean pass rate alongside the 7 showcase records provides transparent denominator context for empirical error rates.",
-      "benign_zh": "透明公示 91.9% 的样本外无误通过率与总核验分母，避免幸存者偏差，真实反映公开文献与注册库的整体算术健康度。",
+      "benign_zh": "公开 91.9% 的样本外通过率及完整核验分母，以避免幸存者偏差，反映公开文献与注册库的整体算术质量。",
       "evidence_rows": [
         {
           "loc": "Clinical Demographic/Subtotals",
@@ -1736,8 +1736,8 @@
       ],
       "source_title_en": "OAC-008 Second Out-of-Sample Clean Majority (80/86 Fresh 2025-2026 Records Clean Across 3,886 Checks)",
       "source_title_zh": "OAC-008 第二波样本外核验无误主体记录群（80/86 份 2025–2026 新记录在 3,886 项检验中零异常通过）",
-      "plain_zh": "第二波样本外无误主体：排除既往全部 DOI 与 NCT 后新抽检的 86 份 2025–2026 记录中，80 份（93.0%）在 2,749 项临床检验、514 组 ANOVA 与 623 个榜单格中零一级差异通过！",
-      "plain_en": "Second out-of-sample clean majority: across 86 fresh deduplicated 2025-2026 records (2,749 clinical checks, 514 ANOVA triplets, 623 AI cells), 80/86 (93.0%) passed cleanly.",
+      "plain_zh": "第二波样本外：剔除既往 DOI 与 NCT 后新抽 86 份 2025–2026 记录，80 份（93.0%）在 2,749 项临床检验、514 组 ANOVA、623 个榜单格中零一级差异。",
+      "plain_en": "Second out-of-sample clean majority: across 86 fresh, deduplicated 2025-2026 records (2,749 clinical checks, 514 ANOVA triplets, 623 AI cells), 80/86 (93.0%) had zero Tier-1 discrepancies.",
       "public_id": "OAC-008 Clean Majority (80/86 Records)",
       "public_url": "https://ziqi.github.io/truthlens-openaudit/data/observatory_vault.json",
       "pubpeer_url": "",
@@ -1747,7 +1747,7 @@
       "math_en": "80 / 86 (93.0%) records passed all closed-interval tests cleanly, while 6 records yielded deterministic showcases SHOW-16..21 (replicating OAC-007's 91.9% clean rate within 1.1 pp).",
       "math_zh": "80 / 86 份记录（93.0%）全项绿灯通过，6 份记录检出确定性标杆案例 SHOW-16..21（与上一波 OAC-007 的 91.9% 无误率高度稳定吻合，仅差 1.1 个百分点）。",
       "benign_en": "Cross-wave base-rate stability (91.9% vs 93.0% clean across two independent 86-record waves) confirms zero overfitting in frozen v0.4.0 verification rules.",
-      "benign_zh": "连续两波独立 86 份样本外盲检的无误通过率高度一致（91.9% vs 93.0%），有力证明了冻结版 v0.4.0 符号规则无过拟合且基线稳定。",
+      "benign_zh": "两波独立的 86 份样本外盲检通过率接近（91.9% vs 93.0%），支持冻结版 v0.4.0 符号规则未见过拟合、基线稳定。",
       "evidence_rows": [
         {
           "loc": "OAC-008 Total Elemental Checks",
@@ -1787,8 +1787,8 @@
       ],
       "source_title_en": "LiveCodeBench v4 'Public Only' Baseline Column & GLM-4.5 9/10 Peer Columns · Within-Table Clean Reference Controls",
       "source_title_zh": "LiveCodeBench v4 “Public Only” 对照列与 GLM-4.5 同表 9 个无误模型列 · 同表内部阳性对照",
-      "plain_zh": "同表无误对照：在检出汇总漏刷的同一张消融表里，紧邻的 Public Only 列 (41.0, 56.2, 54.0, 64.0 -> 53.825 -> 53.8) 算术完全精确，对比之下更清晰印证了相邻列的漏刷性质。",
-      "plain_en": "Within-table clean control: directly beside SHOW-21's 53.1 vs 55.3 discrepancy, adjacent baseline 'Public Only' prints Avg. = 53.8 (exact mean 53.825 -> 53.8), confirming the table's unweighted mean formula.",
+      "plain_zh": "同表对照：同一消融表中相邻 Public Only 列（41.0, 56.2, 54.0, 64.0 -> 53.825 -> 53.8）算术精确，印证该表采用未加权均值。",
+      "plain_en": "Within-table clean control: beside SHOW-21's 53.1 vs 55.3 discrepancy, the adjacent baseline 'Public Only' prints Avg. = 53.8 (exact mean 53.825 -> 53.8), confirming the table uses an unweighted mean.",
       "public_id": "arXiv:2502.14382 & arXiv:2508.06471 (Clean Columns)",
       "public_url": "https://arxiv.org/abs/2502.14382",
       "pubpeer_url": "",
@@ -1798,7 +1798,7 @@
       "math_en": "(41.0 + 56.2 + 54.0 + 64.0) / 4 = 215.2 / 4 = 53.800% (closed interval [53.75%, 53.85%]), matching printed 53.8% exactly.",
       "math_zh": "四项相加 215.2 / 4 = 53.800%（闭区间 [53.75%, 53.85%]），与所印 53.8% 精确一致，锁定了整张表的等权均值定义。",
       "benign_en": "Verifying clean peer columns inside the same table establishes the authors' intended aggregation formula before flagging any single discrepant cell.",
-      "benign_zh": "先核实同表其余正常列以锁死作者真实的汇总公式，再报告单格差异，是杜绝“误把加权均分当算错”的关键取证纪律。",
+      "benign_zh": "先核实同表其他列以确定汇总公式，再报告单格差异，可避免将加权均值误判为计算差异。",
       "evidence_rows": [
         {
           "loc": "Public Only Column (4 models)",
@@ -1842,8 +1842,8 @@
       ],
       "source_title_en": "Pre-Rounding Closed-Interval Macro-Average Exemption · Saving Printed 47.9 vs. Naive Mean 47.95 from False Alarm",
       "source_title_zh": "舍入前闭区间防误报豁免范例 · 表面均值 47.95（似应进位 48.0）经闭区间 [47.90, 48.00] 证明印出 47.9 完全合规",
-      "plain_zh": "良性舍入豁免：子项印出的已舍入数字平均是 47.95%（普通脚本会误判“应为48.0%而报错”），但考虑每个子项 ±0.05 的原始精度区间后，真实未舍入均分可落在 47.90%–48.00%，印 47.9% 完全正确！",
-      "plain_en": "Benign pre-rounding exemption: displayed sub-scores average to 47.95% (which naive scripts misflag against printed 47.9%), but propagating ±0.05 cell half-widths yields [47.90%, 48.00%], proving 47.9% valid.",
+      "plain_zh": "舍入豁免：子项显示值均值为 47.95%，但计入各子项 ±0.05 精度区间后，真实均值落在 47.90%–48.00%，印 47.9% 成立。",
+      "plain_en": "Benign pre-rounding exemption: displayed sub-scores average 47.95% (which naive scripts misflag against the printed 47.9%), but propagating ±0.05 cell half-widths yields [47.90%, 48.00%], so 47.9% is valid.",
       "public_id": "OA-BENCH-01 (1/27 Pre-Rounding Saved Row)",
       "public_url": "https://github.com/Ziqi/truthlens-openaudit/blob/main/benchmarks/AI_LEADERBOARD_BENCHMARK_REPORT_2026.md",
       "pubpeer_url": "",
@@ -1853,7 +1853,7 @@
       "math_en": "Propagating each 1-decimal sub-score's closed rounding preimage [x_i - 0.05, x_i + 0.05] yields feasible unrounded mean interval [47.90, 48.00], which intersects printed 47.9's preimage [47.85, 47.95].",
       "math_zh": "将各一位小数子项还原为闭区间 [x_i - 0.05, x_i + 0.05] 后，未舍入真实均值可行域为 [47.90, 48.00]，与 47.9 的原像区间 [47.85, 47.95] 存在非空交集 [47.90, 47.95]。",
       "benign_en": "Authors correctly averaged raw unrounded task accuracies (e.g., 47.92% -> 47.9%) before rounding individual display columns.",
-      "benign_zh": "证明作者是先对底层未舍入原始准确率求均值（如 47.92% -> 47.9%），再格式化展示各子列——这反而是最严谨的做法，绝不能误报！",
+      "benign_zh": "与作者先对未舍入原始准确率求均值（如 47.92% -> 47.9%）、再格式化各子列这一规范做法相容，不应报为差异。",
       "evidence_rows": [
         {
           "loc": "Naive Displayed Mean",
@@ -1895,7 +1895,7 @@
         "#Kaplan-Meier-exempt",
         "#72-of-75-saved"
       ],
-      "plain_zh": "良性统计惯例豁免：临床表里带“%”的未必是人数比例（如糖化血红蛋白 HbA1c %、左室射血分数 LVEF %、KM生存率、多重插补比例），领域规则成功拦截豁免了 72/75 条假阳性告警！",
+      "plain_zh": "领域惯例豁免：HbA1c %、LVEF %、KM 生存率与多重插补比例并非计数比例，领域规则豁免了 72/75 条候选告警。",
       "plain_en": "Clinical domain exemptions: 72 of 75 candidate percentage-lattice alerts across 60 ClinicalTrials.gov studies were deterministically exempted as continuous '%' biomarkers (HbA1c, LVEF), KM survival rates, or MI proportions.",
       "public_id": "OAC-005 (72/75 Clinical Alerts Exempted)",
       "public_url": "https://clinicaltrials.gov/",
@@ -1906,7 +1906,7 @@
       "math_en": "Semantic clinical endpoint classifiers deterministically exempted 72/75 (96.0%) as continuous physiological percentages (HbA1c %, LVEF %, FEV1 % predicted), Kaplan-Meier time-to-event estimates, or Multiple Imputation pooled rates.",
       "math_zh": "临床终点语义分类器自动识别并豁免了其中 72/75 条（96.0%）：包括连续生理百分比指标（HbA1c %、LVEF %、FEV1 预计值%）、Kaplan-Meier 删失生存率及多重插补（MI）合并率。",
       "benign_en": "Only discrete binomial responder counts without censoring or imputation should ever be tested against integer k/N and Clopper-Pearson lattices.",
-      "benign_zh": "只有无删失、无插补的离散二项计数终点才适用整数分子 k/N 检验——这一豁免层将临床误报率压降至零。",
+      "benign_zh": "整数分子 k/N 检验仅适用于无删失、无插补的离散二项计数终点；该豁免层使临床误报率降至零。",
       "evidence_rows": [
         {
           "loc": "Raw Off-Lattice '%' Cells",
@@ -1918,7 +1918,7 @@
           "loc": "Retained Discrete Endpoints",
           "printed": "3 true discrete binomial cells",
           "recomputed": "Verified Clopper-Pearson shifts (e.g. SHOW-05)",
-          "delta": "精准命中真问题"
+          "delta": "定位离散二项偏移"
         }
       ],
       "cli_cmd": "openaudit clinical-verify ./study_ctgov_v2.json",
@@ -1944,8 +1944,8 @@
         "#GRIM-granularity",
         "#SF36-QLQC30"
       ],
-      "plain_zh": "多条目量表豁免：像 SF-36 或 EORTC QLQ-C30 这种由多道题折算成 0–100 分的临床量表，分母不是 N 而是 N×题目数，内核自动豁免单题整数 GRIM 检验，杜绝外行误报。",
-      "plain_en": "Composite clinical scale exemption: multi-item prorated questionnaires (SF-36, EORTC QLQ-C30, WOMAC, ADAS-Cog) have granularity N * k_items rather than N and are automatically exempted from single-item GRIM.",
+      "plain_zh": "复合量表豁免：SF-36、EORTC QLQ-C30 等多条目量表折算为 0–100 分，粒度为 N×题目数而非 N，自动豁免单题 GRIM 检验。",
+      "plain_en": "Composite clinical scale exemption: multi-item prorated questionnaires (SF-36, EORTC QLQ-C30, WOMAC, ADAS-Cog) have granularity N * k_items rather than N, so they are automatically exempted from single-item GRIM.",
       "public_id": "OAC-005 (Composite Scale Granularity Guard)",
       "public_url": "https://github.com/Ziqi/truthlens-openaudit",
       "pubpeer_url": "",
@@ -1955,7 +1955,7 @@
       "math_en": "Because each subject's score is a rational average k_sub / M_items (often with missing-item proration), valid sample means lie on a finer lattice 1 / (N * lcm(M)) rather than 1 / N.",
       "math_zh": "因每位受试者得分本身已是 M 道子题的有理数均值（且含缺项按比例折算），样本均值格点细化至 1/(N*M) 而非单题整数 1/N。",
       "benign_en": "Built-in composite-scale recognition prevents naive N<=100 GRIM false alarms on legitimate clinical trial PRO endpoints.",
-      "benign_zh": "内置复合量表词典识别器，从根源上防止把合法的多条目临床量表均值误判为 GRIM 算术不合。",
+      "benign_zh": "内置复合量表词典识别器，避免将合规的多条目量表均值误判为 GRIM 不一致。",
       "evidence_rows": [
         {
           "loc": "Multi-Item PRO Scales",
@@ -1987,8 +1987,8 @@
         "#INCONCLUSIVE_NO_PLOT",
         "#zero-lossy-OCR"
       ],
-      "plain_zh": "域边界诚实弃权：遇到没有矢量路径的纯图片扫描版 PDF（3/40份），微内核绝不调用有损 OCR 去“猜数字”，而是确定性返回 INCONCLUSIVE_NO_PLOT 诚实弃权码。",
-      "plain_en": "Deterministic domain abstention: when encountering raster-only scanned PDFs lacking vector primitives (3/40 files in OAC-001), OpenAudit emits INCONCLUSIVE_NO_PLOT rather than guessing via lossy OCR.",
+      "plain_zh": "域边界弃权：对无矢量路径的纯扫描 PDF（3/40 份），内核不调用有损 OCR 推测数值，确定性返回 INCONCLUSIVE_NO_PLOT。",
+      "plain_en": "Deterministic domain abstention: for raster-only scanned PDFs lacking vector primitives (3/40 files in OAC-001), OpenAudit emits INCONCLUSIVE_NO_PLOT rather than inferring values via lossy OCR.",
       "public_id": "OAC-001 (3/40 Raster PDF Abstentions)",
       "public_url": "https://github.com/Ziqi/truthlens-openaudit",
       "pubpeer_url": "",
@@ -1998,7 +1998,7 @@
       "math_en": "Vector primitive counter confirms path_ops == 0 and image_xobjects >= 1, returning structured machine code INCONCLUSIVE_NO_PLOT with exit status 0 (non-failing informational abstention).",
       "math_zh": "矢量图元计数器确认矢量路径指令数为 0 且位图对象 >=1，确定性输出 INCONCLUSIVE_NO_PLOT 弃权状态码（退出码 0，不产生错误告警）。",
       "benign_en": "Aligns with NIST CFTT / Daubert forensic tool-testing principles: deterministic abstention on out-of-domain inputs keeps known false-positive error rates strictly bounded.",
-      "benign_zh": "严格契合数字取证工具测试规范（NIST CFTT）：在输入超出无损矢量解析域时诚实弃权，绝不用有损视觉猜测污染确定性证据链。",
+      "benign_zh": "符合数字取证工具测试规范（NIST CFTT）：输入超出无损矢量解析域时予以弃权，避免有损视觉推测进入确定性证据链。",
       "evidence_rows": [
         {
           "loc": "Raster-Only PDF Wrapper",
@@ -2019,7 +2019,7 @@
       "domain": "ooxml_container",
       "domain_badge": "OOXML / BIOPHYSICAL",
       "source_title_en": "Nature (2026) · Cryo-EM & Electrophysiology Supplementary Source Data (10 Workbooks, 56,471 Numeric Cells)",
-      "source_title_zh": "Nature (2026) · 冷冻电镜与电生理 10 份官方补充 Excel 源数据（56,471 个数值格双向审计）",
+      "source_title_zh": "Nature (2026) · 冷冻电镜与电生理 10 份补充 Excel 源数据（56,471 个数值格双向核验）",
       "public_id": "10.1038/s41586-026-10661-x",
       "public_url": "https://doi.org/10.1038/s41586-026-10661-x",
       "pubpeer_url": "https://pubpeer.com/publications/F4D1EA0330551BBF1E3DAE5CDBC329",
@@ -2029,7 +2029,7 @@
       "math_en": "Pure-stdlib Levenberg-Marquardt Boltzmann refitting confirms plateau residual sum-of-squares shifts by 15.96x (G3) and 3.55x (G5) while V50 remains stable; across a 15-paper (3,138,692-cell / 107,208-pair) Open-Access control baseline, interior +1-digit insertions occur at 0/107,208 (95% Rule-of-Three UCB < 2.80e-5).",
       "math_zh": "纯标准库 Levenberg-Marquardt 重拟合证实 G3/G5 平台区残差平方和变化 15.96 倍与 3.55 倍，而核心半激活电压 V50 保持稳健；在 15 篇开放获取控制组（3,138,692 格 / 107,208 对跨表复核）中，同类内部 +1 位数字插入基线发生率为 0/107,208（95% 上界 < 2.80e-5）。",
       "benign_en": "Core biophysical V50 conclusions remain robust (<0.8% shift in 4/5 groups); differences are consistent with manual multi-sheet consolidation or intermediate normalization re-entry prior to submission.",
-      "benign_zh": "核心生物物理参数 V50 结论高度稳健（4/5 组偏移 <0.8%）；上述平台区数值差异与多面板 Source Data 汇总制表时的手工重录或中间归一化转录特征相符。",
+      "benign_zh": "核心参数 V50 结论稳健（4/5 组偏移 <0.8%）；平台区数值差异与多面板 Source Data 汇总制表时的手工重录或中间归一化转录这一候选良性解释相容。",
       "cli_cmd": "python3 benchmarks/reproduce_flagship_cases.py",
       "preset": null,
       "verdict": "TWO_SIDED",
@@ -2048,8 +2048,8 @@
         "#Boltzmann-refit",
         "#interior-digit-insert"
       ],
-      "plain_zh": "10份补充Excel共5.6万格中，冷冻电镜与核心半激活电压V50结论稳健（<0.8%偏移），但跨表复核检出40处平台区非前缀内部多1位数字（15篇OA对照组发生率为0/107,208）。",
-      "plain_en": "Across 10 supplementary .xlsx files (56,471 cells), cryo-EM and Boltzmann V50 parameters remain stable (<0.8% shift), while 40/61 cross-sheet differences show interior +1-digit insertions (0/107,208 in 15-paper OA controls).",
+      "plain_zh": "10份补充表5.6万格：冷冻电镜与V50结论稳健（偏移<0.8%）；40处跨表差异为内部多1位数字，OA对照0/107,208。",
+      "plain_en": "Across 10 supplementary .xlsx files (56,471 cells), cryo-EM and Boltzmann V50 parameters are stable (<0.8% shift), while 40/61 cross-sheet differences are interior +1-digit insertions (0/107,208 in 15-paper OA controls).",
       "evidence_rows": [
         {
           "loc": "Cryo-EM & 16 Sheet Pairs",
@@ -2084,7 +2084,7 @@
       "domain": "biomed_stat",
       "domain_badge": "NATURE PORTFOLIO · ANOVA",
       "source_title_en": "Nature Communications (2024) · Figure 1e Two-Way Repeated-Measures ANOVA Triplets",
-      "source_title_zh": "Nature Communications (2024) · 图 1e 双因素重复测量方差分析统计三元组",
+      "source_title_zh": "Nature Communications (2024) · 图 1e 双因素重复测量方差分析三元组",
       "public_id": "PMC11126597 (10.1038/s41467-024-48331-z)",
       "public_url": "https://doi.org/10.1038/s41467-024-48331-z",
       "pubpeer_url": "https://pubpeer.com/publications/52DD24225C25DECBE529AF1C46799D",
@@ -2092,9 +2092,9 @@
       "observed_en": "Figure 1e reports two consecutive significant RM-ANOVA effects: F(1, 17) = 3.57, p = 0.001 and F(1, 17) = 0.78, p = 0.04.",
       "observed_zh": "图 1e 连续报告两项显著（p < 0.05）方差分析结果：F(1, 17) = 3.57, p = 0.001 与 F(1, 17) = 0.78, p = 0.04。",
       "math_en": "50-digit closed-interval F(1, 17) evaluation over [3.565, 3.575] yields p in [0.0758, 0.0762] (point 0.0760, 76x printed 0.001); over [0.775, 0.785] yields p in [0.3880, 0.3910] (point 0.3895, crossing alpha = 0.05 in both tests).",
-      "math_zh": "在双舍入闭区间 [3.565, 3.575] 与 [0.775, 0.785] 上求解 F(1, 17) 右尾概率，可行 p 值分别为 [0.0758, 0.0762]（点值 0.0760）与 [0.3880, 0.3910]（点值 0.3895），两项均跨越 alpha = 0.05 显著性阈值。",
+      "math_zh": "在双舍入闭区间 [3.565, 3.575] 与 [0.775, 0.785] 上求解 F(1, 17) 右尾概率，可行 p 值分别为 [0.0758, 0.0762]（点值 0.0760）与 [0.3880, 0.3910]（点值 0.3895），两项均高于 0.05 显著性阈值。",
       "benign_en": "Consistent with cross-column transcription or pairing post-hoc pairwise contrast p-values with omnibus main-effect F-ratios during figure-legend assembly.",
-      "benign_zh": "与整理多列统计输出表时的跨列抄录、或将事后成对比较 p 值与主效应 F 值混排的情形相符。",
+      "benign_zh": "与整理多列统计输出表时的跨列抄录，或将事后成对比较 p 值与主效应 F 值混排这一候选良性解释相容。",
       "cli_cmd": "openaudit stat-verify --type F --df1 1 --df2 17 --stat 0.78 --p 0.04",
       "preset": {
         "tab": "stat",
@@ -2119,8 +2119,8 @@
         "#RM-ANOVA",
         "#PubPeer-pending"
       ],
-      "plain_zh": "图1e连续报告两项“显著（p<0.05）”方差分析结果，但按印出的F(1,17)=3.57和0.78精确重算，真实p值分别为0.076和0.390，双双高于0.05不显著。",
-      "plain_en": "Figure 1e reports two significant (p < 0.05) RM-ANOVA results, but closed-interval recomputation for F(1,17)=3.57 and 0.78 yields p = 0.0760 and p = 0.3895 (both > 0.05).",
+      "plain_zh": "图1e两项方差分析标为显著（p<0.05），但按F(1,17)=3.57与0.78重算，p分别为0.076与0.390，均>0.05。",
+      "plain_en": "Figure 1e reports two RM-ANOVA results as significant (p < 0.05), but closed-interval recomputation from F(1,17)=3.57 and 0.78 yields p = 0.0760 and p = 0.3895 (both > 0.05).",
       "evidence_rows": [
         {
           "loc": "Figure 1e Effect 1",
@@ -2143,7 +2143,7 @@
       "domain": "biomed_stat",
       "domain_badge": "NATURE PORTFOLIO · LIVE ON PUBPEER",
       "source_title_en": "Scientific Reports (2025) · Figure 4 RM-ANOVA Triplet & Partial Eta-Squared Cross-Lock",
-      "source_title_zh": "Scientific Reports (2025) · 图 4 方差分析三元组与偏效应量代数互锁（PubPeer 已过审公开）",
+      "source_title_zh": "Scientific Reports (2025) · 图 4 方差分析三元组与偏效应量代数校验（PubPeer 已过审公开）",
       "public_id": "PMC11968998 (10.1038/s41598-025-95948-1)",
       "public_url": "https://doi.org/10.1038/s41598-025-95948-1",
       "pubpeer_url": "https://pubpeer.com/publications/672A8914110BBA41290F7076ADB238",
@@ -2151,9 +2151,9 @@
       "observed_en": "Reports F(19, 52) = 0.57, p < 0.01, partial eta^2 = 0.176.",
       "observed_zh": "正文报告 F(19, 52) = 0.57, p < 0.01, 偏效应量 partial eta^2 = 0.176。",
       "math_en": "Over F in [0.565, 0.575], F(19, 52) upper-tail p lies in [0.9072, 0.9139] (point 0.9106, incompatible with printed p < 0.01). Under RM-ANOVA identity (df1*F)/(df1*F+df2), F in [0.565, 0.575] gives [0.1711, 0.1736] (point 0.1724)—close in magnitude to printed 0.176 (which corresponds to F ≈ 0.58–0.59) and far from 0.6756 for F = 5.7.",
-      "math_zh": "F(19, 52) 在 [0.565, 0.575] 上的闭区间 p 值为 [0.9072, 0.9139]（点值 0.9106，整体远高于 0.05，与 <0.01 不相容）；偏效应量恒等式得出 [0.1711, 0.1736]（点值 0.1724），与所印 0.176 数量级接近（0.176 对应 F≈0.58–0.59；若 F=5.7 则高达 0.6756）。",
+      "math_zh": "F(19, 52) 在 [0.565, 0.575] 上的闭区间 p 值为 [0.9072, 0.9139]（点值 0.9106，远高于 0.05，与 <0.01 不相容）；偏效应量恒等式得出 [0.1711, 0.1736]（点值 0.1724），与所印 0.176 数量级接近（0.176 对应 F≈0.58–0.59；若 F=5.7 则高达 0.6756）。",
       "benign_en": "Consistent with pasting an adjacent significant contrast's p < 0.01 threshold onto a non-significant omnibus row.",
-      "benign_zh": "与排版多行统计软件结果表时误贴相邻显著对比行的 p < 0.01 标记相符。",
+      "benign_zh": "与排版多行统计软件结果表时误贴相邻显著对比行 p < 0.01 标记这一候选良性解释相容。",
       "cli_cmd": "openaudit stat-verify --type F --df1 19 --df2 52 --stat 0.57 --op '<' --p 0.01",
       "preset": {
         "tab": "stat",
@@ -2178,8 +2178,8 @@
         "#partial-eta2-check",
         "#PubPeer-LIVE"
       ],
-      "plain_zh": "正文印出 F(19,52)=0.57, p<0.01（极显著），但 F=0.57 真实 p 高达 0.911（完全不显著），且偏效应量 0.176 也确证 F 确实在 0.58 附近而非 5.7（若 5.7 则效应量达 0.6756）。",
-      "plain_en": "Prints F(19,52)=0.57, p<0.01, eta_p^2=0.176; true p is 0.9106 (>0.05), while algebraic eta_p^2=0.1724 corroborates F~0.57-0.59 rather than F=5.7 (0.6756).",
+      "plain_zh": "印出F(19,52)=0.57, p<0.01；重算p=0.911，偏效应量0.176支持F在0.58附近而非5.7（对应0.6756）。",
+      "plain_en": "Prints F(19,52)=0.57, p<0.01, eta_p^2=0.176; the true p is 0.9106 (>0.05), and algebraic eta_p^2=0.1724 corroborates F~0.57-0.59 rather than F=5.7 (0.6756).",
       "evidence_rows": [
         {
           "loc": "Fig 4 RM-ANOVA Tail p",
@@ -2212,7 +2212,7 @@
       "math_en": "Closed-interval F(2, 216) evaluation over [2.245, 2.255] yields p in [0.1073, 0.1084] (point 0.1079), while 2*2.25/(2*2.25+216) = 0.0204 matches printed eta_p^2 = 0.02 (and Greenhouse-Geisser epsilon <= 1 only increases p).",
       "math_zh": "F(2, 216) 在 [2.245, 2.255] 上闭区间 p 值为 [0.1073, 0.1084]（点值 0.1079），偏效应量反推 0.0204 与所印 0.02 吻合，且球形度校正只会令 p 值进一步增大。",
       "benign_en": "Consistent with transcribing a follow-up simple-effect p = 0.05 value onto the omnibus three-way interaction line.",
-      "benign_zh": "与误将后续简单效应成对比较的 p = 0.05 填入总三因素交互项相符。",
+      "benign_zh": "与将后续简单效应成对比较的 p = 0.05 填入三因素交互项这一候选良性解释相容。",
       "cli_cmd": "openaudit stat-verify --type F --df1 2 --df2 216 --stat 2.25 --p 0.05",
       "preset": {
         "tab": "stat",
@@ -2229,7 +2229,7 @@
       "year": 2023,
       "tags": [
         "#p值跨0.05反转",
-        "#效应量代数锁死",
+        "#效应量代数锚定",
         "#球形度单调上界"
       ],
       "tags_en": [
@@ -2237,8 +2237,8 @@
         "#partial-eta2-lock",
         "#sphericity-bound"
       ],
-      "plain_zh": "三因素交互作用印出 F(2,216)=2.25, p=0.05，偏效应量 0.02 精确吻合 F=2.25，但真实 p 为 0.1079（且任何球形度校正只会让 p 更大）。",
-      "plain_en": "Three-way interaction F(2,216)=2.25, p=0.05 has exact eta_p^2=0.0204 match, but closed-interval p is [0.1073, 0.1084] (and sphericity epsilon <= 1 only increases p).",
+      "plain_zh": "三因素交互项印出F(2,216)=2.25, p=0.05；偏效应量0.02与F吻合，但重算p为0.1079，球形度校正仅会使p增大。",
+      "plain_en": "The three-way interaction F(2,216)=2.25, p=0.05 matches eta_p^2=0.0204 exactly, but the closed-interval p is [0.1073, 0.1084]; sphericity correction (epsilon <= 1) can only increase p.",
       "evidence_rows": [
         {
           "loc": "3-Way Interaction p",
@@ -2261,7 +2261,7 @@
       "domain": "biomed_stat",
       "domain_badge": "BIOMED · TRIPLET LOCK",
       "source_title_en": "PLOS ONE (2025) · Decimal-Shift F-Statistic vs. Eta-Squared Diagnostic",
-      "source_title_zh": "PLOS ONE (2025) · F 值小数点错位与高效应量三角诊断",
+      "source_title_zh": "PLOS ONE (2025) · F 值小数点错位与高效应量双向三角诊断",
       "public_id": "PMC12367138 (10.1371/journal.pone.0330874)",
       "public_url": "https://doi.org/10.1371/journal.pone.0330874",
       "pubpeer_url": "https://pubpeer.com/publications/9474F5D6AEB316C1A4CC4704284386",
@@ -2269,9 +2269,9 @@
       "observed_en": "Reports F(2, 42) = 1.184, p = 0.000, partial eta^2 = 0.867.",
       "observed_zh": "报告 F(2, 42) = 1.184, p = 0.000, partial eta^2 = 0.867。",
       "math_en": "At F(2, 42) = 1.184, feasible p lies in [0.3159, 0.3162] and eta_p^2 = 0.0534; conversely, printed partial eta^2 in [0.8665, 0.8675] implies F in [136.30, 137.49] (where p < 1e-18 -> 0.000).",
-      "math_zh": "若 F(2, 42) = 1.184，则 p 位于 [0.3159, 0.3162] 且效应量仅为 0.0534；反之，由所印效应量 0.867 反解可得真实 F 位于 [136.30, 137.49]（此时 p < 1e-18 显示为 0.000）。",
+      "math_zh": "若 F(2, 42) = 1.184，则 p 位于 [0.3159, 0.3162] 且效应量仅为 0.0534；反之，由所印效应量 0.867 反解可得真实 F 位于 [136.30, 137.49]（此时 p < 1e-18 截断显示为 0.000）。",
       "benign_en": "Effect-size triangulation distinguishes a decimal/digit typo in printed F (e.g., ~136.9 or 118.4 printed as 1.184 while p=0.000 and eta_p^2=0.867 reflect a genuinely strong effect) from a false significance claim.",
-      "benign_zh": "效应量三角互锁双向还原出该处与 F 值本身的录入小数点差错相容（真实效应确实极强，而非虚报显著性），体现了中立双向取证的价值。",
+      "benign_zh": "效应量三角互锁反推结果与 F 值本身的小数点录入差异相容，提示原效应可能确实很强、显著性结论未必受影响，体现双向取证的中立价值。",
       "cli_cmd": "openaudit stat-verify --type F --df1 2 --df2 42 --stat 1.184 --p 0.000",
       "preset": {
         "tab": "stat",
@@ -2296,8 +2296,8 @@
         "#F-decimal-typo",
         "#eta2-inversion"
       ],
-      "plain_zh": "印出 F(2,42)=1.184 却配了 p=0.000 和高达 0.867 的效应量；效应量反解出真实 F 约 136.9（或 118.4），证明作者真实效应确实极强，只是 F 统计量打错了小数点！",
-      "plain_en": "Prints F(2,42)=1.184 with p=0.000 and eta_p^2=0.867; inverting eta_p^2=[0.8665,0.8675] yields F in [136.3,137.5] (p<1e-18), showing a decimal typo in F rather than false significance.",
+      "plain_zh": "印出F(2,42)=1.184、p=0.000，效应量却达0.867；反解得F约136.9（或118.4），与F值小数点录入差异相容。",
+      "plain_en": "Prints F(2,42)=1.184 with p=0.000 and eta_p^2=0.867; inverting eta_p^2=[0.8665,0.8675] yields F in [136.3,137.5] (p<1e-18), consistent with a decimal-entry discrepancy in F rather than overstated significance.",
       "evidence_rows": [
         {
           "loc": "Direct F -> p Check",
@@ -2320,7 +2320,7 @@
       "domain": "clinical_trial",
       "domain_badge": "PHASE 3 CLINICAL · CT.GOV",
       "source_title_en": "ClinicalTrials.gov NCT05620823 · Incyte Phase 3 Povorcitinib Week 42 Clopper-Pearson Inversion",
-      "source_title_zh": "ClinicalTrials.gov NCT05620823 · Incyte 三期临床第 42 周百分比与精确二项置信区间反解",
+      "source_title_zh": "ClinicalTrials.gov NCT05620823 · 三期临床第 42 周百分比与精确二项置信区间反解",
       "public_id": "NCT05620823",
       "public_url": "https://clinicaltrials.gov/study/NCT05620823",
       "pubpeer_url": "",
@@ -2328,9 +2328,9 @@
       "observed_en": "Week 42 responder table lists Analyzed N = 57, 78.0%, exact 95% CI [65.3%, 87.7%], directly beneath Week 36 (N = 59, 78.0% [65.3%, 87.7%]).",
       "observed_zh": "第 42 周维持应答栏登记分析人数 N = 57、应答率 78.0%、精确 95% CI [65.3%, 87.7%]，紧邻上一行第 36 周（N = 59, 78.0% [65.3%, 87.7%]）。",
       "math_en": "At N = 57, 44/57 = 77.19% [64.2%, 87.3%] and 45/57 = 78.95% [66.1%, 88.6%]—no integer k produces 78.0%. Joint (pct + Clopper-Pearson 95% CI) inversion uniquely recovers k = 46, n = 59 (77.97% -> 78.0%, CI [65.27%, 87.71%]).",
-      "math_zh": "在 N = 57 下，44/57 = 77.2%、45/57 = 78.9%，无整数分子可得 78.0%；联合百分比与 Clopper-Pearson 95% CI 反解唯一锁定 46 / 59 = 77.97% [65.3%, 87.7%]，与上一行第 36 周完全一致。",
+      "math_zh": "在 N = 57 下，44/57 = 77.2%、45/57 = 78.9%，无整数分子可得 78.0%；联合百分比与 Clopper-Pearson 95% CI 反解唯一对应 46 / 59 = 77.97% [65.3%, 87.7%]，与相邻第 36 周数值一致。",
       "benign_en": "Consistent with PRS registry row copy-paste carryover where the Week 42 denominator was updated (59 -> 57) without refreshing the copied rate and 95% CI cells.",
-      "benign_zh": "与临床注册系统跨访视行复制填报时更新了分母（59 -> 57）但未同步刷新百分比与置信区间字段这一候选良性解释相容。",
+      "benign_zh": "与临床注册系统跨访视行复制填报时更新了分母（59 -> 57）而未同步刷新百分比与置信区间字段这一候选良性解释相容。",
       "cli_cmd": "openaudit clinical-verify ./NCT05620823_v2.json",
       "preset": {
         "tab": "clinical",
@@ -2353,8 +2353,8 @@
         "#Phase3-registry",
         "#row-carryover"
       ],
-      "plain_zh": "Incyte 三期临床第42周填报分母 N=57、应答率 78.0% [65.3%, 87.7%]；57人除不出 78.0%，二项区间反解唯一锁定 46/59，恰与上一行第36周（N=59）数值一模一样。",
-      "plain_en": "Week 42 lists N=57, 78.0% [65.3%, 87.7%], impossible at N=57 (44/57=77.2%, 45/57=78.9%); Clopper-Pearson inversion uniquely locks 46/59, matching adjacent Week 36 (N=59).",
+      "plain_zh": "Incyte三期第42周N=57、78.0% [65.3%, 87.7%]：57人下无解，反解唯一为46/59，同第36周（N=59）。",
+      "plain_en": "In an Incyte Phase 3 entry, Week 42 lists N=57, 78.0% [65.3%, 87.7%], unattainable at N=57 (44/57=77.2%, 45/57=78.9%); Clopper-Pearson inversion uniquely yields 46/59, matching adjacent Week 36 (N=59).",
       "evidence_rows": [
         {
           "loc": "Week 42 @ Header N=57",
@@ -2385,9 +2385,9 @@
       "observed_en": "Raw XML inspection across 10,688 formula cells detects 2,440 residual error tokens (#NAME?=1,396, #DIV/0!=581, #N/A=380, #VALUE!=83) and 793 <f> cells lacking cached <v> values.",
       "observed_zh": "对 10,688 个公式单元格的底层 XML 扫描检出 2,440 个残留错误词元（#NAME?=1,396, #DIV/0!=581, #N/A=380, #VALUE!=83）及 793 个缺失 <v> 缓存值的公式格。",
       "math_en": "Streaming zipfile + xml.etree parser isolates missing _xludf.MINIFS namespace bindings and unguarded zero denominators without executing macros or external libraries.",
-      "math_zh": "流式 zipfile + xml.etree 解析器在不执行宏的零信任模式下精确定位 _xludf.MINIFS 命名空间缺失与未加零保护的除零行。",
+      "math_zh": "流式 zipfile + xml.etree 解析器在不执行宏的零信任模式下精确定位 _xludf.MINIFS 命名空间缺失与零分母公式行。",
       "benign_en": "Arises routinely when workbooks authored in newer Excel 365 builds or programmatic writers (openpyxl/XlsxWriter) are exported without full desktop recalculation.",
-      "benign_zh": "常见于跨版本 Excel 函数（如 MINIFS）兼容差异或程序化导出工作簿未经桌面端重算保存的良性软件工程现象。",
+      "benign_zh": "与跨版本 Excel 函数（如 MINIFS）兼容差异，或程序化导出工作簿未经桌面端重算保存这一常见良性软件现象相容。",
       "cli_cmd": "openaudit lint ./Supplementary_Data.xlsx --post-correction-check",
       "preset": null,
       "verdict": "DISCREPANCY",
@@ -2404,8 +2404,8 @@
         "#uncached-formulas",
         "#zero-macro-xml"
       ],
-      "plain_zh": "公开补充 Excel 工作簿底层 XML 扫描直接揪出 2,440 个残留报错格（#NAME? / #DIV/0! / #N/A）和 793 个未重算保存的空缓存公式格。",
-      "plain_en": "Streaming OOXML XML audit across 10,688 formula cells isolates 2,440 residual error tokens (#NAME?, #DIV/0!, #N/A, #VALUE!) and 793 <f> cells missing cached <v> values.",
+      "plain_zh": "公开补充Excel底层XML扫描检出2,440个残留错误值（#NAME?/#DIV/0!/#N/A）及793个无缓存值的公式格。",
+      "plain_en": "A streaming OOXML audit of 10,688 formula cells isolates 2,440 residual error tokens (#NAME?, #DIV/0!, #N/A, #VALUE!) and 793 <f> cells lacking cached <v> values.",
       "evidence_rows": [
         {
           "loc": "OOXML <v> Error Tokens",
@@ -2434,11 +2434,11 @@
       "pubpeer_url": "",
       "status_tag": "CONTAINER CALIBRATION",
       "observed_en": "Against a 15/18 zero-alert OA Prism baseline, in-memory XML parsing isolates 4 numeric <d Excluded=\"1\"> masks concentrated in a single treatment arm (33.3% exclusion vs. 0% in control) while filtering blank placeholder tags.",
-      "observed_zh": "在 15/18 份控制组 .pzfx 零告警基线下，内存态 XML 解析定位单一处理组含 4 个有效数值 Excluded=\"1\" 掩码（剔除率 33.3% vs 对照组 0%），并自动豁免空白占位剔除标签。",
+      "observed_zh": "在 15/18 份控制组 .pzfx 零告警基线下，内存态 XML 解析定位单一处理组含 4 个有效数值 Excluded=\"1\" 掩码（剔除率 33.3% vs 对照组 0%），并自动豁免空白占位标签。",
       "math_en": "Deterministic subcolumn mask parser computes per-arm numeric exclusion ratios and flags >=25% inter-arm asymmetry.",
-      "math_zh": "确定性子列掩码解析器精确计算各组有效数值剔除比例，在组间剔除率差 >=25% 时提示作者投稿前核对图注说明。",
-      "benign_en": "May reflect pre-specified ROUT/Grubbs outlier removal or a documented technical well failure that authors can transparently note in the figure legend before submission.",
-      "benign_zh": "可能对应预设 ROUT/Grubbs 离群点检验或单孔实验故障剔除，投稿前自检可提醒作者在图注中透明注明。",
+      "math_zh": "确定性子列掩码解析器精确计算各组有效数值剔除比例，在组间剔除率差 >=25% 时生成图注核对提示。",
+      "benign_en": "Consistent with pre-specified ROUT/Grubbs outlier removal or a documented technical well failure that authors can note in the figure legend before submission.",
+      "benign_zh": "与预设 ROUT/Grubbs 离群值检验或单孔实验故障剔除相容；投稿前自检可提示作者在图注中注明剔除标准。",
       "cli_cmd": "openaudit prism-lint ./Figure3.pzfx",
       "preset": null,
       "verdict": "DISCREPANCY",
@@ -2455,8 +2455,8 @@
         "#asymmetric-exclusion",
         "#blank-tag-guard"
       ],
-      "plain_zh": "解析原生 GraphPad Prism (.pzfx) 实验工程文件，在过滤掉无害空白占位标签后，精准定位某处理组被静默标记剔除了 33.3% 的数据点（对照组剔除率为 0%）。",
-      "plain_en": "In-memory .pzfx XML parser filters empty placeholder tags (15/18 clean baseline) and isolates 4 numeric Excluded='1' points in one treatment arm (33.3% vs 0% control).",
+      "plain_zh": "解析GraphPad Prism (.pzfx)工程文件，排除空白占位标签后，某处理组33.3%数据点被标记剔除，对照组为0%。",
+      "plain_en": "An in-memory .pzfx XML parser filters empty placeholder tags (15/18 clean baseline) and isolates 4 numeric Excluded='1' points in one treatment arm (33.3% vs 0% in control).",
       "evidence_rows": [
         {
           "loc": "OA Prism Baseline (18 files)",
@@ -2479,17 +2479,17 @@
       "domain": "ai_benchmark",
       "domain_badge": "FRONTIER LLM · LATTICE",
       "source_title_en": "DeepSeek-V3 (arXiv:2412.19437) & Meta Llama-3 (arXiv:2407.21783) · Mixed Single-Run / Multi-Run Table Regimes",
-      "source_title_zh": "DeepSeek-V3 与 Llama-3 技术报告 · 主评测表单轮格点与多轮采样混合口径指纹",
+      "source_title_zh": "DeepSeek-V3 与 Llama-3 技术报告 · 主评测表单轮格点与多轮采样混合口径识别",
       "public_id": "arXiv:2412.19437 & arXiv:2407.21783",
       "public_url": "https://arxiv.org/abs/2412.19437",
       "pubpeer_url": "",
       "status_tag": "BENIGN REGIME EXEMPT",
       "observed_en": "On SWE-bench Verified (fixed N = 500), DeepSeek-V3 Table 6 prints 24.5% for a baseline model; on HumanEval (N = 164), Llama-3 prints 92.0% and 68.0% alongside 9 columns that hit exact k/164 points.",
-      "observed_zh": "在固定 N = 500 题的 SWE-bench Verified 上，表 6 某基线列印出 24.5%；在 N = 164 的 HumanEval 上，同表 9 列精确踩中 k/164 格点，仅 2 列外部竞品为 92.0% 与 68.0%。",
+      "observed_zh": "在固定 N = 500 题的 SWE-bench Verified 上，表 6 某基线列印出 24.5%；在 N = 164 的 HumanEval 上，同表 9 列踩中 k/164 格点，2 列外部对比列印为 92.0% 与 68.0%。",
       "math_en": "At N = 500, 122/500 = 24.4% and 123/500 = 24.6%—24.5% lies at the exact midpoint (infeasible at R = 1, feasible at R >= 2 avg@R = 245/1000 or R = 4 -> 490/2000).",
-      "math_zh": "在 N = 500 单轮评测下，122/500 = 24.4%、123/500 = 24.6%，24.5% 恰好落在两整数格点正中点（R=1 无解，R>=2 多轮均值如 245/1000 即精确成立）。",
-      "benign_en": "Identifies tables mixing in-house pass@1 evaluations with multi-seed avg@R scores or integer-rounded external vendor citations without per-cell R annotations.",
-      "benign_zh": "客观识别出大模型主表混合了本方单轮评测与多随机种子均值（avg@R）或外部转引整数位得分的常见评测口径差异。",
+      "math_zh": "在 N = 500 单轮评测下，122/500 = 24.4%、123/500 = 24.6%，24.5% 位于两整数格点正中点（R=1 不可达，R>=2 多轮均值如 245/1000 精确成立）。",
+      "benign_en": "Consistent with tables mixing in-house pass@1 evaluations with multi-seed avg@R scores or integer-rounded external vendor citations without per-cell R annotations.",
+      "benign_zh": "与主表混合本方单轮评测、多随机种子均值（avg@R）或外部转引整数位得分这一常见评测口径差异相容。",
       "cli_cmd": "openaudit grim 0.245 500",
       "preset": {
         "tab": "grim",
@@ -2510,8 +2510,8 @@
         "#sampling-regime",
         "#benign-convention"
       ],
-      "plain_zh": "500道题的 SWE-bench 单次做题得分只能是 0.2% 的整数倍（如 24.4% 或 24.6%），表里出现 24.5% 并非算错，而是精准识别出该列采用了 R>=2 多轮随机种子取平均（245/1000）！",
-      "plain_en": "On SWE-bench Verified (N=500), 24.5% is impossible in a single pass (122/500=24.4%, 123/500=24.6%)—identifying an unannotated R>=2 multi-seed avg@R score (245/1000) rather than an error.",
+      "plain_zh": "SWE-bench（N=500）单次得分应为0.2%整数倍；24.5%对应R>=2多种子均值（245/1000），非计算差错。",
+      "plain_en": "On SWE-bench Verified (N=500), 24.5% is unattainable in a single pass (122/500=24.4%, 123/500=24.6%), identifying an unannotated R>=2 multi-seed avg@R score (245/1000) rather than an error.",
       "evidence_rows": [
         {
           "loc": "SWE-bench Verified (N=500)",
@@ -2534,7 +2534,7 @@
       "domain": "biomed_stat",
       "domain_badge": "OAC-007 · TRIPLE ANOVA/Z",
       "source_title_en": "Frontiers in Neuroscience (2025) · Triple alpha = 0.05 Crossing Across Tables 2, 3, and 4 with Exact 3-Decimal Eta^2 Lock",
-      "source_title_zh": "Frontiers in Neuroscience (2025) · 表 2/3/4 三处跨越 0.05 阈值且三位小数效应量精确自洽",
+      "source_title_zh": "Frontiers in Neuroscience (2025) · 表 2/3/4 三处跨越 0.05 阈值且三位小数效应量自洽",
       "public_id": "PMC12714972 (10.3389/fnins.2025.1729495)",
       "public_url": "https://doi.org/10.3389/fnins.2025.1729495",
       "pubpeer_url": "",
@@ -2542,9 +2542,9 @@
       "observed_en": "Table 3 prints F(1, 17) = 2.953, p = 0.012, partial eta^2 = 0.148; Table 4 prints F(1, 17) = 3.988, p = 0.042, partial eta^2 = 0.190; Table 2 prints Wilcoxon Z = -1.90, p = 0.048.",
       "observed_zh": "表 3 印出 F(1, 17) = 2.953, p = 0.012, partial eta^2 = 0.148；表 4 印出 F(1, 17) = 3.988, p = 0.042, partial eta^2 = 0.190；表 2 印出 Wilcoxon Z = -1.90, p = 0.048。",
       "math_en": "Recomputed closed intervals all cross alpha = 0.05: F(1,17)=2.953 -> p in [0.10385, 0.10390] (while 2.953/19.953 = 0.1480 matches printed 0.148); F(1,17)=3.988 -> p in [0.06208, 0.06211] (while 3.988/20.988 = 0.1900 matches printed 0.190); asymptotic two-sided |Z|=1.90 -> p in [0.05678, 0.05809].",
-      "math_zh": "三项闭区间重算值均跨越 0.05：F(1,17)=2.953 对应 p in [0.10385, 0.10390]（且 2.953/19.953 = 0.1480 与三位小数效应量严丝合缝）；F(1,17)=3.988 对应 p in [0.06208, 0.06211]（3.988/20.988 = 0.1900 精确吻合）；渐近双侧 |Z|=1.90 对应 p in [0.05678, 0.05809]。",
+      "math_zh": "三项闭区间重算值均高于 0.05：F(1,17)=2.953 对应 p in [0.10385, 0.10390]（且 2.953/19.953 = 0.1480 与所印效应量精确吻合）；F(1,17)=3.988 对应 p in [0.06208, 0.06211]（效应量 0.1900 精确吻合）；渐近双侧 |Z|=1.90 对应 p in [0.05678, 0.05809]。",
       "benign_en": "Exact 3-decimal agreement between F, df=(1,17), and partial eta^2 is consistent with pasting adjacent contrast p-values during manual table formatting, and possible exact small-sample (N=18) permutation/tie handling on Table 2.",
-      "benign_zh": "表 3、表 4 的 F、自由度与三位小数效应量高度自洽，与手工排版多行方差分析输出时串行粘贴 p 值这一候选解释相容；表 2 则可能涉及小样本（N=18）精确置换分布或结值处理差异。",
+      "benign_zh": "表 3、表 4 的 F、自由度与三位小数效应量高度自洽，与手工排版多行方差分析输出时错行粘贴 p 值这一候选解释相容；表 2 则可能与小样本（N=18）精确置换分布或结值处理差异相容。",
       "cli_cmd": "openaudit stat-verify --type F --df1 1 --df2 17 --stat 2.953 --p 0.012",
       "preset": {
         "tab": "stat",
@@ -2561,7 +2561,7 @@
       "year": 2025,
       "tags": [
         "#p值跨0.05反转",
-        "#效应量三位锁死",
+        "#三位小数效应量锚定",
         "#OAC-007样本外"
       ],
       "tags_en": [
@@ -2569,8 +2569,8 @@
         "#3dec-eta2-lock",
         "#OAC-007"
       ],
-      "plain_zh": "表2/3/4连续三处声称显著（p<0.05），但三位小数偏效应量（0.148 与 0.190）分毫不差锁死了 F(1,17) 无误，重算真实 p 值分别为 0.104、0.062 和 0.057，全部大于 0.05。",
-      "plain_en": "Three tests in Tables 2-4 print p < 0.05, yet exact 3-decimal partial eta^2 values (0.1480, 0.1900) lock F(1,17) while true p-values (0.1039, 0.0621, 0.0574) all exceed 0.05.",
+      "plain_zh": "表2–4三处标p<0.05，偏效应量0.148/0.190确证F(1,17)；重算p=0.104、0.062、0.057，均>0.05。",
+      "plain_en": "Three tests in Tables 2-4 print p < 0.05, yet exact 3-decimal partial eta^2 values (0.1480, 0.1900) constrain F(1,17), and the true p-values (0.1039, 0.0621, 0.0574) all exceed 0.05.",
       "evidence_rows": [
         {
           "loc": "Table 3 Time Main Effect",
@@ -2599,17 +2599,17 @@
       "domain": "biomed_stat",
       "domain_badge": "NATURE PORTFOLIO · OAC-007",
       "source_title_en": "Translational Psychiatry (2025) · Figure 5A Treatment Main-Effect ANOVA & Asymptotic Chi-Square Floor",
-      "source_title_zh": "Translational Psychiatry (2025) · 图 5A 主效应 F(1,7)=3.51 与渐近卡方下界证明",
+      "source_title_zh": "Translational Psychiatry (2025) · 图 5A 主效应 F(1,7)=3.51 与渐近卡方下界核验",
       "public_id": "PMC11914586 (10.1038/s41398-025-03271-0)",
       "public_url": "https://doi.org/10.1038/s41398-025-03271-0",
       "pubpeer_url": "",
       "status_tag": "PUBPEER BATCH-2 READY",
       "observed_en": "Figure 5A legend reports consistent interaction F(4, 28) = 2.02, P = 0.119 (recomputes to 0.1189) alongside treatment main effect F(1, 7) = 3.51, P = 0.011.",
-      "observed_zh": "图 5A 图注同一段内交互项 F(4, 28) = 2.02, P = 0.119 完全自洽（复算 0.1189），而主效应印为 F(1, 7) = 3.51, P = 0.011。",
+      "observed_zh": "图 5A 图注同一段内交互项 F(4, 28) = 2.02, P = 0.119 精确自洽（复算 0.1189），而主效应印为 F(1, 7) = 3.51, P = 0.011。",
       "math_en": "Over F in [3.505, 3.515], F(1, 7) upper-tail p lies in [0.10294, 0.10335] (point 0.10315, ~9.4x printed 0.011); even as df2 -> infinity, the chi^2(1) asymptotic lower bound is p = 0.0610 > 0.05.",
       "math_zh": "F(1, 7) 在 [3.505, 3.515] 上闭区间 p 值为 [0.10294, 0.10335]（点值 0.10315，约为所印 0.011 的 9.4 倍）；即便分母自由度趋于无穷大，卡方渐近下界仍为 0.0610 > 0.05。",
       "benign_en": "Consistent with a digit transcription difference in F (e.g., F(1,7) ≈ 11.8 yields p ≈ 0.011) or pairing F with a p-value from another contrast row.",
-      "benign_zh": "与 F 统计量誊抄时的数字差异（如 F(1,7) 约为 11.8 时对应 p 约 0.011）或误配另一对比检验行 P 值这一候选良性解释相容。",
+      "benign_zh": "与 F 统计量誊抄时的数字差异（如 F(1,7) 约为 11.8 时 p 约为 0.011），或误配另一对比检验行 P 值这一候选良性解释相容。",
       "cli_cmd": "openaudit stat-verify --type F --df1 1 --df2 7 --stat 3.51 --p 0.011",
       "preset": {
         "tab": "stat",
@@ -2634,8 +2634,8 @@
         "#chi2-asymptotic-floor",
         "#OAC-007"
       ],
-      "plain_zh": "图5A同一段内交互项 F(4,28)=2.02, P=0.119 算得极准，唯独主效应 F(1,7)=3.51 印成 P=0.011——真实 p 为 0.103（就算样本量无穷大，卡方极限下界也是 0.061 > 0.05）。",
-      "plain_en": "Fig 5A interaction F(4,28)=2.02, P=0.119 is exact (0.1189), whereas main effect F(1,7)=3.51 prints P=0.011 against true p=0.1032 (even at df2->inf, chi^2(1) floor is 0.0610 > 0.05).",
+      "plain_zh": "图5A交互项P=0.119无误，主效应F(1,7)=3.51却印P=0.011；重算p=0.103，df2→∞下界亦为0.061。",
+      "plain_en": "In Fig 5A, the interaction F(4,28)=2.02, P=0.119 is exact (0.1189), whereas the main effect F(1,7)=3.51 prints P=0.011 against a true p=0.1032 (even as df2->inf, the chi^2(1) floor is 0.0610 > 0.05).",
       "evidence_rows": [
         {
           "loc": "Fig 5A Interaction (同段对照)",
@@ -2657,18 +2657,18 @@
       "wave": "OAC-007",
       "domain": "biomed_stat",
       "domain_badge": "NATURE PORTFOLIO · OAC-007",
-      "source_title_en": "Communications Biology (2025) · Non-Significant Prose Conclusion vs. Printed P = 0.009 Typo Proof",
-      "source_title_zh": "Communications Biology (2025) · 正文明写对照组“不显著”却误印 P = 0.009 的双向保护性核验",
+      "source_title_en": "Communications Biology (2025) · Non-Significant Prose Conclusion vs. Printed P = 0.009 Proofread Check",
+      "source_title_zh": "Communications Biology (2025) · 正文明写对照组“不显著”而括号印为 P = 0.009 的校样核验",
       "public_id": "PMC12722742 (10.1038/s42003-025-09208-z)",
       "public_url": "https://doi.org/10.1038/s42003-025-09208-z",
       "pubpeer_url": "",
       "status_tag": "PUBPEER BATCH-2 READY",
       "observed_en": "Narrative for Fig. S2l-n explicitly states no significant changes occurred in the EGFP control condition (adjacent P = 0.905, P = 0.984), while printing F(1, 12) = 0.002, P = 0.009.",
-      "observed_zh": "图 S2l-n 正文明确论述 EGFP 对照组“无显著变化”（相邻项 P = 0.905、P = 0.984），括号内却印出 F(1, 12) = 0.002, P = 0.009。",
+      "observed_zh": "图 S2l-n 正文明确表述 EGFP 对照组“无显著变化”（相邻项 P = 0.905、P = 0.984），括号内印为 F(1, 12) = 0.002, P = 0.009。",
       "math_en": "Over F in [0.0015, 0.0025], F(1, 12) upper-tail p lies in [0.96094, 0.96974] (point 0.96506).",
       "math_zh": "在闭区间 [0.0015, 0.0025] 上，F(1, 12) 对应的理论 p 值为 [0.96094, 0.96974]（点值 0.96506）。",
       "benign_en": "Because the authors' own prose interprets the control test as non-significant, P = 0.009 is consistent with a benign proofread typo for ~0.965 and does not affect conclusions.",
-      "benign_zh": "因作者正文已明确判定对照组无显著变化，所印 0.009 与校样录入差异（理论值约 0.965）相容，完全不改变论文定性结论。",
+      "benign_zh": "鉴于正文已明确判定对照组无显著变化，所印 0.009（理论值约 0.965）与校样录入差异相容，不改变论文定性结论。",
       "cli_cmd": "openaudit stat-verify --type F --df1 1 --df2 12 --stat 0.002 --p 0.009",
       "preset": {
         "tab": "stat",
@@ -2693,8 +2693,8 @@
         "#proofread-typo",
         "#conclusion-unaffected"
       ],
-      "plain_zh": "作者在正文里明确写着对照组“没有任何显著变化”，结果括号里把 F(1,12)=0.002 的 P≈0.965 误印成了 P=0.009——帮作者澄清这只是单纯校样笔误，不影响结论。",
-      "plain_en": "Authors' prose explicitly states no significant change occurred in the EGFP control, but prints F(1,12)=0.002, P=0.009 instead of true P=0.9651—a harmless proofreading typo.",
+      "plain_zh": "正文明述EGFP对照组无显著变化，但F(1,12)=0.002处印为P=0.009；重算P≈0.965，与校样录入差异相容，不影响结论。",
+      "plain_en": "The authors state that no significant change occurred in the EGFP control, yet print F(1,12)=0.002, P=0.009 instead of the true P=0.9651, consistent with a proofreading slip that leaves the conclusion unchanged.",
       "evidence_rows": [
         {
           "loc": "Fig S2l-n Adjacent Controls",
@@ -2717,7 +2717,7 @@
       "domain": "clinical_trial",
       "domain_badge": "PHASE 3 CLINICAL · 2026-11",
       "source_title_en": "ClinicalTrials.gov NCT05620836 (2026-11-05) · Phase 3 Skin Pain NRS30 Evaluable Denominator Recovery (59/96 vs N=103)",
-      "source_title_zh": "ClinicalTrials.gov NCT05620836 (2026-11-05 新披露) · 三期临床第 24 周可评估分母精确反解（59/96 vs N=103）",
+      "source_title_zh": "ClinicalTrials.gov NCT05620836 (2026-11-05) · 三期临床第 24 周可评估分母反解（59/96 vs N=103）",
       "public_id": "NCT05620836",
       "public_url": "https://clinicaltrials.gov/study/NCT05620836",
       "pubpeer_url": "",
@@ -2725,9 +2725,9 @@
       "observed_en": "81/82 percentages and 196/196 GRIM checks pass across the trial; Week 24 Skin Pain NRS30 (OG002) lists header N = 103, 61.5%, exact Clopper-Pearson 95% CI [51.0%, 71.2%].",
       "observed_zh": "全试验 81/82 项百分比与 196/196 项 GRIM 全部通过；仅第 24 周皮肤疼痛 NRS30 栏表头登记 N = 103、61.5%、精确 95% CI [51.0%, 71.2%]。",
       "math_en": "At N = 103, 63/103 = 61.2% and 64/103 = 62.1%; joint (pct + Clopper-Pearson 95% CI) inversion over [78, 128] uniquely solves to k = 59, n = 96 (61.46% -> 61.5%, exact CI [50.97%, 71.22%] -> [51.0%, 71.2%]).",
-      "math_zh": "N = 103 下 63/103 = 61.2%、64/103 = 62.1% 均不吻合；联合百分比与精确二项 95% CI 上下界在候选窗口内唯一解出 k = 59, n = 96（61.46% -> 61.5%，CI [50.97%, 71.22%]）。",
+      "math_zh": "N = 103 下 63/103 = 61.2%、64/103 = 62.1% 均不吻合；联合百分比与精确二项 95% CI 在候选窗口内唯一解出 k = 59, n = 96（61.46% -> 61.5%，CI [50.97%, 71.22%]）。",
       "benign_en": "Consistent with the measure note 'Only participants with available data were analyzed' (7 of 103 participants lacking Week 24 evaluable scores while the group header retained N = 103).",
-      "benign_zh": "与该指标备注“仅分析有可用数据受试者”（103 人中 7 人缺失第 24 周可评估评分，按 96 人计算而表头沿用 103）这一良性解释高度相容。",
+      "benign_zh": "与该指标备注“仅分析有可用数据的受试者”（103 人中 7 人缺失第 24 周可评估评分，按 96 人计算而表头沿用 103）这一候选良性解释相容。",
       "cli_cmd": "python3 benchmarks/reproduce_flagship_cases.py",
       "preset": {
         "tab": "clinical",
@@ -2750,8 +2750,8 @@
         "#Phase3-2026",
         "#evaluable-denominator"
       ],
-      "plain_zh": "2026年11月新披露三期临床：全表 81/82 个百分比全对，仅一栏表头写 N=103、61.5% [51.0%, 71.2%]，二项反解唯一算出实际有效人数是 59/96（恰好7人缺第24周评分）。",
-      "plain_en": "81/82 percentages pass; Week 24 Skin Pain lists N=103, 61.5% [51.0%, 71.2%], uniquely inverting via Clopper-Pearson to k=59, n_eff=96 (7 participants missing Week-24 scores).",
+      "plain_zh": "2026年11月三期试验：81/82项通过；N=103、61.5% [51.0%, 71.2%]唯一反解为59/96，7人缺第24周评分。",
+      "plain_en": "In a Phase 3 trial disclosed in November 2026, 81/82 percentages pass; Week 24 Skin Pain lists N=103, 61.5% [51.0%, 71.2%], which Clopper-Pearson inversion uniquely resolves to k=59, n_eff=96 (7 participants missing Week-24 scores).",
       "evidence_rows": [
         {
           "loc": "Trial-Wide Baseline Checks",
@@ -2774,17 +2774,17 @@
       "domain": "clinical_trial",
       "domain_badge": "PHASE 2 VACCINE · 2026-12",
       "source_title_en": "ClinicalTrials.gov NCT06864143 (2026-12-10) · Moderna mRNA-1083 Three-Arm Simultaneous N_eff = N - 1 Convergence",
-      "source_title_zh": "ClinicalTrials.gov NCT06864143 (2026-12-10 新披露) · mRNA-1083 疫苗三剂量组同时唯一收敛至 N_eff = N - 1",
+      "source_title_zh": "ClinicalTrials.gov NCT06864143 (2026-12-10) · mRNA-1083 疫苗三剂量组同步收敛至 N_eff = N - 1",
       "public_id": "NCT06864143",
       "public_url": "https://clinicaltrials.gov/study/NCT06864143",
       "pubpeer_url": "",
       "status_tag": "PUBLIC REGISTRY NOTE",
       "observed_en": "82/82 demographic subtotals close 100%; in SARS-CoV-2 Seroresponse Rate, three arms list OG000 (N=97): 60.4% [49.9%, 70.3%], OG001 (N=91): 77.8% [67.8%, 85.9%], and OG006 (N=93): 66.3% [55.7%, 75.8%].",
-      "observed_zh": "全表 82 项人口学分布 100% 闭合；仅新冠中和抗体应答率三组同时出现表头 N（97 / 91 / 93）与比率 [95% CI]（60.4% [49.9, 70.3]、77.8% [67.8, 85.9]、66.3% [55.7, 75.8]）偏离格点。",
+      "observed_zh": "全表 82 项人口学分布 100% 闭合；新冠中和抗体应答率三组表头 N（97 / 91 / 93）与比率 [95% CI]（60.4% [49.9, 70.3]、77.8% [67.8, 85.9]、66.3% [55.7, 75.8]）偏离格点。",
       "math_en": "Joint (pct + Clopper-Pearson 95% CI) inversion converges uniquely to N_eff = N - 1 across all three arms simultaneously: 58/96 (60.42%, [49.92%, 70.25%]), 70/90 (77.78%, [67.79%, 85.87%]), and 61/92 (66.30%, [55.70%, 75.83%]).",
-      "math_zh": "联合百分比与精确二项 95% CI 逆向求解在三个剂量组上同时唯一锁定“表头人数减 1”：58/96、70/90 与 61/92。",
+      "math_zh": "联合百分比与精确二项 95% CI 反解在三个剂量组上同步唯一对应“表头人数减 1”：58/96、70/90 与 61/92。",
       "benign_en": "Consistent with one participant per Per-Protocol arm lacking a paired evaluable serology titer for that specific antigen while the outcome header retained overall PP counts.",
-      "benign_zh": "与多抗原免疫原性试验中每组 1 名受试者缺失该单项配对滴度样本（按 96/90/92 计算而表头保留总符合方案集人数 97/91/93）这一候选良性解释相容。",
+      "benign_zh": "与多抗原免疫原性试验中每组 1 名受试者缺失该单项配对滴度样本（按 96/90/92 计算，而表头保留总符合方案集人数 97/91/93）这一候选良性解释相容。",
       "cli_cmd": "python3 benchmarks/reproduce_flagship_cases.py",
       "preset": {
         "tab": "clinical",
@@ -2807,8 +2807,8 @@
         "#three-arm-N-minus-1",
         "#vaccine-trial"
       ],
-      "plain_zh": "Moderna mRNA-1083 疫苗试验三个剂量组表头写 N=97 / 91 / 93，经置信区间同时唯一反解出三组真实分母全部是“表头减1”（58/96、70/90、61/92），每组恰好少1份配对血清。",
-      "plain_en": "Across three vaccine arms (headers N=97, 91, 93), joint Clopper-Pearson inversion simultaneously locks N_eff = N - 1 in every arm: 58/96, 70/90, and 61/92.",
+      "plain_zh": "Moderna mRNA-1083三组表头N=97/91/93，区间联合反解分母均为表头减1（58/96、70/90、61/92）。",
+      "plain_en": "Across three vaccine arms (header N=97, 91, 93), joint Clopper-Pearson inversion consistently yields N_eff = N - 1 in every arm: 58/96, 70/90, and 61/92.",
       "evidence_rows": [
         {
           "loc": "Arm OG000 (Header N=97)",
@@ -2837,7 +2837,7 @@
       "domain": "clinical_trial",
       "domain_badge": "NIH PHASE 2 · 2026-11",
       "source_title_en": "ClinicalTrials.gov NCT05480228 (2026-11-12) · ITT Started vs. Completer Denominator Swap & >1.0 Contrast CI Paste",
-      "source_title_zh": "ClinicalTrials.gov NCT05480228 (2026-11-12 新披露) · ITT 入组与完成人数混填及上界 >1.0 比值区间错贴",
+      "source_title_zh": "ClinicalTrials.gov NCT05480228 (2026-11-12) · ITT 入组与完成分母混填及 >1.0 比值区间错位",
       "public_id": "NCT05480228",
       "public_url": "https://clinicaltrials.gov/study/NCT05480228",
       "pubpeer_url": "",
@@ -2845,9 +2845,9 @@
       "observed_en": "Four Week-12 pain responder cells list Number Analyzed = 61 with rates 41.3%, 40.6%, 25.4%, 28.1% and single-arm 95% CIs [0.41, 1.83] and [0.32, 1.73].",
       "observed_zh": "第 12 周疼痛缓解率四格登记分析人数 N = 61，百分比为 41.3%、40.6%、25.4%、28.1%，单臂 95% CI 填为 [0.41, 1.83] 与 [0.32, 1.73]。",
       "math_en": "0/4 rates lie on the N = 61 lattice, whereas 4/4 match Participant Flow STARTED counts (63 and 64): 26/63=41.27%, 26/64=40.625%, 16/63=25.40%, 18/64=28.125%. Moreover, upper bounds 1.83 and 1.73 exceed 1.0 (>100% on proportion scale, far below 25.4% on percent scale).",
-      "math_zh": "0/4 项在 N = 61 下成立，但与受试者流程图初始入组人数 63、64 呈现 4/4 精确吻合（26/63、26/64、16/63、18/64）；且单臂区间上界 1.83/1.73 > 1.0（按比例刻度超过 100%，按百分比刻度远低于点估计）。",
+      "math_zh": "0/4 项在 N = 61 下成立，但 4/4 项与受试者流程图初始入组人数 63、64 精确吻合（26/63、26/64、16/63、18/64）；且单臂区间上界 1.83/1.73 > 1.0（按比例刻度超 100%，按百分比刻度低于点估计）。",
       "benign_en": "Consistent with computing ITT responder rates (N=63/64) while entering completer N=61 in the denominator box, and pasting between-arm Adjusted Odds Ratio 95% CIs centered around 1.0 into single-arm dispersion fields.",
-      "benign_zh": "与按 ITT 全入组人群（N=63/64）计算应答率却在分母栏填入完成人数 61，并将组间比值比（Adjusted OR）置信区间误填入单臂离散度栏这一候选解释相容。",
+      "benign_zh": "与按 ITT 全入组人群（N=63/64）计算应答率、分母栏却填入完成人数 61，并将组间比值比（Adjusted OR）置信区间置于单臂离散度栏这一候选良性解释相容。",
       "cli_cmd": "python3 benchmarks/reproduce_flagship_cases.py",
       "preset": {
         "tab": "grim",
@@ -2868,8 +2868,8 @@
         "#OR-CI-paste",
         "#bound-gt-1"
       ],
-      "plain_zh": "四个缓解率格分母填了完成人数 N=61（无一能除尽），实际全是用初始入组人数 63/64 算的（4/4精确吻合）；且单臂百分比区间竟填入了 [0.41, 1.83] 的组间比值比（OR）！",
-      "plain_en": "4/4 rates miss N=61 but match ITT Started counts N=63/64 (26/63, 26/64, 16/63, 18/64), while single-arm CIs print [0.41, 1.83] and [0.32, 1.73] (between-arm Odds Ratio CIs > 1.0).",
+      "plain_zh": "四个缓解率均无法以完成数N=61得出，却与入组数63/64精确吻合（4/4）；单臂区间栏所列[0.41, 1.83]为组间OR区间。",
+      "plain_en": "All 4 rates are unattainable at N=61 but match ITT Started counts N=63/64 (26/63, 26/64, 16/63, 18/64), while the single-arm CIs [0.41, 1.83] and [0.32, 1.73] exceed 1.0, consistent with between-arm odds-ratio CIs.",
       "evidence_rows": [
         {
           "loc": "4 Responder Rates @ N=61",
@@ -2892,17 +2892,17 @@
       "domain": "ai_benchmark",
       "domain_badge": "MULTIMODAL LLM · 2025",
       "source_title_en": "InternVL3 (arXiv:2504.10479) & Phi-4-Mini (arXiv:2503.01743) · HumanEval (N=164) Two-Stage Decimal ROUND_HALF_UP Signature",
-      "source_title_zh": "InternVL3 与 Phi-4-Mini 技术报告 · HumanEval (N=164) “78.1%” 十进制两阶段四舍五入特征指纹",
+      "source_title_zh": "InternVL3 与 Phi-4-Mini 技术报告 · HumanEval (N=164) 十进制两阶段四舍五入豁免识别",
       "public_id": "arXiv:2504.10479 & arXiv:2503.01743",
       "public_url": "https://arxiv.org/abs/2504.10479",
       "pubpeer_url": "",
       "status_tag": "BENIGN ROUNDING EXEMPT",
       "observed_en": "On HumanEval (fixed N = 164), 10/12 models in InternVL3's code table hit exact k/164 single-rounding points, whereas InternVL3-8B and 14B print 78.1% (and Phi-4-Mini table prints 67.5% for Ministral-3B).",
-      "observed_zh": "在固定 N = 164 题的 HumanEval 代码榜上，同表 10/12 个模型踩准 k/164 单次舍入格点，而 InternVL3-8B/14B 印出 78.1%（Phi-4-Mini 表中某基线印出 67.5%）。",
+      "observed_zh": "在固定 N = 164 题的 HumanEval 代码榜上，同表 10/12 个模型落在 k/164 单步舍入格点，而 InternVL3-8B/14B 印为 78.1%（Phi-4-Mini 表某基线印为 67.5%）。",
       "math_en": "128/164 = 78.04878% (rounds in one step to 78.0% under both ROUND_HALF_UP and ROUND_HALF_EVEN; 129/164 = 78.7%). Under two-stage decimal ROUND_HALF_UP, 78.04878% -> 78.05% (2 decimals) -> 78.1% (1 decimal; note IEEE-754 binary float / ROUND_HALF_EVEN maps 78.05 -> 78.0).",
-      "math_zh": "128/164 = 78.04878%（单步保留一位小数在双规则下均为 78.0%）；若评测日志先保留两位小数得 78.05%，再经电子表格或十进制 ROUND_HALF_UP 缩减为一位小数即进位成 78.1%（银行家舍入仍为 78.0%）。",
+      "math_zh": "128/164 = 78.04878%（单步保留一位小数在双规则下均为 78.0%）；经十进制两步四舍五入（先保留两位得 78.05%，再保留一位）即进位为 78.1%（银行家舍入仍为 78.0%）。",
       "benign_en": "Consistent with a two-stage decimal ROUND_HALF_UP formatting pipeline (eval harness 2-decimal export -> spreadsheet 1-decimal ROUND) rather than a raw-count discrepancy.",
-      "benign_zh": "与“评测脚本先出两位小数 78.05% -> 制表环节十进制四舍五入进位为 78.1%”的两阶段工具链特征相容，是区分良性舍入链路与算术异常的典型范例。",
+      "benign_zh": "与“评测脚本先输出两位小数 78.05%，制表环节再按十进制四舍五入为 78.1%”的两阶段工具链相容，可作为区分良性舍入链路与算术异常的典型范例。",
       "cli_cmd": "python3 benchmarks/reproduce_flagship_cases.py",
       "preset": {
         "tab": "grim",
@@ -2923,8 +2923,8 @@
         "#HumanEval-N164",
         "#false-alarm-guard"
       ],
-      "plain_zh": "HumanEval 共164题，答对128题是 78.0488%（一步舍入必为 78.0%），模型印出 78.1% 是因为评测脚本先出两位小数 78.05%，制表再四舍五入进位成 78.1%——属于良性两步舍入豁免！",
-      "plain_en": "On HumanEval (N=164), 128/164=78.04878% rounds to 78.0% in one step, but 78.0488% -> 78.05% -> 78.1% under two-stage decimal ROUND_HALF_UP (vs 78.0% in IEEE-754 half-even).",
+      "plain_zh": "HumanEval（N=164）128/164=78.0488%，一步舍入为78.0%；经78.05%两步舍入得78.1%，属良性豁免。",
+      "plain_en": "On HumanEval (N=164), 128/164=78.04878% rounds to 78.0% in one step, but becomes 78.0488% -> 78.05% -> 78.1% under two-stage decimal ROUND_HALF_UP (vs 78.0% under IEEE-754 half-even).",
       "evidence_rows": [
         {
           "loc": "Single-Step Rounding (N=164)",
@@ -2947,17 +2947,17 @@
       "domain": "biomed_stat",
       "domain_badge": "OAC-008 · 2026 RM-ANOVA",
       "source_title_en": "Frontiers in Nutrition (2026) · Bidirectional alpha = 0.05 Crossing & Prose Contradiction in Repeated-Sprint RM-ANOVA",
-      "source_title_zh": "Frontiers in Nutrition (2026) · 同文双向显著性反转（F(3,28)=2.89 跨过 0.05 与非显著结论印出 P=0.02）",
+      "source_title_zh": "Frontiers in Nutrition (2026) · 同文双向显著性反转（F(3,28)=2.89 跨过 0.05 与非显著叙述印出 P=0.02）",
       "public_id": "PMC13230036 (10.3389/fnut.2026.1766546)",
       "public_url": "https://doi.org/10.3389/fnut.2026.1766546",
       "pubpeer_url": "",
       "status_tag": "OAC-008 VERIFIED",
       "observed_en": "Results claim a significant main effect of taurine dose with F(3, 28) = 2.89, P = 0.047 (partial eta^2 = 0.23), and later state no significant main effect for female fatigue index time while printing F(5, 24) = 3.09, P = 0.02.",
-      "observed_zh": "正文宣称牛磺酸剂量主效应显著并报告 F(3, 28) = 2.89, P = 0.047（partial eta^2 = 0.23）；后文又称女性疲劳指数时间主效应“不显著”，却印出 F(5, 24) = 3.09, P = 0.02。",
+      "observed_zh": "正文称牛磺酸剂量主效应显著并报告 F(3, 28) = 2.89, P = 0.047（partial eta^2 = 0.23）；后文称女性疲劳指数时间主效应“不显著”，却印出 F(5, 24) = 3.09, P = 0.02。",
       "math_en": "Over F in [2.885, 2.895], F(3, 28) upper-tail p lies in [0.05276, 0.05332] (point 0.05304 > 0.05, crossing alpha = 0.05; 3*2.89/(3*2.89+28) = 0.2364 matches 0.23, and sphericity epsilon <= 1 only increases p). For F(5, 24) = 3.09, feasible p lies in [0.02698, 0.02733] (point 0.02716 < 0.05).",
-      "math_zh": "F(3, 28) = 2.89 闭区间 p 值为 [0.05276, 0.05332]（点值 0.05304 > 0.05，跨越显著性阈值，且球形度校正只会令 p 更大）；而 F(5, 24) = 3.09 闭区间 p 值为 [0.02698, 0.02733]（点值 0.02716），与正文“不显著”叙述相反。",
+      "math_zh": "F(3, 28) = 2.89 闭区间 p 值为 [0.05276, 0.05332]（点值 0.05304 > 0.05，且球形度校正只会令 p 更大）；而 F(5, 24) = 3.09 闭区间 p 值为 [0.02698, 0.02733]（点值 0.02716 < 0.05）。",
       "benign_en": "Consistent with manual transcription or row swapping across SPSS 27.0 multi-table ANOVA outputs when drafting adjacent subgroup narratives.",
-      "benign_zh": "与从 SPSS 27.0 多张重复测量方差分析输出表手工摘录相邻亚组结果时的串行录入差异这一候选解释相容。",
+      "benign_zh": "与从 SPSS 27.0 多张重复测量方差分析输出表手工摘录相邻亚组结果时的错行录入这一候选良性解释相容。",
       "cli_cmd": "openaudit stat-verify --type F --df1 3 --df2 28 --stat 2.89 --p 0.047",
       "preset": {
         "tab": "stat",
@@ -2982,8 +2982,8 @@
         "#OAC-008",
         "#RM-ANOVA"
       ],
-      "plain_zh": "同一篇2026新论文里出现双向错位：正文宣称“显著”的 F(3,28)=2.89 真实 p=0.053（不显著），而后文宣称“不显著”的 F(5,24)=3.09 却印着 P=0.02（真实 0.027 显著）。",
-      "plain_en": "Bidirectional swap in one 2026 paper: claimed-significant F(3,28)=2.89, P=0.047 recomputes to p=0.0530 (>0.05), while claimed-nonsignificant F(5,24)=3.09 prints P=0.02 (p=0.0272 < 0.05).",
+      "plain_zh": "2026年某文双向错位：标显著的F(3,28)=2.89实为p=0.053；标不显著的F(5,24)=3.09实为p=0.027。",
+      "plain_en": "Bidirectional swap within one 2026 paper: the claimed-significant F(3,28)=2.89, P=0.047 recomputes to p=0.0530 (>0.05), whereas the claimed-nonsignificant F(5,24)=3.09 prints P=0.02 (true p=0.0272 < 0.05).",
       "evidence_rows": [
         {
           "loc": "Taurine Dose Main Effect",
@@ -3006,7 +3006,7 @@
       "domain": "biomed_stat",
       "domain_badge": "OAC-008 · df1=1 ETA^2 LOCK",
       "source_title_en": "Frontiers in Nutrition (2026) · Two-Level (df1=1) RM-ANOVA 7.8x p-Value Offset Locked to 3 Decimals by Partial Eta^2",
-      "source_title_zh": "Frontiers in Nutrition (2026) · 二水平 (df1=1) 方差分析三位小数效应量自洽锁定下的 7.8 倍 p 值偏移",
+      "source_title_zh": "Frontiers in Nutrition (2026) · 二水平 (df1=1) 方差分析三位小数效应量自洽下的 7.8 倍 p 值偏移",
       "public_id": "PMC13624110 (10.3389/fnut.2026.1954306)",
       "public_url": "https://doi.org/10.3389/fnut.2026.1954306",
       "pubpeer_url": "",
@@ -3014,9 +3014,9 @@
       "observed_en": "2x2 RM-ANOVA (R 4.4.1, N = 10) reports F(1, 9) = 11.58, p = 0.001, partial eta^2 = 0.563 (Table 3) and F(1, 9) = 5.14, p = 0.049, partial eta^2 = 0.364 (Fig. 2A).",
       "observed_zh": "2x2 重复测量方差分析（N = 10）报告 F(1, 9) = 11.58, p = 0.001, partial eta^2 = 0.563（表 3）及 F(1, 9) = 5.14, p = 0.049, partial eta^2 = 0.364（图 2A）。",
       "math_en": "Because df1 = 1, sphericity epsilon == 1 identically. Exact df1*F/(df1*F+df2) yields 11.58/20.58 = 0.5627 -> 0.563 and 5.14/14.14 = 0.3635 -> 0.364, confirming F and df; yet F(1,9)=11.58 gives p in [0.007828, 0.007846] (7.84x printed 0.001) and F(1,9)=5.14 gives p in [0.049504, 0.049683] (rounds to 0.050).",
-      "math_zh": "因 df1 = 1，球形度系数恒等于 1；偏效应量公式分别算出 0.5627 -> 0.563 与 0.3635 -> 0.364，三位小数精确锁定 F 与自由度一致；但前者闭区间 p 为 [0.007828, 0.007846]（差 7.84 倍），后者为 [0.049504, 0.049683]（双规则下均舍入为 0.050 而非 0.049）。",
+      "math_zh": "因 df1 = 1，球形度系数恒等于 1；偏效应量公式分别算出 0.5627 -> 0.563 与 0.3635 -> 0.364，三位小数确认 F 与自由度一致；但前者闭区间 p 为 [0.007828, 0.007846]（差 7.84 倍），后者为 [0.049504, 0.049683]（双规则下均舍入为 0.050）。",
       "benign_en": "Consistent with copying p = 0.001 from an adjacent row (e.g., end-tidal CO2 F(1,9) = 22.21) and downward truncation (floor) of 0.04959 to 0.049.",
-      "benign_zh": "与跨行录入相邻显著指标 p=0.001 以及将 0.04959 向下截断保留三位小数为 0.049 这一候选良性解释相容。",
+      "benign_zh": "与跨行录入相邻显著指标的 p=0.001，以及将 0.04959 截断（而非四舍五入）为 0.049 这一候选良性解释相容。",
       "cli_cmd": "openaudit stat-verify --type F --df1 1 --df2 9 --stat 11.58 --p 0.001",
       "preset": {
         "tab": "stat",
@@ -3033,7 +3033,7 @@
       "year": 2026,
       "tags": [
         "#df1=1球形度恒为1",
-        "#效应量三位锁死",
+        "#三位小数效应量锚定",
         "#p值偏移7.8倍"
       ],
       "tags_en": [
@@ -3041,8 +3041,8 @@
         "#3dec-eta2-lock",
         "#OAC-008"
       ],
-      "plain_zh": "二水平实验（df1=1 彻底排除球形度干扰）中，偏效应量 0.563 三位小数死死锁住 F(1,9)=11.58 无误，但真实 p 为 0.0078，与表中印出的 p=0.001 相差 7.84 倍。",
-      "plain_en": "With df1=1 (sphericity epsilon==1), 11.58/(11.58+9)=0.5627->0.563 locks F(1,9)=11.58 to 3 decimals, yet true p=0.00784 is 7.84x printed p=0.001 (and F=5.14 gives 0.0496->0.050 vs 0.049).",
+      "plain_zh": "df1=1排除球形度影响，偏效应量0.563锁定F(1,9)=11.58，但重算p=0.0078，为所印p=0.001的7.84倍。",
+      "plain_en": "With df1=1 (sphericity epsilon==1), 11.58/(11.58+9)=0.5627->0.563 constrains F(1,9)=11.58 to 3 decimals, yet the true p=0.00784 is 7.84x the printed p=0.001 (and F=5.14 gives 0.0496->0.050 vs printed 0.049).",
       "evidence_rows": [
         {
           "loc": "Table 3 Main Effect (df1=1)",
@@ -3065,7 +3065,7 @@
       "domain": "clinical_trial",
       "domain_badge": "PHASE 2/3 RSV · 2026-09",
       "source_title_en": "ClinicalTrials.gov NCT05127434 (2026-09-29) · Moderna Pivotal Phase 2/3 RSV Vaccine (mRNA-1345) Day-181 Denominator Inversion",
-      "source_title_zh": "ClinicalTrials.gov NCT05127434 (2026-09-29 新披露) · mRNA-1345 呼吸道合胞病毒疫苗二/三期临床分母反解（73/465 vs N=468）",
+      "source_title_zh": "ClinicalTrials.gov NCT05127434 (2026-09-29) · mRNA-1345 RSV 疫苗二/三期临床分母反解（73/465 vs N=468）",
       "public_id": "NCT05127434",
       "public_url": "https://clinicaltrials.gov/study/NCT05127434",
       "pubpeer_url": "",
@@ -3073,9 +3073,9 @@
       "observed_en": "Part B Placebo RSV-A Seroresponse at BD Day 181 posts Analyzed N = 468, 15.7%, 95% CI [12.5%, 19.3%], whereas the adjacent RSV-B BD Day 181 row for the same arm posts N = 465.",
       "observed_zh": "Part B 安慰剂组第 181 天 RSV-A 血清应答栏登记 N = 468、15.7% [12.5%, 19.3%]，而紧邻同组第 181 天 RSV-B 栏登记分母为 N = 465。",
       "math_en": "At N = 468, 73/468 = 15.60% (15.6%) and 74/468 = 15.81% (15.8%)—15.7% is unattainable. Joint Clopper-Pearson 95% CI inversion recovers k = 73, n = 465 (15.6989% -> 15.7%, exact CI [12.51%, 19.33%]) and n = 466, matching the adjacent 3-subject assay count difference.",
-      "math_zh": "N = 468 下相邻整数为 73/468 = 15.6% 与 74/468 = 15.8%；联合 Clopper-Pearson 95% CI 反解恢复出 k = 73, n = 465（15.6989% -> 15.7%，CI [12.51%, 19.33%]），恰与紧邻 RSV-B 行相差的 3 名可评估受试者人数吻合。",
+      "math_zh": "N = 468 下相邻整数为 73/468 = 15.6% 与 74/468 = 15.8%；联合 Clopper-Pearson 95% CI 反解恢复出 k = 73, n = 465（15.70%，CI [12.51%, 19.33%]），与相邻 RSV-B 行相差的 3 例样本量吻合。",
       "benign_en": "Consistent with 3 placebo participants missing paired Day-181 RSV-A evaluable titers (n_eff = 465/466 in statistical output) while the PRS measure header retained N = 468.",
-      "benign_zh": "与同臂 3 名受试者缺失第 181 天配对 RSV-A 滴度（按可评估人数 465/466 计算，而登记表头保留 468）这一候选良性解释相容。",
+      "benign_zh": "与同组 3 名受试者缺少第 181 天配对 RSV-A 滴度（按可评估人数 465/466 计算，表头仍保留 468）这一候选良性解释相容。",
       "cli_cmd": "python3 benchmarks/reproduce_flagship_cases.py",
       "preset": {
         "tab": "clinical",
@@ -3098,8 +3098,8 @@
         "#mRNA-1345-RSV",
         "#OAC-008"
       ],
-      "plain_zh": "Moderna 二/三期 RSV 疫苗试验第181天 RSV-A 栏表头写 N=468（除不出 15.7%），反解出实际是 73/465 = 15.70%，与紧邻下一行 RSV-B 登记的 N=465（少3份血样）严丝合缝！",
-      "plain_en": "Moderna Phase 2/3 RSV trial posts N=468, 15.7% [12.5%, 19.3%] (73/468=15.6%, 74/468=15.8%); Clopper-Pearson inversion recovers 73/465=15.70% [12.51,19.33], matching adjacent RSV-B N=465.",
+      "plain_zh": "Moderna RSV 疫苗二/三期试验第181天 RSV-A 栏表头 N=468 无法得出 15.7%；反推为 73/465 = 15.70%，与相邻 RSV-B 栏 N=465 一致。",
+      "plain_en": "Moderna's Phase 2/3 RSV trial reports N=468 with 15.7% [12.5%, 19.3%], yet 73/468=15.6% and 74/468=15.8%. Clopper-Pearson inversion recovers 73/465=15.70% [12.51,19.33], which matches the adjacent RSV-B row's N=465.",
       "evidence_rows": [
         {
           "loc": "RSV-A Day 181 @ Header N=468",
@@ -3122,7 +3122,7 @@
       "domain": "clinical_trial",
       "domain_badge": "PHASE 1/2 H5N1 · 2026-09",
       "source_title_en": "ClinicalTrials.gov NCT06602531 (2026-09-04) · Self-Amplifying RNA H5N1 Vaccine Unique N-1 Recovery & Two-Stage Double Rounding",
-      "source_title_zh": "ClinicalTrials.gov NCT06602531 (2026-09-04 新披露) · 自扩增 RNA 禽流感疫苗唯一 N-1 反解与两处两阶段双重舍入",
+      "source_title_zh": "ClinicalTrials.gov NCT06602531 (2026-09-04) · 自扩增 RNA 禽流感疫苗唯一 N-1 反解与两步舍入分流",
       "public_id": "NCT06602531",
       "public_url": "https://clinicaltrials.gov/study/NCT06602531",
       "pubpeer_url": "",
@@ -3130,9 +3130,9 @@
       "observed_en": "Day 240 HAI 12 ug posts N = 23, 9.1% [1.1%, 29.2%]; Day 56 HAI 5 ug posts N = 22, 4.6%; Day 240 ELLA 1.5 ug posts N = 19, 79.0% [54.4%, 94.0%].",
       "observed_zh": "第 240 天 HAI 12 ug 组登记 N = 23, 9.1% [1.1%, 29.2%]；第 56 天 HAI 5 ug 组登记 N = 22, 4.6%；第 240 天 ELLA 1.5 ug 组登记 N = 19, 79.0% [54.4%, 94.0%]。",
       "math_en": "At N = 23, 2/23 = 8.70% [1.1%, 28.0%]; Clopper-Pearson inversion uniquely locks k = 2, n = 22 (9.09% -> 9.1%, exact CI [1.12%, 29.16%]). Meanwhile, 1/22 = 4.5455% -> 4.55% -> 4.6% and 15/19 = 78.9474% -> 78.95% -> 79.0% match two-stage decimal ROUND_HALF_UP.",
-      "math_zh": "第一格联合精确二项区间唯一锁定 k = 2, n = 22（即 N - 1：9.09% -> 9.1%, CI [1.12%, 29.16%]）；其余两格（1/22 = 4.5455% -> 4.55% -> 4.6% 与 15/19 = 78.9474% -> 78.95% -> 79.0%）则精确对应十进制两阶段四舍五入。",
+      "math_zh": "第一格联合精确二项区间唯一对应 k = 2, n = 22（9.09% -> 9.1%, CI [1.12%, 29.16%]）；其余两格（1/22 -> 4.55% -> 4.6% 与 15/19 -> 78.95% -> 79.0%）精确匹配十进制两阶段四舍五入。",
       "benign_en": "Simultaneously separates a 1-participant Day-240 evaluable denominator difference (n=22 vs N=23) from two benign two-stage rounding cells (2 decimals -> 1 decimal) within the same registry record.",
-      "benign_zh": "在同一份临床试验记录内精准区分出“1 例随访可评估分母差异（n=22 vs N=23）”与“两处两位小数转一位小数的良性两阶段舍入”。",
+      "benign_zh": "9.1% 与 1 名受试者缺少可评估随访数据（n=22 vs N=23）这一候选良性解释相容；另两格与先保留两位小数、再舍入至一位小数的两阶段舍入相容。",
       "cli_cmd": "python3 benchmarks/reproduce_flagship_cases.py",
       "preset": {
         "tab": "clinical",
@@ -3155,8 +3155,8 @@
         "#two-stage-separation",
         "#H5N1-saRNA"
       ],
-      "plain_zh": "H5N1 疫苗同一张表里 3 个看似异常的百分比被精准分流：9.1% [1.1, 29.2] 唯一锁定少 1 人（2/22 vs 表头 N=23），另外两格（4.6% 和 79.0%）则被证明是良性两步四舍五入！",
-      "plain_en": "Separates a true N-1 evaluable shift (N=23, 9.1% [1.1,29.2] -> uniquely 2/22) from two benign two-stage rounding cells (1/22->4.55%->4.6% and 15/19->78.95%->79.0%) in the same trial.",
+      "plain_zh": "H5N1 疫苗同表 3 个百分比分别判定：9.1% [1.1, 29.2] 唯一对应 2/22（表头 N=23）；4.6% 与 79.0% 属良性两步舍入。",
+      "plain_en": "Separates one N-1 evaluable-denominator shift (N=23; 9.1% [1.1,29.2] -> uniquely 2/22) from two benign two-stage rounding cells (1/22->4.55%->4.6%; 15/19->78.95%->79.0%) in the same trial.",
       "evidence_rows": [
         {
           "loc": "Day 240 HAI 12 ug (N=23)",
@@ -3179,17 +3179,17 @@
       "domain": "ai_benchmark",
       "domain_badge": "GLM-4.5 REPORT · 2025",
       "source_title_en": "GLM-4.5 Technical Report (arXiv:2508.06471) · Hierarchical Agentic Average Inconsistency (50.1 vs 51.0) & SWE-bench N=500 Odd Tenth",
-      "source_title_zh": "GLM-4.5 技术报告 (arXiv:2508.06471) · Agentic 综合均分不一致（50.1 vs 51.0）与 SWE-bench 单双轮混排指纹",
+      "source_title_zh": "GLM-4.5 技术报告 (arXiv:2508.06471) · Agentic 综合均分差异（50.1 vs 51.0）与 SWE-bench 多轮转引识别",
       "public_id": "arXiv:2508.06471",
       "public_url": "https://arxiv.org/abs/2508.06471",
       "pubpeer_url": "",
       "status_tag": "BENCHMARK CALIBRATION",
       "observed_en": "In Table tab:agentic_coding, 9/10 model columns match ((TAU-Retail + TAU-Airline)/2 + BFCL_V3 + BrowseComp)/3, whereas o4-mini (65.6, 49.2, 67.2, 28.3) prints Average = 50.1; in Table tab:swe_terminal (SWE-bench Verified N=500), o3 prints 69.1% alongside 8 models all ending in even tenths.",
-      "observed_zh": "Agentic 评测表中其余 9 列均满足固定层次均值公式，唯独 o4-mini 列（65.6, 49.2, 67.2, 28.3）综合分印为 50.1；同时 SWE-bench Verified（N=500）表中 8 个模型小数位均为偶数，仅 o3 列印为 69.1%。",
+      "observed_zh": "Agentic 评测表中其余 9 列均满足固定层次均值公式，仅 o4-mini 列（65.6, 49.2, 67.2, 28.3）综合分印为 50.1；SWE-bench Verified（N=500）表中 8 个模型小数位均为偶数，o3 列印为 69.1%。",
       "math_en": "Evaluating ((65.6+49.2)/2 + 67.2 + 28.3)/3 gives 50.9667% (closed rounding interval [50.9167%, 51.0167%] -> 51.0%, -0.87 pp delta; 4-row unweighted mean is 52.58%). On N = 500, 100*k/500 = 0.2*k forces even tenths at R = 1 (345/500=69.0%, 346/500=69.2%).",
-      "math_zh": "代入同表公式得 50.9667%（闭区间 [50.92%, 51.02%] -> 应为 51.0%，与所印 50.1 相差 0.87 个百分点）；而在 N=500 单轮格点下 100*k/500 = 0.2*k 必为偶数十分位（345/500=69.0%, 346/500=69.2%）。",
+      "math_zh": "代入同表公式得 50.9667%（闭区间 [50.92%, 51.02%] -> 51.0%，与所印 50.1 相差 0.87 个百分点）；在 N=500 单轮格点下 100*k/500 = 0.2*k 必为偶数十分位（345/500=69.0%, 346/500=69.2%）。",
       "benign_en": "50.1 vs 51.0 is consistent with a candidate LaTeX digit transposition on an external baseline column, while 69.1% is consistent with quoting a multi-run system-card average alongside single-pass N=500 runs.",
-      "benign_zh": "50.1 vs 51.0 与手工录入外部基线均分时的末两位数字换位这一候选排版解释相容；69.1% 则与转引官方系统卡多轮均值而未加脚注相容。",
+      "benign_zh": "50.1 vs 51.0 与手工录入外部基线均分时末两位数字换位这一候选排版解释相容；69.1% 与直接转引官方系统卡多轮均值而未加脚注相容。",
       "cli_cmd": "openaudit grim 0.691 500",
       "preset": {
         "tab": "grim",
@@ -3210,8 +3210,8 @@
         "#GLM-4.5",
         "#SWE-bench-N500"
       ],
-      "plain_zh": "GLM-4.5 报告 Agentic 表其余 9 个模型均分公式完全一致，唯独外部对比列 o4-mini 算出来是 51.0 却印成了 50.1（疑似末两位数字换位笔误）。",
-      "plain_en": "In GLM-4.5's agentic table, 9/10 columns match the exact hierarchical mean formula, whereas o4-mini computes to 50.97 -> 51.0 but prints 50.1 (plus o3 69.1% odd tenth on N=500 SWE-bench).",
+      "plain_zh": "GLM-4.5 Agentic 表 10 列中 9 列均分与层级公式一致；外部基线 o4-mini 列重算为 51.0，表中印为 50.1。",
+      "plain_en": "In GLM-4.5's agentic table, 9/10 columns match the hierarchical mean formula exactly. o4-mini computes to 50.97 -> 51.0 but is printed as 50.1. Separately, o3's 69.1% has an unexpected tenths digit for the N=500 SWE-bench.",
       "evidence_rows": [
         {
           "loc": "Table agentic_coding (o4-mini)",
@@ -3234,17 +3234,17 @@
       "domain": "ai_benchmark",
       "domain_badge": "LIVECODEBENCH · RANK FLIP",
       "source_title_en": "S* Code Generation Report (arXiv:2502.14382) · Baseline Macro-Average Summary Discrepancy (53.1 vs 55.3) Reversing Method Ranking",
-      "source_title_zh": "S* 代码生成报告 (arXiv:2502.14382) · 基线列宏平均汇总格不一致（53.1 vs 55.3）导致对比方法排名反转",
+      "source_title_zh": "S* 代码生成报告 (arXiv:2502.14382) · 基线列宏平均汇总格失配（53.1 vs 55.3）引致方法排名反转",
       "public_id": "arXiv:2502.14382",
       "public_url": "https://arxiv.org/abs/2502.14382",
       "pubpeer_url": "",
       "status_tag": "BENCHMARK CALIBRATION",
       "observed_en": "In ablation.tex Table tab:diff_selection (LiveCodeBench v4), the Generated Tests baseline column lists four models (42.3, 57.8, 55.2, 65.9) with Avg. = 53.1, ranking it below Public Only (Avg. = 53.8; exact 53.80).",
-      "observed_zh": "在消融表 tab:diff_selection（LiveCodeBench v4）中，Generated Tests 对比列四模型得分为（42.3, 57.8, 55.2, 65.9），底部 Avg. 印为 53.1，排名低于相邻 Public Only 列（53.8）。",
+      "observed_zh": "在消融表 tab:diff_selection（LiveCodeBench v4）中，Generated Tests 基线列四模型得分为（42.3, 57.8, 55.2, 65.9），底部 Avg. 印为 53.1，排名低于相邻 Public Only 列（53.8）。",
       "math_en": "Exact unweighted mean across the four identical-benchmark rows is (42.3 + 57.8 + 55.2 + 65.9)/4 = 221.2/4 = 55.3000% (closed interval [55.25%, 55.35%]), placing Generated Tests +1.5 pp above Public Only (53.8%).",
-      "math_zh": "四行等权算术均值为 221.2 / 4 = 55.3000%（闭区间 [55.25%, 55.35%]），比所印 53.1 高出 2.20 个百分点，使该基线算术均值反超 Public Only（53.8）1.5 个百分点。",
+      "math_zh": "四行等权算术均值为 221.2 / 4 = 55.3000%（闭区间 [55.25%, 55.35%]），高于所印 53.1 达 2.20 个百分点，使该基线算术均值反超 Public Only（53.8）1.5 个百分点。",
       "benign_en": "Consistent with one candidate benign explanation such as updating individual per-model cells in a LaTeX table during draft revision without refreshing the manual Avg. row cell.",
-      "benign_zh": "与“修稿阶段更新了单模型得分后未同步刷新 LaTeX 手写汇总行”这一候选良性解释相容（投稿前运行 table-reconcile 即可在 0.1 秒内复核）。",
+      "benign_zh": "与修订阶段更新单模型得分后未同步更新 LaTeX 手工汇总行这一候选良性解释相容；投稿前运行 table-reconcile 可在 0.1 秒内复核。",
       "cli_cmd": "python3 benchmarks/reproduce_flagship_cases.py",
       "preset": {
         "tab": "macro",
@@ -3265,8 +3265,8 @@
         "#stale-LaTeX-avg",
         "#LiveCodeBench"
       ],
-      "plain_zh": "LiveCodeBench 消融表里，基线 Generated Tests 四模型得分 (42.3, 57.8, 55.2, 65.9) 平均本是 55.3%，表底却漏刷印成 53.1%，直接导致它和相邻方法（53.8%）的优劣排名倒挂！",
-      "plain_en": "On LiveCodeBench v4, baseline 'Generated Tests' (42.3, 57.8, 55.2, 65.9) has exact mean 55.3% [55.25, 55.35] but prints Avg.=53.1%, flipping its ranking below 'Public Only' (53.8%).",
+      "plain_zh": "LiveCodeBench 消融表中，Generated Tests 四项得分均值应为 55.3%，汇总行印为 53.1%，致其排名低于相邻 Public Only（53.8%）。",
+      "plain_en": "On LiveCodeBench v4, the baseline 'Generated Tests' (42.3, 57.8, 55.2, 65.9) has an exact mean of 55.3% [55.25, 55.35] but prints Avg.=53.1%, which ranks it below 'Public Only' (53.8%).",
       "evidence_rows": [
         {
           "loc": "Generated Tests Avg. Cell",
@@ -3290,18 +3290,18 @@
       "wave_id": "WAVE-01",
       "wave_label": "WAVE-01 // v0.1.1-v0.2.0",
       "records": "31 OA + Nature Papers (16 + 15 Controls)",
-      "clean_summary": "15/15 OA Control Papers Clean (0/107,208 false alarms)",
+      "clean_summary": "15/15 OA Control Papers Clean (0/107,208 FP)",
       "cells": "6,333,855",
       "tsa_serial": "OpenSSF Silver #17730 (265%) · Zenodo 10.5281/zenodo.24943547",
       "summary_en": "3.19M target OOXML cells + 3.14M 15-paper OA control cells audited; 0/107,208 interior +1-digit false alarms; pure-stdlib Levenberg-Marquardt solver & PEP 740 PyPI release sealed.",
-      "summary_zh": "完成 319.5 万目标格 + 313.8 万开放获取阴性对照格双向基线标定（内部 +1 位插入控制组误报 0/107,208），达成 Linux 基金会 OpenSSF Silver #17730 银牌认证。"
+      "summary_zh": "完成 319.5 万目标格 + 313.8 万开放获取阴性对照格双向基线标定（内部 +1 位插入控制组误报 0/107,208），获 Linux 基金会 OpenSSF Silver #17730 认证。"
     },
     {
       "ts": "2026-12-09T09:15Z",
       "wave_id": "OAC-001",
       "wave_label": "OAC-20261209-001 + OA-BENCH-01",
       "records": "40 Wild Multi-Modal OA Files + 17 AI Reports",
-      "clean_summary": "40/40 Wild Files 0 Tier-1 False Alarms; 21/27 AI Macro-Avg Clean/Exempt",
+      "clean_summary": "40/40 Wild Files 0 Tier-1 FP; 21/27 AI Macro-Avg Clean/Exempt",
       "cells": "2,457,599",
       "tsa_serial": "DigiCert RFC 3161 0x2BE0C8F3F5FB37F69A1905CCB946898B",
       "summary_en": "Zero crashes and 0 Tier-1 false positives across wild .xlsx, .pzfx/.prism, vector PDF, and .abf/.fcs files; isolated 6/27 out-of-interval AI macro-averages and saved 1/27 pre-rounding row.",
