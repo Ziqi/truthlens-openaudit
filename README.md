@@ -16,6 +16,8 @@ Deterministic, offline, **zero-dependency** (`Python >= 3.10` standard library o
 > openaudit lint ./Source_Data.xlsx --post-correction-check --mask-author
 > ```
 > *If TruthLens OpenAudit saves your lab, editorial desk, or AI agent from a preventable erratum, please consider giving this repository a **Star** (`⭐`) so more researchers can run preflight checks before submission.*
+>
+> **`>_` Live Public Case Vault, Cryptographic Wave Logs & Zero-Exfiltration Browser Console:** **[`https://ziqi.github.io/truthlens-openaudit/`](https://ziqi.github.io/truthlens-openaudit/)** *(100% client-side continued-fraction `F/t/chi2/Z <-> p` & exact Clopper-Pearson 95% CI solver — 0 network calls, bilingual EN/中文)*
 
 ![Multi-Domain 10.33M-Cell Empirical Calibration & Flagship Cases](figures/fig_v040_10m_flagship_cases_en.png)
 

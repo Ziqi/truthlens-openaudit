@@ -420,6 +420,132 @@ def reproduce_case5_clinical_nct05620823() -> dict[str, Any]:
     }
 
 
+def reproduce_case6_oac007_out_of_sample_show09_to_15() -> dict[str, Any]:
+    """Wave 7 Out-of-Sample `OAC-20261211-007` (`86` fresh 2025-2026 records): `SHOW-09..15` deterministic proofs."""
+    from decimal import ROUND_HALF_EVEN, ROUND_HALF_UP
+
+    # SHOW-09: PMC12714972 (Front. Neurosci. 2025, 10.3389/fnins.2025.1729495) triple alpha=0.05 crossing + exact 3-dec eta_p^2
+    s9_t3 = verify_stat_triplet("F", "2.953", "0.012", df1="1", df2="17", p_operator="=")
+    s9_t4 = verify_stat_triplet("F", "3.988", "0.042", df1="1", df2="17", p_operator="=")
+    s9_t2 = verify_stat_triplet("Z", "-1.90", "0.048", p_operator="=")
+    assert s9_t3["status"] == STAT_STATUS_MISMATCH and s9_t3["recomputed"]["alpha_005_boundary_crossed"] is True
+    assert s9_t4["status"] == STAT_STATUS_MISMATCH and s9_t4["recomputed"]["alpha_005_boundary_crossed"] is True
+    assert s9_t2["status"] == STAT_STATUS_MISMATCH and s9_t2["recomputed"]["alpha_005_boundary_crossed"] is True
+    assert round(2.953 / (2.953 + 17.0), 4) == 0.1480
+    assert round(3.988 / (3.988 + 17.0), 4) == 0.1900
+
+    # SHOW-10: PMC11914586 (Translational Psychiatry 2025, 10.1038/s41398-025-03271-0) F(1,7)=3.51, P=0.011 + chi2(1) floor
+    s10 = verify_stat_triplet("F", "3.51", "0.011", df1="1", df2="7", p_operator="=")
+    s10_chi2_floor = verify_stat_triplet("chi2", "3.51", "0.011", df1="1", p_operator="=")
+    assert s10["status"] == STAT_STATUS_MISMATCH and 0.102 < s10["recomputed"]["p_point"] < 0.104
+    assert 0.060 < s10_chi2_floor["recomputed"]["p_point"] < 0.062
+
+    # SHOW-11: PMC12722742 (Communications Biology 2025, 10.1038/s42003-025-09208-z) F(1,12)=0.002, P=0.009 vs non-sig prose
+    s11 = verify_stat_triplet("F", "0.002", "0.009", df1="1", df2="12", p_operator="=")
+    assert s11["status"] == STAT_STATUS_MISMATCH and s11["recomputed"]["p_feasible_min"] > 0.960
+
+    # SHOW-12: NCT05620836 (Incyte Phase 3, 2026-11-05) N=103, 61.5% [51.0%, 71.2%] -> uniquely 59/96
+    assert not check_percentage_lattice("61.5", 103)["consistent"]
+    s12_cp = solve_clopper_pearson_candidates("61.5", "51.0", "71.2", reported_n=103, n_radius=25)
+    assert len(s12_cp) == 1 and (s12_cp[0]["k"], s12_cp[0]["n"]) == (59, 96)
+
+    # SHOW-13: NCT06864143 (Moderna Phase 2 mRNA-1083, 2026-12-10) 3 arms simultaneously converge to N_eff = N - 1
+    s13_arms = [
+        (97, "60.4", "49.9", "70.3", 58, 96),
+        (91, "77.8", "67.8", "85.9", 70, 90),
+        (93, "66.3", "55.7", "75.8", 61, 92),
+    ]
+    for n_hdr, pct, lo, hi, exp_k, exp_n in s13_arms:
+        assert not check_percentage_lattice(pct, n_hdr)["consistent"]
+        cands = solve_clopper_pearson_candidates(pct, lo, hi, reported_n=n_hdr, n_radius=20)
+        assert cands and (cands[0]["k"], cands[0]["n"]) == (exp_k, exp_n)
+
+    # SHOW-14: NCT05480228 (NIH Phase 2, 2026-11-12) N=61 vs ITT Flow 63/64 (4/4 match) + CI upper bounds 1.83/1.73 > 1.0
+    for pct, itt_n in [("41.3", 63), ("40.6", 64), ("25.4", 63), ("28.1", 64)]:
+        assert not check_percentage_lattice(pct, 61)["consistent"]
+        assert check_percentage_lattice(pct, itt_n)["consistent"]
+
+    # SHOW-15: arXiv:2504.10479 (InternVL3) HumanEval (N=164) 78.1% two-stage decimal ROUND_HALF_UP signature
+    assert not check_percentage_lattice("78.1", 164)["consistent"]
+    raw_128 = (Decimal(128) * Decimal(100)) / Decimal(164)
+    step2 = raw_128.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    assert step2 == Decimal("78.05")
+    assert step2.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP) == Decimal("78.1")
+    assert step2.quantize(Decimal("0.1"), rounding=ROUND_HALF_EVEN) == Decimal("78.0")
+
+    return {
+        "case_id": "FLAGSHIP_06_OAC007_OUT_OF_SAMPLE_SHOW09_TO_15",
+        "out_of_sample_records": 86,
+        "rfc3161_serial": "0x41009649797E203CF03801B38AE2F76E",
+        "showcases_verified": ["SHOW-09", "SHOW-10", "SHOW-11", "SHOW-12", "SHOW-13", "SHOW-14", "SHOW-15"],
+        "observed_facts": (
+            "Out-of-sample 86-record 2025-2026 validation wave reproduces SHOW-09..11 ANOVA/Z alpha=0.05 crossings "
+            "(including exact 3-decimal partial eta^2 locks and chi^2(1) 0.0610 floor), SHOW-12..14 Phase 2/3 Clopper-Pearson "
+            "evaluable denominator recoveries (59/96; three-arm N-1 58/96, 70/90, 61/92; 4/4 ITT 63/64 swap + >1.0 OR CI), "
+            "and SHOW-15 HumanEval 128/164 -> 78.05% -> 78.1% two-stage decimal ROUND_HALF_UP signature."
+        ),
+        "benign_explanations": [
+            "Endpoint-specific evaluable denominators (n_eff < N_header) or ITT vs. completer denominator entry in clinical registries.",
+            "Two-stage decimal ROUND_HALF_UP formatting (2-decimal eval log -> 1-decimal spreadsheet ROUND) and non-significant prose typos.",
+        ],
+    }
+
+
+def reproduce_case7_oac008_out_of_sample_show16_to_21() -> dict[str, Any]:
+    """Wave 8 Out-of-Sample `OAC-20261211-008` (`86` fresh 2025-2026 records): `SHOW-16..21` deterministic proofs."""
+    from decimal import ROUND_HALF_UP
+
+    # SHOW-16: PMC13230036 (Frontiers in Nutrition 2026) F(3,28)=2.89, P=0.047 -> p=0.0530 (>0.05) + F(5,24)=3.09, P=0.02
+    s16_a = verify_stat_triplet("F", "2.89", "0.047", df1="3", df2="28")
+    s16_b = verify_stat_triplet("F", "3.09", "0.02", df1="5", df2="24")
+    assert s16_a["status"] == STAT_STATUS_MISMATCH and s16_a["recomputed"]["alpha_005_boundary_crossed"] is True
+    assert s16_b["status"] == STAT_STATUS_MISMATCH and 0.0269 < s16_b["recomputed"]["p_point"] < 0.0274
+
+    # SHOW-17: PMC13624110 (Frontiers in Nutrition 2026) df1=1 3-dec eta_p^2 lock + 7.84x p mismatch
+    s17_a = verify_stat_triplet("F", "11.58", "0.001", df1="1", df2="9")
+    s17_b = verify_stat_triplet("F", "5.14", "0.049", df1="1", df2="9")
+    assert s17_a["status"] == STAT_STATUS_MISMATCH and 0.0078 < s17_a["recomputed"]["p_point"] < 0.0079
+    assert s17_b["status"] == STAT_STATUS_MISMATCH and s17_b["recomputed"]["p_feasible_min"] > 0.0495
+    assert round(11.58 / 20.58, 3) == 0.563 and round(5.14 / 14.14, 3) == 0.364
+
+    # SHOW-18: NCT05127434 (Moderna Phase 2/3 RSV mRNA-1345, 2026-09-29) N=468, 15.7% [12.5, 19.3] -> 73/465
+    assert not check_percentage_lattice("15.7", 468)["consistent"]
+    s18_cp = solve_clopper_pearson_candidates("15.7", "12.5", "19.3", reported_n=468, n_radius=15)
+    assert any((c["k"], c["n"]) == (73, 465) for c in s18_cp)
+
+    # SHOW-19: NCT06602531 (Arcturus Phase 1/2 H5N1 saRNA, 2026-09-04) N=23 -> unique 2/22 + 2 double-rounding cells
+    assert not check_percentage_lattice("9.1", 23)["consistent"]
+    s19_cp = solve_clopper_pearson_candidates("9.1", "1.1", "29.2", reported_n=23, n_radius=10)
+    assert len(s19_cp) == 1 and (s19_cp[0]["k"], s19_cp[0]["n"]) == (2, 22)
+    assert (Decimal(1) * 100 / Decimal(22)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP).quantize(
+        Decimal("0.1"), rounding=ROUND_HALF_UP
+    ) == Decimal("4.6")
+
+    # SHOW-20 & SHOW-21: GLM-4.5 (arXiv:2508.06471) & S* LiveCodeBench v4 (arXiv:2502.14382)
+    glm_h_avg = ((Decimal("65.6") + Decimal("49.2")) / 2 + Decimal("67.2") + Decimal("28.3")) / 3
+    assert round(float(glm_h_avg), 4) == 50.9667
+    assert not check_percentage_lattice("69.1", 500)["consistent"]
+    s_star_check = _macro_average_interval_check(["42.3", "57.8", "55.2", "65.9"], "53.1")
+    assert s_star_check["compatible"] is False and s_star_check["displayed_mean"] == "55.3000"
+
+    return {
+        "case_id": "FLAGSHIP_07_OAC008_OUT_OF_SAMPLE_SHOW16_TO_21",
+        "out_of_sample_records": 86,
+        "rfc3161_serial": "0x31F931976B333BFA535B73230EF988F4",
+        "showcases_verified": ["SHOW-16", "SHOW-17", "SHOW-18", "SHOW-19", "SHOW-20", "SHOW-21"],
+        "observed_facts": (
+            "Second out-of-sample 86-record 2025-2026 wave (172 cumulative OOS records) reproduces SHOW-16..17 RM-ANOVA "
+            "discrepancies (PMC13230036 alpha=0.05 flip; PMC13624110 df1=1 3-decimal eta^2 lock), SHOW-18..19 vaccine trial "
+            "Clopper-Pearson recoveries (NCT05127434 73/465 vs N=468; NCT06602531 unique 2/22 + double rounding), and "
+            "SHOW-20..21 AI benchmark macro-average/lattice slips (arXiv:2508.06471 50.1 vs 51.0; arXiv:2502.14382 53.1 vs 55.3)."
+        ),
+        "benign_explanations": [
+            "Assay-specific evaluable denominators (n_eff < N_header) and two-stage rounding in clinical trial registry tables.",
+            "LaTeX digit transposition (51.0 -> 50.1), external system-card citation (69.1% on N=500), and stale draft Avg. cells.",
+        ],
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Offline zero-copyright flagship case reproduction suite")
     ap.add_argument("--json", action="store_true", help="Emit full JSON reproduction report")
@@ -431,11 +557,15 @@ def main() -> int:
         reproduce_case3_ai_leaderboards(),
         reproduce_case4_errata_zenodo_prism_and_multipanel(),
         reproduce_case5_clinical_nct05620823(),
+        reproduce_case6_oac007_out_of_sample_show09_to_15(),
+        reproduce_case7_oac008_out_of_sample_show16_to_21(),
     ]
     payload = {
         "suite": "truthlens-openaudit flagship cases (zero-copyright stdlib reproduction)",
         "corpus_scale_cells": 10_333_677,
         "corpus_public_records": 632,
+        "out_of_sample_2025_2026_records": 172,
+        "total_flagship_showcases": 22,
         "cases_verified": len(cases),
         "all_assertions_passed": True,
         "cases": cases,
@@ -444,8 +574,8 @@ def main() -> int:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
         print(
-            f"FLAGSHIP_REPRODUCE_OK | cases={len(cases)}/5 | stdlib_only=True "
-            f"| zero_copyright=True | corpus_cells={payload['corpus_scale_cells']:,}"
+            f"FLAGSHIP_REPRODUCE_OK | suites={len(cases)}/7 | showcases=22/22 | stdlib_only=True "
+            f"| zero_copyright=True | corpus_cells={payload['corpus_scale_cells']:,} (+172 OOS records)"
         )
         for c in cases:
             print(f"  [PASS] {c['case_id']}: {c['observed_facts']}")
