@@ -8,3 +8,12 @@ path = "**"
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Ziqi Xiao (@Ziqi)"
 SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "docs/vendor/**"
+precedence = "override"
+SPDX-FileCopyrightText = [
+  "2025 WebTUI Contributors (https://github.com/webtui/webtui)",
+  "2025 Omacom / Basecamp Omarchy Contributors (https://github.com/omacom/omarchy)"
+]
+SPDX-License-Identifier = "MIT"

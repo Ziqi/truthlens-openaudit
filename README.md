@@ -17,7 +17,7 @@ Deterministic, offline, **zero-dependency** (`Python >= 3.10` standard library o
 > ```
 > *If TruthLens OpenAudit saves your lab, editorial desk, or AI agent from a preventable erratum, please consider giving this repository a **Star** (`⭐`) so more researchers can run preflight checks before submission.*
 >
-> **`>_` Live Public Case Vault, Cryptographic Wave Logs & Zero-Exfiltration Browser Console:** **[`https://ziqi.github.io/truthlens-openaudit/`](https://ziqi.github.io/truthlens-openaudit/)** *(100% client-side continued-fraction `F/t/chi2/Z <-> p` & exact Clopper-Pearson 95% CI solver — 0 network calls, bilingual EN/中文)*
+> **`>_` Live Public Forensic Master Index, Negative-Control Base Rates & Zero-Exfiltration Browser Console (`Omarchy + WebTUI v2.0`):** **[`https://ziqi.github.io/truthlens-openaudit/`](https://ziqi.github.io/truthlens-openaudit/)** *(Indexes `804` audited public records = `632` baseline + `172` out-of-sample 2025–2026 deposits across `36` 4-state dossiers [`Verified Consistent`, `Benign Exempt`, `Deterministic Discrepancy`, `Two-Sided`], `7` DigiCert `RFC 3161` wave logs, and `4` client-side solvers — 0 network calls, bilingual 中文/EN)*
 
 ![Multi-Domain 10.33M-Cell Empirical Calibration & Flagship Cases](figures/fig_v040_10m_flagship_cases_en.png)
 
@@ -90,7 +90,7 @@ openaudit mcp
 ## Reproducible Flagship Cases, Builds & Verification (`1,049` Vectors)
 
 ```bash
-# Reproduce all 5 multi-domain flagship case suites offline in < 0.5 s (zero copyrighted files)
+# Reproduce all 7 multi-domain flagship case suites (22 showcases) offline in < 0.5 s (zero copyrighted files)
 python3 benchmarks/reproduce_flagship_cases.py
 
 # Run all 1,049 deterministic verification vectors & 32 unit/adversarial test suites
@@ -112,6 +112,7 @@ python3 tests/fuzz_parsers.py --stdlib --iterations 5000
   - **Phase 3 clinical registry denominator carry-over (`SHOW-05`, `NCT05620823`)**: Week 42 `N=57, 78.0%, 95% CI [65.3%, 87.7%]` has no integer solution on $N=57$ (`44/57=77.2%`, `45/57=78.9%`), and uniquely inverts via Clopper–Pearson bounds to **`46/59 = 77.97% [65.3%, 87.7%]`**, matching adjacent Week 36 (`N=59`).
   - **AI benchmark pre-rounding saves vs. stale summaries & sampling lattices (`SHOW-08`, [`benchmarks/AI_LEADERBOARD_BENCHMARK_REPORT_2026.md`](./benchmarks/AI_LEADERBOARD_BENCHMARK_REPORT_2026.md))**: Closed interval `[47.90, 48.00]` reconciles `Phi-3.5-mini` Table 1 `47.9` vs displayed `47.95` without false alarm while catching `6/27` out-of-interval summaries (`29.29` vs `[33.37, 33.40]`) and fingerprinting multi-run `avg@R` evaluations (`DeepSeek-V3` `SWE-bench Verified` $N=500 \rightarrow 24.5\%$ halfway between `122/500` and `123/500`).
   - **Supplement errata & Prism checks (`SHOW-06` & `SHOW-07`)**: Isolated `T0-10` summary offset and `CORR-03` `6` hardcoded formula breaks across `1.74M` erratum cells, `2,440` `#NAME?/#DIV/0!` errors + `793` uncached `<f>` cells in Zenodo workbooks, and `33.3%` single-arm `Excluded="1"` asymmetry in Dryad `.pzfx` files.
+  - **Two Out-of-Sample 2025–2026 Validation Waves (`OAC-007` + `OAC-008`, `172` Fresh Public Records · `SHOW-09`..`SHOW-21`)**: Across two strictly deduplicated 86-record post-freeze waves (`RFC 3161` serials `0x41009649797E203CF03801B38AE2F76E` & `0x31F931976B333BFA535B73230EF988F4`), **`79/86` (`91.9%`) and `80/86` (`93.0%`) records passed cleanly** (`1,414/1,414` clinical demographic/subtotal partitions closed with `0` false alarms), while deterministic closed-interval solvers isolated `SHOW-09`..`SHOW-21` (including 3-decimal $\eta_p^2$-locked ANOVA reversals in `PMC12714972` and `PMC13624110`, Phase 2/3 vaccine Clopper–Pearson evaluable denominator recoveries in `NCT05620836` [`59/96`], `NCT06864143` [`58/96, 70/90, 61/92`], `NCT05127434` [`73/465`], and `NCT06602531` [`2/22`], HumanEval two-stage `ROUND_HALF_UP` `128/164 -> 78.05% -> 78.1%` exemptions, and `LiveCodeBench v4` `arXiv:2502.14382` baseline summary discrepancy `53.1` vs. exact `55.3` `[55.25, 55.35]` reversing method ranking). All `36` positive-control, exemption, and discrepancy entries are browsable at [`https://ziqi.github.io/truthlens-openaudit/`](https://ziqi.github.io/truthlens-openaudit/).
 - **1,049 Deterministic Vectors, Coverage & Fuzzing**: `scripts/verify_cross_tool_openaudit.py` verifies **1,049 vectors** (`GRIM 212`, `GRIMMER 160`, `SPRITE 60`, `OOXML/Security 66`, `D3 40`, `T0/TSA 41`, `stat-verify 109`, `Prism/Formulas 19`, `Plot/Trace 68`, `Reconcile/Watch 104`, `MultiPanel/Clinical 170`); statement coverage **95.60%** / branch coverage **88.01%**; `5,000` stdlib fuzzing rounds; NIST IR 7608 assurance case ([`SECURITY_ASSURANCE_CASE.md`](./SECURITY_ASSURANCE_CASE.md)); and JOSS manuscript ([`paper/paper.md`](./paper/paper.md)).
 
 ## Benchmark Case 01 (`reproduce.py`) & Citable Technical Note

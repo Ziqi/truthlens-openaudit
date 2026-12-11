@@ -1,0 +1,28 @@
+{
+  "webtui_css": {
+    "repository": "https://github.com/webtui/webtui",
+    "package": "@webtui/css",
+    "version": "0.1.10",
+    "license": "MIT",
+    "sha256": "76a83db6464e3f2f10d24a06936fe5b2c2eb3634d7e74672c238e8d030f35270"
+  },
+  "omarchy_themes_and_webtui_palettes": {
+    "repositories": [
+      "https://github.com/omacom/omarchy",
+      "https://github.com/webtui/webtui"
+    ],
+    "themes_included": [
+      "omarchy-tokyo-night",
+      "omarchy-catppuccin",
+      "omarchy-gruvbox",
+      "omarchy-kanagawa",
+      "omarchy-everforest",
+      "omarchy-rose-pine",
+      "catppuccin",
+      "gruvbox",
+      "nord"
+    ],
+    "license": "MIT",
+    "sha256": "562253fe549638569f7ec9dba3cd400c7746a1323450016a3fca7e7038fc1af1"
+  }
+}
