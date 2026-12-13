@@ -26,6 +26,13 @@ from truthlens_openaudit.stat_verify import (
 from truthlens_openaudit.t0_snapshot import create_t0_snapshot, diff_t0_snapshot
 from truthlens_openaudit.table_reconcile import reconcile_table_files, reconcile_table_texts
 from truthlens_openaudit.trace_header import inspect_trace_header_file
+from truthlens_openaudit.rng_verify import (
+    DEFAULT_FWER_THRESHOLD,
+    DEFAULT_MAX_OFFSET,
+    DEFAULT_SEEDS,
+    verify_numeric_series_prng,
+    verify_rng_file,
+)
 from truthlens_openaudit.watch_ledger import init_watch_ledger, verify_watch_ledger
 
 MCP_PROTOCOL_VERSION = "2024-11-05"
@@ -299,6 +306,22 @@ TOOLS_SPEC: list[dict[str, Any]] = [
                 "payload": {"type": "object"},
                 "text": {"type": "string"},
                 "format": {"type": "string", "enum": ["auto", "json", "csv", "tsv", "markdown"], "default": "auto"},
+            },
+        },
+    },
+    {
+        "name": "verify_rng_sequences",
+        "description": "Verify .xlsx/.csv/.tsv/.json/.pdf or inline numeric series against bit-exact PRNG placeholder streams under Fourier-Motzkin rounding intervals & Bonferroni FWER.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string"},
+                "values": {"type": "array", "items": {"type": "string"}},
+                "context_text": {"type": "string", "default": ""},
+                "seeds": {"type": "array", "items": {"type": "integer"}},
+                "max_offset": {"type": "integer", "default": 64},
+                "fwer_threshold": {"type": "number", "default": 1e-12},
+                "decoy": {"type": "boolean", "default": False},
             },
         },
     },
@@ -592,6 +615,32 @@ def _dispatch_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
         if args.get("path"):
             return verify_clinical_trial_summary(Path(str(args["path"])), fmt=fmt_c)
         raise ValueError("verify_clinical_trial_summary requires 'path', 'payload', or 'text'")
+
+    if name == "verify_rng_sequences":
+        seeds_arg = tuple(int(x) for x in args["seeds"]) if isinstance(args.get("seeds"), list) else DEFAULT_SEEDS
+        max_off = int(args.get("max_offset", DEFAULT_MAX_OFFSET))
+        fwer_t = float(args.get("fwer_threshold", DEFAULT_FWER_THRESHOLD))
+        decoy_b = bool(args.get("decoy", False))
+        ctx_t = str(args.get("context_text") or "")
+        if isinstance(args.get("values"), list):
+            return verify_numeric_series_prng(
+                [str(x) for x in args["values"]],
+                context_text=ctx_t,
+                seeds=seeds_arg,
+                decoy=decoy_b,
+                max_offset=max_off,
+                fwer_threshold=fwer_t,
+            )
+        if args.get("path"):
+            return verify_rng_file(
+                Path(str(args["path"])),
+                context_text=ctx_t,
+                seeds=seeds_arg,
+                decoy=decoy_b,
+                max_offset=max_off,
+                fwer_threshold=fwer_t,
+            )
+        raise ValueError("verify_rng_sequences requires 'path' or 'values'")
 
     raise ValueError(f"Unknown MCP tool: {name}")
 

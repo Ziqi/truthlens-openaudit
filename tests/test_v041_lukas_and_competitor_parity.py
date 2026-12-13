@@ -181,8 +181,8 @@ class TestV041LukasAndCompetitorParity(unittest.TestCase):
         tools_resp = handle_jsonrpc_request({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}})
         tools = tools_resp["result"]["tools"]
         names = {t["name"] for t in tools}
-        self.assertEqual(len(tools), 16)
-        self.assertTrue({"check_debit", "check_tides_bounds", "verify_two_group_summary"}.issubset(names))
+        self.assertEqual(len(tools), 17)
+        self.assertTrue({"check_debit", "check_tides_bounds", "verify_two_group_summary", "verify_rng_sequences"}.issubset(names))
 
         # Float precision loss guard: passing numeric float 3.10 instead of string "3.10" must return INPUT_ERROR
         bad_float = handle_jsonrpc_request(

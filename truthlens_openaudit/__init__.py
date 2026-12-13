@@ -142,6 +142,20 @@ from truthlens_openaudit.trace_header import (
     inspect_trace_header_bytes,
     inspect_trace_header_file,
 )
+from truthlens_openaudit.rng_verify import (
+    RNG_STATUS_AFFINE_MATCH,
+    RNG_STATUS_EXACT_MATCH,
+    RNG_STATUS_INCONCLUSIVE_SHORT,
+    RNG_STATUS_NO_MATCH,
+    RNG_STATUS_SIMULATION_EXEMPT,
+    SUPPORTED_PRNG_MATRIX,
+    extract_pdf_polylines_for_rng,
+    generate_reference_stream,
+    make_decoy_seeds,
+    solve_fourier_motzkin_affine,
+    verify_numeric_series_prng,
+    verify_rng_file,
+)
 from truthlens_openaudit.watch_ledger import (
     WATCH_STATUS_IDENTICAL,
     WATCH_STATUS_METADATA_ONLY,
@@ -280,4 +294,16 @@ __all__ = [
     "verify_clinical_table_text",
     "verify_clinical_trial_summary",
     "calibrate_orthogonal_panels",
+    "RNG_STATUS_NO_MATCH",
+    "RNG_STATUS_EXACT_MATCH",
+    "RNG_STATUS_AFFINE_MATCH",
+    "RNG_STATUS_SIMULATION_EXEMPT",
+    "RNG_STATUS_INCONCLUSIVE_SHORT",
+    "SUPPORTED_PRNG_MATRIX",
+    "generate_reference_stream",
+    "make_decoy_seeds",
+    "solve_fourier_motzkin_affine",
+    "extract_pdf_polylines_for_rng",
+    "verify_numeric_series_prng",
+    "verify_rng_file",
 ]

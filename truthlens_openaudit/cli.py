@@ -28,6 +28,13 @@ from truthlens_openaudit.stat_verify import (
 from truthlens_openaudit.t0_snapshot import create_t0_snapshot, diff_t0_snapshot
 from truthlens_openaudit.table_reconcile import reconcile_table_files
 from truthlens_openaudit.trace_header import inspect_trace_header_file
+from truthlens_openaudit.rng_verify import (
+    DEFAULT_FWER_THRESHOLD,
+    DEFAULT_MAX_OFFSET,
+    DEFAULT_SEEDS,
+    verify_numeric_series_prng,
+    verify_rng_file,
+)
 from truthlens_openaudit.watch_ledger import init_watch_ledger, verify_watch_ledger
 
 _ROUNDING_CHOICES = (
@@ -254,6 +261,19 @@ def _build_parser() -> argparse.ArgumentParser:
     p_clin.add_argument("--text", default=None, help="Optional inline clinical summary table or JSON string")
     p_clin.add_argument("--format", dest="clin_fmt", choices=("auto", "json", "csv", "tsv", "markdown"), default="auto")
 
+    # 17. openaudit rng-verify
+    p_rng = sub.add_parser(
+        "rng-verify",
+        help="Verify .xlsx/.csv/.tsv/.json/.pdf series against bit-exact PRNG placeholder streams under Fourier-Motzkin & Bonferroni FWER",
+    )
+    p_rng.add_argument("target", nargs="?", type=Path, default=None, help="Local .xlsx/.csv/.tsv/.json/.pdf file")
+    p_rng.add_argument("--values", default=None, help="Comma/whitespace-separated numeric series to verify inline")
+    p_rng.add_argument("--context", default="", help="Optional caption/methods text for simulation disclosure check")
+    p_rng.add_argument("--seeds", default=None, help="Optional comma-separated integer seeds (defaults to 41 canonical seeds)")
+    p_rng.add_argument("--max-offset", type=int, default=DEFAULT_MAX_OFFSET, help="Maximum PRNG draw/word offset (default 64)")
+    p_rng.add_argument("--fwer", type=float, default=DEFAULT_FWER_THRESHOLD, help="Family-wise Bonferroni gate (default 1e-12)")
+    p_rng.add_argument("--decoy", action="store_true", help="Run empirical null-calibration falsifier with disjoint decoy seeds")
+
     # Add optional --json ergonomics flag across all structured subcommands (default output is JSON; on lint it selects JSON format)
     for sub_p in (
         p_lint,
@@ -272,6 +292,7 @@ def _build_parser() -> argparse.ArgumentParser:
         w_ver,
         p_trec,
         p_clin,
+        p_rng,
     ):
         sub_p.add_argument("--json", dest="as_json", action="store_true", help="Emit JSON output (default on verifier commands)")
 
@@ -496,6 +517,39 @@ def _run_command(ap: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         res = verify_clinical_trial_summary(args.target, text=args.text, fmt=args.clin_fmt)
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0
+
+    if args.command == "rng-verify":
+        seed_list = (
+            tuple(int(s.strip()) for s in args.seeds.split(",") if s.strip())
+            if args.seeds
+            else DEFAULT_SEEDS
+        )
+        if args.values is not None:
+            toks = [t for t in args.values.replace(",", " ").split() if t.strip()]
+            res = verify_numeric_series_prng(
+                toks,
+                context_text=args.context,
+                seeds=seed_list,
+                decoy=args.decoy,
+                max_offset=args.max_offset,
+                fwer_threshold=args.fwer,
+            )
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            return 0
+        if args.target is not None:
+            res = verify_rng_file(
+                args.target,
+                context_text=args.context,
+                seeds=seed_list,
+                decoy=args.decoy,
+                max_offset=args.max_offset,
+                fwer_threshold=args.fwer,
+            )
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            return 0
+        p_err = {"status": "INPUT_ERROR", "error": "Provide a target file (.xlsx/.csv/.tsv/.json/.pdf) or --values"}
+        print(json.dumps(p_err, ensure_ascii=False, indent=2))
+        return 2
 
     ap.print_help()
     return 1
