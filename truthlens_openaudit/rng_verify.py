@@ -60,7 +60,7 @@ MAX_SERIES_LEN = 2000
 MAX_OFFSET_CAP = 512
 MAX_SEEDS_CAP = 256
 _TRACKS_PER_SEED = 10
-MAX_WORK_BUDGET = 12_000_000
+MAX_WORK_BUDGET = 3_000_000
 
 DEFAULT_SEEDS: tuple[int, ...] = (
     0,
@@ -130,11 +130,11 @@ RNG_BENIGN_EXPLANATIONS: tuple[str, ...] = (
 )
 
 _SIMULATION_CONTEXT_RE = re.compile(
-    r"(?:\b(?:simulat(?:e|es|ed|ion|ions|ing)|synthetic|monte[\s_-]*carlo|placeholder|"
+    r"(?:(?<![A-Za-z0-9])(?:simulat(?:e|es|ed|ion|ions|ing)|synthetic|monte[\s_-]*carlo|placeholder|"
     r"(?:mock|dummy|toy)[\s_-]*(?:data|values|series|dataset|column|example|model)|"
     r"jitter(?:ed)?|bootstrap(?:ped)?|random[\s_-]*seed|"
-    r"set\.seed|np\.random|default_rng|prng)\b|"
-    r"\b(?:randn?|runif|rnorm)\s*\(|"
+    r"set\.seed|(?:numpy|np)\.random|default_rng|prng)(?![A-Za-z0-9])|"
+    r"(?<![A-Za-z0-9])(?:randn?|runif|rnorm)\s*\(|"
     r"模拟|仿真|合成数据|占位|随机数种子|蒙特卡洛)",
     re.IGNORECASE,
 )
@@ -194,7 +194,13 @@ def _round_outward(lo: float, hi: float, digits: int = 10) -> list[float]:
             hi_g = math.nextafter(hi_g, math.inf)
         return [lo_g, hi_g]
     scale = 10.0**digits
-    return [math.floor(lo * scale) / scale, math.ceil(hi * scale) / scale]
+    lo_r = math.floor(lo * scale) / scale
+    hi_r = math.ceil(hi * scale) / scale
+    if lo_r > lo:
+        lo_r = math.nextafter(lo_r, -math.inf)
+    if hi_r < hi:
+        hi_r = math.nextafter(hi_r, math.inf)
+    return [lo_r, hi_r]
 
 
 # ==============================================================================
@@ -610,19 +616,23 @@ def _infer_decimal_halfwidth(raw_text: str, explicit_decimals: int | None = None
         raise ValueError(f"Non-finite numeric value: {raw_text!r}")
     if explicit_decimals is not None and explicit_decimals >= 0:
         d = int(explicit_decimals)
+        half_dec = 0.5 * (10.0 ** (-d)) if d <= 300 else 0.0
     else:
         low = s.lower()
         if "e" in low:
             mant, exp_s = low.split("e", 1)
             exp_i = int(exp_s)
             mant_d = len(mant.split(".", 1)[1]) if "." in mant else 0
-            d = max(0, min(300, mant_d - exp_i))
+            eff_exp = exp_i - mant_d
+            d = max(0, min(300, -eff_exp))
+            half_dec = 0.5 * (10.0**eff_exp) if -300 <= eff_exp <= 300 else 0.0
         elif "." in s:
             d = min(300, len(s.split(".", 1)[1]))
+            half_dec = 0.5 * (10.0 ** (-d))
         else:
             d = 0
+            half_dec = 0.5
     ulp_floor = 16.0 * math.ulp(max(1.0, abs(val)))
-    half_dec = 0.5 * (10.0 ** (-d)) if d <= 300 else 0.0
     h = max(half_dec, ulp_floor)
     if not math.isfinite(h) or h <= 0.0:
         raise ValueError(f"Non-finite rounding halfwidth for {raw_text!r}")
@@ -1217,12 +1227,17 @@ def verify_numeric_series_prng(
             for k in range(max_k + 1):
                 if is_mono:
                     if full_base is not None:
-                        z_s_all = sorted(full_base[k : k + n])
-                        z_ord = z_s_all if mono_dir > 0 else list(reversed(z_s_all))
-                        cand_transforms = [(1, True, z_ord[:n_pref])]
+                        p_win_s = sorted(full_base[k : k + n])
+                        n_win_s = [-v for v in reversed(p_win_s)]
+                        p_ord = p_win_s if mono_dir > 0 else list(reversed(p_win_s))
+                        n_ord = n_win_s if mono_dir > 0 else list(reversed(n_win_s))
+                        cand_transforms = [(1, True, p_ord[:n_pref]), (-1, True, n_ord[:n_pref])]
                     else:
-                        z_sorted = sorted(pos_stream[k : k + n_pref])
-                        cand_transforms = [(1, True, z_sorted if mono_dir > 0 else list(reversed(z_sorted)))]
+                        p_win_s = sorted(pos_stream[k : k + n_pref])
+                        n_win_s = sorted(neg_stream[k : k + n_pref])
+                        p_ord = p_win_s if mono_dir > 0 else list(reversed(p_win_s))
+                        n_ord = n_win_s if mono_dir > 0 else list(reversed(n_win_s))
+                        cand_transforms = [(1, True, p_ord), (-1, True, n_ord)]
                 else:
                     cand_transforms = [
                         (1, False, pos_stream[k : k + n_pref]),
@@ -1250,7 +1265,8 @@ def verify_numeric_series_prng(
                         if len(z_full_raw) < n:
                             continue
                         if used_sorted:
-                            z_s_full = sorted(z_full_raw)
+                            raw_signed = z_full_raw if sign_mult > 0 else [-v for v in z_full_raw]
+                            z_s_full = sorted(raw_signed)
                             z_full = z_s_full if mono_dir > 0 else list(reversed(z_s_full))
                         else:
                             z_full = z_full_raw if sign_mult > 0 else [-v for v in z_full_raw]

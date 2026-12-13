@@ -190,6 +190,9 @@ class TestRngVerify(unittest.TestCase):
             context_text="Table S2: Simulated baseline generated with fixed random seed.",
         )
         self.assertEqual(res_exempt["status"], RNG_STATUS_SIMULATION_EXEMPT)
+        # Snake_case labels alone (with empty context_text) MUST also match simulation disclosure
+        for lbl in ("Simulated_Control", "Monte_Carlo_Synthetic_Control", "synthetic_y"):
+            self.assertEqual(verify_numeric_series_prng(raw_mat, label=lbl)["status"], RNG_STATUS_SIMULATION_EXEMPT)
 
     def test_negative_controls_zero_false_positives(self) -> None:
         # 1. Voltage step ramp (-80, -75, ..., +10)
