@@ -196,9 +196,9 @@ def _round_outward(lo: float, hi: float, digits: int = 10) -> list[float]:
     scale = 10.0**digits
     lo_r = math.floor(lo * scale) / scale
     hi_r = math.ceil(hi * scale) / scale
-    if lo_r > lo:
+    while lo_r > lo:
         lo_r = math.nextafter(lo_r, -math.inf)
-    if hi_r < hi:
+    while hi_r < hi:
         hi_r = math.nextafter(hi_r, math.inf)
     return [lo_r, hi_r]
 
@@ -552,6 +552,8 @@ def _r_rnorm_from_uniforms(u_stream: Sequence[float], start_word: int, count: in
 
 def generate_reference_stream(engine: str, distribution: str, seed: int, count: int, word_offset: int = 0) -> list[float]:
     """Public helper returning `count` reference variates from a supported `(engine, distribution)` pair."""
+    if seed < 0 or word_offset < 0:
+        raise ValueError(f"seed and word_offset must be non-negative; got seed={seed!r}, word_offset={word_offset!r}")
     if count <= 0:
         return []
     if engine == "numpy_mt19937" and distribution == "rand":
@@ -634,8 +636,8 @@ def _infer_decimal_halfwidth(raw_text: str, explicit_decimals: int | None = None
             half_dec = 0.5
     ulp_floor = 16.0 * math.ulp(max(1.0, abs(val)))
     h = max(half_dec, ulp_floor)
-    if not math.isfinite(h) or h <= 0.0:
-        raise ValueError(f"Non-finite rounding halfwidth for {raw_text!r}")
+    if not math.isfinite(h) or h <= 0.0 or h > 1e120:
+        raise ValueError(f"Out-of-range rounding halfwidth for {raw_text!r}")
     return val, d, h
 
 
@@ -834,7 +836,7 @@ def solve_fourier_motzkin_affine(
     f_eff = f_star
     if is_sorted_transform:
         if abs(f_star - 1.0) <= 1e-9:
-            mass = min(1.0, z_max) - max(0.0, z_min)
+            mass = min(1.0, z_max - z_min)
         else:
             mass = 0.5 * (math.erf(z_max / _SQRT2) - math.erf(z_min / _SQRT2))
         if mass <= 1e-15:
