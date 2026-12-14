@@ -132,7 +132,7 @@ RNG_BENIGN_EXPLANATIONS: tuple[str, ...] = (
 
 _PLOT_JITTER_CONTEXT_RE = re.compile(
     r"(?:(?<![A-Za-z0-9])(?:jitter(?:ed|ing)?|geom_jitter|position_jitter(?:dodge)?|beeswarm|quasirandom|"
-    r"strip[_\s-]*plot[_\s-]*(?:x|y|offset)|[xy][_\s-]*(?:jitter|dodge|offset))(?![A-Za-z0-9])|"
+    r"strip[_\s-]*plot[_\s-]*(?:x|y|offset)|[xy][_\s-]*(?:jitter|dodge))(?![A-Za-z0-9])|"
     r"抖动偏移|散点横轴抖动)",
     re.IGNORECASE,
 )
@@ -140,6 +140,12 @@ _PLOT_JITTER_CONTEXT_RE = re.compile(
 _TABULAR_COORD_HEADER_RE = re.compile(
     r"^(?:x|x[_\s-]*(?:pos|position|coord|coordinate|plot|strip|disp|axis)|"
     r"(?:plot|group\d*|strip\d*|panel[A-Za-z0-9]{0,8})[_\s-]*x(?:[_\s-]*(?:pos|coord))?)$",
+    re.IGNORECASE,
+)
+
+_TABULAR_STRICT_PLOT_X_HEADER_RE = re.compile(
+    r"^(?:x[_\s-]*(?:pos|position|coord|coordinate|plot|strip|disp)|"
+    r"(?:plot|group\d+|strip\d*|panel[A-Za-z0-9]{1,8})[_\s-]*x(?:[_\s-]*(?:pos|coord))?)$",
     re.IGNORECASE,
 )
 
@@ -1681,19 +1687,28 @@ def _is_tabular_categorical_jitter_values(
         xs = [float(v) for v in vals_str]
     except ValueError:
         return None
-    if not xs or any(not math.isfinite(v) for v in xs):
+    if len(xs) < MIN_SERIES_LEN_HIGH_PREC or any(not math.isfinite(v) for v in xs):
         return None
 
     # 1. Exact paired multi-group integer column: x_i = G_i + jitter_i across K >= 2 discrete group codes
     for g_col in table_int_group_cols:
-        if len(g_col) == len(xs) and len(set(g_col)) >= 2:
-            if all(0 <= g <= 20 for g in g_col) and max(abs(x - g) for x, g in zip(xs, g_col, strict=True)) <= 0.42:
+        if len(g_col) == len(xs) and len(set(g_col)) >= 2 and all(0 <= g <= 20 for g in g_col):
+            devs = [x - g for x, g in zip(xs, g_col, strict=True)]
+            max_dev = max(abs(d) for d in devs)
+            if 1e-4 <= max_dev <= 0.35 and min(devs) < -1e-4 and max(devs) > 1e-4:
                 return "tabular_paired_group_index_jitter"
 
-    # 2. X-coordinate-named column ('x', 'x_pos', 'Group1_X', 'plot_x') tightly jittered around integer category center(s)
+    # 2. Wide-format explicit plot-X / Group<k>_X column (never bare 'x'!) tightly and two-sidedly jittered around integer center(s) 1..12
+    if not _TABULAR_STRICT_PLOT_X_HEADER_RE.match(hdr_clean):
+        return None
     nearest = [round(x) for x in xs]
-    if all(0 <= g <= 20 for g in nearest) and max(abs(x - g) for x, g in zip(xs, nearest, strict=True)) <= 0.42:
-        return "tabular_coordinate_header_categorical_jitter"
+    centers = set(nearest)
+    if len(centers) <= max(4, len(xs) // 4) and all(1 <= g <= 12 for g in centers):
+        devs2 = [x - g for x, g in zip(xs, nearest, strict=True)]
+        max_dev2 = max(abs(d) for d in devs2)
+        mean_dev2 = sum(devs2) / len(devs2)
+        if 1e-4 <= max_dev2 <= 0.25 and min(devs2) < -1e-4 and max(devs2) > 1e-4 and abs(mean_dev2) <= 0.10:
+            return "tabular_coordinate_header_categorical_jitter"
 
     return None
 
@@ -1925,7 +1940,13 @@ def verify_rng_file(
             pair_axis_status[(pg, ar)] = res["status"]
         t_scope = item.get("table_scope") or ""
         if t_scope and res["status"] == RNG_STATUS_NO_MATCH:
-            scope_has_non_prng_measurement[t_scope] = True
+            # Require a genuinely continuous (non-integer) clean measurement series so integer group indices [1,1,2,2] cannot self-qualify!
+            try:
+                has_non_int = any(abs(float(v) - round(float(v))) > 1e-6 for v in item["values"])
+            except (ValueError, OverflowError):
+                has_non_int = False
+            if has_non_int:
+                scope_has_non_prng_measurement[t_scope] = True
 
     matches: list[dict[str, Any]] = []
     exempt_matches: list[dict[str, Any]] = []
@@ -1942,7 +1963,7 @@ def verify_rng_file(
                 orth_st = pair_axis_status.get((pg, orth_role))
                 if orth_st == RNG_STATUS_NO_MATCH:
                     jitter_reason = "pdf_2d_categorical_strip_jitter"
-            if jitter_reason is None and item.get("table_scope"):
+            if jitter_reason is None and st_code == RNG_STATUS_AFFINE_MATCH and item.get("table_scope"):
                 t_scope = item["table_scope"]
                 if scope_has_non_prng_measurement.get(t_scope, False):
                     jitter_reason = _is_tabular_categorical_jitter_values(

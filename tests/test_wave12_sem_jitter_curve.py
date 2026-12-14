@@ -255,6 +255,32 @@ class TestWave12SemJitterCurve(unittest.TestCase):
         self.assertEqual(rep_last["consistent_count"], 1)
         self.assertEqual(rep_last["discrepancy_count"], 1)
 
+        # Item-only table (NO Construct column) with parenthesized SE + asterisks AND last-row CR/AVE
+        md_item_last_se = (
+            "| Item | Factor Loadings | CR | AVE |\n"
+            "|---|---|---|---|\n"
+            "| CL1 | 0.78 (0.021) *** | | |\n"
+            "| CL2 | 0.82 (0.019) ** | | |\n"
+            "| CL3 | 0.81 (0.024) *** | 0.85 | 0.65 |\n"
+            "| BF1 | 0.60 (0.031) * | | |\n"
+            "| BF2 | 0.62 (0.028) * | | |\n"
+            "| BF3 | 0.63 (0.030) * | 0.94 | 0.38 |\n"
+        )
+        rep_item_last = verify_sem_text(md_item_last_se)
+        self.assertEqual(rep_item_last["constructs_evaluated"], 2)
+        self.assertEqual(rep_item_last["consistent_count"], 1)
+        self.assertEqual(rep_item_last["discrepancy_count"], 1)
+
+        # Ambiguous item-only table (CR/AVE on middle row only) -> SEM_INPUT_ERROR (never false SEM_DISCREPANCY)
+        md_ambig = (
+            "| Item | Factor Loadings | CR | AVE |\n"
+            "|---|---|---|---|\n"
+            "| CL1 | 0.78 | | |\n"
+            "| CL2 | 0.82 | 0.85 | 0.65 |\n"
+            "| CL3 | 0.81 | | |\n"
+        )
+        self.assertEqual(verify_sem_text(md_ambig)["status"], SEM_STATUS_INPUT_ERROR)
+
         xlsx_b = _make_xlsx(
             {
                 "Construct": ["Memory", "Attention"],
@@ -391,6 +417,13 @@ class TestWave12SemJitterCurve(unittest.TestCase):
             self.assertEqual(res_leak["prng_match_no_disclosure_detected_count"], 1)
             self.assertEqual(res_leak["plot_jitter_exempt_match_count"], 0)
 
+            # Bare 'x' header without paired integer group column and 'Y offset' header MUST NOT be exempted!
+            x_bare_p = tp / "bare_x.xlsx"
+            x_bare_p.write_bytes(_make_xlsx({"x": od_fake, "Y offset": od_fake, "Cytokine_pg_ml": y_tab}))
+            res_bare = verify_rng_file(x_bare_p)
+            self.assertEqual(res_bare["status"], RNG_STATUS_AFFINE_MATCH)
+            self.assertEqual(res_bare["plot_jitter_exempt_match_count"], 0)
+
     def test_curve_reuse_affine_dihedral_and_benign_guards(self) -> None:
         # Build a genuine noisy 16-point mouse behavior curve
         rng = random.Random(77123)
@@ -462,6 +495,8 @@ class TestWave12SemJitterCurve(unittest.TestCase):
                 _build_multipanel_curves_pdf([((40.0, 60.0, 230.0, 260.0), pts_drug_a, "Fig 2A", False)])
             )
             self.assertEqual(scan_curve_reuse_files([p_single])["status"], CURVE_STATUS_INCONCLUSIVE)
+            # Passing the same file twice MUST deduplicate and NOT self-match!
+            self.assertEqual(scan_curve_reuse_files([p_single, p_single.resolve()])["status"], CURVE_STATUS_INCONCLUSIVE)
             pz_p = tp / "source.pzfx"
             pz_p.write_bytes(pzfx_xml)
             r_cross = scan_curve_reuse_files([p_single, pz_p])

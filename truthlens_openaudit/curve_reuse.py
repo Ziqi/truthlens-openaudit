@@ -186,7 +186,11 @@ def build_curve_fingerprint(
     """Normalize a 1D/2D functional curve `y(x)` onto `M = 64` grid points in `[0, 1]^2` if sufficiently complex."""
     if len(xs) != len(ys) or len(xs) < min_vertices:
         return None
-    pts = [(float(x), float(y)) for x, y in zip(xs, ys, strict=True) if math.isfinite(x) and math.isfinite(y)]
+    pts = [
+        (float(x), float(y))
+        for x, y in zip(xs, ys, strict=True)
+        if math.isfinite(x) and math.isfinite(y) and abs(x) <= 1e120 and abs(y) <= 1e120
+    ]
     if len(pts) < min_vertices:
         return None
 
@@ -790,35 +794,56 @@ def scan_curve_reuse_files(
         raise ValueError("rmse_tol must lie in (0, 0.10] and max_dev_tol in (0, 0.25]")
 
     resolved_files: list[Path] = []
-    seen_paths: set[Path] = set()
+    seen_file_keys: set[tuple[int, int]] = set()
+    seen_resolved_paths: set[Path] = set()
     files_dropped = 0
+
+    def _try_register_file(cand: Path) -> None:
+        nonlocal files_dropped
+        if cand.is_symlink():
+            return
+        try:
+            st = os.lstat(cand)
+        except OSError:
+            return
+        if not stat.S_ISREG(st.st_mode):
+            return
+        fkey = (st.st_dev, st.st_ino)
+        rpath = cand.resolve(strict=False)
+        if fkey in seen_file_keys or rpath in seen_resolved_paths:
+            return
+        if len(resolved_files) >= MAX_FILES_IN_SCAN:
+            files_dropped += 1
+            return
+        seen_file_keys.add(fkey)
+        seen_resolved_paths.add(rpath)
+        resolved_files.append(cand)
+
     for t in targets:
         p = Path(t)
         if p.is_symlink():
             raise SourceSecurityError(f"Symlink target rejected: {p}")
         if p.is_dir():
-            for child in sorted(p.rglob("*")):
-                if child.is_symlink() or not child.is_file():
-                    continue
-                if child.suffix.lower() in _SUPPORTED_SUFFIXES and child not in seen_paths:
-                    if len(resolved_files) >= MAX_FILES_IN_SCAN:
-                        files_dropped += 1
-                        continue
-                    seen_paths.add(child)
-                    resolved_files.append(child)
+            for root_s, dirnames, filenames in os.walk(p, topdown=True, followlinks=False):
+                root_p = Path(root_s)
+                # Prune symlinked subdirectories explicitly across all Python 3.10+ versions
+                dirnames[:] = sorted(d for d in dirnames if not (root_p / d).is_symlink())
+                for fn in sorted(filenames):
+                    child = root_p / fn
+                    if child.suffix.lower() in _SUPPORTED_SUFFIXES:
+                        _try_register_file(child)
         else:
-            if p not in seen_paths:
-                if len(resolved_files) >= MAX_FILES_IN_SCAN:
-                    files_dropped += 1
-                    continue
-                seen_paths.add(p)
-                resolved_files.append(p)
+            if not p.exists():
+                raise SourceSecurityError(f"Target file does not exist: {p}")
+            _try_register_file(p)
 
     if not resolved_files:
         raise SourceSecurityError("No eligible files found for curve-reuse scan.")
 
     file_summaries: list[dict[str, Any]] = []
     all_curves: list[dict[str, Any]] = []
+    seen_digests: set[str] = set()
+    duplicate_files_skipped = 0
     curves_dropped = 0
 
     for fp in resolved_files:
@@ -827,6 +852,10 @@ def scan_curve_reuse_files(
             min_vertices=min_vertices,
             min_quad_residual=min_quad_residual,
         )
+        if digest in seen_digests:
+            duplicate_files_skipped += 1
+            continue
+        seen_digests.add(digest)
         room = max(0, MAX_TOTAL_CURVES - len(all_curves))
         kept = extracted[:room]
         curves_dropped += max(0, len(extracted) - len(kept))
@@ -841,9 +870,12 @@ def scan_curve_reuse_files(
         )
 
     if len(all_curves) < 2:
+        inc_reason = "cap_truncated" if (files_dropped > 0 or curves_dropped > 0) else "fewer_than_2_eligible_curves"
         return {
             "status": CURVE_STATUS_INCONCLUSIVE,
+            "inconclusive_reason": inc_reason,
             "files_scanned": len(file_summaries),
+            "duplicate_files_skipped": duplicate_files_skipped,
             "files_dropped": files_dropped,
             "eligible_curves_total": len(all_curves),
             "curves_dropped": curves_dropped,
@@ -854,7 +886,7 @@ def scan_curve_reuse_files(
             "reuse_matches": [],
             "shared_baseline_or_source_matches": [],
             "epistemic_three_part_note": {
-                "observed_facts": f"Extracted {len(all_curves)} complexity-eligible curve(s) across {len(file_summaries)} file(s); at least 2 curves are required for pairwise comparison.",
+                "observed_facts": f"Extracted {len(all_curves)} complexity-eligible curve(s) across {len(file_summaries)} unique file(s); at least 2 curves are required for pairwise comparison.",
                 "mathematical_tests": f"64-point affine-normalized [0, 1]^2 signature with quadratic-residual gate >= {min_quad_residual}.",
                 "benign_explanations": list(CURVE_REUSE_BENIGN_EXPLANATIONS),
             },
@@ -954,10 +986,12 @@ def scan_curve_reuse_files(
             else:
                 reuse_matches.append(pair_entry)
 
+    inconclusive_reason: str | None = None
     if reuse_matches:
         top_status = CURVE_STATUS_REUSE_OBSERVED
     elif files_dropped > 0 or curves_dropped > 0:
         top_status = CURVE_STATUS_INCONCLUSIVE
+        inconclusive_reason = "cap_truncated"
     elif shared_or_source_matches:
         top_status = CURVE_STATUS_SHARED_BASELINE
     else:
@@ -970,7 +1004,9 @@ def scan_curve_reuse_files(
 
     return {
         "status": top_status,
+        "inconclusive_reason": inconclusive_reason,
         "files_scanned": len(file_summaries),
+        "duplicate_files_skipped": duplicate_files_skipped,
         "files_dropped": files_dropped,
         "eligible_curves_total": len(all_curves),
         "curves_dropped": curves_dropped,
