@@ -1082,6 +1082,7 @@ def verify_numeric_series_prng(
     fixed_halfwidth: float | None = None,
     label: str = "series",
     context_text: str = "",
+    jitter_header_only: str | None = None,
     seeds: Sequence[int] = DEFAULT_SEEDS,
     decoy: bool = False,
     max_offset: int = DEFAULT_MAX_OFFSET,
@@ -1329,8 +1330,9 @@ def verify_numeric_series_prng(
                     if best_hit is None or hit["log10_p_fwer"] < best_hit["log10_p_fwer"]:
                         best_hit = hit
 
-    # Match explicit jitter token ONLY on the series' own label (never full PDF/sheet context_text!)
-    has_jitter_disclosure = bool(_PLOT_JITTER_CONTEXT_RE.search(label[:240]))
+    # Match explicit jitter token ONLY on the series' own column header / JSON key (never filename, sheet name, or context_text!)
+    jitter_probe = (jitter_header_only if jitter_header_only is not None else label)[:240]
+    has_jitter_disclosure = bool(jitter_probe and _PLOT_JITTER_CONTEXT_RE.search(jitter_probe))
     has_sim_disclosure = bool(_SIMULATION_CONTEXT_RE.search(f"{label[:240]} {context_text}"))
     if best_hit is None:
         return {
@@ -1525,9 +1527,9 @@ def _extract_pdf_series_from_scene(scene: dict[str, Any]) -> tuple[list[dict[str
                 elif len(s_clean) >= 2:
                     x_cat_texts += 1
 
-        # 1. Check multi-group vertical strips (categorical x-axis jitter around K >= 2 group centers, requiring calibrated y-ticks or categorical x-labels)
+        # 1. Check multi-group vertical strips (categorical x-axis jitter around K >= 2 group centers, strictly requiring >=2 calibrated numeric y-ticks and <2 numeric x-ticks)
         x_strips = _split_1d_categorical_strips(pts_m, axis=0)
-        if x_strips and (y_num_ticks >= 2 or x_cat_texts >= 1) and x_num_ticks < 2:
+        if x_strips and y_num_ticks >= 2 and x_num_ticks < 2:
             for s_i, cl_pts in enumerate(x_strips, start=1):
                 c_xs = [pt[0] for pt in cl_pts]
                 c_ys = [pt[1] for pt in cl_pts]
@@ -1556,9 +1558,10 @@ def _extract_pdf_series_from_scene(scene: dict[str, Any]) -> tuple[list[dict[str
                             "is_categorical_strip_geometry": False,
                         }
                     )
-            continue
+            if sum(len(cl) for cl in x_strips) == len(pts_m):
+                continue
 
-        # 2. Check multi-group horizontal strips ONLY when x-axis has numeric ticks and y-axis has <2 numeric ticks
+        # 2. Check multi-group horizontal strips ONLY when x-axis has >=2 numeric ticks and y-axis has <2 numeric ticks
         y_strips = _split_1d_categorical_strips(pts_m, axis=1)
         if y_strips and x_num_ticks >= 2 and y_num_ticks < 2:
             for s_i, cl_pts in enumerate(y_strips, start=1):
@@ -1589,7 +1592,8 @@ def _extract_pdf_series_from_scene(scene: dict[str, Any]) -> tuple[list[dict[str
                             "is_categorical_strip_geometry": True,
                         }
                     )
-            continue
+            if sum(len(cl) for cl in y_strips) == len(pts_m):
+                continue
 
         # 3. Single-cloud panel scatter: require calibrated numeric ticks on measurement axis and <2 numeric ticks on categorical axis
         sp_x = max_x - min_x
@@ -1907,6 +1911,7 @@ def verify_rng_file(
             fixed_halfwidth=item["fixed_halfwidth"],
             label=item["label"],
             context_text=item["context"],
+            jitter_header_only=item.get("col_header") or "",
             seeds=seeds,
             decoy=decoy,
             max_offset=max_offset,

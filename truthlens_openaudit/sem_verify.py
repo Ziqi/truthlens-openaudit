@@ -21,8 +21,9 @@ Verifies Structural Equation Modeling (CB-SEM / CFA / PLS-SEM) reflective constr
      - Exact Cauchy-Schwarz / Spearman-Brown upper bound `CR <= (k * AVE) / (1 + (k - 1) * AVE)` (valid for all
        `lambda in [-1, 1]^k`) and non-negative loading lower bound `S_min(Q) = floor(Q) + sqrt(Q - floor(Q))`.
   3. Hard-Negative Guards:
-     - Rejects constructs with `k < 2` or any loading preimage strictly exceeding `|lambda_i| > 1` as
-       `SEM_EXEMPT_UNSTANDARDIZED` (e.g., unstandardized regression `B`, Odds Ratios, Hazard Ratios, or `t`-stats).
+     - Rejects constructs with `k < 2` as `SEM_INPUT_ERROR` and any loading preimage strictly exceeding
+       `|lambda_i| > 1` as `SEM_EXEMPT_UNSTANDARDIZED` (e.g., unstandardized regression `B`, Odds Ratios,
+       Hazard Ratios, or `t`-stats).
 """
 
 from __future__ import annotations
@@ -337,6 +338,7 @@ def verify_sem_summary_envelope(
     allow_negative_loadings: bool = False,
 ) -> dict[str, Any]:
     """Verify summary-only SEM construct row `(k, reported_cr, reported_ave)` via Cauchy-Schwarz bounds."""
+    label = str(label)[:MAX_LABEL_LEN]
     if isinstance(k, bool) or not isinstance(k, int) or k < 2 or k > MAX_CONSTRUCT_ITEMS:
         return {
             "label": label,
@@ -465,6 +467,7 @@ def verify_sem_construct(
     label: str = "Construct",
 ) -> dict[str, Any]:
     """Verify a single SEM construct from standardized factor loadings (or summary `(k, CR, AVE)` envelope)."""
+    label = str(label)[:MAX_LABEL_LEN]
     if loadings is None or len(loadings) == 0:
         if k is not None and reported_cr is not None and reported_ave is not None:
             return verify_sem_summary_envelope(
@@ -907,14 +910,23 @@ def _clean_numeric_cell(cell_txt: str) -> str | None:
     return None
 
 
-def scan_sem_grid(rows: Sequence[Sequence[str]], *, source_name: str = "table") -> dict[str, Any]:
+def scan_sem_grid(
+    rows: Sequence[Sequence[str]],
+    *,
+    source_name: str = "table",
+    budget_state: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Extract and verify SEM constructs from a parsed 2D table grid (item-grouped or summary-envelope layout)."""
+    bstate = budget_state if budget_state is not None else {"loadings_used": 0, "truncated": False}
+    if len(rows) >= 4000:
+        bstate["truncated"] = True
     if len(rows) < 2:
         return {
             "source": source_name,
             "status": SEM_STATUS_INPUT_ERROR,
             "constructs_evaluated": 0,
             "discrepancy_count": 0,
+            "truncated": bool(bstate["truncated"]),
             "constructs": [],
             "error": "Table has fewer than 2 non-empty rows.",
         }
@@ -927,6 +939,7 @@ def scan_sem_grid(rows: Sequence[Sequence[str]], *, source_name: str = "table") 
             "status": SEM_STATUS_EXEMPT_UNSTANDARDIZED,
             "constructs_evaluated": 0,
             "discrepancy_count": 0,
+            "truncated": False,
             "constructs": [],
             "reason": f"Table header exempted by hard-negative regression/OR filter: {joined_hdr[:120]}",
         }
@@ -936,13 +949,10 @@ def scan_sem_grid(rows: Sequence[Sequence[str]], *, source_name: str = "table") 
     col_cr: int | None = None
     col_ave: int | None = None
     col_k: int | None = None
-    col_loadings_list: int | None = None
 
     for idx, h in enumerate(header):
         hl = h.lower()
-        if col_loadings_list is None and re.search(r"\bloadings\b", hl):
-            col_loadings_list = idx
-        elif col_loading is None and re.search(r"(?:standardized\s*)?(?:factor\s*)?loading|\blambda\b|std\.?\s*est", hl):
+        if col_loading is None and re.search(r"(?:standardized\s*)?(?:factor\s*)?loadings?|\blambda\b|std\.?\s*est", hl):
             col_loading = idx
         elif col_cr is None and (
             re.search(r"composite\s*reliability|\brho[_\s]*c\b|\bcr\b", hl)
@@ -965,33 +975,43 @@ def scan_sem_grid(rows: Sequence[Sequence[str]], *, source_name: str = "table") 
             "status": SEM_STATUS_INPUT_ERROR,
             "constructs_evaluated": 0,
             "discrepancy_count": 0,
+            "truncated": bool(bstate["truncated"]),
             "constructs": [],
             "error": "Could not identify CR or AVE columns in table header.",
         }
 
+    # Distinguish multi-value list cells (e.g. "0.75, 0.81, 0.77") from single-item rows by inspecting cell contents!
+    is_list_cell_mode = False
+    if col_loading is not None:
+        for r in rows[1:50]:
+            if col_loading < len(r) and r[col_loading].strip():
+                parts = [p for p in re.split(r"[,\s;/]+", r[col_loading].strip()) if p.strip()]
+                if len(parts) >= 2:
+                    is_list_cell_mode = True
+                    break
+
     results: list[dict[str, Any]] = []
 
-    # Layout A: One row per construct with comma/semicolon-separated loadings OR summary (k, CR, AVE)
-    if col_loadings_list is not None or (col_loading is None and col_k is not None):
+    # Layout A: One row per construct with list-formatted loadings cell OR summary (k, CR, AVE)
+    if is_list_cell_mode or (col_loading is None and col_k is not None):
         for r_idx, r in enumerate(rows[1:], start=2):
             if len(results) >= MAX_SCAN_CONSTRUCTS:
+                bstate["truncated"] = True
                 break
             c_name = r[col_construct].strip() if col_construct < len(r) and r[col_construct].strip() else f"Row_{r_idx}"
             cr_s = _clean_numeric_cell(r[col_cr]) if (col_cr is not None and col_cr < len(r)) else None
             ave_s = _clean_numeric_cell(r[col_ave]) if (col_ave is not None and col_ave < len(r)) else None
             if cr_s is None and ave_s is None:
                 continue
-            if col_loadings_list is not None and col_loadings_list < len(r) and r[col_loadings_list].strip():
-                raw_list = [
-                    tok
-                    for tok in (
-                        _clean_numeric_cell(p)
-                        for p in re.split(r"[,\s;/]+", r[col_loadings_list].strip())
-                        if p.strip()
-                    )
-                    if tok is not None
-                ]
-                results.append(verify_sem_construct(raw_list, reported_cr=cr_s, reported_ave=ave_s, label=c_name))
+            if is_list_cell_mode and col_loading is not None and col_loading < len(r) and r[col_loading].strip():
+                raw_parts = [p.strip() for p in re.split(r"[,\s;/]+", r[col_loading].strip()) if p.strip()]
+                if int(bstate["loadings_used"]) + len(raw_parts) > MAX_TOTAL_LOADINGS_BUDGET:
+                    bstate["truncated"] = True
+                    break
+                bstate["loadings_used"] = int(bstate["loadings_used"]) + len(raw_parts)
+                # Preserve any unparseable token verbatim so verify_sem_construct returns SEM_INPUT_ERROR instead of shrinking k!
+                norm_list = [(_clean_numeric_cell(p) or p) for p in raw_parts]
+                results.append(verify_sem_construct(norm_list, reported_cr=cr_s, reported_ave=ave_s, label=c_name))
             elif col_k is not None and col_k < len(r) and cr_s is not None and ave_s is not None:
                 k_clean = _clean_numeric_cell(r[col_k])
                 if k_clean is not None and k_clean.isdigit():
@@ -1003,23 +1023,51 @@ def scan_sem_grid(rows: Sequence[Sequence[str]], *, source_name: str = "table") 
                             label=c_name,
                         )
                     )
-    # Layout B: Standard multi-row item-grouped measurement table (construct name carried forward across blank cells)
+    # Layout B: Standard multi-row item-grouped measurement table
     elif col_loading is not None:
+        col_c_vals = [
+            (r[col_construct].strip() if col_construct < len(r) else "")
+            for r in rows[1:]
+            if any(c.strip() for c in r)
+        ]
+        nonempty_c = [v for v in col_c_vals if v]
+        # Dedicated construct column either leaves continuation cells blank or repeats the construct name across items;
+        # if every row has a distinct non-empty label, col_construct holds item IDs / merged subheaders.
+        is_dedicated_construct_col = (len(nonempty_c) < len(col_c_vals)) or (len(set(nonempty_c)) < len(nonempty_c))
+
         grouped: list[dict[str, Any]] = []
         current: dict[str, Any] | None = None
         for r in rows[1:]:
+            if not any(c.strip() for c in r):
+                continue
             raw_cname = r[col_construct].strip() if col_construct < len(r) else ""
             lam_tok = _clean_numeric_cell(r[col_loading]) if col_loading < len(r) else None
             cr_tok = _clean_numeric_cell(r[col_cr]) if (col_cr is not None and col_cr < len(r)) else None
             ave_tok = _clean_numeric_cell(r[col_ave]) if (col_ave is not None and col_ave < len(r)) else None
 
-            if raw_cname and (current is None or (raw_cname != current["label"] and (current["loadings"] or cr_tok or ave_tok))):
-                # Notice: if col_construct is actually an item-ID column when construct header row has CR/AVE
-                if current is not None and not raw_cname.startswith(current["label"] + "_"):
+            if is_dedicated_construct_col:
+                if raw_cname:
+                    if current is None:
+                        current = {"label": raw_cname, "loadings": [], "cr": None, "ave": None}
+                    elif raw_cname != current["label"] and (
+                        current["loadings"] or current["cr"] is not None or current["ave"] is not None
+                    ):
+                        grouped.append(current)
+                        current = {"label": raw_cname, "loadings": [], "cr": None, "ave": None}
+            else:
+                if current is None:
+                    if raw_cname or lam_tok is not None or cr_tok is not None or ave_tok is not None:
+                        current = {"label": raw_cname or "Construct_1", "loadings": [], "cr": None, "ave": None}
+                elif (cr_tok is not None or ave_tok is not None) and (
+                    current["cr"] is not None or current["ave"] is not None
+                ):
                     grouped.append(current)
-                    current = {"label": raw_cname, "loadings": [], "cr": None, "ave": None}
-                elif current is None:
-                    current = {"label": raw_cname, "loadings": [], "cr": None, "ave": None}
+                    current = {
+                        "label": raw_cname or f"Construct_{len(grouped) + 1}",
+                        "loadings": [],
+                        "cr": None,
+                        "ave": None,
+                    }
 
             if current is None:
                 if lam_tok is not None or cr_tok is not None or ave_tok is not None:
@@ -1037,12 +1085,14 @@ def scan_sem_grid(rows: Sequence[Sequence[str]], *, source_name: str = "table") 
         if current is not None:
             grouped.append(current)
 
-        tot_loadings = 0
+        if len(grouped) > MAX_SCAN_CONSTRUCTS:
+            bstate["truncated"] = True
         for grp in grouped[:MAX_SCAN_CONSTRUCTS]:
             if len(grp["loadings"]) >= 2 and (grp["cr"] is not None or grp["ave"] is not None):
-                tot_loadings += len(grp["loadings"])
-                if tot_loadings > MAX_TOTAL_LOADINGS_BUDGET:
+                if int(bstate["loadings_used"]) + len(grp["loadings"]) > MAX_TOTAL_LOADINGS_BUDGET:
+                    bstate["truncated"] = True
                     break
+                bstate["loadings_used"] = int(bstate["loadings_used"]) + len(grp["loadings"])
                 results.append(
                     verify_sem_construct(
                         grp["loadings"],
@@ -1052,10 +1102,15 @@ def scan_sem_grid(rows: Sequence[Sequence[str]], *, source_name: str = "table") 
                     )
                 )
 
-    return _aggregate_sem_results(results, source_name=source_name)
+    return _aggregate_sem_results(results, source_name=source_name, truncated=bool(bstate["truncated"]))
 
 
-def _aggregate_sem_results(results: list[dict[str, Any]], *, source_name: str) -> dict[str, Any]:
+def _aggregate_sem_results(
+    results: list[dict[str, Any]],
+    *,
+    source_name: str,
+    truncated: bool = False,
+) -> dict[str, Any]:
     disc_cnt = sum(1 for x in results if x.get("status") == SEM_STATUS_DISCREPANCY)
     alt_cnt = sum(1 for x in results if x.get("status") == SEM_STATUS_ALT_FORMULA)
     rnd_cnt = sum(1 for x in results if x.get("status") == SEM_STATUS_ROUNDING_DEPENDENT)
@@ -1071,7 +1126,7 @@ def _aggregate_sem_results(results: list[dict[str, Any]], *, source_name: str) -
         top_status = SEM_STATUS_ALT_FORMULA
     elif rnd_cnt > 0:
         top_status = SEM_STATUS_ROUNDING_DEPENDENT
-    elif err_cnt > 0:
+    elif err_cnt > 0 or truncated:
         top_status = SEM_STATUS_INPUT_ERROR
     elif cons_cnt > 0:
         top_status = SEM_STATUS_CONSISTENT
@@ -1083,6 +1138,7 @@ def _aggregate_sem_results(results: list[dict[str, Any]], *, source_name: str) -
     return {
         "source": source_name,
         "status": top_status,
+        "truncated": truncated,
         "constructs_evaluated": len(results),
         "consistent_count": cons_cnt,
         "rounding_dependent_count": rnd_cnt,
@@ -1132,6 +1188,7 @@ def verify_sem_text(text: str, *, fmt: str = "auto", source_name: str = "inline_
             }
         results = []
         tot_json_loadings = 0
+        json_trunc = len(items) > MAX_SCAN_CONSTRUCTS
         for idx, entry in enumerate(items[:MAX_SCAN_CONSTRUCTS], start=1):
             if not isinstance(entry, dict):
                 continue
@@ -1140,6 +1197,7 @@ def verify_sem_text(text: str, *, fmt: str = "auto", source_name: str = "inline_
             if isinstance(lds, list):
                 tot_json_loadings += len(lds)
                 if tot_json_loadings > MAX_TOTAL_LOADINGS_BUDGET:
+                    json_trunc = True
                     break
             r_cr = entry.get("reported_cr", entry.get("cr"))
             r_ave = entry.get("reported_ave", entry.get("ave"))
@@ -1153,7 +1211,7 @@ def verify_sem_text(text: str, *, fmt: str = "auto", source_name: str = "inline_
                     label=lbl,
                 )
             )
-        return _aggregate_sem_results(results, source_name=source_name)
+        return _aggregate_sem_results(results, source_name=source_name, truncated=json_trunc)
 
     grid = _parse_grid_from_markdown_or_delimited(s, fmt=fmt)
     return scan_sem_grid(grid, source_name=source_name)
@@ -1170,13 +1228,18 @@ def verify_sem_file(target_path: str | Path, *, fmt: str = "auto", sheet_name: s
         wb = parse_xlsx_bytes(raw_bytes, filename=p.name)
         sheet_reports: list[dict[str, Any]] = []
         all_constructs: list[dict[str, Any]] = []
+        xlsx_budget: dict[str, Any] = {"loadings_used": 0, "truncated": False}
         for sh in wb.get("sheets", []):
             sname = str(sh.get("sheet") or "Sheet")
             if sheet_name is not None and sname != sheet_name:
                 continue
             cells = sh.get("cells") or {}
-            max_r = min(int(sh.get("max_r") or 0), 2000)
-            max_c = min(int(sh.get("max_c") or 0), 50)
+            raw_mr = int(sh.get("max_r") or 0)
+            raw_mc = int(sh.get("max_c") or 0)
+            if raw_mr > 2000 or raw_mc > 50:
+                xlsx_budget["truncated"] = True
+            max_r = min(raw_mr, 2000)
+            max_c = min(raw_mc, 50)
             grid: list[list[str]] = []
             for r_i in range(1, max_r + 1):
                 row_s: list[str] = []
@@ -1193,16 +1256,21 @@ def verify_sem_file(target_path: str | Path, *, fmt: str = "auto", sheet_name: s
                             row_s.append(format(d_sig.quantize(q_step, rounding="ROUND_HALF_UP"), "f"))
                         except (ValueError, InvalidOperation, OverflowError):
                             row_s.append(str(cell["val"]).strip())
-                    else:
+                    elif cell.get("is_num"):
                         row_s.append(str(cell.get("raw_v") if cell.get("raw_v") is not None else cell["val"]).strip())
+                    else:
+                        # For non-numeric strings (sharedStrings / inlineStr), use resolved cell['val'] (never raw_v SST index!)
+                        row_s.append(str(cell["val"]).strip())
                 if any(x for x in row_s):
                     grid.append(row_s)
             if len(grid) >= 2:
-                rep = scan_sem_grid(grid, source_name=f"{p.name}::{sname}")
+                rep = scan_sem_grid(grid, source_name=f"{p.name}::{sname}", budget_state=xlsx_budget)
                 if rep["constructs_evaluated"] > 0:
                     sheet_reports.append(rep)
                     all_constructs.extend(rep["constructs"])
-        agg_x = _aggregate_sem_results(all_constructs, source_name=p.name)
+                if xlsx_budget["truncated"]:
+                    break
+        agg_x = _aggregate_sem_results(all_constructs, source_name=p.name, truncated=bool(xlsx_budget["truncated"]))
         agg_x["file"] = p.name
         agg_x["artifact_sha256"] = digest
         return agg_x

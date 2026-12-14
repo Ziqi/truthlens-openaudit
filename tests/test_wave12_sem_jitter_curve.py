@@ -224,6 +224,37 @@ class TestWave12SemJitterCurve(unittest.TestCase):
         self.assertEqual(rep_md["discrepancy_count"], 1)
         self.assertEqual(rep_md["status"], SEM_STATUS_DISCREPANCY)
 
+        # Plural header "Factor Loadings" in item-grouped table + merged Construct/Item column + last-row CR/AVE
+        md_plural = (
+            "| Item | Factor Loadings | CR | AVE |\n"
+            "|---|---|---|---|\n"
+            "| CL1 | 0.78 | 0.85 | 0.65 |\n"
+            "| CL2 | 0.82 | | |\n"
+            "| CL3 | 0.81 | | |\n"
+            "| BF1 | 0.60 | 0.94 | 0.38 |\n"
+            "| BF2 | 0.62 | | |\n"
+            "| BF3 | 0.63 | | |\n"
+        )
+        rep_plural = verify_sem_text(md_plural)
+        self.assertEqual(rep_plural["constructs_evaluated"], 2)
+        self.assertEqual(rep_plural["consistent_count"], 1)
+        self.assertEqual(rep_plural["discrepancy_count"], 1)
+
+        md_last_row = (
+            "| Construct | Item | Factor Loadings | CR | AVE |\n"
+            "|---|---|---|---|---|\n"
+            "| C1 | CL1 | 0.78 | | |\n"
+            "| C1 | CL2 | 0.82 | | |\n"
+            "| C1 | CL3 | 0.81 | 0.85 | 0.65 |\n"
+            "| C2 | BF1 | 0.60 | | |\n"
+            "| C2 | BF2 | 0.62 | | |\n"
+            "| C2 | BF3 | 0.63 | 0.94 | 0.38 |\n"
+        )
+        rep_last = verify_sem_text(md_last_row)
+        self.assertEqual(rep_last["constructs_evaluated"], 2)
+        self.assertEqual(rep_last["consistent_count"], 1)
+        self.assertEqual(rep_last["discrepancy_count"], 1)
+
         xlsx_b = _make_xlsx(
             {
                 "Construct": ["Memory", "Attention"],
@@ -351,6 +382,14 @@ class TestWave12SemJitterCurve(unittest.TestCase):
             res_xod = verify_rng_file(x_od_p)
             self.assertEqual(res_xod["status"], RNG_STATUS_AFFINE_MATCH)
             self.assertEqual(res_xod["prng_match_no_disclosure_detected_count"], 1)
+
+            # Filename/sheet-name containing "plot_jitter" MUST NOT leak jitter exemption to biological columns!
+            x_leak_p = tp / "plot_jitter_study.xlsx"
+            x_leak_p.write_bytes(_make_xlsx({"Control_OD450": y_tab, "Treated_OD450": od_fake}, sheet_name="plot_jitter"))
+            res_leak = verify_rng_file(x_leak_p)
+            self.assertEqual(res_leak["status"], RNG_STATUS_AFFINE_MATCH)
+            self.assertEqual(res_leak["prng_match_no_disclosure_detected_count"], 1)
+            self.assertEqual(res_leak["plot_jitter_exempt_match_count"], 0)
 
     def test_curve_reuse_affine_dihedral_and_benign_guards(self) -> None:
         # Build a genuine noisy 16-point mouse behavior curve

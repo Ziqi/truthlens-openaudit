@@ -652,9 +652,13 @@ def extract_curves_from_file(
         if isinstance(doc, dict):
             for k, v in doc.items():
                 if isinstance(v, list) and len(v) >= min_vertices and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in v):
+                    try:
+                        ys_j = [float(x) for x in v]
+                    except (ValueError, OverflowError, TypeError):
+                        continue
                     fp = build_curve_fingerprint(
-                        [float(i) for i in range(len(v))],
-                        [float(x) for x in v],
+                        [float(i) for i in range(len(ys_j))],
+                        ys_j,
                         source_file=p.name,
                         container_format="json",
                         curve_id=str(k),
@@ -671,9 +675,14 @@ def extract_curves_from_file(
                     and all(isinstance(px, (int, float)) and not isinstance(px, bool) for px in v["x"])
                     and all(isinstance(py, (int, float)) and not isinstance(py, bool) for py in v["y"])
                 ):
+                    try:
+                        xs_j = [float(x) for x in v["x"]]
+                        ys_j2 = [float(y) for y in v["y"]]
+                    except (ValueError, OverflowError, TypeError):
+                        continue
                     fp = build_curve_fingerprint(
-                        [float(x) for x in v["x"]],
-                        [float(y) for y in v["y"]],
+                        xs_j,
+                        ys_j2,
                         source_file=p.name,
                         container_format="json",
                         curve_id=str(k),
@@ -782,31 +791,35 @@ def scan_curve_reuse_files(
 
     resolved_files: list[Path] = []
     seen_paths: set[Path] = set()
+    files_dropped = 0
     for t in targets:
         p = Path(t)
         if p.is_symlink():
             raise SourceSecurityError(f"Symlink target rejected: {p}")
         if p.is_dir():
             for child in sorted(p.rglob("*")):
-                if len(resolved_files) >= MAX_FILES_IN_SCAN:
-                    break
                 if child.is_symlink() or not child.is_file():
                     continue
                 if child.suffix.lower() in _SUPPORTED_SUFFIXES and child not in seen_paths:
+                    if len(resolved_files) >= MAX_FILES_IN_SCAN:
+                        files_dropped += 1
+                        continue
                     seen_paths.add(child)
                     resolved_files.append(child)
         else:
             if p not in seen_paths:
+                if len(resolved_files) >= MAX_FILES_IN_SCAN:
+                    files_dropped += 1
+                    continue
                 seen_paths.add(p)
                 resolved_files.append(p)
-        if len(resolved_files) >= MAX_FILES_IN_SCAN:
-            break
 
     if not resolved_files:
         raise SourceSecurityError("No eligible files found for curve-reuse scan.")
 
     file_summaries: list[dict[str, Any]] = []
     all_curves: list[dict[str, Any]] = []
+    curves_dropped = 0
 
     for fp in resolved_files:
         digest, extracted = extract_curves_from_file(
@@ -816,12 +829,14 @@ def scan_curve_reuse_files(
         )
         room = max(0, MAX_TOTAL_CURVES - len(all_curves))
         kept = extracted[:room]
+        curves_dropped += max(0, len(extracted) - len(kept))
         all_curves.extend(kept)
         file_summaries.append(
             {
                 "file": fp.name,
                 "sha256": digest,
                 "eligible_curves_extracted": len(kept),
+                "eligible_curves_dropped": max(0, len(extracted) - len(kept)),
             }
         )
 
@@ -829,9 +844,12 @@ def scan_curve_reuse_files(
         return {
             "status": CURVE_STATUS_INCONCLUSIVE,
             "files_scanned": len(file_summaries),
+            "files_dropped": files_dropped,
             "eligible_curves_total": len(all_curves),
+            "curves_dropped": curves_dropped,
             "reuse_match_count": 0,
             "shared_baseline_or_source_match_count": 0,
+            "absence_of_match_does_not_imply_authenticity": True,
             "files": file_summaries,
             "reuse_matches": [],
             "shared_baseline_or_source_matches": [],
@@ -938,6 +956,8 @@ def scan_curve_reuse_files(
 
     if reuse_matches:
         top_status = CURVE_STATUS_REUSE_OBSERVED
+    elif files_dropped > 0 or curves_dropped > 0:
+        top_status = CURVE_STATUS_INCONCLUSIVE
     elif shared_or_source_matches:
         top_status = CURVE_STATUS_SHARED_BASELINE
     else:
@@ -951,7 +971,9 @@ def scan_curve_reuse_files(
     return {
         "status": top_status,
         "files_scanned": len(file_summaries),
+        "files_dropped": files_dropped,
         "eligible_curves_total": len(all_curves),
+        "curves_dropped": curves_dropped,
         "pairwise_comparisons": (n_c * (n_c - 1)) // 2,
         "reuse_match_count": len(reuse_matches),
         "shared_baseline_or_source_match_count": len(shared_or_source_matches),
