@@ -3,16 +3,16 @@ SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
 SPDX-License-Identifier: MIT
 -->
 
-# Cross-Tool & Mathematical Specification Validation Summary (`truthlens-openaudit v0.4.1`)
+# Cross-Tool & Mathematical Specification Validation Summary (`truthlens-openaudit v0.5.0`)
 
 > [!IMPORTANT]
-> **Scope & Non-Endorsement Notice**: Open-source engineering and mathematical verification summary documenting reproducible execution of `scripts/verify_cross_tool_openaudit.py` (**1,265 deterministic verification vectors** across `GRIM`, `GRIMMER`, zero-recursion `CLOSURE-SPRITE`, `DEBIT`, `TIDES`, closed-interval `stat-verify` & `verify_two_group_summary` test-statistic $\leftrightarrow p$ checks, streaming `OOXML` & compound-formula parsing, GraphPad Prism `.pzfx`/`.prism` residual audit, PDF vector `plot-selfcheck` & multi-panel `plot-reconcile` (`W/W*` + nested `Form XObject`) geometry, `.abf`/`.fcs` binary trace headers, `ClinicalTrials.gov` v2 & Clopper–Pearson `clinical-verify`, cross-table `table-reconcile`, 5-class benign scientific reuse suppression, and `T0` structural snapshots + Merkle `watch-ledger` + strict ASN.1 DER `RFC 3161` checks, including optional differential checks against isolated QA installations of `scipy` and `openpyxl` via `--require-external`). **This document is an open-source technical verification record, NOT a claim of laboratory accreditation, regulatory certification, or endorsement by OpenSSF, DigiCert, Zenodo, or external grantmakers.**
+> **Scope & Non-Endorsement Notice**: Open-source engineering and mathematical verification summary documenting reproducible execution of `scripts/verify_cross_tool_openaudit.py` (**1,525 deterministic verification vectors** across `GRIM`, `GRIMMER`, zero-recursion `CLOSURE-SPRITE`, `DEBIT`, `TIDES`, closed-interval `stat-verify` & `verify_two_group_summary` test-statistic $\leftrightarrow p$ checks, 50-digit `sem-verify` `SEM CR/AVE` closed-interval & $O(k \log k)$ joint water-filling checks, 8-stream `rng-verify` PRNG & 2D `Plot Jitter` geometric exemptions, 64-point affine dihedral `curve-reuse` fingerprinting, streaming `OOXML` & compound-formula parsing, GraphPad Prism `.pzfx`/`.prism` residual audit, PDF vector `plot-selfcheck` & multi-panel `plot-reconcile` (`W/W*` + nested `Form XObject`) geometry, `.abf`/`.fcs` binary trace headers, `ClinicalTrials.gov` v2 & Clopper–Pearson `clinical-verify`, cross-table `table-reconcile`, 5-class benign scientific reuse suppression, and `T0` structural snapshots + Merkle `watch-ledger` + strict ASN.1 DER `RFC 3161` checks, including optional differential checks against isolated QA installations of `scipy` and `openpyxl` via `--require-external`). **This document is an open-source technical verification record, NOT a claim of laboratory accreditation, regulatory certification, or endorsement by OpenSSF, DigiCert, Zenodo, or external grantmakers.**
 
 ---
 
-## 1. Technical Scope & Architectural Invariants (`v0.4.1`)
+## 1. Technical Scope & Architectural Invariants (`v0.5.0`)
 
-`truthlens-openaudit` (`v0.4.1`) is a zero-dependency Python >= 3.10 standard-library framework comprising twelve deterministic auditing modules (`16` CLI subcommands & `16` read-only MCP tools):
+`truthlens-openaudit` (`v0.5.0`) is a zero-dependency Python >= 3.10 standard-library framework comprising fifteen deterministic auditing modules (`19` CLI subcommands & `19` read-only MCP tools):
 
 1. **Zero-Truncation & Zero-Recursion Integer-Granularity Summary Statistics (`truthlens_openaudit/grim.py`)**:
    - **GRIM** (Brown & Heathers, 2017): Exact rational numerator pre-image `[S_min, S_max]` across 7 elementary rounding modes (`half_up`, `half_even`, `half_down`, `trunc`, `anti_trunc`, `floor`, `ceiling`), enforcing strict informativeness ($N \cdot k < 10^d$, emitting `GRIM_UNINFORMATIVE` / `UNINFORMATIVE_GRANULARITY`).
@@ -36,7 +36,7 @@ SPDX-License-Identifier: MIT
 
 ---
 
-## 2. Verification Matrix Summary (`1,265` Deterministic Vectors)
+## 2. Verification Matrix Summary (`1,525` Deterministic Vectors)
 
 | Suite ID | Verification Domain | Vector Count | Reference Oracle / Comparator | Verified Gate Criterion |
 | :--- | :--- | ---: | :--- | :--- |
@@ -51,4 +51,5 @@ SPDX-License-Identifier: MIT
 | **`V9-PLOT-TRACE`** | PDF `q/Q/cm` CTM vector `Bar+Dot+ErrorBar` self-consistency + Axon `.abf` (`v1`/`v2`) & `.fcs` (`2.0`–`3.2`) binary header bounds | `68` | Synthetic rotated/clipped PDFs + synthetic & wild OA `.abf`/`.fcs` headers | `100%` truncation/mean-shift detection; `0` wild OA false positives |
 | **`V10-RECONCILE-WATCH`** | Single-panel linear/`10^k`-log `plot-reconcile`, cross-precision `table-reconcile`, and zero-copyright Merkle `watch-ledger` (`< 1 ms`) | `104` | Exact affine coordinate transformations, transposed Markdown/CSV/OOXML pairs & Merkle tree tamper vectors | `100%` dual-rounding interval accuracy; `0` raw cell retention |
 | **`V11-MULTIPANEL-CLINICAL`** | Multi-panel PDF `W/W*` clip-box & nested `Form XObject` (`depth <= 8`) unrolling + `ClinicalTrials.gov` v2 & Clopper–Pearson `clinical-verify` | `170` | Nested `/Form` CTM fixtures + Phase 2/3 `ClinicalTrials.gov` v2 lattice, MI/KM exemption & exact incomplete-Beta CI inversion | `100%` panel separation & `NCT05620823` recovery; `0` continuous-`%` false alarms |
-| **`V12-LUKAS-COMPETITOR-PARITY`** | Wallrich `POPULATION_SD_ONLY` & `N=2000` zero-recursion regression, `7` rounding modes, $N \in \{1..5\}$ Diophantine brute-force oracle, `CLOSURE` simplex differential oracle, `DEBIT`, `TIDES`, Temme/Peizer–Pratt large-`df`, `verify_two_group_summary`, exact $t_{0.975,\text{df}}$ & anti-convention-shopping | `216` | Exhaustive `itertools.combinations_with_replacement` oracles, CRAN `rsprite2`/`scrutiny`/`unsum`/`strait` specs & analytical identities | `100%` exact parity (`1,265/1,265` total) |
+| **`V12-LUKAS-COMPETITOR-PARITY`** | Wallrich `POPULATION_SD_ONLY` & `N=2000` zero-recursion regression, `7` rounding modes, $N \in \{1..5\}$ Diophantine brute-force oracle, `CLOSURE` simplex differential oracle, `DEBIT`, `TIDES`, Temme/Peizer–Pratt large-`df`, `verify_two_group_summary`, exact $t_{0.975,\text{df}}$ & anti-convention-shopping | `216` | Exhaustive `itertools.combinations_with_replacement` oracles, CRAN `rsprite2`/`scrutiny`/`unsum`/`strait` specs & analytical identities | `100%` exact parity (`1,265/1,265` cumulative) |
+| **`V13-V050-RNG-SEM-CURVE`** | 8-stream PRNG exact/affine/offset recovery & 2D categorical `Plot Jitter` exemption (`80`), 50-digit `SEM CR/AVE` water-filling, summary Spearman-Brown envelope & diagnostics (`120`), and 64-point affine dihedral vector `curve-reuse` + low-complexity & shared-control guards (`60`) | `260` | Upstream C MT19937/PCG64 reference streams, 50-digit `Decimal` & 40-digit `BigInt` (`52/52` Node.js Golden parity) oracles, and 4-symmetry dihedral invariants | `100%` exact parity (`1,525/1,525` total) |

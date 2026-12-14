@@ -9,8 +9,8 @@ authors:
     given-names: "Ziqi"
 repository-code: "https://github.com/Ziqi/truthlens-openaudit"
 url: "https://github.com/Ziqi/truthlens-openaudit"
-version: "0.4.1"
-date-released: "2026-12-12"
+version: "0.5.0"
+date-released: "2026-12-14"
 license: "MIT"
 keywords:
   - "scientific-integrity"

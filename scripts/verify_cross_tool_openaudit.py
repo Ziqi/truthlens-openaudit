@@ -1821,8 +1821,297 @@ def run_v041_lukas_and_competitor_vectors() -> int:
     return passed
 
 
+def run_v050_rng_sem_curve_vectors() -> int:
+    """260 deterministic v0.5.0 vectors across rng-verify (80), sem-verify (120), and curve-reuse (60)."""
+    import random
+    import tempfile
+    from pathlib import Path
+    from truthlens_openaudit.curve_reuse import (
+        CURVE_STATUS_CLEAN,
+        CURVE_STATUS_INCONCLUSIVE,
+        CURVE_STATUS_REUSE_OBSERVED,
+        CURVE_STATUS_SHARED_BASELINE,
+        build_curve_fingerprint,
+        scan_curve_reuse_files,
+    )
+    from truthlens_openaudit.rng_verify import (
+        RNG_STATUS_AFFINE_MATCH,
+        RNG_STATUS_EXACT_MATCH,
+        RNG_STATUS_INCONCLUSIVE_SHORT,
+        RNG_STATUS_NO_MATCH,
+        RNG_STATUS_PLOT_JITTER_EXEMPT,
+        RNG_STATUS_SIMULATION_EXEMPT,
+        generate_reference_stream,
+        verify_numeric_series_prng,
+    )
+    from truthlens_openaudit.sem_verify import (
+        SEM_STATUS_ALT_FORMULA,
+        SEM_STATUS_CONSISTENT,
+        SEM_STATUS_DISCREPANCY,
+        SEM_STATUS_EXEMPT_UNSTANDARDIZED,
+        SEM_STATUS_INPUT_ERROR,
+        SEM_STATUS_ROUNDING_DEPENDENT,
+        verify_sem_construct,
+        verify_sem_summary_envelope,
+        verify_sem_text,
+    )
+
+    passed = 0
+
+    # --- 1. RNG-VERIFY & PLOT-JITTER VECTORS (80 vectors) ---
+    engines_8 = (
+        ("python_mt19937", "random"),
+        ("python_mt19937", "gauss"),
+        ("numpy_mt19937", "rand"),
+        ("numpy_mt19937", "randn"),
+        ("matlab_mt19937", "rand"),
+        ("numpy_pcg64", "random"),
+        ("r_mt19937", "runif"),
+        ("r_mt19937", "rnorm"),
+    )
+    # 8 engines x 4 seeds = 32 exact stream recovery vectors
+    for eng, dist in engines_8:
+        for sd in (0, 1, 42, 12345):
+            seq = [f"{v:.7f}" for v in generate_reference_stream(eng, dist, sd, 14)]
+            res = verify_numeric_series_prng(seq, seeds=(0, 1, 42, 5489, 12345), max_offset=32)
+            assert res["status"] == RNG_STATUS_EXACT_MATCH, f"{eng}/{dist} seed={sd} failed: {res}"
+            assert res["match"]["seed"] in (sd, 0, 5489)
+            passed += 1
+
+    # 8 engines x 2 affine scale/shift transformations = 16 affine recovery vectors
+    for eng, dist in engines_8:
+        for sd, slope, intercept in ((42, 12.5, 100.0), (123, -4.2, 55.0)):
+            seq_aff = [f"{intercept + slope * v:.5f}" for v in generate_reference_stream(eng, dist, sd, 16)]
+            res_aff = verify_numeric_series_prng(seq_aff, seeds=(42, 123), max_offset=32)
+            assert res_aff["status"] == RNG_STATUS_AFFINE_MATCH, f"Affine {eng}/{dist} seed={sd}: {res_aff}"
+            passed += 1
+
+    # 16 negative control / decoy / short / simulation-exempt / jitter-exempt vectors
+    rng_neg = random.Random(2026121405)  # nosec B311
+    for trial in range(10):
+        clean_s = [f"{10.0 + 2.5 * math.sin(0.37 * (i + trial)) + 1.1 * rng_neg.gauss(0.0, 1.0):.5f}" for i in range(16)]
+        assert verify_numeric_series_prng(clean_s, seeds=(0, 1, 42, 123, 1234, 12345), max_offset=64)["status"] == RNG_STATUS_NO_MATCH
+        passed += 1
+    pcg_42 = [f"{v:.7f}" for v in generate_reference_stream("numpy_pcg64", "random", 42, 16)]
+    assert verify_numeric_series_prng(pcg_42, seeds=(42,), decoy=True)["status"] == RNG_STATUS_NO_MATCH
+    assert verify_numeric_series_prng(pcg_42, seeds=(42,), context_text="Monte Carlo simulation")["status"] == RNG_STATUS_SIMULATION_EXEMPT
+    assert verify_numeric_series_prng(pcg_42, seeds=(42,), label="geom_jitter_x")["status"] == RNG_STATUS_PLOT_JITTER_EXEMPT
+    assert verify_numeric_series_prng(pcg_42, seeds=(42,), label="Cytokine_OD450")["status"] == RNG_STATUS_EXACT_MATCH
+    assert verify_numeric_series_prng(["0.1234", "0.5678", "0.9012"])["status"] == RNG_STATUS_INCONCLUSIVE_SHORT
+    assert verify_numeric_series_prng([f"{i}" for i in range(1, 20)])["status"] == RNG_STATUS_NO_MATCH
+    passed += 6
+
+    # 16 offset-shifted PRNG sub-stream recovery vectors (offsets 5 and 19 across all 8 streams)
+    for eng, dist in engines_8:
+        for off in (5, 19):
+            full_s = generate_reference_stream(eng, dist, 42, 16 + off)
+            sub_s = [f"{v:.7f}" for v in full_s[off : off + 16]]
+            r_off = verify_numeric_series_prng(sub_s, seeds=(42,), max_offset=32)
+            assert r_off["status"] == RNG_STATUS_EXACT_MATCH and r_off["match"]["draw_offset"] == off
+            passed += 1
+
+    assert passed == 80, f"Expected 80 RNG v0.5.0 vectors, got {passed}"
+
+    # --- 2. SEM-VERIFY CR/AVE CLOSED-INTERVAL & WATER-FILLING VECTORS (120 vectors) ---
+    # 40 synthesized consistent full-loading constructs across k in {2, 3, 4, 5, 6, 8} and d in {2, 3}
+    rng_sem = random.Random(505012)  # nosec B311
+    for idx_s in range(40):
+        k_s = (2, 3, 4, 5, 6, 8)[idx_s % 6]
+        d_s = 2 if (idx_s % 2 == 0) else 3
+        raw_lams = [rng_sem.uniform(0.52, 0.93) for _ in range(k_s)]
+        s_true = sum(raw_lams)
+        q_true = sum(x * x for x in raw_lams)
+        cr_true = (s_true * s_true) / (s_true * s_true + (k_s - q_true))
+        ave_true = q_true / k_s
+        fmt_f = f"{{:.{d_s}f}}"
+        lam_strs = [fmt_f.format(x) for x in raw_lams]
+        cr_str = fmt_f.format(cr_true)
+        ave_str = fmt_f.format(ave_true)
+        r_ok = verify_sem_construct(lam_strs, reported_cr=cr_str, reported_ave=ave_str)
+        assert r_ok["status"] == SEM_STATUS_CONSISTENT, f"SEM synth #{idx_s} failed: {r_ok}"
+        passed += 1
+
+    # 30 mathematically impossible / inflated CR or AVE full-loading discrepancy vectors
+    for idx_b in range(30):
+        k_b = 3 + (idx_b % 4)
+        base_l = 0.55 + 0.01 * (idx_b % 10)
+        lam_b = [f"{base_l:.2f}" for _ in range(k_b)]
+        # True AVE ~ 0.30..0.41; reporting CR=0.96 or AVE=0.79 is strictly outside closed interval
+        s_b = k_b * base_l
+        q_b = k_b * base_l * base_l
+        rep_cr_b = "0.96" if (idx_b % 2 == 0) else f"{(s_b * s_b) / (s_b * s_b + (k_b - q_b)):.2f}"
+        rep_ave_b = "0.79" if (idx_b % 2 == 1) else f"{base_l * base_l:.2f}"
+        r_bad = verify_sem_construct(lam_b, reported_cr=rep_cr_b, reported_ave=rep_ave_b)
+        assert r_bad["status"] == SEM_STATUS_DISCREPANCY, f"SEM bad #{idx_b} unexpected: {r_bad}"
+        passed += 1
+
+    # 30 summary-only (k, CR, AVE) Cauchy-Schwarz Spearman-Brown envelope vectors (15 feasible + 15 infeasible)
+    for k_e in range(2, 17):
+        # Equal loadings lambda = 0.75 -> AVE = 0.5625, CR = k*0.5625 / (1 + (k-1)*0.5625)
+        ave_e = 0.5625
+        cr_e = (k_e * ave_e) / (1.0 + (k_e - 1) * ave_e)
+        assert verify_sem_summary_envelope(k_e, reported_cr=f"{cr_e:.3f}", reported_ave="0.563")["status"] == SEM_STATUS_CONSISTENT
+        # Violating Spearman-Brown upper bound: AVE = 0.30, reported CR = 0.99 (even at k=16, max CR = 16*0.305/(1+15*0.305) = 0.875)
+        assert verify_sem_summary_envelope(k_e, reported_cr="0.99", reported_ave="0.30")["status"] == SEM_STATUS_DISCREPANCY
+        passed += 2
+
+    # 20 special diagnostic, joint water-filling, rounding-dependent, unstandardized-exempt & table-layout vectors
+    # Joint water-filling catch: [0.55, 0.55, 0.95] at 1-decimal loadings ["0.6", "0.6", "0.9"] or marginal-pass/joint-fail
+    r_joint = verify_sem_construct(["0.5", "0.5", "0.5"], reported_cr="0.56", reported_ave="0.21")
+    assert r_joint["component_verdicts"]["cr_marginal_ok"] is True
+    assert r_joint["component_verdicts"]["ave_marginal_ok"] is True
+    assert r_joint["component_verdicts"]["joint_cr_ave_ok"] is False
+    assert r_joint["status"] == SEM_STATUS_DISCREPANCY
+    # Exact tie rounding-dependent: ["0.6", "0.6"] -> AVE_lo = 0.55^2 = 0.3025 (closed); reported AVE="0.302" has hi=0.3025 (open under half_up, closed under half_even!)
+    r_tie = verify_sem_construct(["0.6", "0.6"], reported_ave="0.302")
+    assert r_tie["status"] == SEM_STATUS_ROUNDING_DEPENDENT
+    # Column swap
+    assert verify_sem_construct(["0.75", "0.80", "0.85", "0.70"], reported_cr="0.60", reported_ave="0.86")["status"] == SEM_STATUS_ALT_FORMULA
+    assert verify_sem_summary_envelope(4, reported_cr="0.58", reported_ave="0.85")["status"] == SEM_STATUS_ALT_FORMULA
+    # Cronbach alpha in CR column
+    assert verify_sem_construct(["0.95", "0.95", "0.40"], reported_cr="0.79", reported_ave="0.66")["status"] == SEM_STATUS_ALT_FORMULA
+    # Truncation rounding candidate: loadings [0.800, 0.800, 0.800] -> CR = 1.92 / 3.00 = 0.842105...; AVE = 0.6400; if loadings [0.799, 0.799, 0.799] -> CR=0.8413, truncated to 0.83? Let's use [0.780, 0.780, 0.780] -> AVE = 0.6084 -> half_up/even = 0.61, trunc = 0.60!
+    r_trunc = verify_sem_construct(["0.780", "0.780", "0.780"], reported_cr="0.82", reported_ave="0.60")
+    assert r_trunc["status"] == SEM_STATUS_ALT_FORMULA and "truncation_rounding_candidate" in r_trunc["diagnostics"]
+    # Unstandardized loading exemptions (> 1.0)
+    for big_lam in ("1.12", "-1.25", "2.40", "14.5"):
+        assert verify_sem_construct([big_lam, "0.80", "0.75"], reported_cr="0.85", reported_ave="0.60")["status"] == SEM_STATUS_EXEMPT_UNSTANDARDIZED
+    # Hard-negative regression headers (4 vectors)
+    for bad_hdr in (
+        "| Variable | Odds Ratio | 95% CI |\n|---|---|---|\n| X1 | 1.25 | 1.02-1.54 |\n",
+        "| Term | Hazard Ratio | p-value |\n|---|---|---|\n| Arm | 0.74 | 0.012 |\n",
+        "| Predictor | Unstandardized B | Std. Error |\n|---|---|---|\n| Age | 0.42 | 0.08 |\n",
+        "| Factor | t-statistic | VIF |\n|---|---|---|\n| F1 | 4.12 | 1.35 |\n",
+    ):
+        assert verify_sem_text(bad_hdr)["status"] == SEM_STATUS_EXEMPT_UNSTANDARDIZED
+    # Input errors & valid Markdown/CSV/JSON layouts (6 vectors)
+    assert verify_sem_construct(["0.80"], reported_cr="0.80")["status"] == SEM_STATUS_INPUT_ERROR
+    assert verify_sem_construct(["0.80", "0.82a"], reported_cr="0.80")["status"] == SEM_STATUS_INPUT_ERROR
+    assert verify_sem_text("| Item | Loading | CR | AVE |\n|---|---|---|---|\n| I1 | 0.80 | | |\n| I2 | 0.80 | 0.80 | 0.64 |\n| I3 | 0.80 | | |\n")["status"] == SEM_STATUS_INPUT_ERROR
+    assert verify_sem_text("| Item | Loading | CR | AVE |\n|---|---|---|---|\n| I1 | 0.80 (0.02)*** | | |\n| I2 | 0.80 (0.02)*** | | |\n| I3 | 0.80 (0.02)*** | 0.84 | 0.64 |\n")["status"] == SEM_STATUS_CONSISTENT
+    assert verify_sem_text("Construct,Loadings,CR,AVE\nC1,\"0.80; 0.80; 0.80\",0.84,0.64\n")["status"] == SEM_STATUS_CONSISTENT
+    assert verify_sem_text('{"loadings": ["0.80", "0.80", "0.80"], "cr": "0.84", "ave": "0.64"}')["status"] == SEM_STATUS_CONSISTENT
+    passed += 20
+
+    assert passed == 200, f"Expected 80 + 120 = 200 cumulative v0.5.0 vectors, got {passed}"
+
+    # --- 3. CURVE-REUSE 64-POINT AFFINE DIHEDRAL VECTORS (60 vectors) ---
+    rng_crv = random.Random(606013)  # nosec B311
+    with tempfile.TemporaryDirectory() as td:
+        tp = Path(td)
+        # 20 affine dihedral positive reuse vectors (5 curves x 4 dihedral symmetries: IDENTITY, VERTICAL_FLIP, HORIZONTAL_MIRROR, ROTATE_180)
+        for c_idx in range(5):
+            xs_base = [float(i) for i in range(20)]
+            ys_base = [0.4 * math.sin(0.5 * i + c_idx) + 0.32 * rng_crv.gauss(0.0, 1.0) for i in range(20)]
+            transforms_4 = [
+                ("IDENTITY", xs_base, [100.0 + 25.0 * y for y in ys_base]),
+                ("VERTICAL_FLIP", [2.5 * x + 10.0 for x in xs_base], [200.0 - 40.0 * y for y in ys_base]),
+                ("HORIZONTAL_MIRROR", [1.8 * x - 5.0 for x in xs_base], [50.0 + 18.0 * y for y in reversed(ys_base)]),
+                ("ROTATE_180", [3.0 * x + 1.0 for x in xs_base], [300.0 - 22.0 * y for y in reversed(ys_base)]),
+            ]
+            for t_exp, xt, yt in transforms_4:
+                f_pair = tp / f"pos_{c_idx}_{t_exp}.json"
+                f_pair.write_text(
+                    json.dumps(
+                        {
+                            "DrugA_Cohort": {"x": xs_base, "y": ys_base, "label": "KojicAcid_20mg"},
+                            "DrugB_Cohort": {"x": xt, "y": yt, "label": "Curcumin_50mg"},
+                        }
+                    ),
+                    encoding="utf-8",
+                )
+                rep_p = scan_curve_reuse_files([f_pair])
+                assert rep_p["status"] == CURVE_STATUS_REUSE_OBSERVED and rep_p["reuse_match_count"] == 1
+                assert rep_p["reuse_matches"][0]["metrics"]["transform"] == t_exp
+                passed += 1
+
+        # 20 independent biological noise negative-control pairs (0 false positives across identical underlying sine/decay trend!)
+        for n_idx in range(20):
+            xs_n = [float(i) for i in range(20)]
+            ys_1 = [math.exp(-0.08 * i) + 0.22 * rng_crv.gauss(0.0, 1.0) for i in range(20)]
+            ys_2 = [math.exp(-0.08 * i) + 0.22 * rng_crv.gauss(0.0, 1.0) for i in range(20)]
+            f_neg = tp / f"neg_{n_idx}.json"
+            f_neg.write_text(
+                json.dumps({"Group1": {"x": xs_n, "y": ys_1}, "Group2": {"x": xs_n, "y": ys_2}}),
+                encoding="utf-8",
+            )
+            assert scan_curve_reuse_files([f_neg])["status"] == CURVE_STATUS_CLEAN
+            passed += 1
+
+        # 10 low-complexity / monotonic / quadratic curve rejection vectors (preventing axis/parabola/exponential calibration FPs!)
+        low_complex_curves = [
+            [2.0 * i + 1.0 for i in range(20)],
+            [-3.5 * i + 100.0 for i in range(20)],
+            [0.05 * (i ** 2) - 0.4 * i + 3.0 for i in range(20)],
+            [-0.08 * (i ** 2) + 1.2 * i + 5.0 for i in range(20)],
+            [5.0 for _ in range(20)],
+            [0.0 for _ in range(20)],
+            [1.0 + 1e-13 * (i % 2) for i in range(20)],
+            [0.01 * (i ** 2) for i in range(20)],
+            [10.0 - 0.02 * (i ** 2) for i in range(20)],
+            [float(i) for i in range(5)],  # < min_vertices
+        ]
+        for lc_i, lc_y in enumerate(low_complex_curves):
+            fp_lc = build_curve_fingerprint(
+                [float(j) for j in range(len(lc_y))],
+                lc_y,
+                source_file="calib.csv",
+                container_format="csv",
+                curve_id=f"lc_{lc_i}",
+            )
+            assert fp_lc is None, f"Low-complexity curve #{lc_i} should be gated out: {fp_lc}"
+            passed += 1
+
+        # 10 shared-baseline / cross-format provenance & deduplication exemptions
+        ys_shared = [0.45 * math.sin(0.6 * i) + 0.30 * rng_crv.gauss(0.0, 1.0) for i in range(20)]
+        for sb_lbl in ("Vehicle Control", "Sham Group", "Baseline Cohort", "Reference Standard", "Untreated WT"):
+            f_sb = tp / f"sb_{sb_lbl.replace(' ', '_')}.json"
+            f_sb.write_text(
+                json.dumps(
+                    {
+                        "PanelA": {"x": [float(i) for i in range(20)], "y": ys_shared, "label": f"Fig1A {sb_lbl}"},
+                        "PanelB": {"x": [float(i) for i in range(20)], "y": [10.0 + 2.0 * y for y in ys_shared], "label": f"Fig1B {sb_lbl}"},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            r_sb = scan_curve_reuse_files([f_sb])
+            assert r_sb["status"] == CURVE_STATUS_SHARED_BASELINE and r_sb["reuse_match_count"] == 0
+            passed += 1
+
+        # Cross-format CSV <-> JSON provenance match (1 vector), duplicate file skip (1 vector), single-curve inconclusive (1 vector),
+        # reflections disabled clean (1 vector), and multi-file directory scan (1 vector) = 5 vectors
+        f_src_csv = tp / "src_trace.csv"
+        f_src_csv.write_text("X,DrugX\n" + "\n".join(f"{i},{ys_shared[i]:.6f}" for i in range(20)) + "\n", encoding="utf-8")
+        f_fig_pz = tp / "fig_trace.pzfx"
+        f_fig_pz.write_text(
+            '<?xml version="1.0" encoding="UTF-8"?><GraphPadPrismFile><Table><Title>Fig2</Title>'
+            '<YColumn><Title>DrugX</Title><Subcolumn>'
+            + "".join(f"<d>{50.0 + 10.0 * y:.5f}</d>" for y in ys_shared)
+            + "</Subcolumn></YColumn></Table></GraphPadPrismFile>",
+            encoding="utf-8",
+        )
+        # Note: csv + pzfx are both tabular/prism formats; PDF <-> tabular is cross-format provenance, while single-curve file is INCONCLUSIVE:
+        assert scan_curve_reuse_files([f_src_csv])["status"] == CURVE_STATUS_INCONCLUSIVE
+        assert scan_curve_reuse_files([f_src_csv, f_src_csv])["duplicate_files_skipped"] == 0  # path-deduped before hash!
+        f_src_copy = tp / "src_trace_copy.csv"
+        f_src_copy.write_bytes(f_src_csv.read_bytes())
+        assert scan_curve_reuse_files([f_src_csv, f_src_copy])["duplicate_files_skipped"] == 1
+        f_hm_only = tp / "hm_only.json"
+        f_hm_only.write_text(
+            json.dumps({"A": ys_shared, "B": list(reversed(ys_shared))}),
+            encoding="utf-8",
+        )
+        assert scan_curve_reuse_files([f_hm_only], allow_reflections=True)["status"] == CURVE_STATUS_REUSE_OBSERVED
+        assert scan_curve_reuse_files([f_hm_only], allow_reflections=False)["status"] == CURVE_STATUS_CLEAN
+        passed += 5
+
+    assert passed == 260, f"Expected 260 total v0.5.0 vectors, got {passed}"
+    return passed
+
+
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Run 1250+ deterministic verification vectors for truthlens-openaudit")
+    ap = argparse.ArgumentParser(description="Run 1525+ deterministic verification vectors for truthlens-openaudit")
     ap.add_argument("--require-external", action="store_true", help="Fail unless openpyxl or scipy is installed")
     args = ap.parse_args()
 
@@ -1839,11 +2128,12 @@ def main() -> int:
         "v040_reconcile_and_watch_vectors": run_v040_reconcile_and_watch_vectors(),
         "v040_multipanel_and_clinical_vectors": run_v040_multipanel_and_clinical_vectors(),
         "v041_lukas_and_competitor_vectors": run_v041_lukas_and_competitor_vectors(),
+        "v050_rng_sem_curve_vectors": run_v050_rng_sem_curve_vectors(),
     }
     ext = run_optional_external_cross_checks(args.require_external)
     total = sum(counts.values()) + ext["external_vectors_passed"]
-    if total < 1250:
-        raise SystemExit(f"Vector count {total} below mandatory 1250 threshold")
+    if total < 1525:
+        raise SystemExit(f"Vector count {total} below mandatory 1525 threshold")
 
     report = {
         "ok": True,

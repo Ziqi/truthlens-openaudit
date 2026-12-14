@@ -238,6 +238,102 @@
       "solver": "twogroup",
       "input": {"outcomeType": "binary", "k1": "35", "n1": "30", "k2": "4", "n2": "30", "p": "0.05"},
       "expected_status": "INPUT_ERROR"
+    },
+    {
+      "id": "SEM-FULL-CONSISTENT-4ITEM",
+      "solver": "sem",
+      "input": {"loadings": ["0.75", "0.80", "0.85", "0.70"], "cr": "0.86", "ave": "0.60"},
+      "expected_status": "SEM_CONSISTENT"
+    },
+    {
+      "id": "SEM-FULL-DISCREPANCY-INFLATED-CR",
+      "solver": "sem",
+      "input": {"loadings": ["0.60", "0.62", "0.63"], "cr": "0.94", "ave": "0.38"},
+      "expected_status": "SEM_DISCREPANCY"
+    },
+    {
+      "id": "SEM-FULL-JOINT-WATERFILL-CATCH",
+      "solver": "sem",
+      "input": {"loadings": ["0.5", "0.5", "0.5"], "cr": "0.56", "ave": "0.21"},
+      "expected_status": "SEM_DISCREPANCY"
+    },
+    {
+      "id": "SEM-FULL-EXACT-TIE-HALF-EVEN-ONLY",
+      "solver": "sem",
+      "input": {"loadings": ["0.6", "0.6"], "ave": "0.302"},
+      "expected_status": "SEM_ROUNDING_DEPENDENT"
+    },
+    {
+      "id": "SEM-FULL-COLUMN-SWAP-ALT",
+      "solver": "sem",
+      "input": {"loadings": ["0.75", "0.80", "0.85", "0.70"], "cr": "0.60", "ave": "0.86"},
+      "expected_status": "SEM_ALTERNATIVE_FORMULA_CANDIDATE"
+    },
+    {
+      "id": "SEM-FULL-CRONBACH-ALPHA-IN-CR-ALT",
+      "solver": "sem",
+      "input": {"loadings": ["0.95", "0.95", "0.40"], "cr": "0.79", "ave": "0.66"},
+      "expected_status": "SEM_ALTERNATIVE_FORMULA_CANDIDATE"
+    },
+    {
+      "id": "SEM-FULL-TRUNCATION-ALT",
+      "solver": "sem",
+      "input": {"loadings": ["0.780", "0.780", "0.780"], "cr": "0.82", "ave": "0.60"},
+      "expected_status": "SEM_ALTERNATIVE_FORMULA_CANDIDATE"
+    },
+    {
+      "id": "SEM-FULL-LEADING-DOT-APA",
+      "solver": "sem",
+      "input": {"loadings": [".80", ".80", ".80"], "cr": ".84", "ave": ".64"},
+      "expected_status": "SEM_CONSISTENT"
+    },
+    {
+      "id": "SEM-FULL-NEGATIVE-REVERSE-CODED",
+      "solver": "sem",
+      "input": {"loadings": ["-0.80", "0.80", "0.80"], "cr": "0.84", "ave": "0.64"},
+      "expected_status": "SEM_CONSISTENT"
+    },
+    {
+      "id": "SEM-FULL-UNSTANDARDIZED-EXEMPT",
+      "solver": "sem",
+      "input": {"loadings": ["1.24", "0.82", "0.79"], "cr": "0.85", "ave": "0.60"},
+      "expected_status": "SEM_EXEMPT_UNSTANDARDIZED"
+    },
+    {
+      "id": "SEM-SUMMARY-ENV-CONSISTENT",
+      "solver": "sem",
+      "input": {"k": "4", "cr": "0.84", "ave": "0.57"},
+      "expected_status": "SEM_CONSISTENT"
+    },
+    {
+      "id": "SEM-SUMMARY-ENV-SPEARMAN-BROWN-VIOLATION",
+      "solver": "sem",
+      "input": {"k": "4", "cr": "0.95", "ave": "0.35"},
+      "expected_status": "SEM_DISCREPANCY"
+    },
+    {
+      "id": "SEM-SUMMARY-ENV-LOWER-SIMPLEX-VIOLATION",
+      "solver": "sem",
+      "input": {"k": "4", "cr": "0.72", "ave": "0.70"},
+      "expected_status": "SEM_DISCREPANCY"
+    },
+    {
+      "id": "SEM-SUMMARY-ENV-COLUMN-SWAP-ALT",
+      "solver": "sem",
+      "input": {"k": "4", "cr": "0.58", "ave": "0.85"},
+      "expected_status": "SEM_ALTERNATIVE_FORMULA_CANDIDATE"
+    },
+    {
+      "id": "SEM-INPUT-ERROR-SINGLE-LOADING",
+      "solver": "sem",
+      "input": {"loadings": ["0.82"], "cr": "0.82", "ave": "0.67"},
+      "expected_status": "SEM_INPUT_ERROR"
+    },
+    {
+      "id": "SEM-INPUT-ERROR-OUT-OF-RANGE-CR",
+      "solver": "sem",
+      "input": {"loadings": ["0.80", "0.80"], "cr": "1.15", "ave": "0.64"},
+      "expected_status": "SEM_INPUT_ERROR"
     }
   ]
 }

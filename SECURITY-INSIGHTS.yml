@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: MIT
 header:
   schema-version: '2.0.0'
-  last-updated: '2026-12-09'
-  last-reviewed: '2026-12-09'
+  last-updated: '2026-12-14'
+  last-reviewed: '2026-12-14'
   url: https://github.com/Ziqi/truthlens-openaudit/blob/main/SECURITY-INSIGHTS.yml
   comment: >
     Machine-readable OpenSSF Security Insights (v2.0.0) and OSPS baseline
@@ -85,10 +85,10 @@ repository:
       url: https://github.com/Ziqi/truthlens-openaudit/blob/main/LICENSE
       expression: MIT
     distribution-points:
-      - uri: pkg:pypi/truthlens-openaudit@0.4.1
+      - uri: pkg:pypi/truthlens-openaudit@0.5.0
         comment: >
           Official PyPI Trusted Publisher distribution with PEP 740 digital
-          provenance attestations (https://pypi.org/project/truthlens-openaudit/0.4.1/).
+          provenance attestations (https://pypi.org/project/truthlens-openaudit/0.5.0/).
       - uri: https://github.com/Ziqi/truthlens-openaudit/releases
         comment: >
           Official GitHub Releases with reproducible openaudit.pyz, wheel, sdist,

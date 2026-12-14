@@ -590,12 +590,12 @@ def generate_reference_stream(engine: str, distribution: str, seed: int, count: 
         full = _numpy_pcg64_random_stream(seed, word_offset + count)
         return full[word_offset : word_offset + count]
     if engine == "python_mt19937" and distribution == "random":
-        rng = random.Random(seed)
+        rng = random.Random(seed)  # nosec B311
         for _ in range(word_offset):
             rng.random()
         return [rng.random() for _ in range(count)]
     if engine == "python_mt19937" and distribution == "gauss":
-        rng = random.Random(seed)
+        rng = random.Random(seed)  # nosec B311
         for _ in range(word_offset):
             rng.gauss(0.0, 1.0)
         return [rng.gauss(0.0, 1.0) for _ in range(count)]
@@ -973,7 +973,7 @@ def _build_candidate_catalog(
             )
 
         # 5 & 6. python_mt19937:random (2 uint32 words per 53-bit float) & gauss (variable / cached -> step_words=None)
-        py_r = random.Random(seed)
+        py_r = random.Random(seed)  # nosec B311
         entries.append(
             {
                 "engine": "python_mt19937",
@@ -984,7 +984,7 @@ def _build_candidate_catalog(
                 "aliases": [],
             }
         )
-        py_g = random.Random(seed)
+        py_g = random.Random(seed)  # nosec B311
         entries.append(
             {
                 "engine": "python_mt19937",

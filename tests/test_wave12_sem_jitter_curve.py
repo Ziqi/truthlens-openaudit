@@ -563,6 +563,309 @@ class TestWave12SemJitterCurve(unittest.TestCase):
             self.assertFalse(mcp_r["result"]["isError"])
             self.assertEqual(json.loads(mcp_r["result"]["content"][0]["text"])["reuse_match_count"], 1)
 
+    def test_v050_deep_branch_coverage_sem_rng_curve_cli_mcp(self) -> None:
+        from decimal import Decimal
+        from truthlens_openaudit.curve_reuse import build_curve_fingerprint, extract_curves_from_file
+        from truthlens_openaudit.rng_verify import (
+            RNG_STATUS_EXACT_MATCH,
+            RNG_STATUS_INCONCLUSIVE_SHORT,
+            RNG_STATUS_NO_MATCH,
+            RNG_STATUS_SIMULATION_EXEMPT,
+            extract_pdf_polylines_for_rng,
+        )
+        from truthlens_openaudit.sem_verify import _parse_decimal_token, scan_sem_grid
+
+        # --- A. sem_verify.py deep branches ---
+        # 1. Token parsing: int, Decimal, leading-dot APA, integer d_count=0, invalid types/lengths
+        self.assertEqual(_parse_decimal_token(1, "x")[0], Decimal(1))
+        self.assertEqual(_parse_decimal_token(Decimal("0.75"), "x")[0], Decimal("0.75"))
+        self.assertEqual(_parse_decimal_token(".84", "x")[0], Decimal("0.84"))
+        self.assertEqual(_parse_decimal_token("-.84", "x")[0], Decimal("-0.84"))
+        for bad_tok in (True, 0.75, [1], "", "abc", "0." + "1" * 20):
+            with self.assertRaises(ValueError):
+                _parse_decimal_token(bad_tok, "x")
+
+        # 2. Negative & zero loadings, reverse-coded signed lower bound, exact rounding tie, column swap, Cronbach alpha, dropped item, truncation
+        self.assertEqual(verify_sem_construct(["0.6", "0.6"], reported_ave="0.302")["status"], SEM_STATUS_ROUNDING_DEPENDENT)
+        r_neg = verify_sem_construct(["-0.80", "0.80", "0.00", "-0.00"], reported_cr="0.56", reported_ave="0.32")
+        self.assertIn(r_neg["status"], {SEM_STATUS_CONSISTENT, SEM_STATUS_ALT_FORMULA, SEM_STATUS_DISCREPANCY})
+        r_swap_full = verify_sem_construct(["0.75", "0.80", "0.85", "0.70"], reported_cr="0.60", reported_ave="0.86")
+        self.assertEqual(r_swap_full["status"], SEM_STATUS_ALT_FORMULA)
+        self.assertIn("cr_ave_column_swap_candidate", r_swap_full["diagnostics"])
+
+        r_swap_env = verify_sem_summary_envelope(4, reported_cr="0.58", reported_ave="0.85")
+        self.assertEqual(r_swap_env["status"], SEM_STATUS_ALT_FORMULA)
+        self.assertIn("cr_ave_column_swap_candidate", r_swap_env["diagnostics"])
+        self.assertEqual(
+            verify_sem_summary_envelope(4, reported_cr="0.85", reported_ave="0.58", allow_negative_loadings=True)["status"],
+            SEM_STATUS_CONSISTENT,
+        )
+        self.assertEqual(verify_sem_summary_envelope(1, reported_cr="0.85", reported_ave="0.58")["status"], SEM_STATUS_INPUT_ERROR)
+        self.assertEqual(verify_sem_summary_envelope(4, reported_cr="1.20", reported_ave="0.58")["status"], SEM_STATUS_INPUT_ERROR)
+        self.assertEqual(verify_sem_summary_envelope(4, reported_cr="bad", reported_ave="0.58")["status"], SEM_STATUS_INPUT_ERROR)
+
+        # Standardized Cronbach's alpha reported in CR column (heterogeneous loadings: 0.95, 0.95, 0.40 -> CR~0.836, AVE=0.655->0.66, alpha~0.789->0.79)
+        r_alpha = verify_sem_construct(["0.95", "0.95", "0.40"], reported_cr="0.79", reported_ave="0.66")
+        self.assertEqual(r_alpha["status"], SEM_STATUS_ALT_FORMULA)
+        self.assertIn("cronbach_alpha_in_cr_column_candidate", r_alpha["diagnostics"])
+
+        # Dropped single item subset diagnostic + implied residual covariance sum
+        r_drop = verify_sem_construct(["0.80", "0.80", "0.80", "0.25"], reported_cr="0.84", reported_ave="0.64")
+        self.assertIn("dropped_single_item_subset_match", r_drop["diagnostics"])
+        r_rescov = verify_sem_construct(["0.80", "0.80", "0.80"], reported_cr="0.72", reported_ave="0.64")
+        self.assertIn("implied_residual_covariance_sum", r_rescov["diagnostic_details"])
+
+        # Input error branches on verify_sem_construct
+        self.assertEqual(verify_sem_construct(None)["status"], SEM_STATUS_INPUT_ERROR)
+        self.assertEqual(verify_sem_construct(["0.80", "0.80"])["status"], SEM_STATUS_INPUT_ERROR)
+        self.assertEqual(verify_sem_construct(["0.80"], reported_cr="0.80")["status"], SEM_STATUS_INPUT_ERROR)
+        self.assertEqual(verify_sem_construct(["0.80", "0.80"], reported_cr="1.50")["status"], SEM_STATUS_INPUT_ERROR)
+        self.assertEqual(verify_sem_construct(["0.80", "0.80"], reported_ave="0.00")["status"], SEM_STATUS_INPUT_ERROR)
+        self.assertEqual(verify_sem_construct(["0.80", "0.80"], reported_cr="bad")["status"], SEM_STATUS_INPUT_ERROR)
+        self.assertEqual(verify_sem_construct(["0.80", "0.80"], reported_cr="", reported_ave="")["status"], SEM_STATUS_INPUT_ERROR)
+
+        # 3. Text & table grid layouts: empty, JSON (dict, list, invalid, non-list), CSV, TSV, list-cell, pre-block subheader, hard-negative OR header
+        self.assertEqual(verify_sem_text("")["status"], SEM_STATUS_INPUT_ERROR)
+        self.assertEqual(verify_sem_text("{bad json", fmt="json")["status"], SEM_STATUS_INPUT_ERROR)
+        self.assertEqual(verify_sem_text('{"foo": 123}', fmt="json")["status"], SEM_STATUS_INPUT_ERROR)
+        j_single = json.dumps({"label": "Trust", "loadings": ["0.80", "0.80", "0.80"], "cr": "0.84", "ave": "0.64"})
+        self.assertEqual(verify_sem_text(j_single)["status"], SEM_STATUS_CONSISTENT)
+        j_list = json.dumps(["skip_non_dict", {"construct": "Env", "items": "3", "cr": "0.84", "ave": "0.64"}])
+        self.assertEqual(verify_sem_text(j_list)["status"], SEM_STATUS_CONSISTENT)
+
+        csv_list_cell = "Construct,Loadings,CR,AVE\nTrust,\"0.75, 0.80, 0.85, 0.70\",0.86,0.60\nSkipEmpty,,,\n"
+        self.assertEqual(verify_sem_text(csv_list_cell, fmt="auto")["status"], SEM_STATUS_CONSISTENT)
+        tsv_subhdr = (
+            "Item\tFactor Loading\tCR\tAVE\n"
+            "Loyalty\t—\t0.85\t0.65\n"
+            "L1\t0.78\t\t\n"
+            "L2\t0.82\t\t\n"
+            "L3\t0.81\t\t\n"
+        )
+        self.assertEqual(verify_sem_text(tsv_subhdr, fmt="auto")["status"], SEM_STATUS_CONSISTENT)
+        tsv_subhdr_dup = (
+            "Item\tFactor Loading\tCR\tAVE\n"
+            "Loyalty\t—\t0.85\t0.65\n"
+            "L1\t0.78\t0.85\t0.65\n"
+            "L2\t0.82\t\t\n"
+        )
+        self.assertEqual(verify_sem_text(tsv_subhdr_dup)["status"], SEM_STATUS_INPUT_ERROR)
+        md_ded_dup = (
+            "| Construct | Item | Loading | CR | AVE |\n"
+            "|---|---|---|---|---|\n"
+            "| C1 | I1 | 0.80 | 0.84 | 0.64 |\n"
+            "| C1 | I2 | 0.80 | 0.84 | 0.64 |\n"
+        )
+        self.assertEqual(verify_sem_text(md_ded_dup)["status"], SEM_STATUS_INPUT_ERROR)
+        md_or_exempt = "| Variable | Odds Ratio | 95% CI | p-value |\n|---|---|---|---|\n| Age | 1.42 | 1.10-1.80 | 0.01 |\n"
+        self.assertEqual(verify_sem_text(md_or_exempt)["status"], SEM_STATUS_EXEMPT_UNSTANDARDIZED)
+        self.assertEqual(scan_sem_grid([["OnlyHeader"]])["status"], SEM_STATUS_INPUT_ERROR)
+        self.assertEqual(scan_sem_grid([["ColA", "ColB"], ["1", "2"]])["status"], SEM_STATUS_INPUT_ERROR)
+
+        # --- B. curve_reuse.py & rng_verify.py multi-format, directory, CLI & MCP branches ---
+        rng = random.Random(90501)
+        wiggles = [0.45 * math.cos(0.55 * i) + 0.25 * rng.gauss(0.0, 1.0) for i in range(18)]
+        # Duplicate x test in build_curve_fingerprint
+        dup_x = [0.0, 0.0] + [float(i) for i in range(1, 17)]
+        fp_dup = build_curve_fingerprint(dup_x, [wiggles[0]] + wiggles[:17], source_file="dup.json", container_format="json", curve_id="c0")
+        self.assertIsNotNone(fp_dup)
+        self.assertIsNone(build_curve_fingerprint([1.0, 2.0, 3.0], [1.0, 2.0, 3.0], source_file="s", container_format="json", curve_id="s"))
+
+        with tempfile.TemporaryDirectory() as td:
+            tp = Path(td)
+            # 1. SEM files (.csv, .tsv, .md, .json, missing file, sheet_name filter)
+            for ext, content in (
+                (".csv", csv_list_cell),
+                (".tsv", tsv_subhdr),
+                (".md", "| Construct | Items | CR | AVE |\n|---|---|---|---|\n| C1 | 4 | 0.84 | 0.57 |\n"),
+                (".json", j_single),
+            ):
+                fp_s = tp / f"sem_sample{ext}"
+                fp_s.write_text(content, encoding="utf-8")
+                self.assertEqual(verify_sem_file(fp_s)["status"], SEM_STATUS_CONSISTENT)
+            xp_sem = tp / "sem_multi.xlsx"
+            xp_sem.write_bytes(_make_xlsx({"Construct": ["M1"], "Items": ["4"], "CR": ["0.84"], "AVE": ["0.57"]}, sheet_name="TargetSheet"))
+            self.assertEqual(verify_sem_file(xp_sem, sheet_name="NonExistentSheet")["status"], SEM_STATUS_INPUT_ERROR)
+            self.assertEqual(verify_sem_file(xp_sem, sheet_name="TargetSheet")["status"], SEM_STATUS_CONSISTENT)
+            with self.assertRaises(SourceSecurityError):
+                verify_sem_file(tp / "missing_sem.csv")
+
+            # 2. Curve-reuse across .csv, .tsv, .json (array & {x,y} horizontal mirror / 180-deg rotation), .xlsx, .prism ZIP, and directory scan!
+            cdir = tp / "curve_dir"
+            cdir.mkdir()
+            csv_c = cdir / "panel_a.csv"
+            csv_c.write_text(
+                "Time_min,DrugA_Resp\n" + "\n".join(f"{i},{100.0 + 25.0 * y:.5f}" for i, y in enumerate(wiggles)) + "\n",
+                encoding="utf-8",
+            )
+            tsv_c = cdir / "panel_b_hmirror.tsv"
+            tsv_c.write_text(
+                "Time_min\tDrugB_Resp\n" + "\n".join(f"{i}\t{50.0 + 15.0 * y:.5f}" for i, y in enumerate(reversed(wiggles))) + "\n",
+                encoding="utf-8",
+            )
+            json_c = cdir / "panel_c_rot180.json"
+            json_c.write_text(
+                json.dumps(
+                    {
+                        "DrugC_Array": [200.0 - 30.0 * y for y in reversed(wiggles)],
+                        "DrugD_XY": {
+                            "x": [float(i * 2) for i in range(len(wiggles))],
+                            "y": [10.0 + 5.0 * rng.gauss(0.0, 1.0) for _ in wiggles],
+                            "label": "IndependentCohort",
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            xlsx_c = cdir / "panel_e.xlsx"
+            xlsx_c.write_bytes(
+                _make_xlsx(
+                    {
+                        "Day": [str(i) for i in range(len(wiggles))],
+                        "SerumMarker": [f"{80.0 + 12.0 * rng.gauss(0.0, 1.0):.4f}" for _ in wiggles],
+                    }
+                )
+            )
+            prism_p = cdir / "exp.prism"
+            with zipfile.ZipFile(prism_p, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+                zf.writestr(
+                    "data/sets/table1.csv",
+                    "\n".join(f"{i},{10.0 + 8.0 * rng.gauss(0.0, 1.0):.4f}" for i in range(len(wiggles))) + "\n",
+                )
+            # Duplicate file copy + symlink inside directory (symlink must be skipped, duplicate SHA-256 counted!)
+            (cdir / "panel_a_copy.csv").write_bytes(csv_c.read_bytes())
+            (cdir / "sym_inside.csv").symlink_to(csv_c)
+            sub_sym = cdir / "sym_subdir"
+            sub_sym.symlink_to(tp)
+
+            rep_dir = scan_curve_reuse_files([cdir])
+            self.assertEqual(rep_dir["status"], CURVE_STATUS_REUSE_OBSERVED)
+            self.assertEqual(rep_dir["duplicate_files_skipped"], 1)
+            transforms_seen = {m["metrics"]["transform"] for m in rep_dir["reuse_matches"]}
+            self.assertIn("HORIZONTAL_MIRROR", transforms_seen)
+            self.assertIn("ROTATE_180", transforms_seen)
+
+            # With allow_reflections=False, reflected-only pair [csv_c, tsv_c] should be CLEAN!
+            self.assertEqual(scan_curve_reuse_files([csv_c, tsv_c], allow_reflections=False)["status"], CURVE_STATUS_CLEAN)
+
+            for bad_cr in (
+                lambda: scan_curve_reuse_files([csv_c], min_vertices=3),
+                lambda: scan_curve_reuse_files([csv_c], rmse_tol=0.5),
+            ):
+                with self.assertRaises(ValueError):
+                    bad_cr()
+            for sec_cr in (
+                lambda: scan_curve_reuse_files([cdir / "sym_inside.csv"]),
+                lambda: scan_curve_reuse_files([tp / "no_such_file.pdf"]),
+                lambda: extract_curves_from_file(tp / "unsupported.txt"),
+            ):
+                with self.assertRaises(SourceSecurityError):
+                    sec_cr()
+
+            # 3. rng_verify.py across .csv, .tsv, .json (paired integer group jitter + root list + simulation exempt), vertical PDF jitter & polyline
+            from truthlens_openaudit.rng_verify import _is_tabular_categorical_jitter_values
+
+            np_seq = [f"{u:.8f}" for u in generate_reference_stream("numpy_pcg64", "random", 0, 16)]
+            clean_bio = [f"{42.1 + 3.7 * rng.gauss(0.0, 1.0):.4f}" for _ in range(16)]
+            grp_ints_list = [1] * 8 + [2] * 8
+            paired_jit = [
+                f"{(1 if idx < 8 else 2) + 0.15 * (2.0 * float(u) - 1.0):.5f}" for idx, u in enumerate(np_seq)
+            ]
+            self.assertEqual(
+                _is_tabular_categorical_jitter_values(paired_jit, "Plot_X", [grp_ints_list]),
+                "tabular_paired_group_index_jitter",
+            )
+            wide_jit = [f"{1.0 + 0.15 * (2.0 * float(u) - 1.0):.5f}" for u in np_seq]
+            rng_csv = tp / "wide_jitter.csv"
+            rng_csv.write_text(
+                "GroupID,Group1_X,Measurement\n"
+                + "\n".join(f"{g},{jx},{by}" for g, jx, by in zip(grp_ints_list, wide_jit, clean_bio, strict=True))
+                + "\n",
+                encoding="utf-8",
+            )
+            res_pjit = verify_rng_file(rng_csv)
+            self.assertEqual(res_pjit["status"], RNG_STATUS_PLOT_JITTER_EXEMPT)
+            self.assertEqual(
+                res_pjit["plot_jitter_exempt_matches"][0]["plot_jitter_reason"],
+                "tabular_coordinate_header_categorical_jitter",
+            )
+
+            rng_tsv = tp / "cohort_measurements.tsv"
+            rng_tsv.write_text("Val\n" + "\n".join(np_seq) + "\n", encoding="utf-8")
+            self.assertEqual(verify_rng_file(rng_tsv)["status"], RNG_STATUS_EXACT_MATCH)
+            self.assertEqual(
+                verify_rng_file(rng_tsv, context_text="Monte Carlo simulation study")["status"],
+                RNG_STATUS_SIMULATION_EXEMPT,
+            )
+            self.assertEqual(verify_rng_file(rng_tsv, decoy=True)["status"], RNG_STATUS_NO_MATCH)
+
+            rng_json_root = tp / "root_seq.json"
+            rng_json_root.write_text(json.dumps([float(u) for u in np_seq]), encoding="utf-8")
+            self.assertEqual(verify_rng_file(rng_json_root)["status"], RNG_STATUS_EXACT_MATCH)
+
+            rng_json_short = tp / "short.json"
+            rng_json_short.write_text(json.dumps({"too_short": [0.1, 0.2, 0.3]}), encoding="utf-8")
+            self.assertEqual(verify_rng_file(rng_json_short)["status"], RNG_STATUS_NO_MATCH)
+            self.assertEqual(verify_numeric_series_prng(["0.1", "0.2", "0.3"])["status"], RNG_STATUS_INCONCLUSIVE_SHORT)
+
+            polylines, _ = extract_pdf_polylines_for_rng(
+                _build_multipanel_curves_pdf([((40.0, 60.0, 230.0, 260.0), [(60.0 + 8.0 * i, 120.0 + 15.0 * y) for i, y in enumerate(wiggles)], "Trace", False)])
+            )
+            self.assertGreaterEqual(len(polylines), 1)
+
+            with self.assertRaises(SourceSecurityError):
+                verify_rng_file(tp / "bad.xyz")
+            for bad_rng in (
+                lambda: generate_reference_stream("numpy_pcg64", "random", -1, 10),
+                lambda: verify_numeric_series_prng(np_seq, seeds=()),
+                lambda: verify_numeric_series_prng(np_seq, fwer_threshold=1.5),
+            ):
+                with self.assertRaises(ValueError):
+                    bad_rng()
+
+            # 4. CLI & MCP full coverage for rng-verify, sem-verify, curve-reuse
+            for argv_ok in (
+                ["rng-verify", "--values", ",".join(np_seq[:12]), "--seeds", "0,42"],
+                ["rng-verify", str(rng_tsv)],
+                ["sem-verify", "--text", j_single],
+                ["sem-verify", "--items", "4", "--cr", "0.84", "--ave", "0.57"],
+                ["sem-verify", str(xp_sem), "--sheet", "TargetSheet"],
+            ):
+                buf_c = io.StringIO()
+                with redirect_stdout(buf_c):
+                    self.assertEqual(cli_main(argv_ok), 0)
+
+            for argv_err2 in (
+                ["rng-verify"],
+                ["sem-verify"],
+            ):
+                buf_e = io.StringIO()
+                with redirect_stdout(buf_e):
+                    self.assertEqual(cli_main(argv_err2), 2)
+
+            for mcp_name, mcp_args in (
+                ("verify_rng_sequences", {"values": np_seq[:12], "seeds": [0, 42]}),
+                ("verify_rng_sequences", {"path": str(rng_tsv)}),
+                ("verify_sem_construct", {"path": str(xp_sem), "sheet_name": "TargetSheet"}),
+                ("verify_sem_construct", {"text": j_single}),
+                ("verify_sem_construct", {"k": 4, "cr": "0.84", "ave": "0.57"}),
+            ):
+                resp_m = handle_jsonrpc_request(
+                    {"jsonrpc": "2.0", "id": 55, "method": "tools/call", "params": {"name": mcp_name, "arguments": mcp_args}}
+                )
+                assert resp_m is not None
+                self.assertFalse(resp_m["result"]["isError"], msg=f"{mcp_name} failed: {resp_m}")
+
+            for mcp_bad_name, mcp_bad_args in (
+                ("verify_rng_sequences", {}),
+                ("scan_curve_reuse", {"paths": []}),
+            ):
+                resp_b = handle_jsonrpc_request(
+                    {"jsonrpc": "2.0", "id": 56, "method": "tools/call", "params": {"name": mcp_bad_name, "arguments": mcp_bad_args}}
+                )
+                assert resp_b is not None
+                self.assertEqual(json.loads(resp_b["result"]["content"][0]["text"])["status"], "INPUT_ERROR")
+
 
 if __name__ == "__main__":
     unittest.main()

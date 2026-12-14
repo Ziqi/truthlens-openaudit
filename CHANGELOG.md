@@ -6,6 +6,20 @@ SPDX-License-Identifier: MIT
 
 All notable changes to `truthlens-openaudit` are documented in this file.
 
+## [0.5.0] - 2026-12-14
+
+### Added
+- **50-Digit `Decimal` SEM `CR / AVE` Closed-Interval & Joint Water-Filling Verifier (`truthlens_openaudit/sem_verify.py`, `openaudit sem-verify`, MCP `verify_sem_construct`)**:
+  - Exact pre-rounding intervals under `ROUND_HALF_UP` and `ROUND_HALF_EVEN` for reflective CFA / CB-SEM / PLS-SEM constructs, including marginal intervals for Average Variance Extracted ($\text{AVE} = \frac{1}{k}\sum \lambda_i^2$) and Jöreskog / Fornell–Larcker Composite Reliability ($\rho_c$), plus an exact $O(k \log k)$ event-sweep water-filling upper bound $S_{\max}(Q)$ and concave secant-chord fractional-knapsack lower bound $S_{\min}(Q)$ testing simultaneous `(CR, AVE)` joint realizability.
+  - Summary-envelope mode `(k, CR, AVE)` via Cauchy–Schwarz / Spearman–Brown bounds, alternative-formula diagnostics (`CR/AVE` column swap, standardized Cronbach's $\alpha$ in `CR` column, single-item `k - 1` subset match, implied residual covariance sum), `OR / HR / B > 1.0` unstandardized regression hard-negative exemptions (`SEM_EXEMPT_UNSTANDARDIZED`), and strict table block-boundary ambiguity guards (`SEM_INPUT_ERROR`).
+- **8-Stream Pure-Stdlib PRNG Verifier & 2D `Plot Jitter` Geometric Exemption (`truthlens_openaudit/rng_verify.py`, `openaudit rng-verify`, MCP `verify_rng_sequences`)**:
+  - Bit-exact and 1-ULP outward-interval reference generators for `numpy_mt19937` (`rand`/`randn`), `numpy_pcg64` (`random`), `matlab_mt19937` (`rand`), `python_mt19937` (`random`/`gauss`), and `r_mt19937` (`runif`/`rnorm`), paired with 2D Fourier–Motzkin affine rounding-interval elimination and four-corner Bonferroni FWER $p$-value gating (`--decoy` null calibration).
+  - Orthogonal 2D PDF scatter-strip (`tagged_markers` with calibrated numeric spine ticks) and strict tabular plot-X coordinate `Plot Jitter` exemption (`BENIGN_PLOT_JITTER_EXEMPT`), suppressing benign `ggplot2::geom_jitter` / GraphPad Prism horizontal jitter while retaining `100%` detection when biological measurement axes match PRNG streams.
+- **`$0`-GPU Vector-Curve & Trajectory Affine Fingerprint Detector (`truthlens_openaudit/curve_reuse.py`, `openaudit curve-reuse`, MCP `scan_curve_reuse`)**:
+  - Extracts multi-vertex trajectories (`n >= 8`) across vector `.pdf` panels (`ClipBox` + CTM unrolling), GraphPad Prism `.pzfx`/`.prism`, and `.xlsx`/`.csv`/`.tsv`/`.json`, filtering axes and smooth monotone curves via a quadratic-residual + slope-reversal complexity gate before resampling onto `M = 64` `[0, 1]^2` signatures across four dihedral symmetries (`IDENTITY`, `VERTICAL_FLIP`, `HORIZONTAL_MIRROR`, `ROTATE_180`) with first-difference wiggle correlation `diff_pearson_r`, double-stroke halo deduplication, and shared `Vehicle/Control` or `.pzfx` source-data correspondence classification.
+- **Observatory `v3.4` (`10,000+` Public Records & 6-Solver Browser Workbench)**:
+  - Added client-side JavaScript `oaSolveSem` `(CR, AVE)` closed-interval & joint water-filling solver (`52` shared Python/Node.js Golden parity vectors), `1,525` deterministic cross-tool verification vectors, and expanded empirical ledger (`> 10,000` deduplicated public records across `ClinicalTrials.gov` v2, `EuropePMC` OA, `270+` `arXiv` AI/LLM reports, and `Zenodo` supplementary containers).
+
 ## [0.4.1] - 2026-12-12
 
 ### Added

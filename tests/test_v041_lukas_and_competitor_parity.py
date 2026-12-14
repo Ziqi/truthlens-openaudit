@@ -86,7 +86,7 @@ def _run_cli_captured(argv: list[str]) -> tuple[int, str, str]:
 
 class TestV041LukasAndCompetitorParity(unittest.TestCase):
     def test_version_is_041(self) -> None:
-        self.assertEqual(__version__, "0.4.1")
+        self.assertEqual(__version__, "0.5.0")
 
     def test_lukas_wallrich_live_commands_cli_and_api(self) -> None:
         # Command #1: openaudit grim 3.0 2 --sd 2.0 --min 1 --max 5
@@ -435,8 +435,19 @@ class TestV041LukasAndCompetitorParity(unittest.TestCase):
                         p_str=inp["p"],
                     )
                 self.assertEqual(r_py["status"], exp_status, msg=f"Python {vid}: {r_py}")
+            elif solver == "sem":
+                from truthlens_openaudit.sem_verify import verify_sem_construct
 
-        # 2. Execute the EXACT same 36 Golden vectors against docs/index.html OpenAuditClientEngine in Node.js!
+                k_arg = int(inp["k"]) if inp.get("k") not in (None, "") else None
+                r_py = verify_sem_construct(
+                    inp.get("loadings"),
+                    reported_cr=inp.get("cr"),
+                    reported_ave=inp.get("ave"),
+                    k=k_arg,
+                )
+                self.assertEqual(r_py["status"], exp_status, msg=f"Python {vid}: {r_py}")
+
+        # 2. Execute the EXACT same 52 Golden vectors against docs/index.html OpenAuditClientEngine in Node.js!
         if not DOCS_INDEX_PATH.is_file():
             return
         node_bin = shutil.which("node")
@@ -464,6 +475,8 @@ for (const vec of golden.vectors) {
   else if (vec.solver === "stat") res = E.oaSolveStat(vec.input);
   else if (vec.solver === "clinical") res = E.oaSolveClinical(vec.input);
   else if (vec.solver === "twogroup") res = E.oaSolveTwoGroup(vec.input);
+  else if (vec.solver === "sem") res = E.oaSolveSem(vec.input);
+  assert(res && typeof res === "object", `JS ${vec.id}: missing solver result`);
   assert.strictEqual(res.status, vec.expected_status, `JS ${vec.id}: expected ${vec.expected_status}, got ${JSON.stringify(res)}`);
   if (vec.expected_grim_informative !== undefined) {
     assert.strictEqual(res.grimInformative, vec.expected_grim_informative, `JS grimInformative ${vec.id}`);
@@ -1081,7 +1094,129 @@ console.log(JSON.stringify(out));
         self.assertEqual(rc, 0)
         rep = json.loads(buf.getvalue())
         self.assertTrue(rep["ok"])
-        self.assertGreaterEqual(rep["total_vectors_passed"], 1265)
+        self.assertGreaterEqual(rep["total_vectors_passed"], 1525)
+
+    def test_sem_randomized_500_soundness_containment_python_and_nodejs(self) -> None:
+        if not DOCS_INDEX_PATH.is_file():
+            self.skipTest("docs/index.html is not bundled inside standalone PyPI sdist")
+        from decimal import Decimal, ROUND_HALF_EVEN, ROUND_HALF_UP
+        import random
+        import shutil as _shutil
+        from truthlens_openaudit.sem_verify import verify_sem_construct, verify_sem_summary_envelope
+
+        node_bin = _shutil.which("node")
+        if not node_bin:
+            self.skipTest("node binary not installed")
+
+        rng = random.Random(20261214)  # nosec B311
+        js_cases: list[dict[str, Any]] = []
+        for idx in range(500):
+            k = rng.randint(2, 8)
+            d = 2 if (idx % 3 != 0) else 3
+            q_fmt = Decimal(10) ** (-d)
+            rmode = ROUND_HALF_UP if (idx % 2 == 0) else ROUND_HALF_EVEN
+            rmode_key = "ROUND_HALF_UP" if rmode == ROUND_HALF_UP else "ROUND_HALF_EVEN"
+            bucket = idx % 5
+            true_lds: list[Decimal] = []
+            for j in range(k):
+                if bucket == 0:
+                    # Standard positive loadings in [0.30, 0.96]
+                    val = Decimal(str(round(rng.uniform(0.30, 0.96), 7)))
+                elif bucket == 1:
+                    # Loadings near 1.0 (including [0.995, 1.000] rounding to "1.00")
+                    val = Decimal(str(round(rng.uniform(0.994, 1.000), 7))) if j == 0 else Decimal(str(round(rng.uniform(0.55, 0.999), 7)))
+                elif bucket == 2:
+                    # Reverse-coded negative loadings & mixed signs
+                    val = Decimal(str(round(rng.uniform(-0.92, -0.25) if j == 0 else rng.uniform(-0.85, 0.90), 7)))
+                elif bucket == 3:
+                    # Intervals crossing 0 (true loading in [-0.0045, +0.0045] rounding to "0.00" / "-0.00")
+                    val = Decimal(str(round(rng.uniform(-0.0045, 0.0045), 7))) if j == 0 else Decimal(str(round(rng.uniform(0.45, 0.92), 7)))
+                else:
+                    # Signed sum crossing 0 (e.g. +0.60 and -0.60 + tiny delta)
+                    val = Decimal(str(round((0.62 if j % 2 == 0 else -0.61) + rng.uniform(-0.02, 0.02), 7)))
+                true_lds.append(val)
+
+            true_ave = sum((x * x for x in true_lds), Decimal(0)) / Decimal(k)
+            use_signed_cr = (bucket in (2, 3, 4)) and (idx % 4 < 2)
+            s_num = sum(true_lds, Decimal(0)) if use_signed_cr else sum((abs(x) for x in true_lds), Decimal(0))
+            err_sum = Decimal(k) - sum((x * x for x in true_lds), Decimal(0))
+            true_cr = (s_num * s_num) / (s_num * s_num + err_sum)
+            if true_cr <= Decimal("0.01") or true_ave <= Decimal("0.01"):
+                # Reported CR/AVE must round to > 0 in (0, 1]
+                continue
+
+            lds_str = [str(x.quantize(q_fmt, rounding=rmode)) for x in true_lds]
+            cr_str = str(true_cr.quantize(q_fmt, rounding=rmode))
+            ave_str = str(true_ave.quantize(q_fmt, rounding=rmode))
+            if Decimal(cr_str) <= 0 or Decimal(ave_str) <= 0:
+                continue
+
+            py_res = verify_sem_construct(lds_str, reported_cr=cr_str, reported_ave=ave_str)
+            self.assertIn(py_res["status"], ("SEM_CONSISTENT", "SEM_ROUNDING_DEPENDENT"), f"Py false alarm on #{idx}: {py_res}")
+            self.assertTrue(py_res["rounding_verdicts"][rmode_key], f"Py missed true mode {rmode_key} on #{idx}: {py_res}")
+            # True AVE and CR must fall inside reported attainable intervals (up to 6-digit display quantization 1e-6)
+            if rmode == ROUND_HALF_UP:
+                self.assertLessEqual(Decimal(py_res["attainable_intervals"]["ave"][0]) - Decimal("0.000001"), true_ave)
+                self.assertGreaterEqual(Decimal(py_res["attainable_intervals"]["ave"][1]) + Decimal("0.000001"), true_ave)
+                self.assertLessEqual(Decimal(py_res["attainable_intervals"]["cr"][0]) - Decimal("0.000001"), true_cr)
+                self.assertGreaterEqual(Decimal(py_res["attainable_intervals"]["cr"][1]) + Decimal("0.000001"), true_cr)
+
+            check_env = (bucket in (0, 1)) and not use_signed_cr
+            if check_env:
+                py_env = verify_sem_summary_envelope(k, reported_cr=cr_str, reported_ave=ave_str)
+                self.assertIn(py_env["status"], ("SEM_CONSISTENT", "SEM_ROUNDING_DEPENDENT"), f"Py env false alarm on #{idx}: {py_env}")
+                self.assertTrue(py_env["rounding_verdicts"][rmode_key])
+
+            js_cases.append(
+                {
+                    "idx": idx,
+                    "k": k,
+                    "loadings": lds_str,
+                    "cr": cr_str,
+                    "ave": ave_str,
+                    "rmode_key": rmode_key,
+                    "is_hu": rmode == ROUND_HALF_UP,
+                    "true_cr": float(true_cr),
+                    "true_ave": float(true_ave),
+                    "check_env": check_env,
+                }
+            )
+
+        self.assertGreaterEqual(len(js_cases), 450)
+        node_driver = f"""
+const fs = require('fs');
+globalThis.__OA_HEADLESS_TEST__ = true;
+const html = fs.readFileSync({json.dumps(str(DOCS_INDEX_PATH))}, 'utf8');
+const scripts = [...html.matchAll(/<script[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]);
+const engineSrc = scripts.find(s => s.includes('function oaSolveSem'));
+eval(engineSrc);
+const cases = {json.dumps(js_cases)};
+const failures = [];
+for (const c of cases) {{
+  const r = oaSolveSem({{ loadings: c.loadings, cr: c.cr, ave: c.ave }});
+  if ((r.status !== 'SEM_CONSISTENT' && r.status !== 'SEM_ROUNDING_DEPENDENT') || !r.roundingVerdicts[c.rmode_key]) {{
+    failures.push({{ kind: 'full', c, r }});
+    continue;
+  }}
+  if (c.is_hu) {{
+    const crLo = parseFloat(r.crInterval[0]), crHi = parseFloat(r.crInterval[1]);
+    const aveLo = parseFloat(r.aveInterval[0]), aveHi = parseFloat(r.aveInterval[1]);
+    if (c.true_cr < crLo - 1e-6 || c.true_cr > crHi + 1e-6 || c.true_ave < aveLo - 1e-6 || c.true_ave > aveHi + 1e-6) {{
+      failures.push({{ kind: 'containment', c, r }});
+    }}
+  }}
+  if (c.check_env) {{
+    const re = oaSolveSem({{ loadings: [], k: c.k, cr: c.cr, ave: c.ave }});
+    if ((re.status !== 'SEM_CONSISTENT' && re.status !== 'SEM_ROUNDING_DEPENDENT') || !re.roundingVerdicts[c.rmode_key]) {{
+      failures.push({{ kind: 'env', c, re }});
+    }}
+  }}
+}}
+console.log(JSON.stringify({{ tested: cases.length, failures: failures.slice(0, 5), failCount: failures.length }}));
+"""
+        proc = subprocess.run([node_bin, "-e", node_driver], capture_output=True, text=True, check=True)
+        js_out = json.loads(proc.stdout)
+        self.assertEqual(js_out["failCount"], 0, f"JS oaSolveSem randomized soundness failures: {js_out}")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
 # SPDX-License-Identifier: MIT
-"""Zero-dependency stdlib CLI for TruthLens OpenAudit (`openaudit` v0.4.1)."""
+"""Zero-dependency stdlib CLI for TruthLens OpenAudit (`openaudit` v0.5.0, 19 subcommands)."""
 
 from __future__ import annotations
 

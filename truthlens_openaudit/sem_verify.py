@@ -320,7 +320,7 @@ def _sound_chord_s_min(
                 continue
             denom = u_list[idx] + l_list[idx]
             if denom <= Decimal(0):
-                continue
+                return Decimal(0)
             take = cap if rem >= cap else rem
             ans += take / denom
             rem -= take
@@ -615,6 +615,14 @@ def verify_sem_construct(
                         mag_hi.append(hi_i)
                         mag_hc.append(lc_i or hc_i)
 
+            # Cap magnitude upper bounds at 1.0 defensively before computing sum(1 - lambda^2)
+            for m_idx in range(len(mag_hi)):
+                if mag_hi[m_idx] > Decimal(1):
+                    mag_hi[m_idx] = Decimal(1)
+                    mag_hc[m_idx] = True
+
+            any_neg_preimage = has_negative or any(lo_i < Decimal(0) for lo_i in sign_lo)
+
             q_lo_list = [x * x for x in mag_lo]
             q_hi_list = [x * x for x in mag_hi]
             ave_lo = sum(q_lo_list, Decimal(0)) / k_dec
@@ -630,8 +638,8 @@ def verify_sem_construct(
             cr_lc = all(mag_lc)
             cr_hc = all(mag_hc)
 
-            # If reverse-coded negative loadings exist, widen lower bound to cover signed-sum convention as well
-            if has_negative:
+            # If reverse-coded negative loadings or zero-crossing ("0.00") preimages exist, widen lower bound to cover signed-sum convention as well
+            if any_neg_preimage:
                 s_sign_lo = sum(sign_lo, Decimal(0))
                 s_sign_hi = sum(sign_hi, Decimal(0))
                 if s_sign_lo <= Decimal(0) <= s_sign_hi:
@@ -667,7 +675,7 @@ def verify_sem_construct(
                 q_feas_hi = k_dec * ave_inter[2]
                 s_joint_max = _exact_waterfill_s_max(q_lo_list, q_hi_list, q_feas_hi)
                 cr_joint_hi = _cr_from_sum_and_sumsq(s_joint_max, q_feas_hi, n_items)
-                if has_negative:
+                if any_neg_preimage:
                     cr_joint_lo = cr_lo
                 else:
                     s_joint_min = _sound_chord_s_min(mag_lo, mag_hi, q_lo_list, q_hi_list, q_feas_lo)

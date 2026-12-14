@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
 # SPDX-License-Identifier: MIT
-"""Zero-dependency stdlib JSON-RPC 2.0 stdio MCP server for truthlens-openaudit (v0.4.1, 16 tools)."""
+"""Zero-dependency stdlib JSON-RPC 2.0 stdio MCP server for truthlens-openaudit (v0.5.0, 19 tools)."""
 
 from __future__ import annotations
 

@@ -1,10 +1,10 @@
 {
-  "schema": "truthlens-openaudit-observatory/v3.3",
+  "schema": "truthlens-openaudit-observatory/v3.4",
   "ui_framework": {
     "css_engine": "Tailwind CSS v4.3.5 (https://github.com/tailwindlabs/tailwindcss, MIT)",
     "theme_system": "omacom/omarchy official colors.toml palettes (https://github.com/omacom/omarchy, MIT)"
   },
-  "kernel_version": "0.4.1",
+  "kernel_version": "0.5.0",
   "license": "MIT",
   "zenodo_doi": "10.5281/zenodo.24943547",
   "openssf_silver_id": 17730,
@@ -12,8 +12,13 @@
   "baseline_cells": 10333677,
   "out_of_sample_records": 274,
   "total_audited_public_records": 906,
-  "verification_vectors": 1265,
-  "epistemic_contract": "3-part neutral reporting (Observed Facts -> Closed-Interval Math -> Candidate Benign Technical Explanations) + Full 906-Record Negative-Control Base-Rate Transparency",
+  "cumulative_public_records_v050": 10413,
+  "cumulative_cells_v050": 14390211,
+  "cumulative_ai_llm_reports_v050": 277,
+  "rfc3161_batch_proofs_total": 12,
+  "verification_vectors": 1525,
+  "golden_js_python_vectors": 52,
+  "epistemic_contract": "3-part neutral reporting (Observed Facts -> Closed-Interval Math -> Candidate Benign Technical Explanations) + Full 10,413-Record Multi-Batch Ledger & 906-Record Itemized Manuscript Anchor",
   "catalog_804_url": "data/openaudit_804_public_catalog.json",
   "catalog_804_verdict_counts": {
     "TWO_SIDED": 1,
@@ -30,17 +35,17 @@
   "executive_overview": {
     "badge_zh": "30 秒看懂全站 · 通俗取证总概述",
     "badge_en": "30-SECOND GUIDE · PLAIN-LANGUAGE FORENSIC OVERVIEW",
-    "title_zh": "我们在查什么、整体发现了什么？（写给所有读者的白话查账指南）",
-    "title_en": "What We Audit & What We Found Across 906 Public Records (Plain-Language Guide)",
+    "title_zh": "我们在查什么、整体发现了什么？（10,413 份万级公开查账白话指南）",
+    "title_en": "What We Audit & What We Found Across 10,413 Public Records (Plain-Language Guide)",
     "intro_zh": "科研论文、新药临床试验和大模型评测榜单在公开发表时，都会披露大量结果数字（如受试人数与有效率、统计显著性 p 值、多任务平均分、补充 Excel 表格）。本平台不猜测任何主观动机，而是像核对财务报表一样，以 50 位有效数字的区间精度把作者自己公布的数字重新验算一遍，客观区分「完全算对」「合规惯例豁免」与「确定性数字失配」。",
     "intro_en": "Published papers, clinical trial registries, and AI leaderboards report thousands of summary numbers—sample sizes, responder rates, p-values, macro-averages, and Excel supplements. Rather than speculating on intent, OpenAudit works like a deterministic balance-sheet check: we recompute authors' own published numbers at 50-digit interval precision to separate verified-clean records, benign domain conventions, and mathematical discrepancies.",
     "pillars": [
       {
-        "tag_zh": "基本盘结论 · 92.9% 严丝合缝（含豁免达 96.5%）",
-        "tag_en": "BASE RATE · 92.9% VERIFIED CLEAN (96.5% WITH EXEMPTIONS)",
+        "tag_zh": "万级实证基本盘 · 10,413 份公开记录（906 份论文锚点 92.9% 无误）",
+        "tag_en": "10,413-RECORD PUBLIC LEDGER · 92.9% CLEAN BASE RATE (96.5% W/ EXEMPT)",
         "color": "green",
-        "body_zh": "在累计核验的 906 份公开记录（基线 632 份 / 1,033 万格 + 三轮样本外 274 份）中，842 份单篇全项无误，另有 32 份属合规惯例豁免，15 篇开放获取对照论文与 40 份野生附件均实现零一级误报。同步公开无误总账，显示科研与大模型评测算术基本盘整体健康。",
-        "body_en": "Across 906 audited public records (632 baseline records / 10.33M cells + 274 out-of-sample 2025–2026 records), 842 passed cleanly and 32 matched documented benign exemptions, with 0 Tier-1 false alarms on 15 open-access control papers and 40 wild files."
+        "body_zh": "跨 12 轮 DigiCert RFC 3161 密码学时间戳批次累计去重核验 10,413 份公开记录（14,390,211 格，含 277 份大模型评测报告）；在逐条开放的 906 份论文锚点定标名录中，842 份单篇全项无误、32 份属合规惯例豁免，15 篇开放获取对照论文与 301.3 万格真实附件 PRNG 核验均实现零一级误报。",
+        "body_en": "Across 12 DigiCert RFC 3161-timestamped batches totaling 10,413 deduplicated public records (14,390,211 cells, including 277 LLM technical reports), the 906-record itemized manuscript anchor shows 842 verified-clean and 32 benignly exempted records, with 0 Tier-1 false alarms on 15 open-access control papers and 3.01M wild cells."
       },
       {
         "tag_zh": "防误伤机制 · 6 类良性惯例豁免",
@@ -4406,6 +4411,50 @@
       "tsa_serial": "DigiCert RFC 3161 0x73E78E9F58CC15755F85C8FADF79A856",
       "summary_en": "Audited 102 strictly deduplicated 2025-2026 records (34 trending arXiv AI reports, 34 Phase 2/3 ClinicalTrials.gov trials, 34 PMC OA papers), pushing the public ledger to 906 records and isolating SHOW-22..26 (including Dr. GRPO unit typo, UC Berkeley protective baseline fix & PMC p=2.93 decimal shift).",
       "summary_zh": "严格去重扩检 102 份 2025–2026 新公开记录（34 份热门大模型报告、34 项二/三期临床试验、34 篇开放获取论文），公开总账突破 906 份（97/102 无误或合规豁免），提炼 SHOW-22..26（含 Dr. GRPO 比例笔误、UC Berkeley 保护性基线修正与 p=2.93 小数点右移校对）。"
+    },
+    {
+      "ts": "2026-12-13T06:09Z",
+      "wave_id": "OAC-010",
+      "wave_label": "OAC-20261213-010 // RNG-VERIFY",
+      "records": "+1,650 Fresh Public Records (Cumulative 2,556 Total)",
+      "clean_summary": "0/745 Wild Electrophysiology PRNG FP; 40/40 Synthetic Recall",
+      "cells": "32,281 Clinical Checks + 745 Wild Series",
+      "tsa_serial": "DigiCert RFC 3161 0x5A01CA6866208BAC0D64C6AB1D31C0A7",
+      "summary_en": "Stream-audited 1,020 ClinicalTrials.gov v2 trials, 520 EuropePMC OA abstracts, and 110 arXiv LLM reports; calibrated pure-stdlib 8-stream rng-verify with 0/745 false positives on wild .xlsx series and 40/40 affine PRNG recall.",
+      "summary_zh": "批量流式核验 1,020 项 ClinicalTrials.gov 完结试验、520 篇 EuropePMC 论文与 110 份 arXiv 大模型报告（累计达 2,556 份）；纯标准库 8 流 rng-verify 在 745 条真实电生理序列上实现 0 误报。"
+    },
+    {
+      "ts": "2026-12-13T09:56Z",
+      "wave_id": "OAC-011",
+      "wave_label": "OAC-20261213-011 // 2.62M ZENODO CELLS",
+      "records": "+610 Fresh Full-Text & Zenodo Records (Cumulative 3,166 Total)",
+      "clean_summary": "188 Zenodo .xlsx/.pzfx Workbooks (2.62M Cells) 0 Unexplained PRNG",
+      "cells": "2,619,970 (Cumulative 12,953,647)",
+      "tsa_serial": "DigiCert RFC 3161 0xB46B2650... (Merkle Sealed)",
+      "summary_en": "Audited 610 fresh 2025-2026 full-text papers and 188 Zenodo .xlsx/.pzfx archives (2.62M cells, 0 unexplained PRNG hits), pushing cumulative coverage to 3,166 records and 12.95M cells.",
+      "summary_zh": "扩检 610 份 2025–2026 全文与 188 份 Zenodo .xlsx/.pzfx 原始工程（262.0 万格真实数据 rng-verify 0 未解释命中），累计公开核验达 3,166 份 / 1,295.4 万格。"
+    },
+    {
+      "ts": "2026-12-14T05:18Z",
+      "wave_id": "OAC-012",
+      "wave_label": "OAC-20261214-012 // SEM & JITTER & CURVE",
+      "records": "+795 Vertical Neuro/Psychometrics/Zenodo Records (Cumulative 3,961)",
+      "clean_summary": "0 Wild PRNG FP Across 3.01M Cumulative Zenodo Cells; 18 SEM Hits",
+      "cells": "393,246 (Cumulative 13,346,893)",
+      "tsa_serial": "DigiCert RFC 3161 Merkle a983a48a82bdeea8... (TSR c7c6abd8...)",
+      "summary_en": "Audited 340 neuro/psychiatry CT.gov trials, 205 neurodegeneration OA HTML papers, 170 psychometrics SEM CR/AVE papers (18 unattainable CR/AVE constructs across 5 papers), and 80 Zenodo supplements.",
+      "summary_zh": "垂直扩检 340 项神经/精神临床试验、205 篇神经退行全文、170 篇心理测量 SEM 论文（首次实战检出 5 篇共 18 个 CR/AVE 闭区间不可达构念）与 80 项 Zenodo 数据包，累计达 3,961 份。"
+    },
+    {
+      "ts": "2026-12-14T08:17Z",
+      "wave_id": "OAC-013",
+      "wave_label": "OAC-20261214-013 // 10,413 MEGA LEDGER · v0.5.0",
+      "records": "+6,452 Multi-Specialty, EPMC, Zenodo & 150 LLM Reports (10,413 Total)",
+      "clean_summary": "10,413 Cumulative Public Records · 277 LLM Reports · 1,525 Vectors",
+      "cells": "1,043,318 (Cumulative 14,390,211)",
+      "tsa_serial": "DigiCert RFC 3161 Super-Merkle e6c74bb2e4383448... (TSR 236b0011...)",
+      "summary_en": "Crossed the 10,000-record milestone by auditing 5,500 multi-specialty ClinicalTrials.gov trials (181,002 checks), 150 arXiv LLM HTML evaluation reports (76,550 cells -> 277 cumulative AI/LLM reports), 736 EuropePMC OA papers, and 66 Zenodo archives (349,288 cells); shipped v0.5.0 (19 CLI + 19 MCP).",
+      "summary_zh": "正式突破万级实证里程碑：新增去重核验 5,500 项多专科临床试验（18.1 万项检验）、150 份 arXiv 大模型 HTML 评测报告（累计大模型评测达 277 份）、736 篇 EuropePMC 论文与 66 项 Zenodo 原始数据包，累计公开总账达 10,413 份 / 1,439.0 万格，同步解冻发布 v0.5.0（19 CLI + 19 MCP）。"
     }
   ]
 }
