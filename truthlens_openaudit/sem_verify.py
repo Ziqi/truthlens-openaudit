@@ -927,11 +927,12 @@ def scan_sem_grid(
     bstate = (
         budget_state
         if budget_state is not None
-        else {"loadings_used": 0, "constructs_used": 0, "truncated": False}
+        else {"loadings_used": 0, "constructs_used": 0, "truncated": False, "budget_exhausted": False}
     )
     bstate.setdefault("loadings_used", 0)
     bstate.setdefault("constructs_used", 0)
     bstate.setdefault("truncated", False)
+    bstate.setdefault("budget_exhausted", False)
     if len(rows) > 4000:
         bstate["truncated"] = True
         rows = rows[:4000]
@@ -1024,6 +1025,7 @@ def scan_sem_grid(
                     or int(bstate["loadings_used"]) + len(raw_parts) > MAX_TOTAL_LOADINGS_BUDGET
                 ):
                     bstate["truncated"] = True
+                    bstate["budget_exhausted"] = True
                     break
                 bstate["constructs_used"] = int(bstate["constructs_used"]) + 1
                 bstate["loadings_used"] = int(bstate["loadings_used"]) + len(raw_parts)
@@ -1035,6 +1037,7 @@ def scan_sem_grid(
                 if k_clean is not None and k_clean.isdigit():
                     if int(bstate["constructs_used"]) >= MAX_SCAN_CONSTRUCTS:
                         bstate["truncated"] = True
+                        bstate["budget_exhausted"] = True
                         break
                     bstate["constructs_used"] = int(bstate["constructs_used"]) + 1
                     results.append(
@@ -1059,9 +1062,11 @@ def scan_sem_grid(
                 continue
             parsed_rows.append((raw_cname, lam_tok, cr_tok, ave_tok))
 
-        col_c_vals = [rc for (rc, _, _, _) in parsed_rows]
-        nonempty_c = [v for v in col_c_vals if v]
-        is_dedicated_construct_col = (len(nonempty_c) < len(col_c_vals)) or (len(set(nonempty_c)) < len(nonempty_c))
+        loading_c_vals = [rc for (rc, lam, _, _) in parsed_rows if lam is not None]
+        nonempty_load_c = [v for v in loading_c_vals if v]
+        is_dedicated_construct_col = bool(loading_c_vals) and (
+            (len(nonempty_load_c) < len(loading_c_vals)) or (len(set(nonempty_load_c)) < len(nonempty_load_c))
+        )
 
         grouped: list[dict[str, Any]] = []
         if is_dedicated_construct_col:
@@ -1086,9 +1091,36 @@ def scan_sem_grid(
             if current is not None:
                 grouped.append(current)
         else:
-            has_subheader_rows = any((rc and lam is None) for (rc, lam, _, _) in parsed_rows)
-            if has_subheader_rows:
-                # Subheader-delimited table: label-only rows (lam_tok is None) explicitly bound each construct block
+            no_lam_idxs = [idx for idx, (_, lam, _, _) in enumerate(parsed_rows) if lam is None]
+            if no_lam_idxs:
+                any_nolam_has_rel = any(
+                    (parsed_rows[idx][2] is not None or parsed_rows[idx][3] is not None) for idx in no_lam_idxs
+                )
+                last_nolam_has_rel = no_lam_idxs[-1] == len(parsed_rows) - 1 and (
+                    parsed_rows[-1][2] is not None or parsed_rows[-1][3] is not None
+                )
+                # Guard against post-block summary rows (e.g. x1..x3 / "A: CR/AVE" / y1..y3 / "B: CR/AVE") being misread as pre-block subheaders!
+                if (
+                    (no_lam_idxs[0] > 0 and any_nolam_has_rel)
+                    or last_nolam_has_rel
+                    or no_lam_idxs[0] > 0
+                    or any((b - a - 1) < 2 for a, b in zip(no_lam_idxs, no_lam_idxs[1:] + [len(parsed_rows)], strict=True))
+                ):
+                    return {
+                        "source": source_name,
+                        "status": SEM_STATUS_INPUT_ERROR,
+                        "truncated": bool(bstate["truncated"]),
+                        "constructs_evaluated": 0,
+                        "consistent_count": 0,
+                        "rounding_dependent_count": 0,
+                        "alternative_formula_count": 0,
+                        "discrepancy_count": 0,
+                        "exempt_unstandardized_count": 0,
+                        "input_error_count": 1,
+                        "constructs": [],
+                        "error": "Ambiguous no-loading summary/subheader row placement in item-only table without dedicated Construct column.",
+                    }
+                # Validated pre-block subheader-delimited table: every no-loading row starts a block of >=2 item rows
                 current = None
                 for raw_cname, lam_tok, cr_tok, ave_tok in parsed_rows:
                     if lam_tok is None:
@@ -1172,6 +1204,7 @@ def scan_sem_grid(
                     or int(bstate["loadings_used"]) + len(grp["loadings"]) > MAX_TOTAL_LOADINGS_BUDGET
                 ):
                     bstate["truncated"] = True
+                    bstate["budget_exhausted"] = True
                     break
                 bstate["constructs_used"] = int(bstate["constructs_used"]) + 1
                 bstate["loadings_used"] = int(bstate["loadings_used"]) + len(grp["loadings"])
@@ -1319,7 +1352,12 @@ def verify_sem_file(target_path: str | Path, *, fmt: str = "auto", sheet_name: s
         wb = parse_xlsx_bytes(raw_bytes, filename=p.name)
         sheet_reports: list[dict[str, Any]] = []
         all_constructs: list[dict[str, Any]] = []
-        xlsx_budget: dict[str, Any] = {"loadings_used": 0, "constructs_used": 0, "truncated": False}
+        xlsx_budget: dict[str, Any] = {
+            "loadings_used": 0,
+            "constructs_used": 0,
+            "truncated": False,
+            "budget_exhausted": False,
+        }
         for sh in wb.get("sheets", []):
             sname = str(sh.get("sheet") or "Sheet")
             if sheet_name is not None and sname != sheet_name:
@@ -1359,7 +1397,15 @@ def verify_sem_file(target_path: str | Path, *, fmt: str = "auto", sheet_name: s
                 if rep["constructs_evaluated"] > 0:
                     sheet_reports.append(rep)
                     all_constructs.extend(rep["constructs"])
-                if xlsx_budget["truncated"]:
+                elif rep.get("input_error_count", 0) > 0:
+                    all_constructs.append(
+                        {
+                            "label": f"{p.name}::{sname}",
+                            "status": SEM_STATUS_INPUT_ERROR,
+                            "error": rep.get("error", "Ambiguous SEM table layout."),
+                        }
+                    )
+                if xlsx_budget["budget_exhausted"]:
                     break
         agg_x = _aggregate_sem_results(all_constructs, source_name=p.name, truncated=bool(xlsx_budget["truncated"]))
         agg_x["file"] = p.name

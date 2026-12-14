@@ -281,6 +281,20 @@ class TestWave12SemJitterCurve(unittest.TestCase):
         )
         self.assertEqual(verify_sem_text(md_ambig)["status"], SEM_STATUS_INPUT_ERROR)
 
+        # Post-block summary row ("A: Summary" / blank summary row after item rows) -> SEM_INPUT_ERROR (never attached to next block!)
+        md_footer = (
+            "| Item | Factor Loadings | CR | AVE |\n"
+            "|---|---|---|---|\n"
+            "| CL1 | 0.78 | | |\n"
+            "| CL2 | 0.82 | | |\n"
+            "| CL3 | 0.81 | | |\n"
+            "| CL Summary | | 0.85 | 0.65 |\n"
+            "| BF1 | 0.60 | | |\n"
+            "| BF2 | 0.62 | | |\n"
+            "| BF Summary | | 0.56 | 0.37 |\n"
+        )
+        self.assertEqual(verify_sem_text(md_footer)["status"], SEM_STATUS_INPUT_ERROR)
+
         xlsx_b = _make_xlsx(
             {
                 "Construct": ["Memory", "Attention"],
