@@ -12,6 +12,14 @@ from typing import Sequence
 
 from truthlens_openaudit import __version__
 from truthlens_openaudit.clinical_verify import verify_clinical_trial_summary
+from truthlens_openaudit.curve_reuse import (
+    DEFAULT_MAX_DEV_TOL,
+    DEFAULT_MIN_DIFF_R,
+    DEFAULT_MIN_QUAD_RESIDUAL,
+    DEFAULT_MIN_VERTICES,
+    DEFAULT_RMSE_TOL,
+    scan_curve_reuse_files,
+)
 from truthlens_openaudit.duplicate_blocks import scan_duplicate_blocks
 from truthlens_openaudit.grim import EngineLimitError, check_debit, check_grim_grimmer_sprite, check_tides_bounds
 from truthlens_openaudit.lint import lint_source_path, render_lint_markdown
@@ -34,6 +42,12 @@ from truthlens_openaudit.rng_verify import (
     DEFAULT_SEEDS,
     verify_numeric_series_prng,
     verify_rng_file,
+)
+from truthlens_openaudit.sem_verify import (
+    SEM_STATUS_INPUT_ERROR,
+    verify_sem_construct,
+    verify_sem_file,
+    verify_sem_text,
 )
 from truthlens_openaudit.watch_ledger import init_watch_ledger, verify_watch_ledger
 
@@ -274,6 +288,34 @@ def _build_parser() -> argparse.ArgumentParser:
     p_rng.add_argument("--fwer", type=float, default=DEFAULT_FWER_THRESHOLD, help="Family-wise Bonferroni gate (default 1e-12)")
     p_rng.add_argument("--decoy", action="store_true", help="Run empirical null-calibration falsifier with disjoint decoy seeds")
 
+    # 18. openaudit sem-verify
+    p_sem = sub.add_parser(
+        "sem-verify",
+        help="Verify SEM measurement-model Composite Reliability (CR) and AVE closed intervals from loadings or tables",
+    )
+    p_sem.add_argument("target", nargs="?", type=Path, default=None, help="Optional .md/.csv/.tsv/.json/.xlsx SEM table file")
+    p_sem.add_argument("--loadings", default=None, help="Comma/whitespace-separated standardized factor loadings")
+    p_sem.add_argument("--cr", dest="reported_cr", default=None, help="Reported Composite Reliability decimal string")
+    p_sem.add_argument("--ave", dest="reported_ave", default=None, help="Reported Average Variance Extracted decimal string")
+    p_sem.add_argument("--items", "-k", dest="sem_k", type=int, default=None, help="Indicator count k for summary-only (k, CR, AVE) check")
+    p_sem.add_argument("--label", default="Construct", help="Optional construct name")
+    p_sem.add_argument("--text", default=None, help="Optional inline Markdown/CSV/TSV/JSON SEM table string")
+    p_sem.add_argument("--format", dest="sem_fmt", choices=("auto", "markdown", "csv", "tsv", "json"), default="auto")
+    p_sem.add_argument("--sheet", default=None, help="Optional worksheet name when target is .xlsx")
+
+    # 19. openaudit curve-reuse
+    p_crv = sub.add_parser(
+        "curve-reuse",
+        help="Scan vector .pdf/.pzfx/.prism/.xlsx/.csv/.json files for affine-normalized trajectory reuse",
+    )
+    p_crv.add_argument("targets", nargs="+", type=Path, help="One or more files or directories to compare")
+    p_crv.add_argument("--min-vertices", type=int, default=DEFAULT_MIN_VERTICES, help="Minimum distinct vertices per curve (default 8)")
+    p_crv.add_argument("--rmse-tol", type=float, default=DEFAULT_RMSE_TOL, help="Maximum normalized [0, 1] RMSE threshold (default 0.012)")
+    p_crv.add_argument("--max-dev-tol", type=float, default=DEFAULT_MAX_DEV_TOL, help="Maximum normalized L_inf deviation (default 0.030)")
+    p_crv.add_argument("--min-diff-r", type=float, default=DEFAULT_MIN_DIFF_R, help="Minimum first-difference wiggle correlation (default 0.975)")
+    p_crv.add_argument("--min-quad-residual", type=float, default=DEFAULT_MIN_QUAD_RESIDUAL, help="Minimum non-quadratic complexity RMSE (default 0.028)")
+    p_crv.add_argument("--no-reflections", action="store_true", help="Disable horizontal/vertical reflection matching")
+
     # Add optional --json ergonomics flag across all structured subcommands (default output is JSON; on lint it selects JSON format)
     for sub_p in (
         p_lint,
@@ -293,6 +335,8 @@ def _build_parser() -> argparse.ArgumentParser:
         p_trec,
         p_clin,
         p_rng,
+        p_sem,
+        p_crv,
     ):
         sub_p.add_argument("--json", dest="as_json", action="store_true", help="Emit JSON output (default on verifier commands)")
 
@@ -550,6 +594,43 @@ def _run_command(ap: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         p_err = {"status": "INPUT_ERROR", "error": "Provide a target file (.xlsx/.csv/.tsv/.json/.pdf) or --values"}
         print(json.dumps(p_err, ensure_ascii=False, indent=2))
         return 2
+
+    if args.command == "sem-verify":
+        if args.loadings is not None or args.sem_k is not None:
+            lds = [t for t in args.loadings.replace(",", " ").split() if t.strip()] if args.loadings else None
+            res = verify_sem_construct(
+                lds,
+                reported_cr=args.reported_cr,
+                reported_ave=args.reported_ave,
+                k=args.sem_k,
+                label=args.label,
+            )
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            return 2 if res.get("status") == SEM_STATUS_INPUT_ERROR else 0
+        if args.text is not None:
+            res = verify_sem_text(args.text, fmt=args.sem_fmt)
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            return 2 if res.get("status") == SEM_STATUS_INPUT_ERROR else 0
+        if args.target is not None:
+            res = verify_sem_file(args.target, fmt=args.sem_fmt, sheet_name=args.sheet)
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            return 2 if res.get("status") == SEM_STATUS_INPUT_ERROR else 0
+        p_err = {"status": "INPUT_ERROR", "error": "Provide a target SEM file, --text, --loadings, or (--items, --cr, --ave)"}
+        print(json.dumps(p_err, ensure_ascii=False, indent=2))
+        return 2
+
+    if args.command == "curve-reuse":
+        res = scan_curve_reuse_files(
+            args.targets,
+            min_vertices=args.min_vertices,
+            rmse_tol=args.rmse_tol,
+            max_dev_tol=args.max_dev_tol,
+            min_diff_r=args.min_diff_r,
+            min_quad_residual=args.min_quad_residual,
+            allow_reflections=not args.no_reflections,
+        )
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
 
     ap.print_help()
     return 1

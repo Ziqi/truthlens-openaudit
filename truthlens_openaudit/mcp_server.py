@@ -11,6 +11,14 @@ from typing import Any
 
 from truthlens_openaudit import __version__
 from truthlens_openaudit.clinical_verify import verify_clinical_trial_summary
+from truthlens_openaudit.curve_reuse import (
+    DEFAULT_MAX_DEV_TOL,
+    DEFAULT_MIN_DIFF_R,
+    DEFAULT_MIN_QUAD_RESIDUAL,
+    DEFAULT_MIN_VERTICES,
+    DEFAULT_RMSE_TOL,
+    scan_curve_reuse_files,
+)
 from truthlens_openaudit.duplicate_blocks import scan_duplicate_blocks
 from truthlens_openaudit.grim import EngineLimitError, check_debit, check_grim_grimmer_sprite, check_tides_bounds
 from truthlens_openaudit.lint import _safe_eval_granularity_row, lint_source_path
@@ -32,6 +40,11 @@ from truthlens_openaudit.rng_verify import (
     DEFAULT_SEEDS,
     verify_numeric_series_prng,
     verify_rng_file,
+)
+from truthlens_openaudit.sem_verify import (
+    verify_sem_construct,
+    verify_sem_file,
+    verify_sem_text,
 )
 from truthlens_openaudit.watch_ledger import init_watch_ledger, verify_watch_ledger
 
@@ -323,6 +336,41 @@ TOOLS_SPEC: list[dict[str, Any]] = [
                 "fwer_threshold": {"type": "number", "default": 1e-12},
                 "decoy": {"type": "boolean", "default": False},
             },
+        },
+    },
+    {
+        "name": "verify_sem_construct",
+        "description": "Verify SEM measurement-model Composite Reliability (CR) and Average Variance Extracted (AVE) closed intervals from standardized factor loadings, summary (k, CR, AVE), or table file/text. Loadings, cr, and ave MUST be JSON strings.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "loadings": {"type": "array", "items": {"type": "string"}},
+                "reported_cr": {"type": "string"},
+                "reported_ave": {"type": "string"},
+                "k": {"type": "integer"},
+                "label": {"type": "string", "default": "Construct"},
+                "path": {"type": "string"},
+                "text": {"type": "string"},
+                "format": {"type": "string", "enum": ["auto", "markdown", "csv", "tsv", "json"], "default": "auto"},
+                "sheet_name": {"type": "string"},
+            },
+        },
+    },
+    {
+        "name": "scan_curve_reuse",
+        "description": "Scan vector .pdf/.pzfx/.prism/.xlsx/.csv/.tsv/.json files or directories for affine-normalized [0, 1]^2 trajectory reuse across dihedral symmetries.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "paths": {"type": "array", "items": {"type": "string"}},
+                "min_vertices": {"type": "integer", "default": 8},
+                "rmse_tol": {"type": "number", "default": 0.012},
+                "max_dev_tol": {"type": "number", "default": 0.030},
+                "min_diff_r": {"type": "number", "default": 0.975},
+                "min_quad_residual": {"type": "number", "default": 0.028},
+                "allow_reflections": {"type": "boolean", "default": True},
+            },
+            "required": ["paths"],
         },
     },
 ]
@@ -641,6 +689,48 @@ def _dispatch_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
                 fwer_threshold=fwer_t,
             )
         raise ValueError("verify_rng_sequences requires 'path' or 'values'")
+
+    if name == "verify_sem_construct":
+        fmt_s = str(args.get("format") or "auto")
+        if args.get("path"):
+            return verify_sem_file(
+                Path(str(args["path"])),
+                fmt=fmt_s,
+                sheet_name=str(args["sheet_name"]) if args.get("sheet_name") else None,
+            )
+        if args.get("text") is not None:
+            return verify_sem_text(str(args["text"]), fmt=fmt_s)
+        r_cr = _require_decimal_str(args.get("reported_cr", args.get("cr")), "reported_cr", allow_none=True)
+        r_ave = _require_decimal_str(args.get("reported_ave", args.get("ave")), "reported_ave", allow_none=True)
+        raw_lds = args.get("loadings")
+        lds_s: list[str] | None = None
+        if isinstance(raw_lds, list):
+            lds_s = []
+            for idx, item in enumerate(raw_lds):
+                s_item = _require_decimal_str(item, f"loadings[{idx}]")
+                assert s_item is not None
+                lds_s.append(s_item)
+        return verify_sem_construct(
+            lds_s,
+            reported_cr=r_cr,
+            reported_ave=r_ave,
+            k=args.get("k"),
+            label=str(args.get("label") or "Construct"),
+        )
+
+    if name == "scan_curve_reuse":
+        raw_paths = args.get("paths")
+        if not isinstance(raw_paths, list) or not raw_paths:
+            raise ValueError("scan_curve_reuse requires non-empty 'paths' array")
+        return scan_curve_reuse_files(
+            [Path(str(x)) for x in raw_paths],
+            min_vertices=int(args.get("min_vertices", DEFAULT_MIN_VERTICES)),
+            rmse_tol=float(args.get("rmse_tol", DEFAULT_RMSE_TOL)),
+            max_dev_tol=float(args.get("max_dev_tol", DEFAULT_MAX_DEV_TOL)),
+            min_diff_r=float(args.get("min_diff_r", DEFAULT_MIN_DIFF_R)),
+            min_quad_residual=float(args.get("min_quad_residual", DEFAULT_MIN_QUAD_RESIDUAL)),
+            allow_reflections=bool(args.get("allow_reflections", True)),
+        )
 
     raise ValueError(f"Unknown MCP tool: {name}")
 

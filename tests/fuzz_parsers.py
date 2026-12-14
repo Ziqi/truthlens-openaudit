@@ -25,6 +25,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from truthlens_openaudit.clinical_verify import verify_clinical_trial_summary  # noqa: E402
+from truthlens_openaudit.curve_reuse import _extract_pdf_curves  # noqa: E402
 from truthlens_openaudit.duplicate_blocks import scan_duplicate_blocks  # noqa: E402
 from truthlens_openaudit.grim import (  # noqa: E402
     check_grim_grimmer_sprite,
@@ -43,6 +44,7 @@ from truthlens_openaudit.post_correction import run_post_correction_check  # noq
 from truthlens_openaudit.plot_reconcile import extract_pdf_plot_primitives  # noqa: E402
 from truthlens_openaudit.plot_selfcheck import check_pdf_bar_dot_self_consistency  # noqa: E402
 from truthlens_openaudit.prism_lint import audit_prism_bytes  # noqa: E402
+from truthlens_openaudit.sem_verify import verify_sem_text  # noqa: E402
 from truthlens_openaudit.stat_verify import scan_text_stat_triplets, verify_stat_triplet  # noqa: E402
 from truthlens_openaudit.t0_snapshot import (  # noqa: E402
     create_t0_snapshot_from_bytes,
@@ -123,6 +125,7 @@ def fuzz_one_bytes(data: bytes) -> None:
 
     try:
         extract_pdf_plot_primitives(data)
+        _extract_pdf_curves(data, "fuzz.pdf", min_vertices=8, min_quad_residual=0.028)
     except SourceSecurityError:
         pass
 
@@ -153,6 +156,7 @@ def fuzz_one_bytes(data: bytes) -> None:
     except (SourceSecurityError, ValueError, json.JSONDecodeError):
         pass
     scan_text_stat_triplets(txt)
+    verify_sem_text(txt)
     verify_stat_triplet("t", txt[:12], txt[12:24], df1="10")
     try:
         parse_strict_int(txt[:24], min_val=1, max_val=100_000)

@@ -49,6 +49,7 @@ RNG_STATUS_NO_MATCH = "NO_PRNG_MATCH"
 RNG_STATUS_EXACT_MATCH = "EXACT_PRNG_MATCH"
 RNG_STATUS_AFFINE_MATCH = "AFFINE_PRNG_MATCH"
 RNG_STATUS_SIMULATION_EXEMPT = "SIMULATION_DISCLOSED_EXEMPT"
+RNG_STATUS_PLOT_JITTER_EXEMPT = "BENIGN_PLOT_JITTER_EXEMPT"
 RNG_STATUS_INCONCLUSIVE_SHORT = "INCONCLUSIVE_INSUFFICIENT_INFORMATION"
 
 DEFAULT_FWER_THRESHOLD = 1e-12
@@ -129,10 +130,23 @@ RNG_BENIGN_EXPLANATIONS: tuple[str, ...] = (
     "Auxiliary jitter, Monte Carlo, bootstrap, or random-imputation vector generated from a fixed reproducibility seed.",
 )
 
+_PLOT_JITTER_CONTEXT_RE = re.compile(
+    r"(?:(?<![A-Za-z0-9])(?:jitter(?:ed|ing)?|geom_jitter|position_jitter(?:dodge)?|beeswarm|quasirandom|"
+    r"strip[_\s-]*plot[_\s-]*(?:x|y|offset)|[xy][_\s-]*(?:jitter|dodge|offset))(?![A-Za-z0-9])|"
+    r"抖动偏移|散点横轴抖动)",
+    re.IGNORECASE,
+)
+
+_TABULAR_COORD_HEADER_RE = re.compile(
+    r"^(?:[xy]|[xy][_\s-]*(?:pos|position|coord|coordinate|plot|strip|disp|axis)|"
+    r"(?:plot|group\s*\d*|strip\s*\d*|panel\s*[A-Za-z0-9]*)[_\s-]*[xy](?:[_\s-]*(?:pos|coord))?)$",
+    re.IGNORECASE,
+)
+
 _SIMULATION_CONTEXT_RE = re.compile(
     r"(?:(?<![A-Za-z0-9])(?:simulat(?:e|es|ed|ion|ions|ing)|synthetic|monte[\s_-]*carlo|placeholder|"
     r"(?:mock|dummy|toy)[\s_-]*(?:data|values|series|dataset|column|example|model)|"
-    r"jitter(?:ed)?|bootstrap(?:ped)?|random[\s_-]*seed|"
+    r"bootstrap(?:ped)?|random[\s_-]*seed|"
     r"set\.seed|(?:numpy|np)\.random|default_rng|prng)(?![A-Za-z0-9])|"
     r"(?<![A-Za-z0-9])(?:randn?|runif|rnorm)\s*\(|"
     r"模拟|仿真|合成数据|占位|随机数种子|蒙特卡洛)",
@@ -1315,6 +1329,7 @@ def verify_numeric_series_prng(
                     if best_hit is None or hit["log10_p_fwer"] < best_hit["log10_p_fwer"]:
                         best_hit = hit
 
+    has_jitter_disclosure = bool(_PLOT_JITTER_CONTEXT_RE.search(f"{label} {context_text}"))
     has_sim_disclosure = bool(_SIMULATION_CONTEXT_RE.search(f"{label} {context_text}"))
     if best_hit is None:
         return {
@@ -1326,7 +1341,9 @@ def verify_numeric_series_prng(
             "decoy_mode": decoy,
         }
 
-    if has_sim_disclosure:
+    if has_jitter_disclosure:
+        status = RNG_STATUS_PLOT_JITTER_EXEMPT
+    elif has_sim_disclosure:
         status = RNG_STATUS_SIMULATION_EXEMPT
     elif best_hit["is_exact_identity"]:
         status = RNG_STATUS_EXACT_MATCH
@@ -1343,11 +1360,12 @@ def verify_numeric_series_prng(
         if fixed_halfwidth is not None
         else "decimal rounding +-0.5 * 10^-d"
     )
-    return {
+    res_payload: dict[str, Any] = {
         "label": label,
         "status": status,
         "n": n,
         "simulation_disclosure_detected": has_sim_disclosure,
+        "plot_jitter_exempt": status == RNG_STATUS_PLOT_JITTER_EXEMPT,
         "decoy_mode": decoy,
         "match": best_hit,
         "epistemic_three_part_note": {
@@ -1367,6 +1385,9 @@ def verify_numeric_series_prng(
             "benign_explanations": list(RNG_BENIGN_EXPLANATIONS),
         },
     }
+    if has_jitter_disclosure:
+        res_payload["plot_jitter_reason"] = "explicit_jitter_header_or_caption"
+    return res_payload
 
 
 def _extract_xlsx_cell_token_and_dec(cell: dict[str, Any]) -> tuple[str, int | None] | None:
@@ -1389,10 +1410,53 @@ def _extract_xlsx_cell_token_and_dec(cell: dict[str, Any]) -> tuple[str, int | N
     return raw_s, None
 
 
-def extract_pdf_polylines_for_rng(pdf_bytes: bytes) -> tuple[list[dict[str, Any]], str]:
-    """Extract contiguous multi-vertex polylines (`n >= 10`) and text context from a vector PDF."""
-    scene = parse_pdf_vector_scene(pdf_bytes, decompose_stroked_frames=True)
-    texts = " ".join(t[2] for t in scene.get("tagged_texts", []) if len(t) >= 3 and t[2])
+def _split_1d_categorical_strips(coords: Sequence[tuple[float, float]], axis: int) -> list[list[tuple[float, float]]]:
+    """Partition 2D markers into discrete 1D categorical strips along `axis` (0=x, 1=y) if clear inter-group gaps exist."""
+    if len(coords) < MIN_SERIES_LEN_HIGH_PREC:
+        return []
+    indexed = sorted(enumerate(coords), key=lambda t: t[1][axis])
+    vals = [t[1][axis] for t in indexed]
+    total_span = vals[-1] - vals[0]
+    if total_span <= 1e-6:
+        return []
+    gaps = [vals[i + 1] - vals[i] for i in range(len(vals) - 1)]
+    pos_gaps = sorted(g for g in gaps if g > 1e-6)
+    if len(pos_gaps) < 4:
+        return []
+    med_step = pos_gaps[len(pos_gaps) // 2]
+    gap_thresh = max(8.0, 4.5 * med_step, 0.08 * total_span)
+    split_points = [i for i, g in enumerate(gaps) if g >= gap_thresh]
+    if not split_points or len(split_points) > 19:
+        return []
+
+    clusters: list[list[tuple[int, tuple[float, float]]]] = []
+    start = 0
+    for sp in split_points:
+        clusters.append(indexed[start : sp + 1])
+        start = sp + 1
+    clusters.append(indexed[start:])
+    if len(clusters) < 2:
+        return []
+
+    centers = [sum(pt[axis] for _, pt in cl) / len(cl) for cl in clusters]
+    min_center_gap = min(centers[i + 1] - centers[i] for i in range(len(centers) - 1))
+    # Every cluster's half-width along `axis` must be <= 0.42 * min_center_gap (non-overlapping jitter strips)
+    for cl, ctr in zip(clusters, centers, strict=True):
+        if any(abs(pt[axis] - ctr) > 0.42 * min_center_gap for _, pt in cl):
+            return []
+
+    # Preserve original PDF emission order inside each categorical strip!
+    out: list[list[tuple[float, float]]] = []
+    for cl in clusters:
+        if len(cl) >= MIN_SERIES_LEN_HIGH_PREC:
+            cl_orig_order = [pt for _, pt in sorted(cl, key=lambda t: t[0])]
+            out.append(cl_orig_order)
+    return out
+
+
+def _extract_pdf_series_from_scene(scene: dict[str, Any]) -> tuple[list[dict[str, Any]], str]:
+    texts_raw = scene.get("tagged_texts", [])
+    texts = " ".join(t[2] for t in texts_raw if len(t) >= 3 and t[2])
     segs = scene.get("tagged_segments", [])
 
     chains: list[list[tuple[float, float]]] = []
@@ -1402,7 +1466,7 @@ def extract_pdf_polylines_for_rng(pdf_bytes: bytes) -> tuple[list[dict[str, Any]
         else:
             chains.append([(x1, y1), (x2, y2)])
 
-    polylines: list[dict[str, Any]] = []
+    series_out: list[dict[str, Any]] = []
     for idx, pts in enumerate(chains):
         if len(pts) < MIN_SERIES_LEN_HIGH_PREC:
             continue
@@ -1413,7 +1477,7 @@ def extract_pdf_polylines_for_rng(pdf_bytes: bytes) -> tuple[list[dict[str, Any]
         dxs = [xs_p[i + 1] - xs_p[i] for i in range(len(xs_p) - 1)]
         if all(dx > 0.1 for dx in dxs) and y_span >= 8.0:
             coord_tol = max(0.05, 5e-4 * y_span)
-            polylines.append(
+            series_out.append(
                 {
                     "label": f"PDF_Polyline_{idx + 1}[n={len(pts)}]",
                     "values": [f"{y:.6f}" for y in ys_p],
@@ -1422,13 +1486,153 @@ def extract_pdf_polylines_for_rng(pdf_bytes: bytes) -> tuple[list[dict[str, Any]
             )
         elif all(dy > 0.1 for dy in [ys_p[i + 1] - ys_p[i] for i in range(len(ys_p) - 1)]) and x_span >= 8.0:
             coord_tol = max(0.05, 5e-4 * x_span)
-            polylines.append(
+            series_out.append(
                 {
                     "label": f"PDF_VerticalPolyline_{idx + 1}[n={len(pts)}]",
                     "values": [f"{x:.6f}" for x in xs_p],
                     "fixed_halfwidth": coord_tol,
                 }
             )
+
+    # Also extract 2D scatter marker clouds (`tagged_markers`) per panel with categorical-jitter geometry tags
+    markers_by_panel: dict[Any, list[tuple[float, float]]] = {}
+    for mx, my, clip_tag in scene.get("tagged_markers", []):
+        markers_by_panel.setdefault(clip_tag, []).append((float(mx), float(my)))
+
+    for p_idx, (clip_tag, pts_m) in enumerate(markers_by_panel.items(), start=1):
+        if len(pts_m) < MIN_SERIES_LEN_HIGH_PREC:
+            continue
+        all_xs = [pt[0] for pt in pts_m]
+        all_ys = [pt[1] for pt in pts_m]
+        min_x, max_x = min(all_xs), max(all_xs)
+        min_y, max_y = min(all_ys), max(all_ys)
+
+        # Count numeric tick labels along left y-spine vs bottom x-spine of this marker cloud
+        y_num_ticks = 0
+        x_num_ticks = 0
+        x_cat_texts = 0
+        for lx, ly, ltxt, lclip in texts_raw:
+            if clip_tag is not None and lclip is not None and lclip != clip_tag:
+                continue
+            s_clean = str(ltxt).strip().replace("\u2212", "-")
+            is_num_lbl = bool(_NUM_STR_RE.match(s_clean))
+            if (min_x - 75.0) <= lx <= (min_x + 4.0) and (min_y - 18.0) <= ly <= (max_y + 18.0) and is_num_lbl:
+                y_num_ticks += 1
+            elif (min_y - 60.0) <= ly <= (min_y + 4.0) and (min_x - 18.0) <= lx <= (max_x + 18.0):
+                if is_num_lbl:
+                    x_num_ticks += 1
+                elif len(s_clean) >= 2:
+                    x_cat_texts += 1
+
+        # 1. Check multi-group vertical strips (categorical x-axis jitter around K >= 2 group centers)
+        x_strips = _split_1d_categorical_strips(pts_m, axis=0)
+        if x_strips:
+            for s_i, cl_pts in enumerate(x_strips, start=1):
+                c_xs = [pt[0] for pt in cl_pts]
+                c_ys = [pt[1] for pt in cl_pts]
+                sp_x = max(c_xs) - min(c_xs)
+                sp_y = max(c_ys) - min(c_ys)
+                gid = f"pdf_panel{p_idx}_xstrip{s_i}"
+                if sp_x >= 0.5:
+                    series_out.append(
+                        {
+                            "label": f"PDF_Scatter_Panel{p_idx}_Strip{s_i}_X[n={len(cl_pts)}]",
+                            "values": [f"{v:.6f}" for v in c_xs],
+                            "fixed_halfwidth": max(0.02, 5e-4 * max(sp_x, 10.0)),
+                            "pair_group_id": gid,
+                            "axis_role": "x",
+                            "is_categorical_strip_geometry": True,
+                        }
+                    )
+                if sp_y >= 4.0:
+                    series_out.append(
+                        {
+                            "label": f"PDF_Scatter_Panel{p_idx}_Strip{s_i}_Y[n={len(cl_pts)}]",
+                            "values": [f"{v:.6f}" for v in c_ys],
+                            "fixed_halfwidth": max(0.05, 5e-4 * sp_y),
+                            "pair_group_id": gid,
+                            "axis_role": "y",
+                            "is_categorical_strip_geometry": False,
+                        }
+                    )
+            continue
+
+        # 2. Check multi-group horizontal strips (categorical y-axis jitter around K >= 2 horizontal bands)
+        y_strips = _split_1d_categorical_strips(pts_m, axis=1)
+        if y_strips:
+            for s_i, cl_pts in enumerate(y_strips, start=1):
+                c_xs = [pt[0] for pt in cl_pts]
+                c_ys = [pt[1] for pt in cl_pts]
+                sp_x = max(c_xs) - min(c_xs)
+                sp_y = max(c_ys) - min(c_ys)
+                gid = f"pdf_panel{p_idx}_ystrip{s_i}"
+                if sp_x >= 4.0:
+                    series_out.append(
+                        {
+                            "label": f"PDF_Scatter_Panel{p_idx}_HStrip{s_i}_X[n={len(cl_pts)}]",
+                            "values": [f"{v:.6f}" for v in c_xs],
+                            "fixed_halfwidth": max(0.05, 5e-4 * sp_x),
+                            "pair_group_id": gid,
+                            "axis_role": "x",
+                            "is_categorical_strip_geometry": False,
+                        }
+                    )
+                if sp_y >= 0.5:
+                    series_out.append(
+                        {
+                            "label": f"PDF_Scatter_Panel{p_idx}_HStrip{s_i}_Y[n={len(cl_pts)}]",
+                            "values": [f"{v:.6f}" for v in c_ys],
+                            "fixed_halfwidth": max(0.02, 5e-4 * max(sp_y, 10.0)),
+                            "pair_group_id": gid,
+                            "axis_role": "y",
+                            "is_categorical_strip_geometry": True,
+                        }
+                    )
+            continue
+
+        # 3. Single-cloud panel scatter: check narrow strip aspect ratio / categorical axis asymmetry
+        sp_x = max_x - min_x
+        sp_y = max_y - min_y
+        gid = f"pdf_panel{p_idx}_cloud"
+        x_is_jitter_geom = bool(
+            sp_y >= 12.0
+            and (
+                sp_x <= 0.32 * sp_y
+                or (y_num_ticks >= 2 and x_num_ticks < 2 and x_cat_texts >= 1 and sp_x <= 0.55 * sp_y)
+            )
+        )
+        y_is_jitter_geom = bool(sp_x >= 12.0 and sp_y <= 0.32 * sp_x and not x_is_jitter_geom)
+        if sp_x >= 0.5:
+            series_out.append(
+                {
+                    "label": f"PDF_Scatter_Panel{p_idx}_X[n={len(pts_m)}]",
+                    "values": [f"{v:.6f}" for v in all_xs],
+                    "fixed_halfwidth": max(0.02, 5e-4 * max(sp_x, 10.0)),
+                    "pair_group_id": gid,
+                    "axis_role": "x",
+                    "is_categorical_strip_geometry": x_is_jitter_geom,
+                }
+            )
+        if sp_y >= 0.5:
+            series_out.append(
+                {
+                    "label": f"PDF_Scatter_Panel{p_idx}_Y[n={len(pts_m)}]",
+                    "values": [f"{v:.6f}" for v in all_ys],
+                    "fixed_halfwidth": max(0.02, 5e-4 * max(sp_y, 10.0)),
+                    "pair_group_id": gid,
+                    "axis_role": "y",
+                    "is_categorical_strip_geometry": y_is_jitter_geom,
+                }
+            )
+
+    return series_out, texts
+
+
+def extract_pdf_polylines_for_rng(pdf_bytes: bytes) -> tuple[list[dict[str, Any]], str]:
+    """Extract contiguous multi-vertex polylines (`n >= 10`) and text context from a vector PDF."""
+    scene = parse_pdf_vector_scene(pdf_bytes, decompose_stroked_frames=True)
+    all_s, texts = _extract_pdf_series_from_scene(scene)
+    polylines = [s for s in all_s if s["label"].startswith("PDF_Polyline_") or s["label"].startswith("PDF_VerticalPolyline_")]
     return polylines, texts
 
 
@@ -1453,6 +1657,35 @@ def _is_valid_json_num_item(x: Any) -> bool:
     return False
 
 
+def _is_tabular_categorical_jitter_values(
+    vals_str: Sequence[str],
+    col_header: str,
+    table_int_group_cols: Sequence[Sequence[int]],
+) -> str | None:
+    """Return plot-jitter exemption reason iff `vals_str` is a categorical jitter coordinate column."""
+    try:
+        xs = [float(v) for v in vals_str]
+    except ValueError:
+        return None
+    if not xs or any(not math.isfinite(v) for v in xs):
+        return None
+
+    # 1. Exact paired multi-group integer column: x_i = G_i + jitter_i across K >= 2 discrete group codes
+    for g_col in table_int_group_cols:
+        if len(g_col) == len(xs) and len(set(g_col)) >= 2:
+            if all(0 <= g <= 20 for g in g_col) and max(abs(x - g) for x, g in zip(xs, g_col, strict=True)) <= 0.42:
+                return "tabular_paired_group_index_jitter"
+
+    # 2. Coordinate-named column ('x', 'x_pos', 'xpos', 'x_coord', 'plot_x') tightly jittered around integer categories
+    hdr_clean = col_header.strip()
+    if hdr_clean and _TABULAR_COORD_HEADER_RE.match(hdr_clean):
+        nearest = [round(x) for x in xs]
+        if all(0 <= g <= 20 for g in nearest) and max(abs(x - g) for x, g in zip(xs, nearest, strict=True)) <= 0.42:
+            return "tabular_coordinate_header_categorical_jitter"
+
+    return None
+
+
 def verify_rng_file(
     target_path: str | Path,
     *,
@@ -1471,8 +1704,21 @@ def verify_rng_file(
 
     extracted_series: list[dict[str, Any]] = []
     seen_hashes: set[str] = set()
+    table_int_groups: dict[str, list[list[int]]] = {}
 
-    def _add_candidate(lbl: str, vals: list[str], decs: list[int | None] | None, ctx: str, fixed_hw: float | None = None) -> None:
+    def _add_candidate(
+        lbl: str,
+        vals: list[str],
+        decs: list[int | None] | None,
+        ctx: str,
+        fixed_hw: float | None = None,
+        *,
+        table_scope: str = "",
+        col_header: str = "",
+        pair_group_id: str | None = None,
+        axis_role: str | None = None,
+        is_categorical_strip_geometry: bool = False,
+    ) -> None:
         if len(vals) < MIN_SERIES_LEN_HIGH_PREC:
             return
         sig = sha256_bytes(("\n".join(vals[: MAX_SERIES_LEN + 1])).encode("utf-8"))
@@ -1486,8 +1732,28 @@ def verify_rng_file(
                 "decimals": decs,
                 "context": ctx,
                 "fixed_halfwidth": fixed_hw,
+                "table_scope": table_scope,
+                "col_header": col_header,
+                "pair_group_id": pair_group_id,
+                "axis_role": axis_role,
+                "is_categorical_strip_geometry": is_categorical_strip_geometry,
             }
         )
+
+    def _maybe_record_int_group_col(scope: str, vals: Sequence[str]) -> None:
+        if len(vals) < MIN_SERIES_LEN_HIGH_PREC:
+            return
+        ints: list[int] = []
+        for s in vals:
+            try:
+                fv = float(s)
+            except ValueError:
+                return
+            if not math.isfinite(fv) or abs(fv - round(fv)) > 1e-9 or not (0 <= round(fv) <= 20):
+                return
+            ints.append(int(round(fv)))
+        if 2 <= len(set(ints)) <= min(20, max(2, len(ints) // 2)):
+            table_int_groups.setdefault(scope, []).append(ints)
 
     if suffix == ".xlsx":
         wb = parse_xlsx_bytes(raw_bytes, filename=p.name)
@@ -1521,11 +1787,14 @@ def verify_rng_file(
                     else:
                         if len(run_vals) >= MIN_SERIES_LEN_HIGH_PREC:
                             r_end = r - 1
+                            _maybe_record_int_group_col(sh_name, run_vals)
                             _add_candidate(
                                 f"{sh_name}!{col_let}{run_start}:{col_let}{r_end}" + (f" ({col_hdr})" if col_hdr else ""),
                                 run_vals,
                                 run_decs,
                                 f"{sh_name} {col_hdr} {context_text}",
+                                table_scope=sh_name,
+                                col_header=col_hdr,
                             )
                         run_vals = []
                         run_decs = []
@@ -1554,20 +1823,40 @@ def verify_rng_file(
                         vals.append(tok)
                     else:
                         if len(vals) >= MIN_SERIES_LEN_HIGH_PREC:
-                            _add_candidate(f"{p.name}::{hdr}", vals, None, f"{hdr} {context_text}")
+                            _maybe_record_int_group_col(p.name, vals)
+                            _add_candidate(
+                                f"{p.name}::{hdr}",
+                                vals,
+                                None,
+                                f"{hdr} {context_text}",
+                                table_scope=p.name,
+                                col_header=hdr,
+                            )
                         vals = []
                 if len(vals) >= MIN_SERIES_LEN_HIGH_PREC:
-                    _add_candidate(f"{p.name}::{hdr}", vals, None, f"{hdr} {context_text}")
+                    _maybe_record_int_group_col(p.name, vals)
+                    _add_candidate(
+                        f"{p.name}::{hdr}",
+                        vals,
+                        None,
+                        f"{hdr} {context_text}",
+                        table_scope=p.name,
+                        col_header=hdr,
+                    )
 
     elif suffix == ".pdf":
-        polylines, pdf_txt = extract_pdf_polylines_for_rng(raw_bytes)
-        for pl in polylines:
+        scene = parse_pdf_vector_scene(raw_bytes, decompose_stroked_frames=True)
+        pdf_series, pdf_txt = _extract_pdf_series_from_scene(scene)
+        for ps in pdf_series:
             _add_candidate(
-                f"{p.name}::{pl['label']}",
-                pl["values"],
+                f"{p.name}::{ps['label']}",
+                ps["values"],
                 None,
                 f"{pdf_txt[:2000]} {context_text}",
-                fixed_hw=pl["fixed_halfwidth"],
+                fixed_hw=ps["fixed_halfwidth"],
+                pair_group_id=ps.get("pair_group_id"),
+                axis_role=ps.get("axis_role"),
+                is_categorical_strip_geometry=bool(ps.get("is_categorical_strip_geometry", False)),
             )
 
     elif suffix == ".json":
@@ -1580,7 +1869,16 @@ def verify_rng_file(
         elif isinstance(doc, dict):
             for k, v in doc.items():
                 if isinstance(v, list) and v and all(_is_valid_json_num_item(x) for x in v):
-                    _add_candidate(f"{p.name}::{k}", [str(x) for x in v], None, f"{k} {context_text}")
+                    s_list = [str(x) for x in v]
+                    _maybe_record_int_group_col(p.name, s_list)
+                    _add_candidate(
+                        f"{p.name}::{k}",
+                        s_list,
+                        None,
+                        f"{k} {context_text}",
+                        table_scope=p.name,
+                        col_header=str(k),
+                    )
     else:
         raise SourceSecurityError(f"Unsupported file format for rng-verify: {suffix}")
 
@@ -1589,9 +1887,10 @@ def verify_rng_file(
     total_extracted = len(extracted_series)
     unevaluated_series_count = max(0, total_extracted - max_series_cap)
     extracted_series = extracted_series[:max_series_cap]
-    n_series = max(1, len(extracted_series))
-    matches: list[dict[str, Any]] = []
-    exempt_matches: list[dict[str, Any]] = []
+
+    evaluated_pairs: list[tuple[dict[str, Any], dict[str, Any]]] = []
+    pair_axis_status: dict[tuple[str, str], str] = {}
+    scope_has_non_prng_measurement: dict[str, bool] = {}
 
     for item in extracted_series:
         res = verify_numeric_series_prng(
@@ -1606,15 +1905,61 @@ def verify_rng_file(
             fwer_threshold=fwer_threshold,
             total_series_in_sweep=total_extracted,
         )
-        if res["status"] in (RNG_STATUS_EXACT_MATCH, RNG_STATUS_AFFINE_MATCH):
-            matches.append(res)
-        elif res["status"] == RNG_STATUS_SIMULATION_EXEMPT:
+        evaluated_pairs.append((item, res))
+        pg = item.get("pair_group_id")
+        ar = item.get("axis_role")
+        if pg and ar:
+            pair_axis_status[(pg, ar)] = res["status"]
+        t_scope = item.get("table_scope") or ""
+        if t_scope and res["status"] == RNG_STATUS_NO_MATCH:
+            scope_has_non_prng_measurement[t_scope] = True
+
+    matches: list[dict[str, Any]] = []
+    exempt_matches: list[dict[str, Any]] = []
+    jitter_exempt_matches: list[dict[str, Any]] = []
+
+    for item, res in evaluated_pairs:
+        st_code = res["status"]
+        if st_code in (RNG_STATUS_EXACT_MATCH, RNG_STATUS_AFFINE_MATCH):
+            jitter_reason: str | None = None
+            pg = item.get("pair_group_id")
+            ar = item.get("axis_role")
+            if pg and ar and item.get("is_categorical_strip_geometry"):
+                orth_role = "y" if ar == "x" else "x"
+                orth_st = pair_axis_status.get((pg, orth_role))
+                if orth_st == RNG_STATUS_NO_MATCH:
+                    jitter_reason = "pdf_2d_categorical_strip_jitter"
+            if jitter_reason is None and item.get("table_scope"):
+                t_scope = item["table_scope"]
+                if scope_has_non_prng_measurement.get(t_scope, False):
+                    jitter_reason = _is_tabular_categorical_jitter_values(
+                        item["values"],
+                        item.get("col_header") or "",
+                        table_int_groups.get(t_scope, []),
+                    )
+            if jitter_reason is not None:
+                res = dict(res)
+                res["status"] = RNG_STATUS_PLOT_JITTER_EXEMPT
+                res["plot_jitter_exempt"] = True
+                res["plot_jitter_reason"] = jitter_reason
+                jitter_exempt_matches.append(res)
+            else:
+                matches.append(res)
+        elif st_code == RNG_STATUS_PLOT_JITTER_EXEMPT:
+            jitter_exempt_matches.append(res)
+        elif st_code == RNG_STATUS_SIMULATION_EXEMPT:
             exempt_matches.append(res)
 
     if matches:
-        top_status = RNG_STATUS_EXACT_MATCH if any(m["status"] == RNG_STATUS_EXACT_MATCH for m in matches) else RNG_STATUS_AFFINE_MATCH
+        top_status = (
+            RNG_STATUS_EXACT_MATCH
+            if any(m["status"] == RNG_STATUS_EXACT_MATCH for m in matches)
+            else RNG_STATUS_AFFINE_MATCH
+        )
     elif exempt_matches:
         top_status = RNG_STATUS_SIMULATION_EXEMPT
+    elif jitter_exempt_matches:
+        top_status = RNG_STATUS_PLOT_JITTER_EXEMPT
     elif unevaluated_series_count > 0:
         top_status = RNG_STATUS_INCONCLUSIVE_SHORT
     else:
@@ -1630,8 +1975,10 @@ def verify_rng_file(
         "unevaluated_series_count": unevaluated_series_count,
         "prng_match_no_disclosure_detected_count": len(matches),
         "simulation_exempt_match_count": len(exempt_matches),
+        "plot_jitter_exempt_match_count": len(jitter_exempt_matches),
         "matches": matches,
         "simulation_exempt_matches": exempt_matches,
+        "plot_jitter_exempt_matches": jitter_exempt_matches,
         "supported_prng_matrix": list(SUPPORTED_PRNG_MATRIX),
         "unsupported_streams_note": UNSUPPORTED_STREAMS_NOTE,
         "absence_of_match_does_not_imply_authenticity": True,

@@ -579,7 +579,7 @@ class TestOpenAuditCore(unittest.TestCase):
             r_init = handle_jsonrpc_request({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
             self.assertEqual(r_init["result"]["serverInfo"]["version"], "0.4.1")
             r_list = handle_jsonrpc_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
-            self.assertEqual(len(r_list["result"]["tools"]), 17)
+            self.assertEqual(len(r_list["result"]["tools"]), 19)
 
             for tool_name, targs in [
                 ("check_grim_grimmer_sprite", {"mean": "3.00", "sd": "1.58", "n": 5}),
