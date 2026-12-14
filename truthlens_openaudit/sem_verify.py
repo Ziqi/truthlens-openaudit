@@ -48,6 +48,8 @@ SEM_STATUS_INPUT_ERROR = "SEM_INPUT_ERROR"
 
 MAX_CONSTRUCT_ITEMS = 500
 MAX_SCAN_CONSTRUCTS = 1000
+MAX_TOTAL_LOADINGS_BUDGET = 4000
+MAX_LABEL_LEN = 240
 
 _DEC_STR_RE = re.compile(r"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$")
 _MD_SEP_RE = re.compile(r"^\s*\|?(?:\s*:?-{2,}:?\s*\|)+\s*:?-{2,}:?\s*\|?\s*$")
@@ -63,6 +65,7 @@ SEM_BENIGN_EXPLANATIONS: tuple[str, ...] = (
     "PLS-SEM software (e.g., SmartPLS 4) outputs both Dijkstra-Henseler rho_A and Joreskog composite reliability rho_c alongside Cronbach's alpha; reporting rho_A or Cronbach's alpha under a generic 'CR' header produces systematic numerical differences.",
     "Multi-factor cross-loadings in ESEM or correlated-factor CFA alter indicator communalities so error variance theta_i differs from 1 - lambda_i^2.",
     "Summary reliability rows computed after dropping a low-loading indicator during model respecification may accidentally retain the removed indicator row in the printed loading table.",
+    "In summary-only (k, CR, AVE) mode without item loadings, the lower envelope bound assumes non-negative (or reverse-recoded positive) standardized loadings.",
 )
 
 
@@ -70,7 +73,12 @@ def _read_regular_file_bounded(path: Path, max_bytes: int = MAX_UPLOAD_FILE_BYTE
     """TOCTOU-safe regular file reader rejecting symlinks, FIFOs/devices, and oversized files."""
     if path.is_symlink():
         raise SourceSecurityError(f"Symlink target rejected: {path}")
-    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    flags = (
+        os.O_RDONLY
+        | getattr(os, "O_NOFOLLOW", 0)
+        | getattr(os, "O_NONBLOCK", 0)
+        | getattr(os, "O_BINARY", 0)
+    )
     try:
         fd = os.open(str(path), flags)
     except OSError as exc:
@@ -163,12 +171,15 @@ def _target_preimage_bounds(
     with localcontext() as ctx:
         ctx.prec = 50
         if mode == "half_up":
-            if val >= 0:
+            if val > 0:
                 lo, lo_c = val - half_ulp, True
                 hi, hi_c = val + half_ulp, False
-            else:
+            elif val < 0:
                 lo, lo_c = val - half_ulp, False
                 hi, hi_c = val + half_ulp, True
+            else:
+                lo, lo_c = -half_ulp, False
+                hi, hi_c = half_ulp, False
         elif mode == "half_even":
             is_even = (last_digit % 2) == 0
             lo, lo_c = val - half_ulp, is_even
@@ -238,12 +249,7 @@ def _cr_from_sum_and_sumsq(s_val: Decimal, q_val: Decimal, k: int) -> Decimal:
 
 
 def _exact_waterfill_s_max(a_list: Sequence[Decimal], b_list: Sequence[Decimal], q_target: Decimal) -> Decimal:
-    """Exact global maximum of `sum_{i=1}^k sqrt(q_i)` subject to `q_i in [a_i, b_i]` and `sum q_i = q_target`.
-
-    By strict concavity of `sqrt(q)`, the KKT maximizer has the exact water-filling form
-    `q_i*(tau) = min(b_i, max(a_i, tau))`, whose sum `Phi(tau)` is piecewise-linear across the `2k` sorted
-    breakpoints `{a_1..a_k, b_1..b_k}`. Solves `Phi(tau) = q_target` in exact rational Decimal arithmetic.
-    """
+    """Exact O(k log k) global maximum of `sum_{i=1}^k sqrt(q_i)` over `q_i in [a_i, b_i], sum q_i = q_target`."""
     with localcontext() as ctx:
         ctx.prec = 50
         q_min = sum(a_list, Decimal(0))
@@ -253,32 +259,28 @@ def _exact_waterfill_s_max(a_list: Sequence[Decimal], b_list: Sequence[Decimal],
         if q_target >= q_max:
             return sum((x.sqrt() for x in b_list), Decimal(0))
 
-        pts = sorted(set(a_list) | set(b_list))
-        def _phi(tau: Decimal) -> Decimal:
-            tot = Decimal(0)
-            for ai, bi in zip(a_list, b_list, strict=True):
-                if tau <= ai:
-                    tot += ai
-                elif tau >= bi:
-                    tot += bi
-                else:
-                    tot += tau
-            return tot
+        # Single O(k log k) event sweep across breakpoint deltas: Phi'(tau) increases by +1 at a_i and -1 at b_i
+        events: dict[Decimal, int] = {}
+        for ai, bi in zip(a_list, b_list, strict=True):
+            if bi > ai:
+                events[ai] = events.get(ai, 0) + 1
+                events[bi] = events.get(bi, 0) - 1
 
+        pts = sorted(events)
         tau_star = pts[-1]
+        cur_phi = q_min
+        active_slope = 0
         for idx in range(len(pts) - 1):
             t0, t1 = pts[idx], pts[idx + 1]
-            p0, p1 = _phi(t0), _phi(t1)
-            if p0 <= q_target <= p1:
-                if p1 == p0:
-                    tau_star = t0
+            active_slope += events[t0]
+            next_phi = cur_phi + Decimal(active_slope) * (t1 - t0)
+            if cur_phi <= q_target <= next_phi:
+                if active_slope > 0:
+                    tau_star = t0 + (q_target - cur_phi) / Decimal(active_slope)
                 else:
-                    slope_cnt = sum(1 for ai, bi in zip(a_list, b_list, strict=True) if ai <= t0 and t1 <= bi)
-                    if slope_cnt > 0:
-                        tau_star = t0 + (q_target - p0) / Decimal(slope_cnt)
-                    else:
-                        tau_star = t0 + (t1 - t0) * ((q_target - p0) / (p1 - p0))
+                    tau_star = t0
                 break
+            cur_phi = next_phi
 
         s_max = Decimal(0)
         for ai, bi in zip(a_list, b_list, strict=True):
@@ -422,8 +424,9 @@ def verify_sem_summary_envelope(
             status = SEM_STATUS_DISCREPANCY
 
         disp_env = env_ranges.get("half_up") or ["0.000000", "1.000000"]
+        safe_lbl = str(label)[:MAX_LABEL_LEN]
         return {
-            "label": label,
+            "label": safe_lbl,
             "mode": "SUMMARY_ENVELOPE",
             "status": status,
             "k": k,
@@ -439,13 +442,13 @@ def verify_sem_summary_envelope(
             "diagnostics": diagnostics,
             "epistemic_three_part_note": {
                 "observed_facts": (
-                    f"Construct '{label}' (k={k} indicators) reports CR={str(reported_cr).strip()} and "
-                    f"AVE={str(reported_ave).strip()}; given AVE within its rounding preimage, mathematically "
-                    f"attainable uncorrelated-error standardized CR lies in [{disp_env[0]}, {disp_env[1]}]."
+                    f"Construct '{safe_lbl}' reports k={k} indicators, CR={str(reported_cr).strip()}, and "
+                    f"AVE={str(reported_ave).strip()}."
                 ),
                 "mathematical_tests": (
                     f"Evaluated exact 50-digit Decimal Cauchy-Schwarz Spearman-Brown upper bound "
-                    f"CR <= (k*AVE)/(1+(k-1)*AVE) and non-negative simplex boundary lower bound under "
+                    f"CR <= (k*AVE)/(1+(k-1)*AVE) and non-negative simplex boundary lower bound -> attainable "
+                    f"uncorrelated-error standardized CR in [{disp_env[0]}, {disp_env[1]}] under "
                     f"ROUND_HALF_UP ({hu_ok}) and ROUND_HALF_EVEN ({he_ok})."
                 ),
                 "benign_explanations": list(SEM_BENIGN_EXPLANATIONS),
@@ -802,8 +805,9 @@ def verify_sem_construct(
         cr_delta = f"{(cr_parsed[0] - cr_point):+.6f}" if cr_parsed is not None else None
         ave_delta = f"{(ave_parsed[0] - ave_point):+.6f}" if ave_parsed is not None else None
 
+        safe_lbl = str(label)[:MAX_LABEL_LEN]
         return {
-            "label": label,
+            "label": safe_lbl,
             "mode": "FULL_LOADINGS",
             "status": status,
             "k": n_items,
@@ -833,15 +837,16 @@ def verify_sem_construct(
             "diagnostic_details": diagnostic_details,
             "epistemic_three_part_note": {
                 "observed_facts": (
-                    f"Construct '{label}' (k={n_items} standardized loadings) yields attainable intervals "
-                    f"CR in [{cr_iv_s[0]}, {cr_iv_s[1]}] (point={cr_point:.4f}) and "
-                    f"AVE in [{ave_iv_s[0]}, {ave_iv_s[1]}] (point={ave_point:.4f}) vs reported "
-                    f"CR={str(reported_cr).strip() if cr_parsed else 'N/A'}, "
+                    f"Construct '{safe_lbl}' reports k={n_items} standardized loadings "
+                    f"({', '.join(str(x).strip() for x in loadings[:8])}{'...' if n_items > 8 else ''}) with "
+                    f"CR={str(reported_cr).strip() if cr_parsed else 'N/A'} and "
                     f"AVE={str(reported_ave).strip() if ave_parsed else 'N/A'}."
                 ),
                 "mathematical_tests": (
-                    f"50-digit Decimal closed-interval monotonicity & piecewise-linear water-filling joint "
-                    f"(CR, AVE) feasibility test across ROUND_HALF_UP ({hu_ok}) and ROUND_HALF_EVEN ({he_ok})."
+                    f"50-digit Decimal closed-interval monotonicity & O(k log k) piecewise-linear water-filling joint "
+                    f"(CR, AVE) feasibility test yields attainable CR in [{cr_iv_s[0]}, {cr_iv_s[1]}] "
+                    f"(point={cr_point:.4f}) and AVE in [{ave_iv_s[0]}, {ave_iv_s[1]}] (point={ave_point:.4f}) across "
+                    f"ROUND_HALF_UP ({hu_ok}) and ROUND_HALF_EVEN ({he_ok})."
                 ),
                 "benign_explanations": list(SEM_BENIGN_EXPLANATIONS),
             },
@@ -872,6 +877,8 @@ def _parse_grid_from_markdown_or_delimited(text: str, fmt: str = "auto") -> list
             if s.endswith("|"):
                 s = s[:-1]
             grid.append([c.strip() for c in s.split("|")])
+            if len(grid) >= 4000:
+                break
         return grid
 
     delim = "\t" if eff_fmt == "tsv" else ","
@@ -933,9 +940,7 @@ def scan_sem_grid(rows: Sequence[Sequence[str]], *, source_name: str = "table") 
 
     for idx, h in enumerate(header):
         hl = h.lower()
-        if col_construct is None and re.search(r"\b(?:construct|factor|latent|dimension|variable|scale)\b", hl):
-            col_construct = idx
-        elif col_loadings_list is None and re.search(r"\bloadings\b", hl):
+        if col_loadings_list is None and re.search(r"\bloadings\b", hl):
             col_loadings_list = idx
         elif col_loading is None and re.search(r"(?:standardized\s*)?(?:factor\s*)?loading|\blambda\b|std\.?\s*est", hl):
             col_loading = idx
@@ -946,8 +951,10 @@ def scan_sem_grid(rows: Sequence[Sequence[str]], *, source_name: str = "table") 
             col_cr = idx
         elif col_ave is None and re.search(r"average\s*variance\s*extracted|\bave\b", hl):
             col_ave = idx
-        elif col_k is None and re.search(r"^(?:k|n[_\s]*items?|items?|indicators?|#?\s*items?)$", hl):
+        elif col_k is None and re.search(r"^(?:k|n[_\s]*items?|items|indicators|#?\s*items)$", hl):
             col_k = idx
+        elif col_construct is None and re.search(r"\b(?:construct|factor|latent|dimension|variable|scale)\b", hl):
+            col_construct = idx
 
     if col_construct is None:
         col_construct = 0
@@ -1030,8 +1037,12 @@ def scan_sem_grid(rows: Sequence[Sequence[str]], *, source_name: str = "table") 
         if current is not None:
             grouped.append(current)
 
+        tot_loadings = 0
         for grp in grouped[:MAX_SCAN_CONSTRUCTS]:
             if len(grp["loadings"]) >= 2 and (grp["cr"] is not None or grp["ave"] is not None):
+                tot_loadings += len(grp["loadings"])
+                if tot_loadings > MAX_TOTAL_LOADINGS_BUDGET:
+                    break
                 results.append(
                     verify_sem_construct(
                         grp["loadings"],
@@ -1041,10 +1052,16 @@ def scan_sem_grid(rows: Sequence[Sequence[str]], *, source_name: str = "table") 
                     )
                 )
 
+    return _aggregate_sem_results(results, source_name=source_name)
+
+
+def _aggregate_sem_results(results: list[dict[str, Any]], *, source_name: str) -> dict[str, Any]:
     disc_cnt = sum(1 for x in results if x.get("status") == SEM_STATUS_DISCREPANCY)
     alt_cnt = sum(1 for x in results if x.get("status") == SEM_STATUS_ALT_FORMULA)
     rnd_cnt = sum(1 for x in results if x.get("status") == SEM_STATUS_ROUNDING_DEPENDENT)
+    err_cnt = sum(1 for x in results if x.get("status") == SEM_STATUS_INPUT_ERROR)
     cons_cnt = sum(1 for x in results if x.get("status") == SEM_STATUS_CONSISTENT)
+    ex_cnt = sum(1 for x in results if x.get("status") == SEM_STATUS_EXEMPT_UNSTANDARDIZED)
 
     if not results:
         top_status = SEM_STATUS_INPUT_ERROR
@@ -1054,10 +1071,14 @@ def scan_sem_grid(rows: Sequence[Sequence[str]], *, source_name: str = "table") 
         top_status = SEM_STATUS_ALT_FORMULA
     elif rnd_cnt > 0:
         top_status = SEM_STATUS_ROUNDING_DEPENDENT
+    elif err_cnt > 0:
+        top_status = SEM_STATUS_INPUT_ERROR
     elif cons_cnt > 0:
         top_status = SEM_STATUS_CONSISTENT
-    else:
+    elif ex_cnt > 0:
         top_status = SEM_STATUS_EXEMPT_UNSTANDARDIZED
+    else:
+        top_status = SEM_STATUS_INPUT_ERROR
 
     return {
         "source": source_name,
@@ -1067,6 +1088,8 @@ def scan_sem_grid(rows: Sequence[Sequence[str]], *, source_name: str = "table") 
         "rounding_dependent_count": rnd_cnt,
         "alternative_formula_count": alt_cnt,
         "discrepancy_count": disc_cnt,
+        "exempt_unstandardized_count": ex_cnt,
+        "input_error_count": err_cnt,
         "constructs": results,
     }
 
@@ -1108,11 +1131,16 @@ def verify_sem_text(text: str, *, fmt: str = "auto", source_name: str = "inline_
                 "error": "JSON payload must be a construct object or list of construct objects.",
             }
         results = []
+        tot_json_loadings = 0
         for idx, entry in enumerate(items[:MAX_SCAN_CONSTRUCTS], start=1):
             if not isinstance(entry, dict):
                 continue
             lbl = str(entry.get("label") or entry.get("construct") or f"Construct_{idx}")
             lds = entry.get("loadings")
+            if isinstance(lds, list):
+                tot_json_loadings += len(lds)
+                if tot_json_loadings > MAX_TOTAL_LOADINGS_BUDGET:
+                    break
             r_cr = entry.get("reported_cr", entry.get("cr"))
             r_ave = entry.get("reported_ave", entry.get("ave"))
             k_item = entry.get("k", entry.get("items"))
@@ -1125,33 +1153,7 @@ def verify_sem_text(text: str, *, fmt: str = "auto", source_name: str = "inline_
                     label=lbl,
                 )
             )
-        disc_cnt = sum(1 for x in results if x.get("status") == SEM_STATUS_DISCREPANCY)
-        alt_cnt = sum(1 for x in results if x.get("status") == SEM_STATUS_ALT_FORMULA)
-        rnd_cnt = sum(1 for x in results if x.get("status") == SEM_STATUS_ROUNDING_DEPENDENT)
-        cons_cnt = sum(1 for x in results if x.get("status") == SEM_STATUS_CONSISTENT)
-        top_status = (
-            SEM_STATUS_INPUT_ERROR
-            if not results
-            else SEM_STATUS_DISCREPANCY
-            if disc_cnt > 0
-            else SEM_STATUS_ALT_FORMULA
-            if alt_cnt > 0
-            else SEM_STATUS_ROUNDING_DEPENDENT
-            if rnd_cnt > 0
-            else SEM_STATUS_CONSISTENT
-            if cons_cnt > 0
-            else SEM_STATUS_INPUT_ERROR
-        )
-        return {
-            "source": source_name,
-            "status": top_status,
-            "constructs_evaluated": len(results),
-            "consistent_count": cons_cnt,
-            "rounding_dependent_count": rnd_cnt,
-            "alternative_formula_count": alt_cnt,
-            "discrepancy_count": disc_cnt,
-            "constructs": results,
-        }
+        return _aggregate_sem_results(results, source_name=source_name)
 
     grid = _parse_grid_from_markdown_or_delimited(s, fmt=fmt)
     return scan_sem_grid(grid, source_name=source_name)
@@ -1184,9 +1186,12 @@ def verify_sem_file(target_path: str | Path, *, fmt: str = "auto", sheet_name: s
                         row_s.append("")
                     elif cell.get("is_num") and cell.get("style_decimals") is not None:
                         try:
-                            d_f = int(cell["style_decimals"])
-                            row_s.append(f"{Decimal(str(cell.get('raw_v') or cell['val'])):.{d_f}f}")
-                        except (ValueError, InvalidOperation):
+                            d_f = max(0, min(18, int(cell["style_decimals"])))
+                            f_raw = float(cell.get("raw_v") if cell.get("raw_v") is not None else cell["val"])
+                            d_sig = Decimal(f"{f_raw:.15g}")
+                            q_step = Decimal(1) if d_f == 0 else (Decimal(10) ** (-d_f))
+                            row_s.append(format(d_sig.quantize(q_step, rounding="ROUND_HALF_UP"), "f"))
+                        except (ValueError, InvalidOperation, OverflowError):
                             row_s.append(str(cell["val"]).strip())
                     else:
                         row_s.append(str(cell.get("raw_v") if cell.get("raw_v") is not None else cell["val"]).strip())
@@ -1197,32 +1202,10 @@ def verify_sem_file(target_path: str | Path, *, fmt: str = "auto", sheet_name: s
                 if rep["constructs_evaluated"] > 0:
                     sheet_reports.append(rep)
                     all_constructs.extend(rep["constructs"])
-        disc_cnt = sum(1 for x in all_constructs if x.get("status") == SEM_STATUS_DISCREPANCY)
-        alt_cnt = sum(1 for x in all_constructs if x.get("status") == SEM_STATUS_ALT_FORMULA)
-        rnd_cnt = sum(1 for x in all_constructs if x.get("status") == SEM_STATUS_ROUNDING_DEPENDENT)
-        cons_cnt = sum(1 for x in all_constructs if x.get("status") == SEM_STATUS_CONSISTENT)
-        top_status = (
-            SEM_STATUS_INPUT_ERROR
-            if not all_constructs
-            else SEM_STATUS_DISCREPANCY
-            if disc_cnt > 0
-            else SEM_STATUS_ALT_FORMULA
-            if alt_cnt > 0
-            else SEM_STATUS_ROUNDING_DEPENDENT
-            if rnd_cnt > 0
-            else SEM_STATUS_CONSISTENT
-        )
-        return {
-            "file": p.name,
-            "artifact_sha256": digest,
-            "status": top_status,
-            "constructs_evaluated": len(all_constructs),
-            "consistent_count": cons_cnt,
-            "rounding_dependent_count": rnd_cnt,
-            "alternative_formula_count": alt_cnt,
-            "discrepancy_count": disc_cnt,
-            "constructs": all_constructs,
-        }
+        agg_x = _aggregate_sem_results(all_constructs, source_name=p.name)
+        agg_x["file"] = p.name
+        agg_x["artifact_sha256"] = digest
+        return agg_x
 
     eff_fmt = fmt
     if eff_fmt == "auto":

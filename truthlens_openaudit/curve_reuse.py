@@ -54,7 +54,7 @@ DEFAULT_MIN_PEARSON_R = 0.998
 DEFAULT_MIN_DIFF_R = 0.975
 DEFAULT_MIN_QUAD_RESIDUAL = 0.028
 MAX_FILES_IN_SCAN = 256
-MAX_TOTAL_CURVES = 1200
+MAX_TOTAL_CURVES = 400
 
 _SHARED_CONTROL_RE = re.compile(
     r"\b(?:control|ctrl|vehicle|veh|sham|wt|wild[\s_-]*type|baseline|blank|reference|untreated|pbs|dmso)\b",
@@ -294,7 +294,7 @@ def _extract_pdf_curves(
             chains.append(([(x1, y1), (x2, y2)], clip_tag))
 
     curves: list[dict[str, Any]] = []
-    kept_bboxes: list[tuple[float, float, float, float]] = []
+    panel_curve_counts: dict[Any, int] = {}
 
     for idx, (pts, clip_tag) in enumerate(chains, start=1):
         if len(pts) < min_vertices:
@@ -307,17 +307,6 @@ def _extract_pdf_curves(
         bx0, bx1 = min(xs_p), max(xs_p)
         by0, by1 = min(ys_p), max(ys_p)
         if (bx1 - bx0) < 10.0 or (by1 - by0) < 8.0:
-            continue
-
-        # Deduplicate double-stroked halo+foreground paths rendered at the exact same PDF coordinates
-        is_double_stroke = any(
-            abs(bx0 - ob[0]) <= 2.5
-            and abs(by0 - ob[1]) <= 2.5
-            and abs(bx1 - ob[2]) <= 2.5
-            and abs(by1 - ob[3]) <= 2.5
-            for ob in kept_bboxes
-        )
-        if is_double_stroke:
             continue
 
         # Gather nearby panel text labels (inside same clip region or within 35 pt of curve bbox)
@@ -345,8 +334,31 @@ def _extract_pdf_curves(
             min_quad_residual=min_quad_residual,
         )
         if fp is not None:
-            kept_bboxes.append((bx0, by0, bx1, by1))
+            # Deduplicate double-stroked halo+foreground paths ONLY when BOTH bbox (<=2.5pt) AND identity signature (RMSE<=0.003) match
+            is_double_stroke = False
+            sig_new = fp["signature"]
+            m_pts = len(sig_new)
+            for prev_c in curves:
+                ob = prev_c["bbox"]
+                if (
+                    abs(bx0 - ob[0]) <= 2.5
+                    and abs(by0 - ob[1]) <= 2.5
+                    and abs(bx1 - ob[2]) <= 2.5
+                    and abs(by1 - ob[3]) <= 2.5
+                ):
+                    id_rmse = math.sqrt(sum((a - b) ** 2 for a, b in zip(sig_new, prev_c["signature"], strict=True)) / m_pts)
+                    if id_rmse <= 0.003:
+                        is_double_stroke = True
+                        break
+            if is_double_stroke:
+                continue
+            fp["_clip_tag"] = clip_tag
+            panel_curve_counts[clip_tag] = panel_curve_counts.get(clip_tag, 0) + 1
             curves.append(fp)
+
+    for c_item in curves:
+        ct = c_item.pop("_clip_tag", None)
+        c_item["panel_curve_multiplicity"] = panel_curve_counts.get(ct, 1)
     return curves
 
 
@@ -652,7 +664,13 @@ def extract_curves_from_file(
                     )
                     if fp is not None:
                         curves_j.append(fp)
-                elif isinstance(v, dict) and isinstance(v.get("x"), list) and isinstance(v.get("y"), list):
+                elif (
+                    isinstance(v, dict)
+                    and isinstance(v.get("x"), list)
+                    and isinstance(v.get("y"), list)
+                    and all(isinstance(px, (int, float)) and not isinstance(px, bool) for px in v["x"])
+                    and all(isinstance(py, (int, float)) and not isinstance(py, bool) for py in v["y"])
+                ):
                     fp = build_curve_fingerprint(
                         [float(x) for x in v["x"]],
                         [float(y) for y in v["y"]],
@@ -832,11 +850,12 @@ def scan_curve_reuse_files(
         ca = all_curves[i]
         for j in range(i + 1, n_c):
             cb = all_curves[j]
-            # Skip comparing a Prism Subcolumn directly against its own GroupMean in the exact same column
+            # Skip ONLY comparing a Prism Subcolumn directly against its own derived ::GroupMean in the exact same column
             if (
                 ca["source_file"] == cb["source_file"]
                 and ca["container_format"] == "pzfx_xml"
                 and ca["curve_id"].rsplit("::", 1)[0] == cb["curve_id"].rsplit("::", 1)[0]
+                and (ca["curve_id"].endswith("::GroupMean") or cb["curve_id"].endswith("::GroupMean"))
             ):
                 continue
 
@@ -856,10 +875,14 @@ def scan_curve_reuse_files(
                 ca["container_format"] == "pdf_vector" and cb["container_format"] != "pdf_vector"
             ) or (cb["container_format"] == "pdf_vector" and ca["container_format"] != "pdf_vector")
 
-            both_control_labeled = bool(
-                _SHARED_CONTROL_RE.search(f"{ca['curve_id']} {ca['context_label']}")
-                and _SHARED_CONTROL_RE.search(f"{cb['curve_id']} {cb['context_label']}")
+            # Prevent a shared "Vehicle/Control" legend inside a multi-curve PDF panel from masking copied drug curves!
+            a_ctrl = bool(_SHARED_CONTROL_RE.search(f"{ca['curve_id']} {ca['context_label']}")) and (
+                ca["container_format"] != "pdf_vector" or int(ca.get("panel_curve_multiplicity", 1)) == 1
             )
+            b_ctrl = bool(_SHARED_CONTROL_RE.search(f"{cb['curve_id']} {cb['context_label']}")) and (
+                cb["container_format"] != "pdf_vector" or int(cb.get("panel_curve_multiplicity", 1)) == 1
+            )
+            both_control_labeled = a_ctrl and b_ctrl
 
             classification = (
                 CURVE_STATUS_SHARED_BASELINE
@@ -932,8 +955,22 @@ def scan_curve_reuse_files(
         "pairwise_comparisons": (n_c * (n_c - 1)) // 2,
         "reuse_match_count": len(reuse_matches),
         "shared_baseline_or_source_match_count": len(shared_or_source_matches),
+        "absence_of_match_does_not_imply_authenticity": True,
         "files": file_summaries,
         "reuse_matches": reuse_matches,
         "shared_baseline_or_source_matches": shared_or_source_matches,
         "curves_preview": public_curves,
+        "epistemic_three_part_note": {
+            "observed_facts": (
+                f"Evaluated {len(all_curves)} complexity-eligible curves across {len(file_summaries)} file(s) "
+                f"({(n_c * (n_c - 1)) // 2} pairs): observed {len(reuse_matches)} unexplained affine-equivalent "
+                f"pair(s) and {len(shared_or_source_matches)} shared-baseline/source-correspondence pair(s)."
+            ),
+            "mathematical_tests": (
+                f"64-point abscissa-resampled [0, 1]^2 affine signature across dihedral symmetries with "
+                f"quadratic-residual gate >= {min_quad_residual}, RMSE <= {rmse_tol}, L_inf <= {max_dev_tol}, "
+                f"and first-difference correlation >= {min_diff_r}."
+            ),
+            "benign_explanations": list(CURVE_REUSE_BENIGN_EXPLANATIONS),
+        },
     }

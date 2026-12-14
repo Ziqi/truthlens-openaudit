@@ -138,8 +138,8 @@ _PLOT_JITTER_CONTEXT_RE = re.compile(
 )
 
 _TABULAR_COORD_HEADER_RE = re.compile(
-    r"^(?:[xy]|[xy][_\s-]*(?:pos|position|coord|coordinate|plot|strip|disp|axis)|"
-    r"(?:plot|group\s*\d*|strip\s*\d*|panel\s*[A-Za-z0-9]*)[_\s-]*[xy](?:[_\s-]*(?:pos|coord))?)$",
+    r"^(?:x|x[_\s-]*(?:pos|position|coord|coordinate|plot|strip|disp|axis)|"
+    r"(?:plot|group\d*|strip\d*|panel[A-Za-z0-9]{0,8})[_\s-]*x(?:[_\s-]*(?:pos|coord))?)$",
     re.IGNORECASE,
 )
 
@@ -1329,8 +1329,9 @@ def verify_numeric_series_prng(
                     if best_hit is None or hit["log10_p_fwer"] < best_hit["log10_p_fwer"]:
                         best_hit = hit
 
-    has_jitter_disclosure = bool(_PLOT_JITTER_CONTEXT_RE.search(f"{label} {context_text}"))
-    has_sim_disclosure = bool(_SIMULATION_CONTEXT_RE.search(f"{label} {context_text}"))
+    # Match explicit jitter token ONLY on the series' own label (never full PDF/sheet context_text!)
+    has_jitter_disclosure = bool(_PLOT_JITTER_CONTEXT_RE.search(label[:240]))
+    has_sim_disclosure = bool(_SIMULATION_CONTEXT_RE.search(f"{label[:240]} {context_text}"))
     if best_hit is None:
         return {
             "label": label,
@@ -1524,9 +1525,9 @@ def _extract_pdf_series_from_scene(scene: dict[str, Any]) -> tuple[list[dict[str
                 elif len(s_clean) >= 2:
                     x_cat_texts += 1
 
-        # 1. Check multi-group vertical strips (categorical x-axis jitter around K >= 2 group centers)
+        # 1. Check multi-group vertical strips (categorical x-axis jitter around K >= 2 group centers, requiring calibrated y-ticks or categorical x-labels)
         x_strips = _split_1d_categorical_strips(pts_m, axis=0)
-        if x_strips:
+        if x_strips and (y_num_ticks >= 2 or x_cat_texts >= 1) and x_num_ticks < 2:
             for s_i, cl_pts in enumerate(x_strips, start=1):
                 c_xs = [pt[0] for pt in cl_pts]
                 c_ys = [pt[1] for pt in cl_pts]
@@ -1557,9 +1558,9 @@ def _extract_pdf_series_from_scene(scene: dict[str, Any]) -> tuple[list[dict[str
                     )
             continue
 
-        # 2. Check multi-group horizontal strips (categorical y-axis jitter around K >= 2 horizontal bands)
+        # 2. Check multi-group horizontal strips ONLY when x-axis has numeric ticks and y-axis has <2 numeric ticks
         y_strips = _split_1d_categorical_strips(pts_m, axis=1)
-        if y_strips:
+        if y_strips and x_num_ticks >= 2 and y_num_ticks < 2:
             for s_i, cl_pts in enumerate(y_strips, start=1):
                 c_xs = [pt[0] for pt in cl_pts]
                 c_ys = [pt[1] for pt in cl_pts]
@@ -1590,18 +1591,24 @@ def _extract_pdf_series_from_scene(scene: dict[str, Any]) -> tuple[list[dict[str
                     )
             continue
 
-        # 3. Single-cloud panel scatter: check narrow strip aspect ratio / categorical axis asymmetry
+        # 3. Single-cloud panel scatter: require calibrated numeric ticks on measurement axis and <2 numeric ticks on categorical axis
         sp_x = max_x - min_x
         sp_y = max_y - min_y
         gid = f"pdf_panel{p_idx}_cloud"
         x_is_jitter_geom = bool(
             sp_y >= 12.0
-            and (
-                sp_x <= 0.32 * sp_y
-                or (y_num_ticks >= 2 and x_num_ticks < 2 and x_cat_texts >= 1 and sp_x <= 0.55 * sp_y)
-            )
+            and y_num_ticks >= 2
+            and x_num_ticks < 2
+            and x_cat_texts >= 1
+            and sp_x <= 0.45 * sp_y
         )
-        y_is_jitter_geom = bool(sp_x >= 12.0 and sp_y <= 0.32 * sp_x and not x_is_jitter_geom)
+        y_is_jitter_geom = bool(
+            sp_x >= 12.0
+            and x_num_ticks >= 2
+            and y_num_ticks < 2
+            and sp_y <= 0.32 * sp_x
+            and not x_is_jitter_geom
+        )
         if sp_x >= 0.5:
             series_out.append(
                 {
@@ -1662,7 +1669,10 @@ def _is_tabular_categorical_jitter_values(
     col_header: str,
     table_int_group_cols: Sequence[Sequence[int]],
 ) -> str | None:
-    """Return plot-jitter exemption reason iff `vals_str` is a categorical jitter coordinate column."""
+    """Return plot-jitter exemption reason iff `vals_str` is an explicit horizontal/coordinate jitter column."""
+    hdr_clean = col_header.strip()[:120].replace(" ", "")
+    if not hdr_clean or not _TABULAR_COORD_HEADER_RE.match(hdr_clean):
+        return None
     try:
         xs = [float(v) for v in vals_str]
     except ValueError:
@@ -1676,12 +1686,10 @@ def _is_tabular_categorical_jitter_values(
             if all(0 <= g <= 20 for g in g_col) and max(abs(x - g) for x, g in zip(xs, g_col, strict=True)) <= 0.42:
                 return "tabular_paired_group_index_jitter"
 
-    # 2. Coordinate-named column ('x', 'x_pos', 'xpos', 'x_coord', 'plot_x') tightly jittered around integer categories
-    hdr_clean = col_header.strip()
-    if hdr_clean and _TABULAR_COORD_HEADER_RE.match(hdr_clean):
-        nearest = [round(x) for x in xs]
-        if all(0 <= g <= 20 for g in nearest) and max(abs(x - g) for x, g in zip(xs, nearest, strict=True)) <= 0.42:
-            return "tabular_coordinate_header_categorical_jitter"
+    # 2. X-coordinate-named column ('x', 'x_pos', 'Group1_X', 'plot_x') tightly jittered around integer category center(s)
+    nearest = [round(x) for x in xs]
+    if all(0 <= g <= 20 for g in nearest) and max(abs(x - g) for x, g in zip(xs, nearest, strict=True)) <= 0.42:
+        return "tabular_coordinate_header_categorical_jitter"
 
     return None
 
@@ -1956,12 +1964,12 @@ def verify_rng_file(
             if any(m["status"] == RNG_STATUS_EXACT_MATCH for m in matches)
             else RNG_STATUS_AFFINE_MATCH
         )
+    elif unevaluated_series_count > 0:
+        top_status = RNG_STATUS_INCONCLUSIVE_SHORT
     elif exempt_matches:
         top_status = RNG_STATUS_SIMULATION_EXEMPT
     elif jitter_exempt_matches:
         top_status = RNG_STATUS_PLOT_JITTER_EXEMPT
-    elif unevaluated_series_count > 0:
-        top_status = RNG_STATUS_INCONCLUSIVE_SHORT
     else:
         top_status = RNG_STATUS_NO_MATCH
 
