@@ -1050,12 +1050,18 @@ def scan_sem_grid(
                     )
     # Layout B: Standard multi-row item-grouped measurement table
     elif col_loading is not None:
+        _BLANK_LOADING_PLACEHOLDERS = {"", "-", "—", "–", "n/a", "na"}
         parsed_rows: list[tuple[str, str | None, str | None, str | None]] = []
         for r in rows[1:]:
             if not any(c.strip() for c in r):
                 continue
             raw_cname = r[col_construct].strip() if col_construct < len(r) else ""
-            lam_tok = _clean_numeric_cell(r[col_loading]) if col_loading < len(r) else None
+            raw_lam_cell = r[col_loading].strip() if col_loading < len(r) else ""
+            if raw_lam_cell.lower() in _BLANK_LOADING_PLACEHOLDERS:
+                lam_tok = None
+            else:
+                # Preserve unparseable loading tokens (e.g. "0.81ᵃ") verbatim so verify_sem_construct reports SEM_INPUT_ERROR instead of shrinking k!
+                lam_tok = _clean_numeric_cell(raw_lam_cell) or raw_lam_cell
             cr_tok = _clean_numeric_cell(r[col_cr]) if (col_cr is not None and col_cr < len(r)) else None
             ave_tok = _clean_numeric_cell(r[col_ave]) if (col_ave is not None and col_ave < len(r)) else None
             if not raw_cname and lam_tok is None and cr_tok is None and ave_tok is None:
@@ -1063,10 +1069,28 @@ def scan_sem_grid(
             parsed_rows.append((raw_cname, lam_tok, cr_tok, ave_tok))
 
         loading_c_vals = [rc for (rc, lam, _, _) in parsed_rows if lam is not None]
-        nonempty_load_c = [v for v in loading_c_vals if v]
+        # Dedicated construct column either leaves continuation cells blank or repeats the construct name across adjacent items
+        # (so repeating item numbers "1, 2, 3, 1, 2, 3" are never misclassified as construct names!).
         is_dedicated_construct_col = bool(loading_c_vals) and (
-            (len(nonempty_load_c) < len(loading_c_vals)) or (len(set(nonempty_load_c)) < len(nonempty_load_c))
+            any(v == "" for v in loading_c_vals)
+            or any(loading_c_vals[i] == loading_c_vals[i - 1] for i in range(1, len(loading_c_vals)))
         )
+
+        def _ambiguous_layout_error(msg: str) -> dict[str, Any]:
+            return {
+                "source": source_name,
+                "status": SEM_STATUS_INPUT_ERROR,
+                "truncated": bool(bstate["truncated"]),
+                "constructs_evaluated": 0,
+                "consistent_count": 0,
+                "rounding_dependent_count": 0,
+                "alternative_formula_count": 0,
+                "discrepancy_count": 0,
+                "exempt_unstandardized_count": 0,
+                "input_error_count": 1,
+                "constructs": [],
+                "error": msg,
+            }
 
         grouped: list[dict[str, Any]] = []
         if is_dedicated_construct_col:
@@ -1074,53 +1098,38 @@ def scan_sem_grid(
             for raw_cname, lam_tok, cr_tok, ave_tok in parsed_rows:
                 if raw_cname:
                     if current is None:
-                        current = {"label": raw_cname, "loadings": [], "cr": None, "ave": None}
+                        current = {"label": raw_cname, "loadings": [], "cr": None, "ave": None, "rel_rows": 0}
                     elif raw_cname != current["label"] and (
                         current["loadings"] or current["cr"] is not None or current["ave"] is not None
                     ):
                         grouped.append(current)
-                        current = {"label": raw_cname, "loadings": [], "cr": None, "ave": None}
+                        current = {"label": raw_cname, "loadings": [], "cr": None, "ave": None, "rel_rows": 0}
                 if current is None:
-                    current = {"label": "Construct_1", "loadings": [], "cr": None, "ave": None}
+                    current = {"label": "Construct_1", "loadings": [], "cr": None, "ave": None, "rel_rows": 0}
                 if lam_tok is not None:
                     current["loadings"].append(lam_tok)
-                if cr_tok is not None and current["cr"] is None:
+                if cr_tok is not None or ave_tok is not None:
+                    current["rel_rows"] += 1
+                    if current["rel_rows"] > 1:
+                        return _ambiguous_layout_error(
+                            f"Multiple rows carry CR/AVE values within construct block '{current['label']}'."
+                        )
+                if cr_tok is not None:
                     current["cr"] = cr_tok
-                if ave_tok is not None and current["ave"] is None:
+                if ave_tok is not None:
                     current["ave"] = ave_tok
             if current is not None:
                 grouped.append(current)
         else:
             no_lam_idxs = [idx for idx, (_, lam, _, _) in enumerate(parsed_rows) if lam is None]
             if no_lam_idxs:
-                any_nolam_has_rel = any(
-                    (parsed_rows[idx][2] is not None or parsed_rows[idx][3] is not None) for idx in no_lam_idxs
-                )
-                last_nolam_has_rel = no_lam_idxs[-1] == len(parsed_rows) - 1 and (
-                    parsed_rows[-1][2] is not None or parsed_rows[-1][3] is not None
-                )
-                # Guard against post-block summary rows (e.g. x1..x3 / "A: CR/AVE" / y1..y3 / "B: CR/AVE") being misread as pre-block subheaders!
-                if (
-                    (no_lam_idxs[0] > 0 and any_nolam_has_rel)
-                    or last_nolam_has_rel
-                    or no_lam_idxs[0] > 0
-                    or any((b - a - 1) < 2 for a, b in zip(no_lam_idxs, no_lam_idxs[1:] + [len(parsed_rows)], strict=True))
+                # Validated pre-block subheader table: row 0 must be a subheader and every subheader block must contain >=2 loading rows
+                if no_lam_idxs[0] > 0 or any(
+                    (b - a - 1) < 2 for a, b in zip(no_lam_idxs, no_lam_idxs[1:] + [len(parsed_rows)], strict=True)
                 ):
-                    return {
-                        "source": source_name,
-                        "status": SEM_STATUS_INPUT_ERROR,
-                        "truncated": bool(bstate["truncated"]),
-                        "constructs_evaluated": 0,
-                        "consistent_count": 0,
-                        "rounding_dependent_count": 0,
-                        "alternative_formula_count": 0,
-                        "discrepancy_count": 0,
-                        "exempt_unstandardized_count": 0,
-                        "input_error_count": 1,
-                        "constructs": [],
-                        "error": "Ambiguous no-loading summary/subheader row placement in item-only table without dedicated Construct column.",
-                    }
-                # Validated pre-block subheader-delimited table: every no-loading row starts a block of >=2 item rows
+                    return _ambiguous_layout_error(
+                        "Ambiguous no-loading summary/subheader row placement in item-only table without dedicated Construct column."
+                    )
                 current = None
                 for raw_cname, lam_tok, cr_tok, ave_tok in parsed_rows:
                     if lam_tok is None:
@@ -1131,14 +1140,21 @@ def scan_sem_grid(
                             "loadings": [],
                             "cr": cr_tok,
                             "ave": ave_tok,
+                            "rel_rows": 1 if (cr_tok is not None or ave_tok is not None) else 0,
                         }
                         continue
                     if current is None:
-                        current = {"label": raw_cname or "Construct_1", "loadings": [], "cr": None, "ave": None}
+                        current = {"label": raw_cname or "Construct_1", "loadings": [], "cr": None, "ave": None, "rel_rows": 0}
                     current["loadings"].append(lam_tok)
-                    if cr_tok is not None and current["cr"] is None:
+                    if cr_tok is not None or ave_tok is not None:
+                        current["rel_rows"] += 1
+                        if current["rel_rows"] > 1:
+                            return _ambiguous_layout_error(
+                                f"Multiple rows carry CR/AVE values inside subheader block '{current['label']}'."
+                            )
+                    if cr_tok is not None:
                         current["cr"] = cr_tok
-                    if ave_tok is not None and current["ave"] is None:
+                    if ave_tok is not None:
                         current["ave"] = ave_tok
                 if current is not None and current["loadings"]:
                     grouped.append(current)
@@ -1182,20 +1198,9 @@ def scan_sem_grid(
                             }
                         )
                 else:
-                    return {
-                        "source": source_name,
-                        "status": SEM_STATUS_INPUT_ERROR,
-                        "truncated": bool(bstate["truncated"]),
-                        "constructs_evaluated": 0,
-                        "consistent_count": 0,
-                        "rounding_dependent_count": 0,
-                        "alternative_formula_count": 0,
-                        "discrepancy_count": 0,
-                        "exempt_unstandardized_count": 0,
-                        "input_error_count": 1,
-                        "constructs": [],
-                        "error": "Ambiguous construct block boundaries in item-only table without dedicated Construct column.",
-                    }
+                    return _ambiguous_layout_error(
+                        "Ambiguous construct block boundaries in item-only table without dedicated Construct column."
+                    )
 
         for grp in grouped:
             if len(grp["loadings"]) >= 2 and (grp["cr"] is not None or grp["ave"] is not None):

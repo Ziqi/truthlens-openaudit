@@ -295,6 +295,27 @@ class TestWave12SemJitterCurve(unittest.TestCase):
         )
         self.assertEqual(verify_sem_text(md_footer)["status"], SEM_STATUS_INPUT_ERROR)
 
+        # Leading panel header merging multiple CR/AVE rows -> SEM_INPUT_ERROR; unparseable loading "0.81a" -> SEM_INPUT_ERROR
+        md_panel_merged = (
+            "| Item | Factor Loadings | CR | AVE |\n"
+            "|---|---|---|---|\n"
+            "| Panel A: Measurement Model | — | | |\n"
+            "| CL1 | 0.78 | 0.85 | 0.65 |\n"
+            "| CL2 | 0.82 | | |\n"
+            "| CL3 | 0.81 | | |\n"
+            "| BF1 | 0.80 | 0.84 | 0.64 |\n"
+            "| BF2 | 0.80 | | |\n"
+        )
+        self.assertEqual(verify_sem_text(md_panel_merged)["status"], SEM_STATUS_INPUT_ERROR)
+        md_footnote_lam = (
+            "| Construct | Item | Factor Loadings | CR | AVE |\n"
+            "|---|---|---|---|---|\n"
+            "| C1 | 1 | 0.78 | 0.85 | 0.65 |\n"
+            "| C1 | 2 | 0.82ᵃ | | |\n"
+            "| C1 | 3 | 0.81 | | |\n"
+        )
+        self.assertEqual(verify_sem_text(md_footnote_lam)["status"], SEM_STATUS_INPUT_ERROR)
+
         xlsx_b = _make_xlsx(
             {
                 "Construct": ["Memory", "Attention"],
