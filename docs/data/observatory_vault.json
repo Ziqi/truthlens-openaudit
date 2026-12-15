@@ -12,13 +12,13 @@
   "baseline_cells": 10333677,
   "out_of_sample_records": 274,
   "total_audited_public_records": 906,
-  "cumulative_public_records_v050": 10413,
+  "cumulative_public_records_v050": 10613,
   "cumulative_cells_v050": 14390211,
   "cumulative_ai_llm_reports_v050": 277,
-  "rfc3161_batch_proofs_total": 12,
+  "rfc3161_batch_proofs_total": 13,
   "verification_vectors": 1525,
   "golden_js_python_vectors": 52,
-  "epistemic_contract": "3-part neutral reporting (Observed Facts -> Closed-Interval Math -> Candidate Benign Technical Explanations) + Full 10,413-Record Multi-Batch Ledger & 906-Record Itemized Manuscript Anchor",
+  "epistemic_contract": "3-part neutral reporting (Observed Facts -> Closed-Interval Math -> Candidate Benign Technical Explanations) + Full 10,613-Record Multi-Batch Ledger (13 RFC 3161 Proofs) & 906-Record Itemized Paper 1 Anchor",
   "catalog_804_url": "data/openaudit_804_public_catalog.json",
   "catalog_804_verdict_counts": {
     "TWO_SIDED": 1,
@@ -35,17 +35,17 @@
   "executive_overview": {
     "badge_zh": "30 秒看懂全站 · 通俗取证总概述",
     "badge_en": "30-SECOND GUIDE · PLAIN-LANGUAGE FORENSIC OVERVIEW",
-    "title_zh": "我们在查什么、整体发现了什么？（10,413 份万级公开查账白话指南）",
-    "title_en": "What We Audit & What We Found Across 10,413 Public Records (Plain-Language Guide)",
+    "title_zh": "我们在查什么、整体发现了什么？（10,613 份万级公开查账白话指南）",
+    "title_en": "What We Audit & What We Found Across 10,613 Public Records (Plain-Language Guide)",
     "intro_zh": "科研论文、新药临床试验和大模型评测榜单在公开发表时，都会披露大量结果数字（如受试人数与有效率、统计显著性 p 值、多任务平均分、补充 Excel 表格）。本平台不猜测任何主观动机，而是像核对财务报表一样，以 50 位有效数字的区间精度把作者自己公布的数字重新验算一遍，客观区分「完全算对」「合规惯例豁免」与「确定性数字失配」。",
     "intro_en": "Published papers, clinical trial registries, and AI leaderboards report thousands of summary numbers—sample sizes, responder rates, p-values, macro-averages, and Excel supplements. Rather than speculating on intent, OpenAudit works like a deterministic balance-sheet check: we recompute authors' own published numbers at 50-digit interval precision to separate verified-clean records, benign domain conventions, and mathematical discrepancies.",
     "pillars": [
       {
-        "tag_zh": "万级实证基本盘 · 10,413 份公开记录（906 份论文锚点 92.9% 无误）",
-        "tag_en": "10,413-RECORD PUBLIC LEDGER · 92.9% CLEAN BASE RATE (96.5% W/ EXEMPT)",
+        "tag_zh": "万级实证基本盘 · 10,613 份公开记录（906 份锚点名录 92.9% 无误）",
+        "tag_en": "10,613-RECORD PUBLIC LEDGER · 92.9% CLEAN BASE RATE (96.5% W/ EXEMPT)",
         "color": "green",
-        "body_zh": "跨 12 轮 DigiCert RFC 3161 密码学时间戳批次累计去重核验 10,413 份公开记录（14,390,211 格，含 277 份大模型评测报告）；在逐条开放的 906 份论文锚点定标名录中，842 份单篇全项无误、32 份属合规惯例豁免，15 篇开放获取对照论文与 301.3 万格真实附件 PRNG 核验均实现零一级误报。",
-        "body_en": "Across 12 DigiCert RFC 3161-timestamped batches totaling 10,413 deduplicated public records (14,390,211 cells, including 277 LLM technical reports), the 906-record itemized manuscript anchor shows 842 verified-clean and 32 benignly exempted records, with 0 Tier-1 false alarms on 15 open-access control papers and 3.01M wild cells."
+        "body_zh": "跨 13 轮 DigiCert RFC 3161 密码学时间戳批次累计去重核验 10,613 份公开记录（14,390,211+ 格，含 6,972 项临床试验、277 份大模型评测报告与 200 篇四学科矢量 PDF 6,020 对折线比对）；在逐条开放的 906 份 Paper 1 定标名录中，842 份单篇全项无误、32 份属合规惯例豁免，15 篇开放获取对照论文与 336 万+ 格真实附件 PRNG 核验均实现零未解释误报。",
+        "body_en": "Across 13 DigiCert RFC 3161-timestamped batches totaling 10,613 deduplicated public records (14,390,211+ cells, including 6,972 clinical trials, 277 LLM technical reports, and 200 four-discipline vector PDFs / 6,020 curve pairs), the 906-record itemized Paper 1 anchor shows 842 verified-clean and 32 benignly exempted records, with 0 Tier-1 false alarms on 15 open-access control papers and 3.36M+ wild spreadsheet cells."
       },
       {
         "tag_zh": "防误伤机制 · 6 类良性惯例豁免",
@@ -4448,13 +4448,24 @@
     {
       "ts": "2026-12-14T08:17Z",
       "wave_id": "OAC-013",
-      "wave_label": "OAC-20261214-013 // 10,413 MEGA LEDGER · v0.5.0",
-      "records": "+6,452 Multi-Specialty, EPMC, Zenodo & 150 LLM Reports (10,413 Total)",
-      "clean_summary": "10,413 Cumulative Public Records · 277 LLM Reports · 1,525 Vectors",
+      "wave_label": "OAC-20261214-013 // 10K+ MEGA LEDGER · v0.5.0",
+      "records": "+6,452 Multi-Specialty CT.gov, EPMC, Zenodo & 150 LLM Reports",
+      "clean_summary": "Crossed 10K Milestone · 277 Cumulative LLM Reports · 1,525 Vectors",
       "cells": "1,043,318 (Cumulative 14,390,211)",
       "tsa_serial": "DigiCert RFC 3161 Super-Merkle e6c74bb2e4383448... (TSR 236b0011...)",
       "summary_en": "Crossed the 10,000-record milestone by auditing 5,500 multi-specialty ClinicalTrials.gov trials (181,002 checks), 150 arXiv LLM HTML evaluation reports (76,550 cells -> 277 cumulative AI/LLM reports), 736 EuropePMC OA papers, and 66 Zenodo archives (349,288 cells); shipped v0.5.0 (19 CLI + 19 MCP).",
-      "summary_zh": "正式突破万级实证里程碑：新增去重核验 5,500 项多专科临床试验（18.1 万项检验）、150 份 arXiv 大模型 HTML 评测报告（累计大模型评测达 277 份）、736 篇 EuropePMC 论文与 66 项 Zenodo 原始数据包，累计公开总账达 10,413 份 / 1,439.0 万格，同步解冻发布 v0.5.0（19 CLI + 19 MCP）。"
+      "summary_zh": "正式突破万级实证里程碑：单波新增去重核验 5,500 项多专科临床试验（18.1 万项检验）、150 份 arXiv 大模型 HTML 评测报告（累计大模型评测达 277 份）、736 篇 EuropePMC 论文与 66 项 Zenodo 原始数据包，同步解冻发布 v0.5.0（19 CLI + 19 MCP）。"
+    },
+    {
+      "ts": "2026-12-15T06:33Z",
+      "wave_id": "OAC-014A",
+      "wave_label": "OAC-20261215-014 // 200 OA VECTOR PDF CURVE-REUSE · 10,613 LEDGER",
+      "records": "+200 4-Discipline OA Vector PDFs (10,613 Cumulative Public Records)",
+      "clean_summary": "390 Curves · 6,020 Pairs in 22.35s ($0-GPU) · 0 Crashes · 6/6 Vetted Benign",
+      "cells": "6,020 Curve Pairs (Cumulative 14,390,211+ Primary Cells)",
+      "tsa_serial": "DigiCert RFC 3161 Serial 0x8B2E78BA245259FCBF0D1D88E6417F6D (TSR 3c97f094...)",
+      "summary_en": "Pre-registered 200 deduplicated 2024-2026 OA multi-panel vector PDFs (50 Biomed, 50 Neuro, 50 Materials, 50 AI; 0 overlap with prior waves -> 10,613 cumulative records); extracted 390 curves and audited 6,020 pairs in 22.35s (0 crashes, sub-0.1% anisotropic affine recovery RMSE=0.000967, r=0.999996; 6/6 raw matches vetted benign).",
+      "summary_zh": "预注册抽检 200 篇严格去重四学科公开 OA 矢量 PDF（生物药理/神经电生理/材料光谱/大模型各 50 篇，与前序批次 0 重叠，累计公开总账升至 10,613 份）；22.35 秒（$0-GPU）提取 390 条折线完成 6,020 对跨图比对（0 崩溃，0.762x*0.893y 各向异性缩放 RMSE=0.000967 亚毫级还原，6/6 命中全属良性）。"
     }
   ]
 }

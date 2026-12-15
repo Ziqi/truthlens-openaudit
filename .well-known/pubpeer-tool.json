@@ -29,7 +29,8 @@
       "3_benign_clerical_or_technical_explanations"
     ],
     "intent_or_misconduct_attribution": "strictly_prohibited",
-    "empirical_calibration_records": 10413,
-    "empirical_calibration_cells": 14390211
+    "empirical_calibration_records": 10613,
+    "empirical_calibration_cells": 14390211,
+    "rfc3161_timestamp_waves": 13
   }
 }
