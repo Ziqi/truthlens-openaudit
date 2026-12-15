@@ -8,12 +8,13 @@
   "pypi_project": "https://pypi.org/project/truthlens-openaudit/",
   "zenodo_doi": "10.5281/zenodo.24943547",
   "release_tag": "v0.5.0",
-  "release_tag_commit": "98aec6686ad7b6c0c4ee7685c63a27a92d525063",
+  "release_tag_commit": "bf4a1440eba48f7203cc805e192d01e7aa4b753b",
   "openssf_best_practices_id": 17730,
   "ed25519_release_public_key_path": "KEYS.pub",
   "ed25519_public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKz9qGDNELwOsoNnmZIpLKQ+5HOqdE4ilZaTRA/1LR7a",
   "maintainer": {
     "name": "Ziqi Xiao",
+    "orcid": "0009-0009-8338-0363",
     "github_handle": "Ziqi",
     "community_handle": "sinoziqi",
     "initiative": "TruthLens OpenAudit Initiative"
@@ -28,7 +29,7 @@
       "3_benign_clerical_or_technical_explanations"
     ],
     "intent_or_misconduct_attribution": "strictly_prohibited",
-    "empirical_calibration_records": 632,
-    "empirical_calibration_cells": 10333677
+    "empirical_calibration_records": 10413,
+    "empirical_calibration_cells": 14390211
   }
 }

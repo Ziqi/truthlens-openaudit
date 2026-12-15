@@ -1,16 +1,17 @@
 {
   "name": "TruthLens OpenAudit",
   "biotoolsID": "truthlens-openaudit",
-  "description": "Zero-dependency Python >=3.10 framework, offline pre-submission CLI linter, and read-only MCP server for scientific Source Data spreadsheets (.xlsx/.csv), GraphPad Prism projects (.pzfx/.prism), electrophysiological/flow-cytometry headers (.abf/.fcs), vector plot geometry self-checks, and exact 50-digit Decimal GRIM/GRIMMER/SPRITE & test-statistic interval verification.",
-  "homepage": "https://github.com/Ziqi/truthlens-openaudit",
+  "description": "Zero-dependency Python >=3.10 framework, offline pre-submission CLI linter, and 19-tool read-only MCP server for scientific Source Data spreadsheets (.xlsx/.csv), GraphPad Prism projects (.pzfx/.prism), electrophysiological/flow-cytometry headers (.abf/.fcs), vector plot geometry reconciliation, SEM CR/AVE factor bounds, 8-stream PRNG verification, and exact 50-digit Decimal GRIM/GRIMMER/SPRITE & test-statistic interval verification.",
+  "homepage": "https://ziqi.github.io/truthlens-openaudit/",
   "version": [
     "0.2.0",
     "0.3.0",
     "0.4.0",
-    "0.4.1"
+    "0.4.1",
+    "0.5.0"
   ],
   "license": "MIT",
-  "maturity": "Emerging",
+  "maturity": "Mature",
   "cost": "Free of charge",
   "accessibility": "Open access",
   "operatingSystem": [
@@ -24,7 +25,7 @@
   "toolType": [
     "Command-line tool",
     "Library",
-    "Web API"
+    "Web application"
   ],
   "topic": [
     {
@@ -90,6 +91,30 @@
       ]
     }
   ],
+  "link": [
+    {
+      "url": "https://github.com/Ziqi/truthlens-openaudit",
+      "type": [
+        "Repository",
+        "Issue tracker"
+      ]
+    }
+  ],
+  "download": [
+    {
+      "url": "https://pypi.org/project/truthlens-openaudit/",
+      "type": "Software package"
+    }
+  ],
+  "documentation": [
+    {
+      "url": "https://github.com/Ziqi/truthlens-openaudit#readme",
+      "type": [
+        "General",
+        "User manual"
+      ]
+    }
+  ],
   "publication": [
     {
       "doi": "10.5281/zenodo.24943547",
@@ -98,10 +123,17 @@
       ]
     }
   ],
-  "download": [
+  "credit": [
     {
-      "url": "https://pypi.org/project/truthlens-openaudit/",
-      "type": "Software package"
+      "name": "Ziqi Xiao",
+      "email": "xiaoziqi@gmail.com",
+      "orcidid": "https://orcid.org/0009-0009-8338-0363",
+      "typeEntity": "Person",
+      "typeRole": [
+        "Developer",
+        "Maintainer",
+        "Primary contact"
+      ]
     }
   ]
 }

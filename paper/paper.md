@@ -11,6 +11,7 @@ tags:
   - meta-science
 authors:
   - name: Ziqi Xiao
+    orcid: 0009-0009-8338-0363
     affiliation: 1
 affiliations:
   - name: TruthLens OpenAudit Initiative
