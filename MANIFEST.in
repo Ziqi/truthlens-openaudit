@@ -15,7 +15,12 @@ include CITATION.cff
 include KEYS.pub
 include glama.json
 include action.yml
+include .pre-commit-hooks.yaml
 include reproduce.py
+include docs/CLI_REFERENCE.md
+include docs/observatory_v4.html
+include docs/teaching_5_exercises.md
+recursive-include examples *.py *.yml *.yaml
 recursive-include benchmarks *.json *.md *.py
 recursive-include provenance *.json *.txt *.tsr
 recursive-include LICENSES *.txt

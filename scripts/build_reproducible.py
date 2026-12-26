@@ -60,7 +60,20 @@ PACKAGE_CLASSIFIERS = (
     "Topic :: Scientific/Engineering",
     "Topic :: Security",
 )
-TEXT_NORMALIZE_SUFFIXES = {".py", ".json", ".md", ".bib", ".toml", ".yml", ".yaml", ".cff", ".in", ".txt", ".pub"}
+TEXT_NORMALIZE_SUFFIXES = {
+    ".py",
+    ".json",
+    ".md",
+    ".bib",
+    ".toml",
+    ".yml",
+    ".yaml",
+    ".cff",
+    ".in",
+    ".txt",
+    ".pub",
+    ".html",
+}
 
 
 def _fixed_epoch_and_zip_dt() -> tuple[int, tuple[int, int, int, int, int, int]]:
@@ -233,7 +246,11 @@ def _collect_sdist_source_files() -> list[Path]:
         "SECURITY.md",
         "SECURITY_ASSURANCE_CASE.md",
         "VALIDATION_REPORT_CROSS_TOOL_STATISTICS.md",
+        ".pre-commit-hooks.yaml",
         "action.yml",
+        "docs/CLI_REFERENCE.md",
+        "docs/observatory_v4.html",
+        "docs/teaching_5_exercises.md",
         "glama.json",
         "pyproject.toml",
         "reproduce.py",
@@ -251,6 +268,7 @@ def _collect_sdist_source_files() -> list[Path]:
     for sub, exts in (
         ("LICENSES", {".txt"}),
         ("benchmarks", {".json", ".md", ".py"}),
+        ("examples", {".py", ".yml", ".yaml"}),
         ("paper", {".md", ".bib"}),
         ("provenance", {".json", ".txt", ".tsr"}),
         ("tests", {".py", ".json"}),

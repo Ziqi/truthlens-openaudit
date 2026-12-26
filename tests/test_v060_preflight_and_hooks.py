@@ -647,6 +647,438 @@ class TestV060PreflightAndHooks(unittest.TestCase):
             statuses_b5 = {row["status"] for row in mqc_b5_doc["data"].values()}
             self.assertEqual(statuses_b5, {"ACTION_NEEDED", "PASS"})
 
+    def test_v060_preflight_and_observatory_v4_branch_coverage_completeness(self) -> None:
+        """Exercise multi-format preflight tables, B1..B7 guards, neuro-symbolic gates, and partitioned_16 shards."""
+        from truthlens_openaudit import observatory_v4 as ov4
+        from truthlens_openaudit import preflight as pf
+
+        EngineLimitError = pf.EngineLimitError
+        SourceSecurityError = pf.SourceSecurityError
+
+        # 1. Observatory v4 B6 monotonicity, repro CLI builders, and B1..B7b benign guards
+        self.assertTrue(
+            ov4._is_b6_directionally_plausible(
+                {"stat_type": "f", "df1": "2", "df2": "20", "stat": "0.45", "p": "0.65"},
+                "Greenhouse-Geisser sphericity correction applied",
+            )
+        )
+        self.assertFalse(
+            ov4._is_b6_directionally_plausible(
+                {"stat_type": "f", "df1": "2", "df2": "20", "stat": "0.45", "p": "0.02"},
+                "one-tailed directional hypothesis",
+            )
+        )
+        self.assertTrue(
+            ov4._is_b6_directionally_plausible(
+                {"stat_type": "t", "df1": "20", "stat": "2.10", "p": "0.08", "p_operator": ">"},
+                "one-tailed BH-FDR adjusted p-values",
+            )
+        )
+        self.assertEqual(ov4.build_stdlib_repro_command({"repro_cli_cmd": "openaudit --version"}), "openaudit --version")
+        self.assertIn("--sd", ov4.build_stdlib_repro_command({"tuple_kind": "GRIM", "mean": "3.40", "n": 10, "sd": "1.07"}))
+        self.assertIn(
+            "--df2",
+            ov4.build_stdlib_repro_command(
+                {"tuple_kind": "STAT_TRIPLET", "stat_type": "F", "stat": "4.12", "df1": "2", "df2": "30", "p": "0.05", "p_operator": "<"}
+            ),
+        )
+        self.assertIn("observatory-shard query", ov4.build_stdlib_repro_command({"record_id": "PMC123456"}))
+
+        self.assertIn(
+            ov4.BENIGN_GUARD_DUAL_ROUNDING,
+            ov4.classify_record_with_benign_guards(
+                {"interval_disjoint": True, "primary_value": "0.145", "secondary_value": "0.2"}
+            )["exempted_by"],
+        )
+        self.assertIn(
+            ov4.BENIGN_GUARD_DUAL_DENOMINATOR,
+            ov4.classify_record_with_benign_guards(
+                {"interval_disjoint": True, "header_n": 20, "reported_pct": "52.6%", "disclosed_dropout_max": 2}
+            )["exempted_by"],
+        )
+        self.assertIn(
+            ov4.BENIGN_GUARD_AVG_AT_R,
+            ov4.classify_record_with_benign_guards(
+                {"interval_disjoint": True, "avg_at_r_runs": 4, "benchmark_items_n": 25, "reported_score": "33.0%"}
+            )["exempted_by"],
+        )
+        self.assertIn(
+            ov4.BENIGN_GUARD_AVG_AT_R,
+            ov4.classify_record_with_benign_guards(
+                {"interval_disjoint": True, "prerounded_macro_avg_compatible": True}
+            )["exempted_by"],
+        )
+        self.assertIn(
+            ov4.BENIGN_GUARD_CONTINUOUS_PCT,
+            ov4.classify_record_with_benign_guards({"interval_disjoint": True, "measure_label": "Mean LVEF (%)"})["exempted_by"],
+        )
+        self.assertIn(
+            ov4.BENIGN_GUARD_PLOT_JITTER,
+            ov4.classify_record_with_benign_guards({"interval_disjoint": True, "plot_jitter_2d": True})["exempted_by"],
+        )
+        self.assertIn(
+            ov4.BENIGN_GUARD_ADJUSTED_P,
+            ov4.classify_record_with_benign_guards(
+                {"interval_disjoint": True, "raw_pvalue": "0.012", "reported_pvalue": "0.036", "multiple_testing_m": 3}
+            )["exempted_by"],
+        )
+        self.assertIn(
+            ov4.BENIGN_GUARD_NON_ARITHMETIC_CTX,
+            ov4.classify_record_with_benign_guards(
+                {"interval_disjoint": True, "stat_type": "F", "df1": "4", "df2": "2.454", "stat": "3.86", "p": "0.004"}
+            )["exempted_by"],
+        )
+
+        # 2. Neuro-Symbolic Contract v1 validation & evaluation branches
+        src_txt = "Median (IQR) score was 3.45 (SD 0.91, N = 12).\n\nANOVA F(2, 27) = 3.35, p = 0.050 after BH-FDR."
+        src_b = src_txt.encode("utf-8")
+        self.assertEqual(
+            ov4.validate_anchored_numeric_tuple_v1(src_b, {}, expected_source_sha256="0" * 64)["error_code"],
+            "SOURCE_SHA256_DRIFT",
+        )
+        self.assertEqual(
+            ov4.validate_anchored_numeric_tuple_v1(src_b, {"verdict": "BAD"})["error_code"],
+            "LLM_VERDICT_FIELD_FORBIDDEN",
+        )
+        self.assertEqual(
+            ov4.validate_anchored_numeric_tuple_v1(src_b, {"values_raw": []})["error_code"],
+            "VALUES_RAW_MISSING_OR_EMPTY",
+        )
+        self.assertEqual(
+            ov4.validate_anchored_numeric_tuple_v1(src_b, {"values_raw": [3.45]})["error_code"],  # type: ignore[list-item]
+            "VALUES_RAW_NON_STRING_FLOAT_FORBIDDEN",
+        )
+        self.assertEqual(
+            ov4.validate_anchored_numeric_tuple_v1(src_b, {"values_raw": ["3.45"], "byte_start": "x"})["error_code"],
+            "INVALID_BYTE_OFFSETS",
+        )
+        self.assertEqual(
+            ov4.validate_anchored_numeric_tuple_v1(
+                src_b, {"values_raw": ["3.45"], "byte_start": 10, "byte_end": 5, "exact_quote": "3.45"}
+            )["error_code"],
+            "BYTE_OFFSET_OUT_OF_BOUNDS",
+        )
+        q1 = "3.45 (SD 0.91, N = 12)"
+        i1 = src_b.index(q1.encode("utf-8"))
+        self.assertEqual(
+            ov4.validate_anchored_numeric_tuple_v1(
+                src_b, {"values_raw": ["3.45"], "byte_start": i1, "byte_end": i1 + len(q1), "exact_quote": "mismatch"}
+            )["error_code"],
+            "BYTE_READBACK_QUOTE_MISMATCH",
+        )
+        self.assertEqual(
+            ov4.validate_anchored_numeric_tuple_v1(
+                src_b, {"values_raw": ["9.99"], "byte_start": i1, "byte_end": i1 + len(q1), "exact_quote": q1}
+            )["error_code"],
+            "VALUES_RAW_LEXICAL_MISS",
+        )
+        ev_med = ov4.evaluate_neuro_symbolic_tuple_v1(
+            src_b,
+            {
+                "kind": "SUMMARY_MEAN_SD_N",
+                "byte_start": i1,
+                "byte_end": i1 + len(q1),
+                "exact_quote": q1,
+                "values_raw": ["3.45", "0.91", "12"],
+                "fields": {"n": 12, "mean": "3.45", "sd": "0.91"},
+            },
+        )
+        self.assertEqual(ev_med["kernel_status"], "EXEMPT_NON_ARITHMETIC_ESTIMATOR")
+
+        q2 = "F(2, 27) = 3.35, p = 0.050"
+        i2 = src_b.index(q2.encode("utf-8"))
+        self.assertEqual(
+            ov4.evaluate_neuro_symbolic_tuple_v1(
+                src_b,
+                {
+                    "kind": "STAT_TRIPLET",
+                    "byte_start": i2,
+                    "byte_end": i2 + len(q2),
+                    "exact_quote": q2,
+                    "values_raw": ["2", "27", "3.35", "0.050"],
+                    "fields": {"stat_type": "F", "df1": "2", "df2": "27", "stat": 3.35, "p": "0.050"},
+                },
+            )["gate_error"],
+            "FIELD_NON_STRING_FLOAT_FORBIDDEN",
+        )
+        ev_st = ov4.evaluate_neuro_symbolic_tuple_v1(
+            src_b,
+            {
+                "kind": "STAT_TRIPLET",
+                "byte_start": i2,
+                "byte_end": i2 + len(q2),
+                "exact_quote": q2,
+                "values_raw": ["2", "27", "3.35", "0.050"],
+                "fields": {"stat_type": "F", "df1": "2", "df2": "27", "stat": "3.35", "p": "0.050"},
+            },
+        )
+        self.assertTrue(ev_st["accepted"])
+        self.assertEqual(
+            ov4.evaluate_neuro_symbolic_tuple_v1(
+                src_b,
+                {
+                    "kind": "UNKNOWN_KIND",
+                    "byte_start": i2,
+                    "byte_end": i2 + len(q2),
+                    "exact_quote": q2,
+                    "values_raw": ["3.35"],
+                    "fields": {},
+                },
+            )["gate_error"],
+            "UNSUPPORTED_TUPLE_KIND",
+        )
+
+        # 3. Partitioned-16 dual-format shard build, raw vs gz query, and wave TSQ verification
+        with tempfile.TemporaryDirectory(prefix="oa_ov4_cov_") as td_s:
+            s_dir = Path(td_s) / "shards_both"
+            recs = [
+                {
+                    "record_id": f"10.1234/cov.{idx}",
+                    "domain": "clinical_medicine",
+                    "scanned_cells": 40,
+                    "min_group_n": 12,
+                    "contains_raw_cell_values": False,
+                    "verdict": "EXEMPT" if idx % 2 == 0 else "DISCREPANCY",
+                    "exempted_by": [ov4.BENIGN_GUARD_DUAL_ROUNDING] if idx % 2 == 0 else [],
+                    "observed_facts": "Observed count summary.",
+                    "mathematical_tests": "50-digit lattice check.",
+                    "benign_explanations": "Rounding or attrition candidate.",
+                }
+                for idx in range(6)
+            ]
+            b_info = ov4.build_observatory_v4_shards(
+                recs, s_dir, wave_size=3, bloom_mode="partitioned_16", shard_format="both"
+            )
+            self.assertEqual(b_info["bloom_mode"], "partitioned_16")
+            q_raw = ov4.query_observatory_v4_shard(s_dir, "10.1234/cov.1", prefer_raw_json=True)
+            self.assertTrue(q_raw["found"] and q_raw["merkle_verified"] and q_raw["shard_encoding"] == "json")
+            q_gz = ov4.query_observatory_v4_shard(s_dir, "10.1234/cov.0", prefer_raw_json=False)
+            self.assertTrue(q_gz["found"] and q_gz["merkle_verified"] and q_gz["shard_encoding"] == "json.gz")
+            q_miss = ov4.query_observatory_v4_shard(s_dir, "10.1234/definitely-absent-9999")
+            self.assertFalse(q_miss["found"])
+            w_ver = ov4.verify_observatory_v4_wave(s_dir, "wave-v4-0001")
+            self.assertTrue(w_ver["verified"])
+            with self.assertRaises(FileNotFoundError):
+                ov4.verify_observatory_v4_wave(s_dir, "wave-v4-9999")
+            # Dedup duplicate record_id + inline bloom mode
+            s_inline = Path(td_s) / "shards_inline"
+            ov4.build_observatory_v4_shards(recs + [recs[0]], s_inline, wave_size=10, bloom_mode="inline", shard_format="json.gz")
+            self.assertTrue(ov4.query_observatory_v4_shard(s_inline, "10.1234/cov.0")["found"])
+            bad_mf = json.loads((s_inline / "manifest.json").read_text(encoding="utf-8"))
+            bad_mf["bloom"] = {"mode": "unsupported_mode"}
+            with self.assertRaises(ValueError):
+                ov4.query_observatory_v4_shard(s_inline, "10.1234/cov.0", cached_manifest=bad_mf)
+            for bad_build in (
+                lambda: ov4.build_observatory_v4_shards(recs, s_inline, wave_size=0),
+                lambda: ov4.build_observatory_v4_shards(recs, s_inline, bloom_mode="bad"),
+                lambda: ov4.build_observatory_v4_shards(recs, s_inline, shard_format="bad"),
+                lambda: ov4.build_observatory_v4_shards(recs, s_inline, gzip_level=0),
+                lambda: ov4.validate_zero_copyright_shard_record("not-mapping"),  # type: ignore[arg-type]
+            ):
+                with self.assertRaises(ValueError):
+                    bad_build()
+            with self.assertRaises(TypeError):
+                ov4.validate_anchored_numeric_tuple_v1("not-bytes", {})  # type: ignore[arg-type]
+
+            with self.assertRaises(ValueError):
+                ov4.validate_zero_copyright_shard_record({"contains_raw_cell_values": True})
+            with self.assertRaises(ValueError):
+                ov4.validate_zero_copyright_shard_record({"contains_raw_cell_values": False, "min_group_n": 3})
+            with self.assertRaises(ValueError):
+                ov4.validate_zero_copyright_shard_record({"contains_raw_cell_values": False, "record_id": ""})
+            with self.assertRaises(ValueError):
+                ov4.validate_zero_copyright_shard_record(
+                    {"contains_raw_cell_values": False, "record_id": "R1", "observed_facts": "only one"}
+                )
+            with self.assertRaises(ValueError):
+                ov4.validate_zero_copyright_shard_record(
+                    {
+                        "contains_raw_cell_values": False,
+                        "record_id": "R1",
+                        "verdict": "BAD_VERDICT",
+                        "observed_facts": "a",
+                        "mathematical_tests": "b",
+                        "benign_explanations": "c",
+                    }
+                )
+            with self.assertRaises(ValueError):
+                ov4.validate_zero_copyright_shard_record(
+                    {
+                        "contains_raw_cell_values": False,
+                        "record_id": "R1",
+                        "title": "contains secret_token_xyz",
+                        "observed_facts": "a",
+                        "mathematical_tests": "b",
+                        "benign_explanations": "c",
+                    },
+                    extra_forbidden_terms=("secret_token_xyz",),
+                )
+
+        # 3b. ID normalizers, CompactBloomFilter & RFC 6962 boundary guards
+        self.assertEqual(ov4.normalize_record_id("nct:nct01234567"), "nct:NCT01234567")
+        self.assertEqual(ov4.normalize_record_id("pmc:pmc7654321"), "pmc:PMC7654321")
+        self.assertEqual(ov4.normalize_record_id("arXiv:2401.01234v2"), "arxiv:2401.01234v2")
+        self.assertEqual(ov4.normalize_record_id("Custom-Lab-ID"), "custom-lab-id")
+        for bad_call in (
+            lambda: ov4.normalize_record_id("   "),
+            lambda: ov4.shard_relpath_for_bucket("zz"),
+            lambda: ov4.CompactBloomFilter(32),
+            lambda: ov4.CompactBloomFilter(64, num_hashes=0),
+            lambda: ov4.CompactBloomFilter(64, bits=b"short"),
+            lambda: ov4._bucket_bitmap_contains("YWJj", "000"),
+            lambda: ov4.rfc6962_node_hash(b"short", b"short"),
+            lambda: ov4.build_rfc6962_inclusion_proof([], 0),
+        ):
+            with self.assertRaises(ValueError):
+                bad_call()
+        with self.assertRaises(IndexError):
+            ov4._extract_proof_from_memo({}, 5, 2)
+        self.assertEqual(len(ov4.compute_rfc6962_root([])), 64)
+        self.assertFalse(ov4.verify_rfc6962_inclusion_proof("00" * 32, -1, 1, [], "00" * 32))
+        self.assertFalse(ov4.verify_rfc6962_inclusion_proof("not-hex", 0, 1, [], "00" * 32))
+        self.assertFalse(ov4.verify_rfc6962_inclusion_proof("00" * 16, 0, 1, [], "00" * 32))
+        self.assertFalse(ov4.verify_rfc6962_inclusion_proof("00" * 32, 0, 2, [], "00" * 32))
+        self.assertFalse(ov4._two_step_rounding_matches("not_a_num", "1.0"))
+
+        # 4. Preflight multi-format tables (JATS table-wrap, LaTeX tabular, SEM, Clopper-Pearson, B1..B7)
+        with tempfile.TemporaryDirectory(prefix="oa_pf_cov_") as td_p:
+            p_dir = Path(td_p)
+            for bad_pf in (
+                lambda: pf._collect_preflight_files(
+                    [], max_files=10, max_file_bytes=2048, max_total_bytes=4096, excluded_resolved_paths=set()
+                ),
+                lambda: pf._collect_preflight_files(
+                    [p_dir], max_files=0, max_file_bytes=2048, max_total_bytes=4096, excluded_resolved_paths=set()
+                ),
+                lambda: pf._collect_preflight_files(
+                    [p_dir], max_files=10, max_file_bytes=512, max_total_bytes=4096, excluded_resolved_paths=set()
+                ),
+            ):
+                with self.assertRaises(ValueError):
+                    bad_pf()
+            with self.assertRaises(FileNotFoundError):
+                pf.run_preflight(p_dir / "missing_target.md")
+            for bad_sec in (
+                lambda: pf.validate_safe_output_path(""),
+                lambda: pf.validate_safe_output_path(p_dir),
+                lambda: pf.run_preflight(""),
+            ):
+                with self.assertRaises(SourceSecurityError):
+                    bad_sec()
+
+            # Empty 0-byte receipt file is overwritable
+            empty_rcpt = p_dir / "empty_receipt.md"
+            empty_rcpt.write_text("", encoding="utf-8")
+            self.assertEqual(pf.validate_safe_output_path(empty_rcpt), empty_rcpt)
+
+            # Oversized file inside directory is cleanly skipped; ignored subdirs & unsupported extensions skipped
+            big_d = p_dir / "big_scan"
+            big_d.mkdir()
+            (big_d / "__pycache__").mkdir()
+            (big_d / ".hidden.md").write_text("hidden", encoding="utf-8")
+            (big_d / "helper.py").write_text("x = 1\n", encoding="utf-8")
+            (big_d / "huge.md").write_text("x" * 3000, encoding="utf-8")
+            (big_d / "small.md").write_text("t(28) = 2.05, p = 0.050.\n", encoding="utf-8")
+            with self.assertRaises(SourceSecurityError):
+                pf.run_preflight(big_d / "helper.py")
+            nul_csv = p_dir / "nul.csv"
+            nul_csv.write_bytes(b"a,b\n1,\x00\n")
+            with self.assertRaises(SourceSecurityError):
+                pf.run_preflight(nul_csv)
+            nul_html = p_dir / "nul.html"
+            nul_html.write_bytes(b"<p>bad\x00</p>")
+            with self.assertRaises(SourceSecurityError):
+                pf.run_preflight(nul_html)
+            with self.assertRaises(SourceSecurityError):
+                pf.run_preflight(big_d / "huge.md", max_file_bytes=2048, max_total_bytes=8192)
+            rep_skip = pf.run_preflight(big_d, max_file_bytes=2048, max_total_bytes=8192, report_md_path=empty_rcpt)
+            self.assertEqual(len(rep_skip["skipped_files"]), 1)
+            # Re-overwriting an existing preflight receipt and duplicate single-file target dedup
+            self.assertEqual(pf.validate_safe_output_path(empty_rcpt), empty_rcpt)
+            rep_dup = pf.run_preflight([big_d / "small.md", big_d / "small.md", empty_rcpt])
+            self.assertEqual(rep_dup["files_scanned"], 1)
+            # Re-scanning directory with existing preflight receipt skips the prior receipt automatically
+            (big_d / "PREFLIGHT_RECEIPT.md").write_text(empty_rcpt.read_text(encoding="utf-8"), encoding="utf-8")
+            rep_skip2 = pf.run_preflight(big_d, max_file_bytes=2048, max_total_bytes=8192)
+            self.assertTrue(any(s["reason"] == "previous_preflight_receipt" for s in rep_skip2["skipped_files"]))
+            (big_d / "mid1.md").write_text("y" * 700, encoding="utf-8")
+            (big_d / "mid2.md").write_text("z" * 700, encoding="utf-8")
+            with self.assertRaises(EngineLimitError):
+                pf.run_preflight([big_d / "small.md", big_d / "mid1.md"], max_files=1)
+            with self.assertRaises(EngineLimitError):
+                pf.run_preflight([big_d / "mid1.md", big_d / "mid2.md"], max_file_bytes=1024, max_total_bytes=1200)
+            with self.assertRaises(EngineLimitError):
+                pf.run_preflight(big_d, max_file_bytes=1024, max_total_bytes=1200)
+
+            # JATS XML with <table-wrap>, rowspan/colspan, <sup> exponent, F(1,1) guard, 1-tailed t, BH-FDR, & F(1,df2) t-alias
+            jats_p = p_dir / "rich_study.xml"
+            jats_p.write_text(
+                "<article><sec><p>p = 1.2 × 10<sup>-4</sup>; factorial F(1, 1) = 5.12, p = 0.028.</p>"
+                "<p>Under a one-tailed directional hypothesis, t(20) = 1.80, p = 0.043.</p>"
+                "<p>After BH-FDR adjusted p-values, t(20) = 2.50, p = 0.048.</p>"
+                "<p>Printed t under F header: F(1, 28) = 2.05, p = 0.050.</p>"
+                "<table-wrap><caption>Table 1 Clinical &amp; Benchmark Summary</caption>"
+                "<table>"
+                "<tr><th>Group</th><th>N</th><th>Percent (%)</th><th>95% CI Low</th><th>95% CI High</th></tr>"
+                "<tr><td>LVEF (%) continuous</td><td>17</td><td>51.3%</td><td></td><td></td></tr>"
+                "<tr><td>Exact CP Arm</td><td>20</td><td>50.0%</td><td>27.2</td><td>72.8</td></tr>"
+                "<tr><td>Two-step 1/7</td><td>7</td><td>14.3%</td><td></td><td></td></tr>"
+                "<tr><td>Attrition (missing=1)</td><td>11</td><td>50.0%</td><td></td><td></td></tr>"
+                "<tr><td>LLM benchmark accuracy avg@4</td><td>25</td><td>33.0%</td><td></td><td></td></tr>"
+                "<tr><td>Impossible Pct</td><td>7</td><td>50.0%</td><td></td><td></td></tr>"
+                "</table><table-wrap-foot>Footnote</table-wrap-foot></table-wrap>"
+                "<table-wrap><caption>Table 2 Explicit Ratios</caption><table>"
+                "<tr><th>Arm</th><th>Responder</th></tr>"
+                "<tr><td>A</td><td>5/10 (50.0%)</td></tr>"
+                "<tr><td>B</td><td>3/10 (45.0%)</td></tr>"
+                "</table></table-wrap></sec></article>",
+                encoding="utf-8",
+            )
+
+            # LaTeX .tex with tabular GRIM (Median exempt, Pop-SD exempt, Discrepancy) + SEM tables + Plot Jitter MD
+            tex_p = p_dir / "supp_tables.tex"
+            tex_p.write_text(
+                r"\section{Results} We observed $\chi^2(1) = 3.84, p = 0.050$ and $10^{-3}$." + "\n"
+                r"\begin{tabular}{lccc}" + "\n"
+                r"\toprule Group & N & Mean & SD \\ \midrule" + "\n"
+                r"Median (IQR) row & 12 & 3.45 & 0.91 \\" + "\n"
+                r"PopSD row & 5 & 2.00 & 1.41 \\" + "\n"
+                r"Consistent row & 10 & 3.40 & 1.07 \\" + "\n"
+                r"Mismatch row & 12 & 3.45 & 0.91 \\" + "\n"
+                r"\bottomrule \end{tabular}" + "\n"
+                r"\begin{tabular}{lccc}" + "\n"
+                r"Construct & Items & CR & AVE \\" + "\n"
+                r"ValidCFA & 3 & 0.84 & 0.64 \\" + "\n"
+                r"BadCFA & 3 & 0.50 & 0.85 \\" + "\n"
+                r"\end{tabular}" + "\n",
+                encoding="utf-8",
+            )
+
+            md_sem_jit = p_dir / "sem_and_jitter.md"
+            jitter_rows = "\n".join(
+                f"| {1.0 + ((-1) ** k) * 0.08:.3f} | {10.5 + k * 0.73:.3f} |" for k in range(1, 15)
+            )
+            md_sem_jit.write_text(
+                "# Measurement & Stripplot\n\n"
+                "| Variable | Unstandardized OR | CR | AVE |\n|---|---|---|---|\n| Age | 1.25 | 0.80 | 0.60 |\n\n"
+                "| Group_X | Response_uM |\n|---|---|\n" + jitter_rows + "\n",
+                encoding="utf-8",
+            )
+
+            rep_rich = pf.run_preflight([jats_p, tex_p, md_sem_jit])
+            chk_types = {f["check_type"] for f in rep_rich["findings"]}
+            self.assertTrue(
+                {
+                    "STAT_TRIPLET",
+                    "CLINICAL_CLOPPER_PEARSON_CI",
+                    "RATIO_PERCENT_LATTICE",
+                    "EXPLICIT_RATIO_CELL",
+                    "SUMMARY_GRIM_GRIMMER",
+                    "SEM_CONSTRUCT",
+                    "PRNG_PLACEHOLDER_SCREEN",
+                }.issubset(chk_types)
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

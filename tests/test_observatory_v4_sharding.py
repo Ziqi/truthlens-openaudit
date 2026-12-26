@@ -322,7 +322,13 @@ class TestObservatoryV4Sharding(unittest.TestCase):
             if not p.is_file():
                 continue
             rel = p.relative_to(repo_root)
-            if any(part in {".git", "__pycache__", ".pytest_cache", ".venv", "dist", "build"} for part in rel.parts):
+            if (
+                any(
+                    part in {".git", "__pycache__", ".pytest_cache", ".ruff_cache", ".venv", "dist", "build"}
+                    for part in rel.parts
+                )
+                or p.name.startswith(".coverage")
+            ):
                 continue
             rel_posix = rel.as_posix()
             if rel_posix.startswith("docs/data/v4/shards/") or p.suffix.lower() == ".oapack":
