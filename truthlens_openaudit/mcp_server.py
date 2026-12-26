@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
 # SPDX-License-Identifier: MIT
-"""Zero-dependency stdlib JSON-RPC 2.0 stdio MCP server for truthlens-openaudit (v0.5.0, 19 tools)."""
+"""Zero-dependency stdlib JSON-RPC 2.0 stdio MCP server for truthlens-openaudit (v0.6.0, 21 tools)."""
 
 from __future__ import annotations
 
@@ -47,6 +47,15 @@ from truthlens_openaudit.sem_verify import (
     verify_sem_text,
 )
 from truthlens_openaudit.watch_ledger import init_watch_ledger, verify_watch_ledger
+from truthlens_openaudit.observatory_v4 import (
+    DEFAULT_WAVE_SIZE,
+    build_observatory_v4_shards,
+    classify_record_with_benign_guards,
+    evaluate_neuro_symbolic_tuple_v1,
+    query_observatory_v4_shard,
+    verify_observatory_v4_wave,
+)
+from truthlens_openaudit.preflight import DEFAULT_MAX_FILES, run_preflight
 
 MCP_PROTOCOL_VERSION = "2024-11-05"
 
@@ -371,6 +380,49 @@ TOOLS_SPEC: list[dict[str, Any]] = [
                 "allow_reflections": {"type": "boolean", "default": True},
             },
             "required": ["paths"],
+        },
+    },
+    {
+        "name": "query_observatory_v4",
+        "description": "Observatory v4.0 4,096-bucket static `.json.gz` shard query (<50 ms), shard builder, RFC 6962 wave verifier, and 6-guard benign auto-exemption classifier.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "type": "string",
+                    "enum": ["query", "build", "verify_wave", "classify", "verify_anchored_tuple"],
+                    "default": "query",
+                },
+                "repo_dir": {"type": "string"},
+                "record_id": {"type": "string"},
+                "verify_merkle": {"type": "boolean", "default": True},
+                "prefer_raw_json": {"type": "boolean", "default": False},
+                "records": {"type": "array"},
+                "out_dir": {"type": "string"},
+                "wave_size": {"type": "integer", "default": DEFAULT_WAVE_SIZE},
+                "bloom_mode": {"type": "string", "enum": ["auto", "inline", "partitioned_16"], "default": "auto"},
+                "shard_format": {"type": "string", "enum": ["json.gz", "json", "both"], "default": "json.gz"},
+                "wave_id": {"type": "string"},
+                "signal": {"type": "object"},
+                "source_text": {"type": "string"},
+                "anchored_tuple": {"type": "object"},
+            },
+        },
+    },
+    {
+        "name": "run_preflight",
+        "description": "One-command offline pre-submission lab preflight across single files or directories (.xlsx, .csv, .tsv, JATS .xml, .html, .md, .tex, .txt), chaining 8-stream PRNG placeholder screening (with 2D Plot Jitter & simulation exemptions), OOXML formula/error checks, stat triplets (with B6 monotonicity), GRIM/GRIMMER, and SEM CR/AVE.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string"},
+                "paths": {"type": "array", "items": {"type": "string"}},
+                "context_text": {"type": "string", "default": ""},
+                "max_files": {"type": "integer", "default": DEFAULT_MAX_FILES},
+                "report_md_path": {"type": "string"},
+                "json_out_path": {"type": "string"},
+                "multiqc_json_path": {"type": "string"},
+            },
         },
     },
 ]
@@ -730,6 +782,62 @@ def _dispatch_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
             min_diff_r=float(args.get("min_diff_r", DEFAULT_MIN_DIFF_R)),
             min_quad_residual=float(args.get("min_quad_residual", DEFAULT_MIN_QUAD_RESIDUAL)),
             allow_reflections=bool(args.get("allow_reflections", True)),
+        )
+
+    if name == "query_observatory_v4":
+        act_o = str(args.get("action") or "query").lower()
+        if act_o == "query":
+            if not args.get("repo_dir") or not args.get("record_id"):
+                raise ValueError("query_observatory_v4 'query' requires 'repo_dir' and 'record_id'")
+            return query_observatory_v4_shard(
+                Path(str(args["repo_dir"])),
+                str(args["record_id"]),
+                verify_merkle=bool(args.get("verify_merkle", True)),
+                prefer_raw_json=bool(args.get("prefer_raw_json", False)),
+            )
+        if act_o == "build":
+            if not isinstance(args.get("records"), list) or not args.get("out_dir"):
+                raise ValueError("query_observatory_v4 'build' requires 'records' array and 'out_dir'")
+            return build_observatory_v4_shards(
+                args["records"],
+                Path(str(args["out_dir"])),
+                wave_size=int(args.get("wave_size", DEFAULT_WAVE_SIZE)),
+                bloom_mode=str(args.get("bloom_mode") or "auto"),
+                shard_format=str(args.get("shard_format") or "json.gz"),
+            )
+        if act_o == "verify_wave":
+            if not args.get("repo_dir") or not args.get("wave_id"):
+                raise ValueError("query_observatory_v4 'verify_wave' requires 'repo_dir' and 'wave_id'")
+            return verify_observatory_v4_wave(Path(str(args["repo_dir"])), str(args["wave_id"]))
+        if act_o == "classify":
+            if not isinstance(args.get("signal"), dict):
+                raise ValueError("query_observatory_v4 'classify' requires 'signal' object")
+            return classify_record_with_benign_guards(args["signal"])
+        if act_o == "verify_anchored_tuple":
+            if args.get("source_text") is None or not isinstance(args.get("anchored_tuple"), dict):
+                raise ValueError("query_observatory_v4 'verify_anchored_tuple' requires 'source_text' and 'anchored_tuple'")
+            return evaluate_neuro_symbolic_tuple_v1(
+                str(args["source_text"]).encode("utf-8"),
+                args["anchored_tuple"],
+                record_id=str(args.get("record_id") or "MCP-TUPLE"),
+            )
+        raise ValueError(f"Unsupported query_observatory_v4 action: {act_o!r}")
+
+    if name == "run_preflight":
+        raw_targets: list[str] = []
+        if isinstance(args.get("paths"), list) and args["paths"]:
+            raw_targets = [str(x) for x in args["paths"]]
+        elif args.get("path"):
+            raw_targets = [str(args["path"])]
+        if not raw_targets:
+            raise ValueError("run_preflight requires 'path' or non-empty 'paths' array")
+        return run_preflight(
+            raw_targets,
+            context_text=str(args.get("context_text") or ""),
+            max_files=int(args.get("max_files", DEFAULT_MAX_FILES)),
+            report_md_path=str(args["report_md_path"]) if args.get("report_md_path") else None,
+            json_out_path=str(args["json_out_path"]) if args.get("json_out_path") else None,
+            multiqc_json_path=str(args["multiqc_json_path"]) if args.get("multiqc_json_path") else None,
         )
 
     raise ValueError(f"Unknown MCP tool: {name}")

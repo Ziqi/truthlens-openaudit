@@ -1,10 +1,10 @@
 {
-  "schema": "truthlens-openaudit-observatory/v3.4",
+  "schema": "truthlens-openaudit-observatory/v4.0",
   "ui_framework": {
     "css_engine": "Tailwind CSS v4.3.5 (https://github.com/tailwindlabs/tailwindcss, MIT)",
     "theme_system": "omacom/omarchy official colors.toml palettes (https://github.com/omacom/omarchy, MIT)"
   },
-  "kernel_version": "0.5.0",
+  "kernel_version": "0.6.0",
   "license": "MIT",
   "zenodo_doi": "10.5281/zenodo.24943547",
   "openssf_silver_id": 17730,
@@ -17,7 +17,7 @@
   "cumulative_ai_llm_reports_v050": 277,
   "rfc3161_batch_proofs_total": 13,
   "verification_vectors": 1525,
-  "golden_js_python_vectors": 52,
+  "golden_js_python_vectors": 92,
   "epistemic_contract": "3-part neutral reporting (Observed Facts -> Closed-Interval Math -> Candidate Benign Technical Explanations) + Full 10,613-Record Multi-Batch Ledger (13 RFC 3161 Proofs) & 906-Record Itemized Paper 1 Anchor",
   "catalog_804_url": "data/openaudit_804_public_catalog.json",
   "catalog_804_verdict_counts": {
@@ -2764,6 +2764,860 @@
       "lay_zh": "白话概述：数字核验最忌“看图猜数”。当遇到早期或扫描上传的纯位图 PDF（本次 40 份野生文件中占 3 份，内部没有矢量线条坐标、只有位图图片）时，若强行用视觉 OCR 去猜坐标轴和柱高，极易引入像素误差和误报。OpenAudit 参照数字取证的通行原则，检测到无矢量图元时确定性返回 INCONCLUSIVE_NO_PLOT 弃权状态码，守住零猜测底线。",
       "lay_en": "Plain summary: Reliable verification tools must know when not to guess. When a supplementary PDF wraps a flat bitmap scan with zero vector drawing paths (3/40 wild files), OpenAudit deterministically returns INCONCLUSIVE_NO_PLOT rather than inferring numbers via lossy optical character or pixel recognition.",
       "tsa_serial": "DigiCert RFC 3161 serial 0x2BE0C8F3F5FB37F69A1905CCB946898B"
+    },
+    {
+      "id": "SHOW-29",
+      "wave": "WAVE-V4-0001",
+      "domain": "biomed_stat",
+      "domain_badge": "PLOS MENTAL HEALTH · 100K WAVE",
+      "orig_en": "Barriers to care for mental health conditions in Canada",
+      "orig_zh": "PLOS Mental Health (2024) · Barriers to care for mental health conditions in Canada",
+      "source_title_en": "PLOS Mental Health (2024) · F(2, 1498) = 1.604, p = 0.017",
+      "source_title_zh": "PLOS Mental Health (2024) · F(2, 1498) = 1.604, p = 0.017 闭区间核验",
+      "public_id": "PMC12798298 (10.1371/journal.pmen.0000065)",
+      "public_url": "https://doi.org/10.1371/journal.pmen.0000065",
+      "pubpeer_url": "",
+      "status_tag": "V4.0 100K SHOWCASE",
+      "observed_en": "In PMC12798298 (10.1371/journal.pmen.0000065, PLOS Mental Health), the Education-level ANOVA reports significant differences for 'GAD (F(2, 1498) = 1.604, p = 0.017) and Depression (F(2, 1498) = 12.171, p < 0.001)'.",
+      "observed_zh": "公开文献 PMC12798298 (10.1371/journal.pmen.0000065)（PLOS Mental Health, 2024）结果段报告统计三元组：F(2, 1498) = 1.604, p = 0.017。",
+      "math_en": "50-digit closed-interval F(2, 1498) evaluation over [1.6035, 1.6045] yields upper-tail p in [0.20134, 0.20154] (point 0.20144 > 0.05, df1 = 2).",
+      "math_zh": "50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.20133, 0.20154]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。",
+      "benign_en": "Consistent with a digit transcription slip in printed F (e.g., F(2, 1498) ~ 4.09 yields p ~ 0.017) or cross-column p-value alignment during table summarization.",
+      "benign_zh": "与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 2 --df2 1498 --stat 1.604 --p 0.017",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "2",
+        "df2": "1498",
+        "stat": "1.604",
+        "p": "0.017",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-29",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "PLOS Mental Health",
+      "year": 2024,
+      "tags": [
+        "#100k实证精选",
+        "#p值跨0.05核验",
+        "#50位闭区间"
+      ],
+      "tags_en": [
+        "#100k-showcase",
+        "#alpha-0.05-crossing",
+        "#50d-interval"
+      ],
+      "headline_zh": "PLOS Mental Health (2024) · 统计三元组 F(2, 1498) = 1.604, p = 0.017 与闭区间重算 p [0.20133, 0.20154] 跨 0.05 阈值核验",
+      "headline_en": "PLOS Mental Health (2024) · Statistical Triplet F(2, 1498) = 1.604, p = 0.017 vs. Closed-Interval p [0.20133, 0.20154]",
+      "lay_zh": "白话概述：公开文献 PMC12798298 (10.1371/journal.pmen.0000065)（PLOS Mental Health, 2024）结果段报告统计三元组：F(2, 1498) = 1.604, p = 0.017。 50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.20133, 0.20154]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。 与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "lay_en": "Plain summary: In PMC12798298 (10.1371/journal.pmen.0000065, PLOS Mental Health), the Education-level ANOVA reports significant differences for 'GAD (F(2, 1498) = 1.604, p = 0.017) and Depression (F(2, 1498) = 12.171, p < 0.001)'. 50-digit closed-interval F(2, 1498) evaluation over [1.6035, 1.6045] yields upper-tail p in [0.20134, 0.20154] (point 0.20144 > 0.05, df1 = 2). Consistent with a digit transcription slip in printed F (e.g., F(2, 1498) ~ 4.09 yields p ~ 0.017) or cross-column p-value alignment during table summarization.",
+      "plain_zh": "PLOS Mental Health (2024) 印出 F(2, 1498) = 1.604, p = 0.017；双舍入闭区间重算 p 为 [0.20133, 0.20154]。",
+      "plain_en": "PLOS Mental Health (2024) prints F(2, 1498) = 1.604, p = 0.017; closed-interval recomputation yields p in [0.20133, 0.20154].",
+      "evidence_rows": [
+        {
+          "loc": "PMC12798298",
+          "printed": "F(2, 1498) = 1.604, p = 0.017",
+          "recomputed": "p in [0.20133, 0.20154]",
+          "delta": "Crosses alpha = 0.05"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 100k Super-Root 0x2BE2DB5C0F3280ECE55B5AB1054329BD"
+    },
+    {
+      "id": "SHOW-30",
+      "wave": "WAVE-V4-0001",
+      "domain": "biomed_stat",
+      "domain_badge": "BMC PUBLIC HEALTH · 100K WAVE",
+      "orig_en": "Comparative effects of supervised and unsupervised physical activity on physical fitness among doctoral scholars: a non-randomized parallel-group feasibility trial",
+      "orig_zh": "BMC Public Health (2026) · Comparative effects of supervised and unsupervised physical activity on physical fitness among doctoral scholars: a non-randomized parallel-group feasibility trial",
+      "source_title_en": "BMC Public Health (2026) · F(1, 30) = 1.29, p = 0.041, omega^2 = 0.008 (and F(1, 30) = 0.62, p = 0.035)",
+      "source_title_zh": "BMC Public Health (2026) · F(1, 30) = 1.29, p = 0.041, omega^2 = 0.008 (and F(1, 30) = 0.62, p = 0.035) 闭区间核验",
+      "public_id": "PMC13244855 (10.1186/s12889-026-27511-0)",
+      "public_url": "https://doi.org/10.1186/s12889-026-27511-0",
+      "pubpeer_url": "",
+      "status_tag": "V4.0 100K SHOWCASE",
+      "observed_en": "In PMC13244855 (10.1186/s12889-026-27511-0, BMC Public Health, 2026), the Results text reports 'significant effects of baseline (pre-intervention) values' for upper limb endurance '[F(1, 30) = 1.29, p = 0.041, omega^2 = 0.008]' and lower limb endurance '[F(1, 30) = 0.62, p = 0.035, omega^2 = 0.102]'.",
+      "observed_zh": "公开文献 PMC13244855 (10.1186/s12889-026-27511-0)（BMC Public Health, 2026）结果段报告统计三元组：F(1, 30) = 1.29, p = 0.041, omega^2 = 0.008 (and F(1, 30) = 0.62, p = 0.035)。",
+      "math_en": "50-digit closed-interval F(1, 30) evaluation yields p in [0.26414, 0.26595] for F = 1.29 (and p = 0.4372 for F = 0.62); even as two-tailed Student t(30), p = 0.2069 and p = 0.5399 (both > 0.20). Moreover, omega^2 = (1.29 - 1)/(1.29 + 31) = 0.00898 ~ 0.008 algebraically locks F(1, 30) = 1.29.",
+      "math_zh": "50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.26414, 0.26595]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。",
+      "benign_en": "Consistent with pasting post-intervention group main-effect p-values into the baseline covariate F brackets during ANCOVA prose assembly.",
+      "benign_zh": "与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 1 --df2 30 --stat 1.29 --p 0.041",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "1",
+        "df2": "30",
+        "stat": "1.29",
+        "p": "0.041",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-30",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "BMC Public Health",
+      "year": 2026,
+      "tags": [
+        "#100k实证精选",
+        "#p值跨0.05核验",
+        "#50位闭区间"
+      ],
+      "tags_en": [
+        "#100k-showcase",
+        "#alpha-0.05-crossing",
+        "#50d-interval"
+      ],
+      "headline_zh": "BMC Public Health (2026) · 统计三元组 F(1, 30) = 1.29, p = 0.041, omega^2 = 0.008 (and F(1, 30) = 0.62, p = 0.035) 与闭区间重算 p [0.26414, 0.26595] 跨 0.05 阈值核验",
+      "headline_en": "BMC Public Health (2026) · Statistical Triplet F(1, 30) = 1.29, p = 0.041, omega^2 = 0.008 (and F(1, 30) = 0.62, p = 0.035) vs. Closed-Interval p [0.26414, 0.26595]",
+      "lay_zh": "白话概述：公开文献 PMC13244855 (10.1186/s12889-026-27511-0)（BMC Public Health, 2026）结果段报告统计三元组：F(1, 30) = 1.29, p = 0.041, omega^2 = 0.008 (and F(1, 30) = 0.62, p = 0.035)。 50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.26414, 0.26595]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。 与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "lay_en": "Plain summary: In PMC13244855 (10.1186/s12889-026-27511-0, BMC Public Health, 2026), the Results text reports 'significant effects of baseline (pre-intervention) values' for upper limb endurance '[F(1, 30) = 1.29, p = 0.041, omega^2 = 0.008]' and lower limb endurance '[F(1, 30) = 0.62, p = 0.035, omega^2 = 0.102]'. 50-digit closed-interval F(1, 30) evaluation yields p in [0.26414, 0.26595] for F = 1.29 (and p = 0.4372 for F = 0.62); even as two-tailed Student t(30), p = 0.2069 and p = 0.5399 (both > 0.20). Moreover, omega^2 = (1.29 - 1)/(1.29 + 31) = 0.00898 ~ 0.008 algebraically locks F(1, 30) = 1.29. Consistent with pasting post-intervention group main-effect p-values into the baseline covariate F brackets during ANCOVA prose assembly.",
+      "plain_zh": "BMC Public Health (2026) 印出 F(1, 30) = 1.29, p = 0.041, omega^2 = 0.008 (and F(1, 30) = 0.62, p = 0.035)；双舍入闭区间重算 p 为 [0.26414, 0.26595]。",
+      "plain_en": "BMC Public Health (2026) prints F(1, 30) = 1.29, p = 0.041, omega^2 = 0.008 (and F(1, 30) = 0.62, p = 0.035); closed-interval recomputation yields p in [0.26414, 0.26595].",
+      "evidence_rows": [
+        {
+          "loc": "PMC13244855",
+          "printed": "F(1, 30) = 1.29, p = 0.041, omega^2 = 0.008 (and F(1, 30) = 0.62, p = 0.035)",
+          "recomputed": "p in [0.26414, 0.26595]",
+          "delta": "Crosses alpha = 0.05"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 100k Super-Root 0x2BE2DB5C0F3280ECE55B5AB1054329BD"
+    },
+    {
+      "id": "SHOW-31",
+      "wave": "WAVE-V4-0001",
+      "domain": "biomed_stat",
+      "domain_badge": "JOURNAL OF NEUROCHEMISTR · 100K WAVE",
+      "orig_en": "Altered metabolic function induced by Aβ-oligomers and PSEN1 mutations in iPSC-derived astrocytes",
+      "orig_zh": "Journal of Neurochemistry (2025) · Altered metabolic function induced by Aβ-oligomers and PSEN1 mutations in iPSC-derived astrocytes",
+      "source_title_en": "Journal of Neurochemistry (2025) · F(3, 8) = 1.444, p = 0.0002",
+      "source_title_zh": "Journal of Neurochemistry (2025) · F(3, 8) = 1.444, p = 0.0002 闭区间核验",
+      "public_id": "PMC11655965 (10.1111/jnc.16267)",
+      "public_url": "https://doi.org/10.1111/jnc.16267",
+      "pubpeer_url": "",
+      "status_tag": "V4.0 100K SHOWCASE",
+      "observed_en": "In PMC11655965 (10.1111/jnc.16267, Journal of Neurochemistry, 2025), the Results text states: 'A one-way ANOVA showed (F(3, 8) = 1.444, p = 0.0002) PSEN1 astrocytes demonstrate a detectable increase in cell diameter for A246E (p = 0.001) and R287I (p = 0.0002)'.",
+      "observed_zh": "公开文献 PMC11655965 (10.1111/jnc.16267)（Journal of Neurochemistry, 2025）结果段报告统计三元组：F(3, 8) = 1.444, p = 0.0002。",
+      "math_en": "50-digit closed-interval F(3, 8) evaluation over [1.4435, 1.4445] yields upper-tail p in [0.30046, 0.30071] (point 0.30058 > 0.05, df1 = 3).",
+      "math_zh": "50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.30046, 0.30071]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。",
+      "benign_en": "Notice printed omnibus p = 0.0002 is identical to the R287I pairwise contrast p = 0.0002 in the same sentence, consistent with transcribing a post-hoc contrast p-value or misprinting a leading digit in F (e.g., F(3, 8) ~ 24.4).",
+      "benign_zh": "与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 3 --df2 8 --stat 1.444 --p 0.0002",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "3",
+        "df2": "8",
+        "stat": "1.444",
+        "p": "0.0002",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-31",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "Journal of Neurochemistry",
+      "year": 2025,
+      "tags": [
+        "#100k实证精选",
+        "#p值跨0.05核验",
+        "#50位闭区间"
+      ],
+      "tags_en": [
+        "#100k-showcase",
+        "#alpha-0.05-crossing",
+        "#50d-interval"
+      ],
+      "headline_zh": "Journal of Neurochemistry (2025) · 统计三元组 F(3, 8) = 1.444, p = 0.0002 与闭区间重算 p [0.30046, 0.30071] 跨 0.05 阈值核验",
+      "headline_en": "Journal of Neurochemistry (2025) · Statistical Triplet F(3, 8) = 1.444, p = 0.0002 vs. Closed-Interval p [0.30046, 0.30071]",
+      "lay_zh": "白话概述：公开文献 PMC11655965 (10.1111/jnc.16267)（Journal of Neurochemistry, 2025）结果段报告统计三元组：F(3, 8) = 1.444, p = 0.0002。 50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.30046, 0.30071]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。 与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "lay_en": "Plain summary: In PMC11655965 (10.1111/jnc.16267, Journal of Neurochemistry, 2025), the Results text states: 'A one-way ANOVA showed (F(3, 8) = 1.444, p = 0.0002) PSEN1 astrocytes demonstrate a detectable increase in cell diameter for A246E (p = 0.001) and R287I (p = 0.0002)'. 50-digit closed-interval F(3, 8) evaluation over [1.4435, 1.4445] yields upper-tail p in [0.30046, 0.30071] (point 0.30058 > 0.05, df1 = 3). Notice printed omnibus p = 0.0002 is identical to the R287I pairwise contrast p = 0.0002 in the same sentence, consistent with transcribing a post-hoc contrast p-value or misprinting a leading digit in F (e.g., F(3, 8) ~ 24.4).",
+      "plain_zh": "Journal of Neurochemistry (2025) 印出 F(3, 8) = 1.444, p = 0.0002；双舍入闭区间重算 p 为 [0.30046, 0.30071]。",
+      "plain_en": "Journal of Neurochemistry (2025) prints F(3, 8) = 1.444, p = 0.0002; closed-interval recomputation yields p in [0.30046, 0.30071].",
+      "evidence_rows": [
+        {
+          "loc": "PMC11655965",
+          "printed": "F(3, 8) = 1.444, p = 0.0002",
+          "recomputed": "p in [0.30046, 0.30071]",
+          "delta": "Crosses alpha = 0.05"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 100k Super-Root 0x2BE2DB5C0F3280ECE55B5AB1054329BD"
+    },
+    {
+      "id": "SHOW-32",
+      "wave": "WAVE-V4-0001",
+      "domain": "biomed_stat",
+      "domain_badge": "CUREUS · 100K WAVE",
+      "orig_en": "Association Between Severity of COVID-19 Infection and Persistent Dyspnea in Recovered Adults: A Cross-Sectional Study",
+      "orig_zh": "Cureus (2025) · Association Between Severity of COVID-19 Infection and Persistent Dyspnea in Recovered Adults: A Cross-Sectional Study",
+      "source_title_en": "Cureus (2025) · t(383) = 1.185, p = 0.024 (Cohen's d = 0.14)",
+      "source_title_zh": "Cureus (2025) · t(383) = 1.185, p = 0.024 (Cohen's d = 0.14) 闭区间核验",
+      "public_id": "PMC12241829 (10.7759/cureus.85666)",
+      "public_url": "https://doi.org/10.7759/cureus.85666",
+      "pubpeer_url": "",
+      "status_tag": "V4.0 100K SHOWCASE",
+      "observed_en": "In PMC12241829 (10.7759/cureus.85666, Cureus, 2025), Dyspnea-12 scores comparing oxygen vs. non-oxygen groups (M = 30.1, SD = 1.33 vs. M = 29.9, SD = 1.49) state: 'the difference was found to be significant, t(383) = 1.185, p = 0.024, but the effect size was extremely small (Cohen's d = 0.14)'.",
+      "observed_zh": "公开文献 PMC12241829 (10.7759/cureus.85666)（Cureus, 2025）结果段报告统计三元组：t(383) = 1.185, p = 0.024 (Cohen's d = 0.14)。",
+      "math_en": "50-digit closed-interval two-tailed Student t(383) evaluation over [1.1845, 1.1855] yields p in [0.23656, 0.23695] (and one-tailed p = 0.1184 > 0.05); printed means/SDs (delta = 0.2, pooled SD ~ 1.39 -> Cohen's d = 0.144) corroborate t ~ 1.19.",
+      "math_zh": "50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.23655, 0.23695]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。",
+      "benign_en": "Consistent with digit truncation or decimal-shift transcription from p = 0.237 -> 0.024 during Table 4 prose drafting while accurately noting the small effect size d = 0.14.",
+      "benign_zh": "与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "cli_cmd": "openaudit stat-verify --type t --df1 383 --stat 1.185 --p 0.024",
+      "preset": {
+        "tab": "stat",
+        "type": "t",
+        "df1": "383",
+        "df2": "",
+        "stat": "1.185",
+        "p": "0.024",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-32",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "Cureus",
+      "year": 2025,
+      "tags": [
+        "#100k实证精选",
+        "#p值跨0.05核验",
+        "#50位闭区间"
+      ],
+      "tags_en": [
+        "#100k-showcase",
+        "#alpha-0.05-crossing",
+        "#50d-interval"
+      ],
+      "headline_zh": "Cureus (2025) · 统计三元组 t(383) = 1.185, p = 0.024 (Cohen's d = 0.14) 与闭区间重算 p [0.23655, 0.23695] 跨 0.05 阈值核验",
+      "headline_en": "Cureus (2025) · Statistical Triplet t(383) = 1.185, p = 0.024 (Cohen's d = 0.14) vs. Closed-Interval p [0.23655, 0.23695]",
+      "lay_zh": "白话概述：公开文献 PMC12241829 (10.7759/cureus.85666)（Cureus, 2025）结果段报告统计三元组：t(383) = 1.185, p = 0.024 (Cohen's d = 0.14)。 50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.23655, 0.23695]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。 与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "lay_en": "Plain summary: In PMC12241829 (10.7759/cureus.85666, Cureus, 2025), Dyspnea-12 scores comparing oxygen vs. non-oxygen groups (M = 30.1, SD = 1.33 vs. M = 29.9, SD = 1.49) state: 'the difference was found to be significant, t(383) = 1.185, p = 0.024, but the effect size was extremely small (Cohen's d = 0.14)'. 50-digit closed-interval two-tailed Student t(383) evaluation over [1.1845, 1.1855] yields p in [0.23656, 0.23695] (and one-tailed p = 0.1184 > 0.05); printed means/SDs (delta = 0.2, pooled SD ~ 1.39 -> Cohen's d = 0.144) corroborate t ~ 1.19. Consistent with digit truncation or decimal-shift transcription from p = 0.237 -> 0.024 during Table 4 prose drafting while accurately noting the small effect size d = 0.14.",
+      "plain_zh": "Cureus (2025) 印出 t(383) = 1.185, p = 0.024 (Cohen's d = 0.14)；双舍入闭区间重算 p 为 [0.23655, 0.23695]。",
+      "plain_en": "Cureus (2025) prints t(383) = 1.185, p = 0.024 (Cohen's d = 0.14); closed-interval recomputation yields p in [0.23655, 0.23695].",
+      "evidence_rows": [
+        {
+          "loc": "PMC12241829",
+          "printed": "t(383) = 1.185, p = 0.024 (Cohen's d = 0.14)",
+          "recomputed": "p in [0.23655, 0.23695]",
+          "delta": "Crosses alpha = 0.05"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 100k Super-Root 0x2BE2DB5C0F3280ECE55B5AB1054329BD"
+    },
+    {
+      "id": "SHOW-33",
+      "wave": "WAVE-V4-0001",
+      "domain": "biomed_stat",
+      "domain_badge": "TRANSLATIONAL PSYCHIATRY · 100K WAVE",
+      "orig_en": "Unraveling the brain expression of bdnf in a mouse model of anorexia nervosa",
+      "orig_zh": "Translational Psychiatry (2025) · Unraveling the brain expression of bdnf in a mouse model of anorexia nervosa",
+      "source_title_en": "Translational Psychiatry (2025) · F(5, 5) = 1.714, p = 0.024",
+      "source_title_zh": "Translational Psychiatry (2025) · F(5, 5) = 1.714, p = 0.024 闭区间核验",
+      "public_id": "PMC12534498 (10.1038/s41398-025-03618-7)",
+      "public_url": "https://doi.org/10.1038/s41398-025-03618-7",
+      "pubpeer_url": "",
+      "status_tag": "V4.0 100K SHOWCASE",
+      "observed_en": "In PMC12534498 (10.1038/s41398-025-03618-7, Translational Psychiatry, 2025), reversal-learning prose reports 'a more significant reduction in the percentage of correct responses compared to the last day of learning (F(5, 5) = 1.714, p = 0.024, Fig. 1E)'.",
+      "observed_zh": "公开文献 PMC12534498 (10.1038/s41398-025-03618-7)（Translational Psychiatry, 2025）结果段报告统计三元组：F(5, 5) = 1.714, p = 0.024。",
+      "math_en": "50-digit closed-interval F(5, 5) evaluation over [1.7135, 1.7145] yields upper-tail p in [0.28423, 0.28444] (point 0.28434 > 0.05; even as df2 -> infinity, chi^2(5)/5 = 1.714 yields p = 0.1275 > 0.05).",
+      "math_zh": "50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.28423, 0.28444]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。",
+      "benign_en": "Consistent with reporting numerator/group counts (n = 5, 5) in place of ANOVA error degrees of freedom while pairing a pairwise day-comparison p-value, or misprinting F.",
+      "benign_zh": "与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 5 --df2 5 --stat 1.714 --p 0.024",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "5",
+        "df2": "5",
+        "stat": "1.714",
+        "p": "0.024",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-33",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "Translational Psychiatry",
+      "year": 2025,
+      "tags": [
+        "#100k实证精选",
+        "#p值跨0.05核验",
+        "#50位闭区间"
+      ],
+      "tags_en": [
+        "#100k-showcase",
+        "#alpha-0.05-crossing",
+        "#50d-interval"
+      ],
+      "headline_zh": "Translational Psychiatry (2025) · 统计三元组 F(5, 5) = 1.714, p = 0.024 与闭区间重算 p [0.28423, 0.28444] 跨 0.05 阈值核验",
+      "headline_en": "Translational Psychiatry (2025) · Statistical Triplet F(5, 5) = 1.714, p = 0.024 vs. Closed-Interval p [0.28423, 0.28444]",
+      "lay_zh": "白话概述：公开文献 PMC12534498 (10.1038/s41398-025-03618-7)（Translational Psychiatry, 2025）结果段报告统计三元组：F(5, 5) = 1.714, p = 0.024。 50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.28423, 0.28444]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。 与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "lay_en": "Plain summary: In PMC12534498 (10.1038/s41398-025-03618-7, Translational Psychiatry, 2025), reversal-learning prose reports 'a more significant reduction in the percentage of correct responses compared to the last day of learning (F(5, 5) = 1.714, p = 0.024, Fig. 1E)'. 50-digit closed-interval F(5, 5) evaluation over [1.7135, 1.7145] yields upper-tail p in [0.28423, 0.28444] (point 0.28434 > 0.05; even as df2 -> infinity, chi^2(5)/5 = 1.714 yields p = 0.1275 > 0.05). Consistent with reporting numerator/group counts (n = 5, 5) in place of ANOVA error degrees of freedom while pairing a pairwise day-comparison p-value, or misprinting F.",
+      "plain_zh": "Translational Psychiatry (2025) 印出 F(5, 5) = 1.714, p = 0.024；双舍入闭区间重算 p 为 [0.28423, 0.28444]。",
+      "plain_en": "Translational Psychiatry (2025) prints F(5, 5) = 1.714, p = 0.024; closed-interval recomputation yields p in [0.28423, 0.28444].",
+      "evidence_rows": [
+        {
+          "loc": "PMC12534498",
+          "printed": "F(5, 5) = 1.714, p = 0.024",
+          "recomputed": "p in [0.28423, 0.28444]",
+          "delta": "Crosses alpha = 0.05"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 100k Super-Root 0x2BE2DB5C0F3280ECE55B5AB1054329BD"
+    },
+    {
+      "id": "SHOW-34",
+      "wave": "WAVE-V4-0001",
+      "domain": "biomed_stat",
+      "domain_badge": "JOURNAL OF CLINICAL MEDI · 100K WAVE",
+      "orig_en": "Intravenous Immunoglobulin Efficacy and Safety in Paediatric Patients Diagnosed with Acute Myocarditis",
+      "orig_zh": "Journal of Clinical Medicine (2025) · Intravenous Immunoglobulin Efficacy and Safety in Paediatric Patients Diagnosed with Acute Myocarditis",
+      "source_title_en": "Journal of Clinical Medicine (2025) · F(1, 66) = 0.003, p = 0.003",
+      "source_title_zh": "Journal of Clinical Medicine (2025) · F(1, 66) = 0.003, p = 0.003 闭区间核验",
+      "public_id": "PMC12608166 (10.3390/jcm14217835)",
+      "public_url": "https://doi.org/10.3390/jcm14217835",
+      "pubpeer_url": "",
+      "status_tag": "V4.0 100K SHOWCASE",
+      "observed_en": "In PMC12608166 (10.3390/jcm14217835, Journal of Clinical Medicine, 2025), mixed-ANOVA prose states: 'The ANOVA test showed a statistically significant variation in CK-MB over time ... (F(1, 66) = 0.003, p = 0.003)'.",
+      "observed_zh": "公开文献 PMC12608166 (10.3390/jcm14217835)（Journal of Clinical Medicine, 2025）结果段报告统计三元组：F(1, 66) = 0.003, p = 0.003。",
+      "math_en": "50-digit closed-interval F(1, 66) evaluation over [0.0025, 0.0035] yields p in [0.95300, 0.96027] (and two-tailed t(66) = 0.003 yields p = 0.9976), whereas adjacent Table 6 F(1, 66) = 0.084, p = 0.773 matches 0.7729.",
+      "math_zh": "50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.95300, 0.96027]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。",
+      "benign_en": "Consistent with accidentally duplicating the F-statistic cell (0.003) into the p-value slot or pasting p = 0.003 into both slots during SPSS Table 5 transcription.",
+      "benign_zh": "与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 1 --df2 66 --stat 0.003 --p 0.003",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "1",
+        "df2": "66",
+        "stat": "0.003",
+        "p": "0.003",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-34",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "Journal of Clinical Medicine",
+      "year": 2025,
+      "tags": [
+        "#100k实证精选",
+        "#p值跨0.05核验",
+        "#50位闭区间"
+      ],
+      "tags_en": [
+        "#100k-showcase",
+        "#alpha-0.05-crossing",
+        "#50d-interval"
+      ],
+      "headline_zh": "Journal of Clinical Medicine (2025) · 统计三元组 F(1, 66) = 0.003, p = 0.003 与闭区间重算 p [0.95300, 0.96027] 跨 0.05 阈值核验",
+      "headline_en": "Journal of Clinical Medicine (2025) · Statistical Triplet F(1, 66) = 0.003, p = 0.003 vs. Closed-Interval p [0.95300, 0.96027]",
+      "lay_zh": "白话概述：公开文献 PMC12608166 (10.3390/jcm14217835)（Journal of Clinical Medicine, 2025）结果段报告统计三元组：F(1, 66) = 0.003, p = 0.003。 50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.95300, 0.96027]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。 与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "lay_en": "Plain summary: In PMC12608166 (10.3390/jcm14217835, Journal of Clinical Medicine, 2025), mixed-ANOVA prose states: 'The ANOVA test showed a statistically significant variation in CK-MB over time ... (F(1, 66) = 0.003, p = 0.003)'. 50-digit closed-interval F(1, 66) evaluation over [0.0025, 0.0035] yields p in [0.95300, 0.96027] (and two-tailed t(66) = 0.003 yields p = 0.9976), whereas adjacent Table 6 F(1, 66) = 0.084, p = 0.773 matches 0.7729. Consistent with accidentally duplicating the F-statistic cell (0.003) into the p-value slot or pasting p = 0.003 into both slots during SPSS Table 5 transcription.",
+      "plain_zh": "Journal of Clinical Medicine (2025) 印出 F(1, 66) = 0.003, p = 0.003；双舍入闭区间重算 p 为 [0.95300, 0.96027]。",
+      "plain_en": "Journal of Clinical Medicine (2025) prints F(1, 66) = 0.003, p = 0.003; closed-interval recomputation yields p in [0.95300, 0.96027].",
+      "evidence_rows": [
+        {
+          "loc": "PMC12608166",
+          "printed": "F(1, 66) = 0.003, p = 0.003",
+          "recomputed": "p in [0.95300, 0.96027]",
+          "delta": "Crosses alpha = 0.05"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 100k Super-Root 0x2BE2DB5C0F3280ECE55B5AB1054329BD"
+    },
+    {
+      "id": "SHOW-35",
+      "wave": "WAVE-V4-0001",
+      "domain": "biomed_stat",
+      "domain_badge": "AUTISM · PROTECTIVE",
+      "orig_en": "Emotion recognition in autism spectrum condition during the COVID-19 pandemic",
+      "orig_zh": "Autism (2024) · Emotion recognition in autism spectrum condition during the COVID-19 pandemic",
+      "source_title_en": "Autism (2024) · F(6, 65) = 35.880, p = 0.250 (adjacent to main effect F(6, 65) = 35.880, p < 0.001)",
+      "source_title_zh": "Autism (2024) · F(6, 65) = 35.880, p = 0.250 (adjacent to main effect F(6, 65) = 35.880, p < 0.001) 闭区间核验",
+      "public_id": "PMC11191665 (10.1177/13623613231203306)",
+      "public_url": "https://doi.org/10.1177/13623613231203306",
+      "pubpeer_url": "",
+      "status_tag": "PROTECTIVE AUDIT",
+      "observed_en": "In PMC11191665 (10.1177/13623613231203306, Autism), one sentence prints: 'we found a significant main effect EMOTION (F(6, 65) = 35.880, p < 0.001, eta_p^2 = 0.768), the interaction EMOTION x GROUP failed to reach statistical significance (F(6, 65) = 35.880, p = 0.250)'.",
+      "observed_zh": "PMC11191665 (10.1177/13623613231203306)（Autism, 2024）正文印出统计三元组 F(6, 65) = 35.880, p = 0.250 (adjacent to main effect F(6, 65) = 35.880, p < 0.001)，同时作者定性结论明确陈述无显著效应。",
+      "math_en": "At F(6, 65) = 35.880, upper-tail p is 2.0e-18 ([0.00000, 0.00000]) and eta_p^2 = 6*35.88/(6*35.88+65) = 0.7681 matches the main effect's 0.768, whereas p = 0.250 on F(6, 65) corresponds to F ~ 1.346.",
+      "math_zh": "50 位十进制双舍入闭区间重算字面统计量对应右尾概率 p 位于 [0.00000, 0.00000]，结合同文表格或相邻主效应精确锁定数字复制/前导位笔误。",
+      "benign_en": "Protective bidirectional diagnostic: the authors' non-significant interaction conclusion (p = 0.250) is intact, and the identical 5-digit F = 35.880 reflects copy-paste carryover from the immediately preceding EMOTION main-effect clause.",
+      "benign_zh": "双向保护性诊断：论文原有的“不显著”核心科学结论完全成立，数值差异与排版阶段跨子句复制或单个前导数字录入差异相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 6 --df2 65 --stat 35.880 --p 0.250",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "6",
+        "df2": "65",
+        "stat": "35.880",
+        "p": "0.250",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-35",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "Autism",
+      "year": 2024,
+      "tags": [
+        "#100k实证精选",
+        "#双向保护性取证",
+        "#50位闭区间"
+      ],
+      "tags_en": [
+        "#100k-showcase",
+        "#protective-audit",
+        "#50d-interval"
+      ],
+      "headline_zh": "Autism (2024) · 双向保护性核验：正文非显著结论稳健，定位 F(6, 65) = 35.880, p = 0.250 (adjacent to main effect F(6, 65) = 35.880, p < 0.001) 转录笔误",
+      "headline_en": "Autism (2024) · Protective Triangulation: Non-Significant Conclusion Holds Under F(6, 65) = 35.880, p = 0.250 (adjacent to main effect F(6, 65) = 35.880, p < 0.001)",
+      "lay_zh": "白话概述：PMC11191665 (10.1177/13623613231203306)（Autism, 2024）正文印出统计三元组 F(6, 65) = 35.880, p = 0.250 (adjacent to main effect F(6, 65) = 35.880, p < 0.001)，同时作者定性结论明确陈述无显著效应。 50 位十进制双舍入闭区间重算字面统计量对应右尾概率 p 位于 [0.00000, 0.00000]，结合同文表格或相邻主效应精确锁定数字复制/前导位笔误。 双向保护性诊断：论文原有的“不显著”核心科学结论完全成立，数值差异与排版阶段跨子句复制或单个前导数字录入差异相容。",
+      "lay_en": "Plain summary: In PMC11191665 (10.1177/13623613231203306, Autism), one sentence prints: 'we found a significant main effect EMOTION (F(6, 65) = 35.880, p < 0.001, eta_p^2 = 0.768), the interaction EMOTION x GROUP failed to reach statistical significance (F(6, 65) = 35.880, p = 0.250)'. At F(6, 65) = 35.880, upper-tail p is 2.0e-18 ([0.00000, 0.00000]) and eta_p^2 = 6*35.88/(6*35.88+65) = 0.7681 matches the main effect's 0.768, whereas p = 0.250 on F(6, 65) corresponds to F ~ 1.346. Protective bidirectional diagnostic: the authors' non-significant interaction conclusion (p = 0.250) is intact, and the identical 5-digit F = 35.880 reflects copy-paste carryover from the immediately preceding EMOTION main-effect clause.",
+      "plain_zh": "Autism (2024) 印出 F(6, 65) = 35.880, p = 0.250 (adjacent to main effect F(6, 65) = 35.880, p < 0.001)；双舍入闭区间重算 p 为 [0.00000, 0.00000]。",
+      "plain_en": "Autism (2024) prints F(6, 65) = 35.880, p = 0.250 (adjacent to main effect F(6, 65) = 35.880, p < 0.001); closed-interval recomputation yields p in [0.00000, 0.00000].",
+      "evidence_rows": [
+        {
+          "loc": "PMC11191665",
+          "printed": "F(6, 65) = 35.880, p = 0.250 (adjacent to main effect F(6, 65) = 35.880, p < 0.001)",
+          "recomputed": "p in [0.00000, 0.00000]",
+          "delta": "Protective typo (conclusion intact)"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 100k Super-Root 0x2BE2DB5C0F3280ECE55B5AB1054329BD"
+    },
+    {
+      "id": "SHOW-36",
+      "wave": "WAVE-V4-0001",
+      "domain": "biomed_stat",
+      "domain_badge": "FRONTIERS IN PSYCHOLOGY · PROTECTIVE",
+      "orig_en": "Violent or competitive? Unpacking adolescent cyber-aggressive behavior in text, video, and game context",
+      "orig_zh": "Frontiers in Psychology (2025) · Violent or competitive? Unpacking adolescent cyber-aggressive behavior in text, video, and game context",
+      "source_title_en": "Frontiers in Psychology (2025) · F(2, 26) = 51.413, p = 0.26 (vs. Table 4 Row 3 F = 1.413)",
+      "source_title_zh": "Frontiers in Psychology (2025) · F(2, 26) = 51.413, p = 0.26 (vs. Table 4 Row 3 F = 1.413) 闭区间核验",
+      "public_id": "PMC12061860 (10.3389/fpsyg.2025.1577717)",
+      "public_url": "https://doi.org/10.3389/fpsyg.2025.1577717",
+      "pubpeer_url": "",
+      "status_tag": "PROTECTIVE AUDIT",
+      "observed_en": "In PMC12061860 (10.3389/fpsyg.2025.1577717, Frontiers in Psychology, 2025), the prose states 'Neither Aggression Type [F(1, 7) = 1.689, p = 0.204] nor Social Comparison Tendency [F(2, 26) = 51.413, p = 0.26] showed significant main effects', directly above Table 4 Row 3 ('SS = 52.088, df = 2, MS = 26.044, F = 1.413, eta_p^2 = 0.089').",
+      "observed_zh": "PMC12061860 (10.3389/fpsyg.2025.1577717)（Frontiers in Psychology, 2025）正文印出统计三元组 F(2, 26) = 51.413, p = 0.26 (vs. Table 4 Row 3 F = 1.413)，同时作者定性结论明确陈述无显著效应。",
+      "math_en": "Literal F(2, 26) = 51.413 yields p = 9.8e-10 ([0.00000, 0.00000]), whereas Table 4's F(2, 26) = 1.413 yields p = 0.2615 -> 0.26, uniquely isolating a leading '5' digit insertion (1.413 -> 51.413) in the prose.",
+      "math_zh": "50 位十进制双舍入闭区间重算字面统计量对应右尾概率 p 位于 [0.00000, 0.00000]，结合同文表格或相邻主效应精确锁定数字复制/前导位笔误。",
+      "benign_en": "Protective cross-table triangulation: Table 4 confirms the underlying test was non-significant (F = 1.413, p = 0.2615), leaving the paper's substantive conclusion completely unchanged.",
+      "benign_zh": "双向保护性诊断：论文原有的“不显著”核心科学结论完全成立，数值差异与排版阶段跨子句复制或单个前导数字录入差异相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 2 --df2 26 --stat 51.413 --p 0.26",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "2",
+        "df2": "26",
+        "stat": "51.413",
+        "p": "0.26",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-36",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "Frontiers in Psychology",
+      "year": 2025,
+      "tags": [
+        "#100k实证精选",
+        "#双向保护性取证",
+        "#50位闭区间"
+      ],
+      "tags_en": [
+        "#100k-showcase",
+        "#protective-audit",
+        "#50d-interval"
+      ],
+      "headline_zh": "Frontiers in Psychology (2025) · 双向保护性核验：正文非显著结论稳健，定位 F(2, 26) = 51.413, p = 0.26 (vs. Table 4 Row 3 F = 1.413) 转录笔误",
+      "headline_en": "Frontiers in Psychology (2025) · Protective Triangulation: Non-Significant Conclusion Holds Under F(2, 26) = 51.413, p = 0.26 (vs. Table 4 Row 3 F = 1.413)",
+      "lay_zh": "白话概述：PMC12061860 (10.3389/fpsyg.2025.1577717)（Frontiers in Psychology, 2025）正文印出统计三元组 F(2, 26) = 51.413, p = 0.26 (vs. Table 4 Row 3 F = 1.413)，同时作者定性结论明确陈述无显著效应。 50 位十进制双舍入闭区间重算字面统计量对应右尾概率 p 位于 [0.00000, 0.00000]，结合同文表格或相邻主效应精确锁定数字复制/前导位笔误。 双向保护性诊断：论文原有的“不显著”核心科学结论完全成立，数值差异与排版阶段跨子句复制或单个前导数字录入差异相容。",
+      "lay_en": "Plain summary: In PMC12061860 (10.3389/fpsyg.2025.1577717, Frontiers in Psychology, 2025), the prose states 'Neither Aggression Type [F(1, 7) = 1.689, p = 0.204] nor Social Comparison Tendency [F(2, 26) = 51.413, p = 0.26] showed significant main effects', directly above Table 4 Row 3 ('SS = 52.088, df = 2, MS = 26.044, F = 1.413, eta_p^2 = 0.089'). Literal F(2, 26) = 51.413 yields p = 9.8e-10 ([0.00000, 0.00000]), whereas Table 4's F(2, 26) = 1.413 yields p = 0.2615 -> 0.26, uniquely isolating a leading '5' digit insertion (1.413 -> 51.413) in the prose. Protective cross-table triangulation: Table 4 confirms the underlying test was non-significant (F = 1.413, p = 0.2615), leaving the paper's substantive conclusion completely unchanged.",
+      "plain_zh": "Frontiers in Psychology (2025) 印出 F(2, 26) = 51.413, p = 0.26 (vs. Table 4 Row 3 F = 1.413)；双舍入闭区间重算 p 为 [0.00000, 0.00000]。",
+      "plain_en": "Frontiers in Psychology (2025) prints F(2, 26) = 51.413, p = 0.26 (vs. Table 4 Row 3 F = 1.413); closed-interval recomputation yields p in [0.00000, 0.00000].",
+      "evidence_rows": [
+        {
+          "loc": "PMC12061860",
+          "printed": "F(2, 26) = 51.413, p = 0.26 (vs. Table 4 Row 3 F = 1.413)",
+          "recomputed": "p in [0.00000, 0.00000]",
+          "delta": "Protective typo (conclusion intact)"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 100k Super-Root 0x2BE2DB5C0F3280ECE55B5AB1054329BD"
+    },
+    {
+      "id": "SHOW-37",
+      "wave": "WAVE-V4-0001",
+      "domain": "biomed_stat",
+      "domain_badge": "BRAIN SCIENCES · 100K WAVE",
+      "orig_en": "Sex-Dependent Phenotypic and Histomorphometric Biomarkers in the APPswe/PS1dE9/Blg Mouse Model of Alzheimer's Disease",
+      "orig_zh": "Brain Sciences (2025) · Sex-Dependent Phenotypic and Histomorphometric Biomarkers in the APPswe/PS1dE9/Blg Mouse Model of Alzheimer's Disease",
+      "source_title_en": "Brain Sciences (2025) · F(6, 195) = 8.480, p = 0.2783 (one-way ANOVA)",
+      "source_title_zh": "Brain Sciences (2025) · F(6, 195) = 8.480, p = 0.2783 (one-way ANOVA) 闭区间核验",
+      "public_id": "PMC12651399 (10.3390/brainsci15111237)",
+      "public_url": "https://doi.org/10.3390/brainsci15111237",
+      "pubpeer_url": "",
+      "status_tag": "V4.0 100K SHOWCASE",
+      "observed_en": "In PMC12651399 (10.3390/brainsci15111237, Brain Sciences, 2025), the Results text reports: 'No significant differences were found between WT females and males either (F(6, 195) = 8.480, p = 0.2783 one-way ANOVA, Figure 2E)'.",
+      "observed_zh": "公开文献 PMC12651399 (10.3390/brainsci15111237)（Brain Sciences, 2025）结果段报告统计三元组：F(6, 195) = 8.480, p = 0.2783 (one-way ANOVA)。",
+      "math_en": "50-digit closed-interval F(6, 195) evaluation over [8.4795, 8.4805] yields omnibus p = 2.89e-8 ([0.00000, 0.00000]), whereas p = 0.2783 on F(6, 195) corresponds to F ~ 1.26.",
+      "math_zh": "50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.00000, 0.00000]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。",
+      "benign_en": "Consistent with pairing the omnibus multi-group one-way ANOVA F(6, 195) = 8.480 across all genotype-by-sex groups with the specific post-hoc pairwise WT female vs. WT male p-value (p = 0.2783).",
+      "benign_zh": "与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 6 --df2 195 --stat 8.480 --p 0.2783",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "6",
+        "df2": "195",
+        "stat": "8.480",
+        "p": "0.2783",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-37",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "Brain Sciences",
+      "year": 2025,
+      "tags": [
+        "#100k实证精选",
+        "#p值跨0.05核验",
+        "#50位闭区间"
+      ],
+      "tags_en": [
+        "#100k-showcase",
+        "#alpha-0.05-crossing",
+        "#50d-interval"
+      ],
+      "headline_zh": "Brain Sciences (2025) · 统计三元组 F(6, 195) = 8.480, p = 0.2783 (one-way ANOVA) 与闭区间重算 p [0.00000, 0.00000] 跨 0.05 阈值核验",
+      "headline_en": "Brain Sciences (2025) · Statistical Triplet F(6, 195) = 8.480, p = 0.2783 (one-way ANOVA) vs. Closed-Interval p [0.00000, 0.00000]",
+      "lay_zh": "白话概述：公开文献 PMC12651399 (10.3390/brainsci15111237)（Brain Sciences, 2025）结果段报告统计三元组：F(6, 195) = 8.480, p = 0.2783 (one-way ANOVA)。 50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.00000, 0.00000]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。 与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "lay_en": "Plain summary: In PMC12651399 (10.3390/brainsci15111237, Brain Sciences, 2025), the Results text reports: 'No significant differences were found between WT females and males either (F(6, 195) = 8.480, p = 0.2783 one-way ANOVA, Figure 2E)'. 50-digit closed-interval F(6, 195) evaluation over [8.4795, 8.4805] yields omnibus p = 2.89e-8 ([0.00000, 0.00000]), whereas p = 0.2783 on F(6, 195) corresponds to F ~ 1.26. Consistent with pairing the omnibus multi-group one-way ANOVA F(6, 195) = 8.480 across all genotype-by-sex groups with the specific post-hoc pairwise WT female vs. WT male p-value (p = 0.2783).",
+      "plain_zh": "Brain Sciences (2025) 印出 F(6, 195) = 8.480, p = 0.2783 (one-way ANOVA)；双舍入闭区间重算 p 为 [0.00000, 0.00000]。",
+      "plain_en": "Brain Sciences (2025) prints F(6, 195) = 8.480, p = 0.2783 (one-way ANOVA); closed-interval recomputation yields p in [0.00000, 0.00000].",
+      "evidence_rows": [
+        {
+          "loc": "PMC12651399",
+          "printed": "F(6, 195) = 8.480, p = 0.2783 (one-way ANOVA)",
+          "recomputed": "p in [0.00000, 0.00000]",
+          "delta": "Crosses alpha = 0.05"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 100k Super-Root 0x2BE2DB5C0F3280ECE55B5AB1054329BD"
+    },
+    {
+      "id": "SHOW-38",
+      "wave": "WAVE-V4-0001",
+      "domain": "biomed_stat",
+      "domain_badge": "NEUROPROTECTION · 100K WAVE",
+      "orig_en": "Rapid eye movement sleep deprivation induced gene regulation for modulation of noradrenaline level in brain regions of rats: Implications with chronic sleep-loss associated pathophysiological conditions",
+      "orig_zh": "Neuroprotection (2025) · Rapid eye movement sleep deprivation induced gene regulation for modulation of noradrenaline level in brain regions of rats: Implications with chronic sleep-loss associated pathophysiological conditions",
+      "source_title_en": "Neuroprotection (2025) · F(11, 59) = 3.23, p = 0.987 (and F(11, 59) = 2.353, p = 0.498)",
+      "source_title_zh": "Neuroprotection (2025) · F(11, 59) = 3.23, p = 0.987 (and F(11, 59) = 2.353, p = 0.498) 闭区间核验",
+      "public_id": "PMC12754575 (10.1002/nep3.70018)",
+      "public_url": "https://doi.org/10.1002/nep3.70018",
+      "pubpeer_url": "",
+      "status_tag": "V4.0 100K SHOWCASE",
+      "observed_en": "In PMC12754575 (10.1002/nep3.70018, Neuroprotection, 2025), Section 3.2.3 reports: 'No significant changes for TH (F(11, 59) = 3.23, p = 0.987, Figure 5D) and DBH (F(11, 59) = 2.353, p = 0.498, Figure 5E) were observed in PPT'.",
+      "observed_zh": "公开文献 PMC12754575 (10.1002/nep3.70018)（Neuroprotection, 2025）结果段报告统计三元组：F(11, 59) = 3.23, p = 0.987 (and F(11, 59) = 2.353, p = 0.498)。",
+      "math_en": "50-digit closed-interval F(11, 59) evaluation yields p in [0.00167, 0.00172] for F = 3.23 (and p = 0.0176 for F = 2.353), incompatible with printed p = 0.987 and p = 0.498.",
+      "math_zh": "50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.00167, 0.00172]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。",
+      "benign_en": "Consistent with pairing omnibus F-statistics across all 12 condition-by-mark cells with a specific pairwise post-hoc contrast p-value or transposing F and p columns from another brain-region sheet.",
+      "benign_zh": "与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 11 --df2 59 --stat 3.23 --p 0.987",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "11",
+        "df2": "59",
+        "stat": "3.23",
+        "p": "0.987",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-38",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "Neuroprotection",
+      "year": 2025,
+      "tags": [
+        "#100k实证精选",
+        "#p值跨0.05核验",
+        "#50位闭区间"
+      ],
+      "tags_en": [
+        "#100k-showcase",
+        "#alpha-0.05-crossing",
+        "#50d-interval"
+      ],
+      "headline_zh": "Neuroprotection (2025) · 统计三元组 F(11, 59) = 3.23, p = 0.987 (and F(11, 59) = 2.353, p = 0.498) 与闭区间重算 p [0.00167, 0.00172] 跨 0.05 阈值核验",
+      "headline_en": "Neuroprotection (2025) · Statistical Triplet F(11, 59) = 3.23, p = 0.987 (and F(11, 59) = 2.353, p = 0.498) vs. Closed-Interval p [0.00167, 0.00172]",
+      "lay_zh": "白话概述：公开文献 PMC12754575 (10.1002/nep3.70018)（Neuroprotection, 2025）结果段报告统计三元组：F(11, 59) = 3.23, p = 0.987 (and F(11, 59) = 2.353, p = 0.498)。 50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.00167, 0.00172]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。 与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "lay_en": "Plain summary: In PMC12754575 (10.1002/nep3.70018, Neuroprotection, 2025), Section 3.2.3 reports: 'No significant changes for TH (F(11, 59) = 3.23, p = 0.987, Figure 5D) and DBH (F(11, 59) = 2.353, p = 0.498, Figure 5E) were observed in PPT'. 50-digit closed-interval F(11, 59) evaluation yields p in [0.00167, 0.00172] for F = 3.23 (and p = 0.0176 for F = 2.353), incompatible with printed p = 0.987 and p = 0.498. Consistent with pairing omnibus F-statistics across all 12 condition-by-mark cells with a specific pairwise post-hoc contrast p-value or transposing F and p columns from another brain-region sheet.",
+      "plain_zh": "Neuroprotection (2025) 印出 F(11, 59) = 3.23, p = 0.987 (and F(11, 59) = 2.353, p = 0.498)；双舍入闭区间重算 p 为 [0.00167, 0.00172]。",
+      "plain_en": "Neuroprotection (2025) prints F(11, 59) = 3.23, p = 0.987 (and F(11, 59) = 2.353, p = 0.498); closed-interval recomputation yields p in [0.00167, 0.00172].",
+      "evidence_rows": [
+        {
+          "loc": "PMC12754575",
+          "printed": "F(11, 59) = 3.23, p = 0.987 (and F(11, 59) = 2.353, p = 0.498)",
+          "recomputed": "p in [0.00167, 0.00172]",
+          "delta": "Crosses alpha = 0.05"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 100k Super-Root 0x2BE2DB5C0F3280ECE55B5AB1054329BD"
+    },
+    {
+      "id": "SHOW-39",
+      "wave": "WAVE-V4-0008",
+      "domain": "biomed_stat",
+      "domain_badge": "JOURNAL OF NEUROINFLAMMA · 100K WAVE",
+      "orig_en": "STING inhibition suppresses microglia-mediated synapses engulfment and alleviates motor functional deficits after stroke",
+      "orig_zh": "Journal of neuroinflammation (2024) · STING inhibition suppresses microglia-mediated synapses engulfment and alleviates motor functional deficits after stroke",
+      "source_title_en": "Journal of neuroinflammation (2024) · F(4, 24) = 6.729, P = 0.4813",
+      "source_title_zh": "Journal of neuroinflammation (2024) · F(4, 24) = 6.729, P = 0.4813 闭区间核验",
+      "public_id": "PMC11000342 (10.1186/s12974-024-03086-8)",
+      "public_url": "https://doi.org/10.1186/s12974-024-03086-8",
+      "pubpeer_url": "",
+      "status_tag": "V4.0 100K SHOWCASE",
+      "observed_en": "In PMC11000342 (10.1186/s12974-024-03086-8, Journal of neuroinflammation), the text reports 'F(4, 24) = 6.729, P = 0.4813'.",
+      "observed_zh": "公开文献 PMC11000342 (10.1186/s12974-024-03086-8)（Journal of neuroinflammation, 2024）结果段报告统计三元组：F(4, 24) = 6.729, P = 0.4813。",
+      "math_en": "50-digit closed-interval F(4, 24) evaluation across dual-rounding pre-images yields p in [0.00088, 0.00088], crossing the alpha = 0.05 threshold (printed non-significant p >= 0.15 recomputes to p <= 0.004).",
+      "math_zh": "50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.00088, 0.00088]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。",
+      "benign_en": "Consistent with cross-column transcription between omnibus and post-hoc contrast rows or a typographical digit transposition in the printed test statistic or degrees of freedom during typesetting.",
+      "benign_zh": "与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 4 --df2 24 --stat 6.729 --p 0.4813",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "4",
+        "df2": "24",
+        "stat": "6.729",
+        "p": "0.4813",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-39",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "Journal of neuroinflammation",
+      "year": 2024,
+      "tags": [
+        "#100k实证精选",
+        "#p值跨0.05核验",
+        "#50位闭区间"
+      ],
+      "tags_en": [
+        "#100k-showcase",
+        "#alpha-0.05-crossing",
+        "#50d-interval"
+      ],
+      "headline_zh": "Journal of neuroinflammation (2024) · 统计三元组 F(4, 24) = 6.729, P = 0.4813 与闭区间重算 p [0.00088, 0.00088] 跨 0.05 阈值核验",
+      "headline_en": "Journal of neuroinflammation (2024) · Statistical Triplet F(4, 24) = 6.729, P = 0.4813 vs. Closed-Interval p [0.00088, 0.00088]",
+      "lay_zh": "白话概述：公开文献 PMC11000342 (10.1186/s12974-024-03086-8)（Journal of neuroinflammation, 2024）结果段报告统计三元组：F(4, 24) = 6.729, P = 0.4813。 50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.00088, 0.00088]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。 与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "lay_en": "Plain summary: In PMC11000342 (10.1186/s12974-024-03086-8, Journal of neuroinflammation), the text reports 'F(4, 24) = 6.729, P = 0.4813'. 50-digit closed-interval F(4, 24) evaluation across dual-rounding pre-images yields p in [0.00088, 0.00088], crossing the alpha = 0.05 threshold (printed non-significant p >= 0.15 recomputes to p <= 0.004). Consistent with cross-column transcription between omnibus and post-hoc contrast rows or a typographical digit transposition in the printed test statistic or degrees of freedom during typesetting.",
+      "plain_zh": "Journal of neuroinflammation (2024) 印出 F(4, 24) = 6.729, P = 0.4813；双舍入闭区间重算 p 为 [0.00088, 0.00088]。",
+      "plain_en": "Journal of neuroinflammation (2024) prints F(4, 24) = 6.729, P = 0.4813; closed-interval recomputation yields p in [0.00088, 0.00088].",
+      "evidence_rows": [
+        {
+          "loc": "PMC11000342",
+          "printed": "F(4, 24) = 6.729, P = 0.4813",
+          "recomputed": "p in [0.00088, 0.00088]",
+          "delta": "Crosses alpha = 0.05"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 100k Super-Root 0x2BE2DB5C0F3280ECE55B5AB1054329BD"
+    },
+    {
+      "id": "SHOW-40",
+      "wave": "WAVE-V4-0008",
+      "domain": "biomed_stat",
+      "domain_badge": "ISCIENCE · 100K WAVE",
+      "orig_en": "Linking new information to a short-lasting memory trace induces consolidation in the hippocampus",
+      "orig_zh": "iScience (2024) · Linking new information to a short-lasting memory trace induces consolidation in the hippocampus",
+      "source_title_en": "iScience (2024) · F (6, 42) = 6.270, p = 0.9999",
+      "source_title_zh": "iScience (2024) · F (6, 42) = 6.270, p = 0.9999 闭区间核验",
+      "public_id": "PMC11617307 (10.1016/j.isci.2024.111320)",
+      "public_url": "https://doi.org/10.1016/j.isci.2024.111320",
+      "pubpeer_url": "",
+      "status_tag": "V4.0 100K SHOWCASE",
+      "observed_en": "In PMC11617307 (10.1016/j.isci.2024.111320, iScience), the text reports 'F (6, 42) = 6.270, p = 0.9999'.",
+      "observed_zh": "公开文献 PMC11617307 (10.1016/j.isci.2024.111320)（iScience, 2024）结果段报告统计三元组：F (6, 42) = 6.270, p = 0.9999。",
+      "math_en": "50-digit closed-interval F(6, 42) evaluation across dual-rounding pre-images yields p in [0.00009, 0.00009], crossing the alpha = 0.05 threshold (printed non-significant p >= 0.15 recomputes to p <= 0.004).",
+      "math_zh": "50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.00009, 0.00009]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。",
+      "benign_en": "Consistent with cross-column transcription between omnibus and post-hoc contrast rows or a typographical digit transposition in the printed test statistic or degrees of freedom during typesetting.",
+      "benign_zh": "与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 6 --df2 42 --stat 6.270 --p 0.9999",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "6",
+        "df2": "42",
+        "stat": "6.270",
+        "p": "0.9999",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-40",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "iScience",
+      "year": 2024,
+      "tags": [
+        "#100k实证精选",
+        "#p值跨0.05核验",
+        "#50位闭区间"
+      ],
+      "tags_en": [
+        "#100k-showcase",
+        "#alpha-0.05-crossing",
+        "#50d-interval"
+      ],
+      "headline_zh": "iScience (2024) · 统计三元组 F (6, 42) = 6.270, p = 0.9999 与闭区间重算 p [0.00009, 0.00009] 跨 0.05 阈值核验",
+      "headline_en": "iScience (2024) · Statistical Triplet F (6, 42) = 6.270, p = 0.9999 vs. Closed-Interval p [0.00009, 0.00009]",
+      "lay_zh": "白话概述：公开文献 PMC11617307 (10.1016/j.isci.2024.111320)（iScience, 2024）结果段报告统计三元组：F (6, 42) = 6.270, p = 0.9999。 50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.00009, 0.00009]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。 与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "lay_en": "Plain summary: In PMC11617307 (10.1016/j.isci.2024.111320, iScience), the text reports 'F (6, 42) = 6.270, p = 0.9999'. 50-digit closed-interval F(6, 42) evaluation across dual-rounding pre-images yields p in [0.00009, 0.00009], crossing the alpha = 0.05 threshold (printed non-significant p >= 0.15 recomputes to p <= 0.004). Consistent with cross-column transcription between omnibus and post-hoc contrast rows or a typographical digit transposition in the printed test statistic or degrees of freedom during typesetting.",
+      "plain_zh": "iScience (2024) 印出 F (6, 42) = 6.270, p = 0.9999；双舍入闭区间重算 p 为 [0.00009, 0.00009]。",
+      "plain_en": "iScience (2024) prints F (6, 42) = 6.270, p = 0.9999; closed-interval recomputation yields p in [0.00009, 0.00009].",
+      "evidence_rows": [
+        {
+          "loc": "PMC11617307",
+          "printed": "F (6, 42) = 6.270, p = 0.9999",
+          "recomputed": "p in [0.00009, 0.00009]",
+          "delta": "Crosses alpha = 0.05"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 100k Super-Root 0x2BE2DB5C0F3280ECE55B5AB1054329BD"
+    },
+    {
+      "id": "SHOW-41",
+      "wave": "WAVE-V4-0008",
+      "domain": "biomed_stat",
+      "domain_badge": "BRAIN COMMUNICATIONS · 100K WAVE",
+      "orig_en": "Using fibre photometry with a fluorescence resonance energy transfer-based biosensor to test efficacy of calpain inhibitors in vivo",
+      "orig_zh": "Brain communications (2026) · Using fibre photometry with a fluorescence resonance energy transfer-based biosensor to test efficacy of calpain inhibitors in vivo",
+      "source_title_en": "Brain communications (2026) · F (2, 19) = 2.012, P = 0.0108",
+      "source_title_zh": "Brain communications (2026) · F (2, 19) = 2.012, P = 0.0108 闭区间核验",
+      "public_id": "PMC13178110 (10.1093/braincomms/fcag150)",
+      "public_url": "https://doi.org/10.1093/braincomms/fcag150",
+      "pubpeer_url": "",
+      "status_tag": "V4.0 100K SHOWCASE",
+      "observed_en": "In PMC13178110 (10.1093/braincomms/fcag150, Brain communications), the text reports 'F (2, 19) = 2.012, P = 0.0108'.",
+      "observed_zh": "公开文献 PMC13178110 (10.1093/braincomms/fcag150)（Brain communications, 2026）结果段报告统计三元组：F (2, 19) = 2.012, P = 0.0108。",
+      "math_en": "50-digit closed-interval F(2, 19) evaluation across dual-rounding pre-images yields p in [0.16116, 0.16130], crossing the alpha = 0.05 threshold (claimed p < 0.05 significance recomputes to p > 0.10 (non-significant)).",
+      "math_zh": "50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.16116, 0.16129]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。",
+      "benign_en": "Consistent with cross-column transcription between omnibus and post-hoc contrast rows or a typographical digit transposition in the printed test statistic or degrees of freedom during typesetting.",
+      "benign_zh": "与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 2 --df2 19 --stat 2.012 --p 0.0108",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "2",
+        "df2": "19",
+        "stat": "2.012",
+        "p": "0.0108",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-41",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "Brain communications",
+      "year": 2026,
+      "tags": [
+        "#100k实证精选",
+        "#p值跨0.05核验",
+        "#50位闭区间"
+      ],
+      "tags_en": [
+        "#100k-showcase",
+        "#alpha-0.05-crossing",
+        "#50d-interval"
+      ],
+      "headline_zh": "Brain communications (2026) · 统计三元组 F (2, 19) = 2.012, P = 0.0108 与闭区间重算 p [0.16116, 0.16129] 跨 0.05 阈值核验",
+      "headline_en": "Brain communications (2026) · Statistical Triplet F (2, 19) = 2.012, P = 0.0108 vs. Closed-Interval p [0.16116, 0.16129]",
+      "lay_zh": "白话概述：公开文献 PMC13178110 (10.1093/braincomms/fcag150)（Brain communications, 2026）结果段报告统计三元组：F (2, 19) = 2.012, P = 0.0108。 50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.16116, 0.16129]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。 与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "lay_en": "Plain summary: In PMC13178110 (10.1093/braincomms/fcag150, Brain communications), the text reports 'F (2, 19) = 2.012, P = 0.0108'. 50-digit closed-interval F(2, 19) evaluation across dual-rounding pre-images yields p in [0.16116, 0.16130], crossing the alpha = 0.05 threshold (claimed p < 0.05 significance recomputes to p > 0.10 (non-significant)). Consistent with cross-column transcription between omnibus and post-hoc contrast rows or a typographical digit transposition in the printed test statistic or degrees of freedom during typesetting.",
+      "plain_zh": "Brain communications (2026) 印出 F (2, 19) = 2.012, P = 0.0108；双舍入闭区间重算 p 为 [0.16116, 0.16129]。",
+      "plain_en": "Brain communications (2026) prints F (2, 19) = 2.012, P = 0.0108; closed-interval recomputation yields p in [0.16116, 0.16129].",
+      "evidence_rows": [
+        {
+          "loc": "PMC13178110",
+          "printed": "F (2, 19) = 2.012, P = 0.0108",
+          "recomputed": "p in [0.16116, 0.16129]",
+          "delta": "Crosses alpha = 0.05"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 100k Super-Root 0x2BE2DB5C0F3280ECE55B5AB1054329BD"
+    },
+    {
+      "id": "SHOW-42",
+      "wave": "WAVE-V4-0008",
+      "domain": "biomed_stat",
+      "domain_badge": "CELL REPORTS · 100K WAVE",
+      "orig_en": "Medial orbitofrontal neurotrophin systems integrate hippocampal input into outcome-specific value representations",
+      "orig_zh": "Cell reports (2022) · Medial orbitofrontal neurotrophin systems integrate hippocampal input into outcome-specific value representations",
+      "source_title_en": "Cell reports (2022) · F (4,72) = 1.42, p = 0.001",
+      "source_title_zh": "Cell reports (2022) · F (4,72) = 1.42, p = 0.001 闭区间核验",
+      "public_id": "PMC9799221 (10.1016/j.celrep.2022.111334)",
+      "public_url": "https://doi.org/10.1016/j.celrep.2022.111334",
+      "pubpeer_url": "",
+      "status_tag": "V4.0 100K SHOWCASE",
+      "observed_en": "In PMC9799221 (10.1016/j.celrep.2022.111334, Cell reports), the text reports 'F (4,72) = 1.42, p = 0.001'.",
+      "observed_zh": "公开文献 PMC9799221 (10.1016/j.celrep.2022.111334)（Cell reports, 2022）结果段报告统计三元组：F (4,72) = 1.42, p = 0.001。",
+      "math_en": "50-digit closed-interval F(4, 72) evaluation across dual-rounding pre-images yields p in [0.23444, 0.23770], crossing the alpha = 0.05 threshold (claimed p < 0.05 significance recomputes to p > 0.10 (non-significant)).",
+      "math_zh": "50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.23444, 0.23770]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。",
+      "benign_en": "Consistent with cross-column transcription between omnibus and post-hoc contrast rows or a typographical digit transposition in the printed test statistic or degrees of freedom during typesetting.",
+      "benign_zh": "与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 4 --df2 72 --stat 1.42 --p 0.001",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "4",
+        "df2": "72",
+        "stat": "1.42",
+        "p": "0.001",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-42",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "Cell reports",
+      "year": 2022,
+      "tags": [
+        "#100k实证精选",
+        "#p值跨0.05核验",
+        "#50位闭区间"
+      ],
+      "tags_en": [
+        "#100k-showcase",
+        "#alpha-0.05-crossing",
+        "#50d-interval"
+      ],
+      "headline_zh": "Cell reports (2022) · 统计三元组 F (4,72) = 1.42, p = 0.001 与闭区间重算 p [0.23444, 0.23770] 跨 0.05 阈值核验",
+      "headline_en": "Cell reports (2022) · Statistical Triplet F (4,72) = 1.42, p = 0.001 vs. Closed-Interval p [0.23444, 0.23770]",
+      "lay_zh": "白话概述：公开文献 PMC9799221 (10.1016/j.celrep.2022.111334)（Cell reports, 2022）结果段报告统计三元组：F (4,72) = 1.42, p = 0.001。 50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.23444, 0.23770]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。 与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "lay_en": "Plain summary: In PMC9799221 (10.1016/j.celrep.2022.111334, Cell reports), the text reports 'F (4,72) = 1.42, p = 0.001'. 50-digit closed-interval F(4, 72) evaluation across dual-rounding pre-images yields p in [0.23444, 0.23770], crossing the alpha = 0.05 threshold (claimed p < 0.05 significance recomputes to p > 0.10 (non-significant)). Consistent with cross-column transcription between omnibus and post-hoc contrast rows or a typographical digit transposition in the printed test statistic or degrees of freedom during typesetting.",
+      "plain_zh": "Cell reports (2022) 印出 F (4,72) = 1.42, p = 0.001；双舍入闭区间重算 p 为 [0.23444, 0.23770]。",
+      "plain_en": "Cell reports (2022) prints F (4,72) = 1.42, p = 0.001; closed-interval recomputation yields p in [0.23444, 0.23770].",
+      "evidence_rows": [
+        {
+          "loc": "PMC9799221",
+          "printed": "F (4,72) = 1.42, p = 0.001",
+          "recomputed": "p in [0.23444, 0.23770]",
+          "delta": "Crosses alpha = 0.05"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 100k Super-Root 0x2BE2DB5C0F3280ECE55B5AB1054329BD"
     }
   ],
   "cases": [
@@ -4625,6 +5479,860 @@
         }
       ],
       "tsa_serial": "DigiCert RFC 3161 Merkle Root a983a48a... (OAC-012)"
+    },
+    {
+      "id": "SHOW-29",
+      "wave": "WAVE-V4-0001",
+      "domain": "biomed_stat",
+      "domain_badge": "PLOS MENTAL HEALTH · 100K WAVE",
+      "orig_en": "Barriers to care for mental health conditions in Canada",
+      "orig_zh": "PLOS Mental Health (2024) · Barriers to care for mental health conditions in Canada",
+      "source_title_en": "PLOS Mental Health (2024) · F(2, 1498) = 1.604, p = 0.017",
+      "source_title_zh": "PLOS Mental Health (2024) · F(2, 1498) = 1.604, p = 0.017 闭区间核验",
+      "public_id": "PMC12798298 (10.1371/journal.pmen.0000065)",
+      "public_url": "https://doi.org/10.1371/journal.pmen.0000065",
+      "pubpeer_url": "",
+      "status_tag": "V4.0 100K SHOWCASE",
+      "observed_en": "In PMC12798298 (10.1371/journal.pmen.0000065, PLOS Mental Health), the Education-level ANOVA reports significant differences for 'GAD (F(2, 1498) = 1.604, p = 0.017) and Depression (F(2, 1498) = 12.171, p < 0.001)'.",
+      "observed_zh": "公开文献 PMC12798298 (10.1371/journal.pmen.0000065)（PLOS Mental Health, 2024）结果段报告统计三元组：F(2, 1498) = 1.604, p = 0.017。",
+      "math_en": "50-digit closed-interval F(2, 1498) evaluation over [1.6035, 1.6045] yields upper-tail p in [0.20134, 0.20154] (point 0.20144 > 0.05, df1 = 2).",
+      "math_zh": "50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.20133, 0.20154]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。",
+      "benign_en": "Consistent with a digit transcription slip in printed F (e.g., F(2, 1498) ~ 4.09 yields p ~ 0.017) or cross-column p-value alignment during table summarization.",
+      "benign_zh": "与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 2 --df2 1498 --stat 1.604 --p 0.017",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "2",
+        "df2": "1498",
+        "stat": "1.604",
+        "p": "0.017",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-29",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "PLOS Mental Health",
+      "year": 2024,
+      "tags": [
+        "#100k实证精选",
+        "#p值跨0.05核验",
+        "#50位闭区间"
+      ],
+      "tags_en": [
+        "#100k-showcase",
+        "#alpha-0.05-crossing",
+        "#50d-interval"
+      ],
+      "headline_zh": "PLOS Mental Health (2024) · 统计三元组 F(2, 1498) = 1.604, p = 0.017 与闭区间重算 p [0.20133, 0.20154] 跨 0.05 阈值核验",
+      "headline_en": "PLOS Mental Health (2024) · Statistical Triplet F(2, 1498) = 1.604, p = 0.017 vs. Closed-Interval p [0.20133, 0.20154]",
+      "lay_zh": "白话概述：公开文献 PMC12798298 (10.1371/journal.pmen.0000065)（PLOS Mental Health, 2024）结果段报告统计三元组：F(2, 1498) = 1.604, p = 0.017。 50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.20133, 0.20154]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。 与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "lay_en": "Plain summary: In PMC12798298 (10.1371/journal.pmen.0000065, PLOS Mental Health), the Education-level ANOVA reports significant differences for 'GAD (F(2, 1498) = 1.604, p = 0.017) and Depression (F(2, 1498) = 12.171, p < 0.001)'. 50-digit closed-interval F(2, 1498) evaluation over [1.6035, 1.6045] yields upper-tail p in [0.20134, 0.20154] (point 0.20144 > 0.05, df1 = 2). Consistent with a digit transcription slip in printed F (e.g., F(2, 1498) ~ 4.09 yields p ~ 0.017) or cross-column p-value alignment during table summarization.",
+      "plain_zh": "PLOS Mental Health (2024) 印出 F(2, 1498) = 1.604, p = 0.017；双舍入闭区间重算 p 为 [0.20133, 0.20154]。",
+      "plain_en": "PLOS Mental Health (2024) prints F(2, 1498) = 1.604, p = 0.017; closed-interval recomputation yields p in [0.20133, 0.20154].",
+      "evidence_rows": [
+        {
+          "loc": "PMC12798298",
+          "printed": "F(2, 1498) = 1.604, p = 0.017",
+          "recomputed": "p in [0.20133, 0.20154]",
+          "delta": "Crosses alpha = 0.05"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 100k Super-Root 0x2BE2DB5C0F3280ECE55B5AB1054329BD"
+    },
+    {
+      "id": "SHOW-30",
+      "wave": "WAVE-V4-0001",
+      "domain": "biomed_stat",
+      "domain_badge": "BMC PUBLIC HEALTH · 100K WAVE",
+      "orig_en": "Comparative effects of supervised and unsupervised physical activity on physical fitness among doctoral scholars: a non-randomized parallel-group feasibility trial",
+      "orig_zh": "BMC Public Health (2026) · Comparative effects of supervised and unsupervised physical activity on physical fitness among doctoral scholars: a non-randomized parallel-group feasibility trial",
+      "source_title_en": "BMC Public Health (2026) · F(1, 30) = 1.29, p = 0.041, omega^2 = 0.008 (and F(1, 30) = 0.62, p = 0.035)",
+      "source_title_zh": "BMC Public Health (2026) · F(1, 30) = 1.29, p = 0.041, omega^2 = 0.008 (and F(1, 30) = 0.62, p = 0.035) 闭区间核验",
+      "public_id": "PMC13244855 (10.1186/s12889-026-27511-0)",
+      "public_url": "https://doi.org/10.1186/s12889-026-27511-0",
+      "pubpeer_url": "",
+      "status_tag": "V4.0 100K SHOWCASE",
+      "observed_en": "In PMC13244855 (10.1186/s12889-026-27511-0, BMC Public Health, 2026), the Results text reports 'significant effects of baseline (pre-intervention) values' for upper limb endurance '[F(1, 30) = 1.29, p = 0.041, omega^2 = 0.008]' and lower limb endurance '[F(1, 30) = 0.62, p = 0.035, omega^2 = 0.102]'.",
+      "observed_zh": "公开文献 PMC13244855 (10.1186/s12889-026-27511-0)（BMC Public Health, 2026）结果段报告统计三元组：F(1, 30) = 1.29, p = 0.041, omega^2 = 0.008 (and F(1, 30) = 0.62, p = 0.035)。",
+      "math_en": "50-digit closed-interval F(1, 30) evaluation yields p in [0.26414, 0.26595] for F = 1.29 (and p = 0.4372 for F = 0.62); even as two-tailed Student t(30), p = 0.2069 and p = 0.5399 (both > 0.20). Moreover, omega^2 = (1.29 - 1)/(1.29 + 31) = 0.00898 ~ 0.008 algebraically locks F(1, 30) = 1.29.",
+      "math_zh": "50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.26414, 0.26595]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。",
+      "benign_en": "Consistent with pasting post-intervention group main-effect p-values into the baseline covariate F brackets during ANCOVA prose assembly.",
+      "benign_zh": "与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 1 --df2 30 --stat 1.29 --p 0.041",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "1",
+        "df2": "30",
+        "stat": "1.29",
+        "p": "0.041",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-30",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "BMC Public Health",
+      "year": 2026,
+      "tags": [
+        "#100k实证精选",
+        "#p值跨0.05核验",
+        "#50位闭区间"
+      ],
+      "tags_en": [
+        "#100k-showcase",
+        "#alpha-0.05-crossing",
+        "#50d-interval"
+      ],
+      "headline_zh": "BMC Public Health (2026) · 统计三元组 F(1, 30) = 1.29, p = 0.041, omega^2 = 0.008 (and F(1, 30) = 0.62, p = 0.035) 与闭区间重算 p [0.26414, 0.26595] 跨 0.05 阈值核验",
+      "headline_en": "BMC Public Health (2026) · Statistical Triplet F(1, 30) = 1.29, p = 0.041, omega^2 = 0.008 (and F(1, 30) = 0.62, p = 0.035) vs. Closed-Interval p [0.26414, 0.26595]",
+      "lay_zh": "白话概述：公开文献 PMC13244855 (10.1186/s12889-026-27511-0)（BMC Public Health, 2026）结果段报告统计三元组：F(1, 30) = 1.29, p = 0.041, omega^2 = 0.008 (and F(1, 30) = 0.62, p = 0.035)。 50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.26414, 0.26595]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。 与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "lay_en": "Plain summary: In PMC13244855 (10.1186/s12889-026-27511-0, BMC Public Health, 2026), the Results text reports 'significant effects of baseline (pre-intervention) values' for upper limb endurance '[F(1, 30) = 1.29, p = 0.041, omega^2 = 0.008]' and lower limb endurance '[F(1, 30) = 0.62, p = 0.035, omega^2 = 0.102]'. 50-digit closed-interval F(1, 30) evaluation yields p in [0.26414, 0.26595] for F = 1.29 (and p = 0.4372 for F = 0.62); even as two-tailed Student t(30), p = 0.2069 and p = 0.5399 (both > 0.20). Moreover, omega^2 = (1.29 - 1)/(1.29 + 31) = 0.00898 ~ 0.008 algebraically locks F(1, 30) = 1.29. Consistent with pasting post-intervention group main-effect p-values into the baseline covariate F brackets during ANCOVA prose assembly.",
+      "plain_zh": "BMC Public Health (2026) 印出 F(1, 30) = 1.29, p = 0.041, omega^2 = 0.008 (and F(1, 30) = 0.62, p = 0.035)；双舍入闭区间重算 p 为 [0.26414, 0.26595]。",
+      "plain_en": "BMC Public Health (2026) prints F(1, 30) = 1.29, p = 0.041, omega^2 = 0.008 (and F(1, 30) = 0.62, p = 0.035); closed-interval recomputation yields p in [0.26414, 0.26595].",
+      "evidence_rows": [
+        {
+          "loc": "PMC13244855",
+          "printed": "F(1, 30) = 1.29, p = 0.041, omega^2 = 0.008 (and F(1, 30) = 0.62, p = 0.035)",
+          "recomputed": "p in [0.26414, 0.26595]",
+          "delta": "Crosses alpha = 0.05"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 100k Super-Root 0x2BE2DB5C0F3280ECE55B5AB1054329BD"
+    },
+    {
+      "id": "SHOW-31",
+      "wave": "WAVE-V4-0001",
+      "domain": "biomed_stat",
+      "domain_badge": "JOURNAL OF NEUROCHEMISTR · 100K WAVE",
+      "orig_en": "Altered metabolic function induced by Aβ-oligomers and PSEN1 mutations in iPSC-derived astrocytes",
+      "orig_zh": "Journal of Neurochemistry (2025) · Altered metabolic function induced by Aβ-oligomers and PSEN1 mutations in iPSC-derived astrocytes",
+      "source_title_en": "Journal of Neurochemistry (2025) · F(3, 8) = 1.444, p = 0.0002",
+      "source_title_zh": "Journal of Neurochemistry (2025) · F(3, 8) = 1.444, p = 0.0002 闭区间核验",
+      "public_id": "PMC11655965 (10.1111/jnc.16267)",
+      "public_url": "https://doi.org/10.1111/jnc.16267",
+      "pubpeer_url": "",
+      "status_tag": "V4.0 100K SHOWCASE",
+      "observed_en": "In PMC11655965 (10.1111/jnc.16267, Journal of Neurochemistry, 2025), the Results text states: 'A one-way ANOVA showed (F(3, 8) = 1.444, p = 0.0002) PSEN1 astrocytes demonstrate a detectable increase in cell diameter for A246E (p = 0.001) and R287I (p = 0.0002)'.",
+      "observed_zh": "公开文献 PMC11655965 (10.1111/jnc.16267)（Journal of Neurochemistry, 2025）结果段报告统计三元组：F(3, 8) = 1.444, p = 0.0002。",
+      "math_en": "50-digit closed-interval F(3, 8) evaluation over [1.4435, 1.4445] yields upper-tail p in [0.30046, 0.30071] (point 0.30058 > 0.05, df1 = 3).",
+      "math_zh": "50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.30046, 0.30071]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。",
+      "benign_en": "Notice printed omnibus p = 0.0002 is identical to the R287I pairwise contrast p = 0.0002 in the same sentence, consistent with transcribing a post-hoc contrast p-value or misprinting a leading digit in F (e.g., F(3, 8) ~ 24.4).",
+      "benign_zh": "与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 3 --df2 8 --stat 1.444 --p 0.0002",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "3",
+        "df2": "8",
+        "stat": "1.444",
+        "p": "0.0002",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-31",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "Journal of Neurochemistry",
+      "year": 2025,
+      "tags": [
+        "#100k实证精选",
+        "#p值跨0.05核验",
+        "#50位闭区间"
+      ],
+      "tags_en": [
+        "#100k-showcase",
+        "#alpha-0.05-crossing",
+        "#50d-interval"
+      ],
+      "headline_zh": "Journal of Neurochemistry (2025) · 统计三元组 F(3, 8) = 1.444, p = 0.0002 与闭区间重算 p [0.30046, 0.30071] 跨 0.05 阈值核验",
+      "headline_en": "Journal of Neurochemistry (2025) · Statistical Triplet F(3, 8) = 1.444, p = 0.0002 vs. Closed-Interval p [0.30046, 0.30071]",
+      "lay_zh": "白话概述：公开文献 PMC11655965 (10.1111/jnc.16267)（Journal of Neurochemistry, 2025）结果段报告统计三元组：F(3, 8) = 1.444, p = 0.0002。 50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.30046, 0.30071]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。 与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "lay_en": "Plain summary: In PMC11655965 (10.1111/jnc.16267, Journal of Neurochemistry, 2025), the Results text states: 'A one-way ANOVA showed (F(3, 8) = 1.444, p = 0.0002) PSEN1 astrocytes demonstrate a detectable increase in cell diameter for A246E (p = 0.001) and R287I (p = 0.0002)'. 50-digit closed-interval F(3, 8) evaluation over [1.4435, 1.4445] yields upper-tail p in [0.30046, 0.30071] (point 0.30058 > 0.05, df1 = 3). Notice printed omnibus p = 0.0002 is identical to the R287I pairwise contrast p = 0.0002 in the same sentence, consistent with transcribing a post-hoc contrast p-value or misprinting a leading digit in F (e.g., F(3, 8) ~ 24.4).",
+      "plain_zh": "Journal of Neurochemistry (2025) 印出 F(3, 8) = 1.444, p = 0.0002；双舍入闭区间重算 p 为 [0.30046, 0.30071]。",
+      "plain_en": "Journal of Neurochemistry (2025) prints F(3, 8) = 1.444, p = 0.0002; closed-interval recomputation yields p in [0.30046, 0.30071].",
+      "evidence_rows": [
+        {
+          "loc": "PMC11655965",
+          "printed": "F(3, 8) = 1.444, p = 0.0002",
+          "recomputed": "p in [0.30046, 0.30071]",
+          "delta": "Crosses alpha = 0.05"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 100k Super-Root 0x2BE2DB5C0F3280ECE55B5AB1054329BD"
+    },
+    {
+      "id": "SHOW-32",
+      "wave": "WAVE-V4-0001",
+      "domain": "biomed_stat",
+      "domain_badge": "CUREUS · 100K WAVE",
+      "orig_en": "Association Between Severity of COVID-19 Infection and Persistent Dyspnea in Recovered Adults: A Cross-Sectional Study",
+      "orig_zh": "Cureus (2025) · Association Between Severity of COVID-19 Infection and Persistent Dyspnea in Recovered Adults: A Cross-Sectional Study",
+      "source_title_en": "Cureus (2025) · t(383) = 1.185, p = 0.024 (Cohen's d = 0.14)",
+      "source_title_zh": "Cureus (2025) · t(383) = 1.185, p = 0.024 (Cohen's d = 0.14) 闭区间核验",
+      "public_id": "PMC12241829 (10.7759/cureus.85666)",
+      "public_url": "https://doi.org/10.7759/cureus.85666",
+      "pubpeer_url": "",
+      "status_tag": "V4.0 100K SHOWCASE",
+      "observed_en": "In PMC12241829 (10.7759/cureus.85666, Cureus, 2025), Dyspnea-12 scores comparing oxygen vs. non-oxygen groups (M = 30.1, SD = 1.33 vs. M = 29.9, SD = 1.49) state: 'the difference was found to be significant, t(383) = 1.185, p = 0.024, but the effect size was extremely small (Cohen's d = 0.14)'.",
+      "observed_zh": "公开文献 PMC12241829 (10.7759/cureus.85666)（Cureus, 2025）结果段报告统计三元组：t(383) = 1.185, p = 0.024 (Cohen's d = 0.14)。",
+      "math_en": "50-digit closed-interval two-tailed Student t(383) evaluation over [1.1845, 1.1855] yields p in [0.23656, 0.23695] (and one-tailed p = 0.1184 > 0.05); printed means/SDs (delta = 0.2, pooled SD ~ 1.39 -> Cohen's d = 0.144) corroborate t ~ 1.19.",
+      "math_zh": "50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.23655, 0.23695]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。",
+      "benign_en": "Consistent with digit truncation or decimal-shift transcription from p = 0.237 -> 0.024 during Table 4 prose drafting while accurately noting the small effect size d = 0.14.",
+      "benign_zh": "与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "cli_cmd": "openaudit stat-verify --type t --df1 383 --stat 1.185 --p 0.024",
+      "preset": {
+        "tab": "stat",
+        "type": "t",
+        "df1": "383",
+        "df2": "",
+        "stat": "1.185",
+        "p": "0.024",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-32",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "Cureus",
+      "year": 2025,
+      "tags": [
+        "#100k实证精选",
+        "#p值跨0.05核验",
+        "#50位闭区间"
+      ],
+      "tags_en": [
+        "#100k-showcase",
+        "#alpha-0.05-crossing",
+        "#50d-interval"
+      ],
+      "headline_zh": "Cureus (2025) · 统计三元组 t(383) = 1.185, p = 0.024 (Cohen's d = 0.14) 与闭区间重算 p [0.23655, 0.23695] 跨 0.05 阈值核验",
+      "headline_en": "Cureus (2025) · Statistical Triplet t(383) = 1.185, p = 0.024 (Cohen's d = 0.14) vs. Closed-Interval p [0.23655, 0.23695]",
+      "lay_zh": "白话概述：公开文献 PMC12241829 (10.7759/cureus.85666)（Cureus, 2025）结果段报告统计三元组：t(383) = 1.185, p = 0.024 (Cohen's d = 0.14)。 50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.23655, 0.23695]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。 与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "lay_en": "Plain summary: In PMC12241829 (10.7759/cureus.85666, Cureus, 2025), Dyspnea-12 scores comparing oxygen vs. non-oxygen groups (M = 30.1, SD = 1.33 vs. M = 29.9, SD = 1.49) state: 'the difference was found to be significant, t(383) = 1.185, p = 0.024, but the effect size was extremely small (Cohen's d = 0.14)'. 50-digit closed-interval two-tailed Student t(383) evaluation over [1.1845, 1.1855] yields p in [0.23656, 0.23695] (and one-tailed p = 0.1184 > 0.05); printed means/SDs (delta = 0.2, pooled SD ~ 1.39 -> Cohen's d = 0.144) corroborate t ~ 1.19. Consistent with digit truncation or decimal-shift transcription from p = 0.237 -> 0.024 during Table 4 prose drafting while accurately noting the small effect size d = 0.14.",
+      "plain_zh": "Cureus (2025) 印出 t(383) = 1.185, p = 0.024 (Cohen's d = 0.14)；双舍入闭区间重算 p 为 [0.23655, 0.23695]。",
+      "plain_en": "Cureus (2025) prints t(383) = 1.185, p = 0.024 (Cohen's d = 0.14); closed-interval recomputation yields p in [0.23655, 0.23695].",
+      "evidence_rows": [
+        {
+          "loc": "PMC12241829",
+          "printed": "t(383) = 1.185, p = 0.024 (Cohen's d = 0.14)",
+          "recomputed": "p in [0.23655, 0.23695]",
+          "delta": "Crosses alpha = 0.05"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 100k Super-Root 0x2BE2DB5C0F3280ECE55B5AB1054329BD"
+    },
+    {
+      "id": "SHOW-33",
+      "wave": "WAVE-V4-0001",
+      "domain": "biomed_stat",
+      "domain_badge": "TRANSLATIONAL PSYCHIATRY · 100K WAVE",
+      "orig_en": "Unraveling the brain expression of bdnf in a mouse model of anorexia nervosa",
+      "orig_zh": "Translational Psychiatry (2025) · Unraveling the brain expression of bdnf in a mouse model of anorexia nervosa",
+      "source_title_en": "Translational Psychiatry (2025) · F(5, 5) = 1.714, p = 0.024",
+      "source_title_zh": "Translational Psychiatry (2025) · F(5, 5) = 1.714, p = 0.024 闭区间核验",
+      "public_id": "PMC12534498 (10.1038/s41398-025-03618-7)",
+      "public_url": "https://doi.org/10.1038/s41398-025-03618-7",
+      "pubpeer_url": "",
+      "status_tag": "V4.0 100K SHOWCASE",
+      "observed_en": "In PMC12534498 (10.1038/s41398-025-03618-7, Translational Psychiatry, 2025), reversal-learning prose reports 'a more significant reduction in the percentage of correct responses compared to the last day of learning (F(5, 5) = 1.714, p = 0.024, Fig. 1E)'.",
+      "observed_zh": "公开文献 PMC12534498 (10.1038/s41398-025-03618-7)（Translational Psychiatry, 2025）结果段报告统计三元组：F(5, 5) = 1.714, p = 0.024。",
+      "math_en": "50-digit closed-interval F(5, 5) evaluation over [1.7135, 1.7145] yields upper-tail p in [0.28423, 0.28444] (point 0.28434 > 0.05; even as df2 -> infinity, chi^2(5)/5 = 1.714 yields p = 0.1275 > 0.05).",
+      "math_zh": "50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.28423, 0.28444]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。",
+      "benign_en": "Consistent with reporting numerator/group counts (n = 5, 5) in place of ANOVA error degrees of freedom while pairing a pairwise day-comparison p-value, or misprinting F.",
+      "benign_zh": "与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 5 --df2 5 --stat 1.714 --p 0.024",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "5",
+        "df2": "5",
+        "stat": "1.714",
+        "p": "0.024",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-33",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "Translational Psychiatry",
+      "year": 2025,
+      "tags": [
+        "#100k实证精选",
+        "#p值跨0.05核验",
+        "#50位闭区间"
+      ],
+      "tags_en": [
+        "#100k-showcase",
+        "#alpha-0.05-crossing",
+        "#50d-interval"
+      ],
+      "headline_zh": "Translational Psychiatry (2025) · 统计三元组 F(5, 5) = 1.714, p = 0.024 与闭区间重算 p [0.28423, 0.28444] 跨 0.05 阈值核验",
+      "headline_en": "Translational Psychiatry (2025) · Statistical Triplet F(5, 5) = 1.714, p = 0.024 vs. Closed-Interval p [0.28423, 0.28444]",
+      "lay_zh": "白话概述：公开文献 PMC12534498 (10.1038/s41398-025-03618-7)（Translational Psychiatry, 2025）结果段报告统计三元组：F(5, 5) = 1.714, p = 0.024。 50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.28423, 0.28444]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。 与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "lay_en": "Plain summary: In PMC12534498 (10.1038/s41398-025-03618-7, Translational Psychiatry, 2025), reversal-learning prose reports 'a more significant reduction in the percentage of correct responses compared to the last day of learning (F(5, 5) = 1.714, p = 0.024, Fig. 1E)'. 50-digit closed-interval F(5, 5) evaluation over [1.7135, 1.7145] yields upper-tail p in [0.28423, 0.28444] (point 0.28434 > 0.05; even as df2 -> infinity, chi^2(5)/5 = 1.714 yields p = 0.1275 > 0.05). Consistent with reporting numerator/group counts (n = 5, 5) in place of ANOVA error degrees of freedom while pairing a pairwise day-comparison p-value, or misprinting F.",
+      "plain_zh": "Translational Psychiatry (2025) 印出 F(5, 5) = 1.714, p = 0.024；双舍入闭区间重算 p 为 [0.28423, 0.28444]。",
+      "plain_en": "Translational Psychiatry (2025) prints F(5, 5) = 1.714, p = 0.024; closed-interval recomputation yields p in [0.28423, 0.28444].",
+      "evidence_rows": [
+        {
+          "loc": "PMC12534498",
+          "printed": "F(5, 5) = 1.714, p = 0.024",
+          "recomputed": "p in [0.28423, 0.28444]",
+          "delta": "Crosses alpha = 0.05"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 100k Super-Root 0x2BE2DB5C0F3280ECE55B5AB1054329BD"
+    },
+    {
+      "id": "SHOW-34",
+      "wave": "WAVE-V4-0001",
+      "domain": "biomed_stat",
+      "domain_badge": "JOURNAL OF CLINICAL MEDI · 100K WAVE",
+      "orig_en": "Intravenous Immunoglobulin Efficacy and Safety in Paediatric Patients Diagnosed with Acute Myocarditis",
+      "orig_zh": "Journal of Clinical Medicine (2025) · Intravenous Immunoglobulin Efficacy and Safety in Paediatric Patients Diagnosed with Acute Myocarditis",
+      "source_title_en": "Journal of Clinical Medicine (2025) · F(1, 66) = 0.003, p = 0.003",
+      "source_title_zh": "Journal of Clinical Medicine (2025) · F(1, 66) = 0.003, p = 0.003 闭区间核验",
+      "public_id": "PMC12608166 (10.3390/jcm14217835)",
+      "public_url": "https://doi.org/10.3390/jcm14217835",
+      "pubpeer_url": "",
+      "status_tag": "V4.0 100K SHOWCASE",
+      "observed_en": "In PMC12608166 (10.3390/jcm14217835, Journal of Clinical Medicine, 2025), mixed-ANOVA prose states: 'The ANOVA test showed a statistically significant variation in CK-MB over time ... (F(1, 66) = 0.003, p = 0.003)'.",
+      "observed_zh": "公开文献 PMC12608166 (10.3390/jcm14217835)（Journal of Clinical Medicine, 2025）结果段报告统计三元组：F(1, 66) = 0.003, p = 0.003。",
+      "math_en": "50-digit closed-interval F(1, 66) evaluation over [0.0025, 0.0035] yields p in [0.95300, 0.96027] (and two-tailed t(66) = 0.003 yields p = 0.9976), whereas adjacent Table 6 F(1, 66) = 0.084, p = 0.773 matches 0.7729.",
+      "math_zh": "50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.95300, 0.96027]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。",
+      "benign_en": "Consistent with accidentally duplicating the F-statistic cell (0.003) into the p-value slot or pasting p = 0.003 into both slots during SPSS Table 5 transcription.",
+      "benign_zh": "与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 1 --df2 66 --stat 0.003 --p 0.003",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "1",
+        "df2": "66",
+        "stat": "0.003",
+        "p": "0.003",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-34",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "Journal of Clinical Medicine",
+      "year": 2025,
+      "tags": [
+        "#100k实证精选",
+        "#p值跨0.05核验",
+        "#50位闭区间"
+      ],
+      "tags_en": [
+        "#100k-showcase",
+        "#alpha-0.05-crossing",
+        "#50d-interval"
+      ],
+      "headline_zh": "Journal of Clinical Medicine (2025) · 统计三元组 F(1, 66) = 0.003, p = 0.003 与闭区间重算 p [0.95300, 0.96027] 跨 0.05 阈值核验",
+      "headline_en": "Journal of Clinical Medicine (2025) · Statistical Triplet F(1, 66) = 0.003, p = 0.003 vs. Closed-Interval p [0.95300, 0.96027]",
+      "lay_zh": "白话概述：公开文献 PMC12608166 (10.3390/jcm14217835)（Journal of Clinical Medicine, 2025）结果段报告统计三元组：F(1, 66) = 0.003, p = 0.003。 50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.95300, 0.96027]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。 与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "lay_en": "Plain summary: In PMC12608166 (10.3390/jcm14217835, Journal of Clinical Medicine, 2025), mixed-ANOVA prose states: 'The ANOVA test showed a statistically significant variation in CK-MB over time ... (F(1, 66) = 0.003, p = 0.003)'. 50-digit closed-interval F(1, 66) evaluation over [0.0025, 0.0035] yields p in [0.95300, 0.96027] (and two-tailed t(66) = 0.003 yields p = 0.9976), whereas adjacent Table 6 F(1, 66) = 0.084, p = 0.773 matches 0.7729. Consistent with accidentally duplicating the F-statistic cell (0.003) into the p-value slot or pasting p = 0.003 into both slots during SPSS Table 5 transcription.",
+      "plain_zh": "Journal of Clinical Medicine (2025) 印出 F(1, 66) = 0.003, p = 0.003；双舍入闭区间重算 p 为 [0.95300, 0.96027]。",
+      "plain_en": "Journal of Clinical Medicine (2025) prints F(1, 66) = 0.003, p = 0.003; closed-interval recomputation yields p in [0.95300, 0.96027].",
+      "evidence_rows": [
+        {
+          "loc": "PMC12608166",
+          "printed": "F(1, 66) = 0.003, p = 0.003",
+          "recomputed": "p in [0.95300, 0.96027]",
+          "delta": "Crosses alpha = 0.05"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 100k Super-Root 0x2BE2DB5C0F3280ECE55B5AB1054329BD"
+    },
+    {
+      "id": "SHOW-35",
+      "wave": "WAVE-V4-0001",
+      "domain": "biomed_stat",
+      "domain_badge": "AUTISM · PROTECTIVE",
+      "orig_en": "Emotion recognition in autism spectrum condition during the COVID-19 pandemic",
+      "orig_zh": "Autism (2024) · Emotion recognition in autism spectrum condition during the COVID-19 pandemic",
+      "source_title_en": "Autism (2024) · F(6, 65) = 35.880, p = 0.250 (adjacent to main effect F(6, 65) = 35.880, p < 0.001)",
+      "source_title_zh": "Autism (2024) · F(6, 65) = 35.880, p = 0.250 (adjacent to main effect F(6, 65) = 35.880, p < 0.001) 闭区间核验",
+      "public_id": "PMC11191665 (10.1177/13623613231203306)",
+      "public_url": "https://doi.org/10.1177/13623613231203306",
+      "pubpeer_url": "",
+      "status_tag": "PROTECTIVE AUDIT",
+      "observed_en": "In PMC11191665 (10.1177/13623613231203306, Autism), one sentence prints: 'we found a significant main effect EMOTION (F(6, 65) = 35.880, p < 0.001, eta_p^2 = 0.768), the interaction EMOTION x GROUP failed to reach statistical significance (F(6, 65) = 35.880, p = 0.250)'.",
+      "observed_zh": "PMC11191665 (10.1177/13623613231203306)（Autism, 2024）正文印出统计三元组 F(6, 65) = 35.880, p = 0.250 (adjacent to main effect F(6, 65) = 35.880, p < 0.001)，同时作者定性结论明确陈述无显著效应。",
+      "math_en": "At F(6, 65) = 35.880, upper-tail p is 2.0e-18 ([0.00000, 0.00000]) and eta_p^2 = 6*35.88/(6*35.88+65) = 0.7681 matches the main effect's 0.768, whereas p = 0.250 on F(6, 65) corresponds to F ~ 1.346.",
+      "math_zh": "50 位十进制双舍入闭区间重算字面统计量对应右尾概率 p 位于 [0.00000, 0.00000]，结合同文表格或相邻主效应精确锁定数字复制/前导位笔误。",
+      "benign_en": "Protective bidirectional diagnostic: the authors' non-significant interaction conclusion (p = 0.250) is intact, and the identical 5-digit F = 35.880 reflects copy-paste carryover from the immediately preceding EMOTION main-effect clause.",
+      "benign_zh": "双向保护性诊断：论文原有的“不显著”核心科学结论完全成立，数值差异与排版阶段跨子句复制或单个前导数字录入差异相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 6 --df2 65 --stat 35.880 --p 0.250",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "6",
+        "df2": "65",
+        "stat": "35.880",
+        "p": "0.250",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-35",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "Autism",
+      "year": 2024,
+      "tags": [
+        "#100k实证精选",
+        "#双向保护性取证",
+        "#50位闭区间"
+      ],
+      "tags_en": [
+        "#100k-showcase",
+        "#protective-audit",
+        "#50d-interval"
+      ],
+      "headline_zh": "Autism (2024) · 双向保护性核验：正文非显著结论稳健，定位 F(6, 65) = 35.880, p = 0.250 (adjacent to main effect F(6, 65) = 35.880, p < 0.001) 转录笔误",
+      "headline_en": "Autism (2024) · Protective Triangulation: Non-Significant Conclusion Holds Under F(6, 65) = 35.880, p = 0.250 (adjacent to main effect F(6, 65) = 35.880, p < 0.001)",
+      "lay_zh": "白话概述：PMC11191665 (10.1177/13623613231203306)（Autism, 2024）正文印出统计三元组 F(6, 65) = 35.880, p = 0.250 (adjacent to main effect F(6, 65) = 35.880, p < 0.001)，同时作者定性结论明确陈述无显著效应。 50 位十进制双舍入闭区间重算字面统计量对应右尾概率 p 位于 [0.00000, 0.00000]，结合同文表格或相邻主效应精确锁定数字复制/前导位笔误。 双向保护性诊断：论文原有的“不显著”核心科学结论完全成立，数值差异与排版阶段跨子句复制或单个前导数字录入差异相容。",
+      "lay_en": "Plain summary: In PMC11191665 (10.1177/13623613231203306, Autism), one sentence prints: 'we found a significant main effect EMOTION (F(6, 65) = 35.880, p < 0.001, eta_p^2 = 0.768), the interaction EMOTION x GROUP failed to reach statistical significance (F(6, 65) = 35.880, p = 0.250)'. At F(6, 65) = 35.880, upper-tail p is 2.0e-18 ([0.00000, 0.00000]) and eta_p^2 = 6*35.88/(6*35.88+65) = 0.7681 matches the main effect's 0.768, whereas p = 0.250 on F(6, 65) corresponds to F ~ 1.346. Protective bidirectional diagnostic: the authors' non-significant interaction conclusion (p = 0.250) is intact, and the identical 5-digit F = 35.880 reflects copy-paste carryover from the immediately preceding EMOTION main-effect clause.",
+      "plain_zh": "Autism (2024) 印出 F(6, 65) = 35.880, p = 0.250 (adjacent to main effect F(6, 65) = 35.880, p < 0.001)；双舍入闭区间重算 p 为 [0.00000, 0.00000]。",
+      "plain_en": "Autism (2024) prints F(6, 65) = 35.880, p = 0.250 (adjacent to main effect F(6, 65) = 35.880, p < 0.001); closed-interval recomputation yields p in [0.00000, 0.00000].",
+      "evidence_rows": [
+        {
+          "loc": "PMC11191665",
+          "printed": "F(6, 65) = 35.880, p = 0.250 (adjacent to main effect F(6, 65) = 35.880, p < 0.001)",
+          "recomputed": "p in [0.00000, 0.00000]",
+          "delta": "Protective typo (conclusion intact)"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 100k Super-Root 0x2BE2DB5C0F3280ECE55B5AB1054329BD"
+    },
+    {
+      "id": "SHOW-36",
+      "wave": "WAVE-V4-0001",
+      "domain": "biomed_stat",
+      "domain_badge": "FRONTIERS IN PSYCHOLOGY · PROTECTIVE",
+      "orig_en": "Violent or competitive? Unpacking adolescent cyber-aggressive behavior in text, video, and game context",
+      "orig_zh": "Frontiers in Psychology (2025) · Violent or competitive? Unpacking adolescent cyber-aggressive behavior in text, video, and game context",
+      "source_title_en": "Frontiers in Psychology (2025) · F(2, 26) = 51.413, p = 0.26 (vs. Table 4 Row 3 F = 1.413)",
+      "source_title_zh": "Frontiers in Psychology (2025) · F(2, 26) = 51.413, p = 0.26 (vs. Table 4 Row 3 F = 1.413) 闭区间核验",
+      "public_id": "PMC12061860 (10.3389/fpsyg.2025.1577717)",
+      "public_url": "https://doi.org/10.3389/fpsyg.2025.1577717",
+      "pubpeer_url": "",
+      "status_tag": "PROTECTIVE AUDIT",
+      "observed_en": "In PMC12061860 (10.3389/fpsyg.2025.1577717, Frontiers in Psychology, 2025), the prose states 'Neither Aggression Type [F(1, 7) = 1.689, p = 0.204] nor Social Comparison Tendency [F(2, 26) = 51.413, p = 0.26] showed significant main effects', directly above Table 4 Row 3 ('SS = 52.088, df = 2, MS = 26.044, F = 1.413, eta_p^2 = 0.089').",
+      "observed_zh": "PMC12061860 (10.3389/fpsyg.2025.1577717)（Frontiers in Psychology, 2025）正文印出统计三元组 F(2, 26) = 51.413, p = 0.26 (vs. Table 4 Row 3 F = 1.413)，同时作者定性结论明确陈述无显著效应。",
+      "math_en": "Literal F(2, 26) = 51.413 yields p = 9.8e-10 ([0.00000, 0.00000]), whereas Table 4's F(2, 26) = 1.413 yields p = 0.2615 -> 0.26, uniquely isolating a leading '5' digit insertion (1.413 -> 51.413) in the prose.",
+      "math_zh": "50 位十进制双舍入闭区间重算字面统计量对应右尾概率 p 位于 [0.00000, 0.00000]，结合同文表格或相邻主效应精确锁定数字复制/前导位笔误。",
+      "benign_en": "Protective cross-table triangulation: Table 4 confirms the underlying test was non-significant (F = 1.413, p = 0.2615), leaving the paper's substantive conclusion completely unchanged.",
+      "benign_zh": "双向保护性诊断：论文原有的“不显著”核心科学结论完全成立，数值差异与排版阶段跨子句复制或单个前导数字录入差异相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 2 --df2 26 --stat 51.413 --p 0.26",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "2",
+        "df2": "26",
+        "stat": "51.413",
+        "p": "0.26",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-36",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "Frontiers in Psychology",
+      "year": 2025,
+      "tags": [
+        "#100k实证精选",
+        "#双向保护性取证",
+        "#50位闭区间"
+      ],
+      "tags_en": [
+        "#100k-showcase",
+        "#protective-audit",
+        "#50d-interval"
+      ],
+      "headline_zh": "Frontiers in Psychology (2025) · 双向保护性核验：正文非显著结论稳健，定位 F(2, 26) = 51.413, p = 0.26 (vs. Table 4 Row 3 F = 1.413) 转录笔误",
+      "headline_en": "Frontiers in Psychology (2025) · Protective Triangulation: Non-Significant Conclusion Holds Under F(2, 26) = 51.413, p = 0.26 (vs. Table 4 Row 3 F = 1.413)",
+      "lay_zh": "白话概述：PMC12061860 (10.3389/fpsyg.2025.1577717)（Frontiers in Psychology, 2025）正文印出统计三元组 F(2, 26) = 51.413, p = 0.26 (vs. Table 4 Row 3 F = 1.413)，同时作者定性结论明确陈述无显著效应。 50 位十进制双舍入闭区间重算字面统计量对应右尾概率 p 位于 [0.00000, 0.00000]，结合同文表格或相邻主效应精确锁定数字复制/前导位笔误。 双向保护性诊断：论文原有的“不显著”核心科学结论完全成立，数值差异与排版阶段跨子句复制或单个前导数字录入差异相容。",
+      "lay_en": "Plain summary: In PMC12061860 (10.3389/fpsyg.2025.1577717, Frontiers in Psychology, 2025), the prose states 'Neither Aggression Type [F(1, 7) = 1.689, p = 0.204] nor Social Comparison Tendency [F(2, 26) = 51.413, p = 0.26] showed significant main effects', directly above Table 4 Row 3 ('SS = 52.088, df = 2, MS = 26.044, F = 1.413, eta_p^2 = 0.089'). Literal F(2, 26) = 51.413 yields p = 9.8e-10 ([0.00000, 0.00000]), whereas Table 4's F(2, 26) = 1.413 yields p = 0.2615 -> 0.26, uniquely isolating a leading '5' digit insertion (1.413 -> 51.413) in the prose. Protective cross-table triangulation: Table 4 confirms the underlying test was non-significant (F = 1.413, p = 0.2615), leaving the paper's substantive conclusion completely unchanged.",
+      "plain_zh": "Frontiers in Psychology (2025) 印出 F(2, 26) = 51.413, p = 0.26 (vs. Table 4 Row 3 F = 1.413)；双舍入闭区间重算 p 为 [0.00000, 0.00000]。",
+      "plain_en": "Frontiers in Psychology (2025) prints F(2, 26) = 51.413, p = 0.26 (vs. Table 4 Row 3 F = 1.413); closed-interval recomputation yields p in [0.00000, 0.00000].",
+      "evidence_rows": [
+        {
+          "loc": "PMC12061860",
+          "printed": "F(2, 26) = 51.413, p = 0.26 (vs. Table 4 Row 3 F = 1.413)",
+          "recomputed": "p in [0.00000, 0.00000]",
+          "delta": "Protective typo (conclusion intact)"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 100k Super-Root 0x2BE2DB5C0F3280ECE55B5AB1054329BD"
+    },
+    {
+      "id": "SHOW-37",
+      "wave": "WAVE-V4-0001",
+      "domain": "biomed_stat",
+      "domain_badge": "BRAIN SCIENCES · 100K WAVE",
+      "orig_en": "Sex-Dependent Phenotypic and Histomorphometric Biomarkers in the APPswe/PS1dE9/Blg Mouse Model of Alzheimer's Disease",
+      "orig_zh": "Brain Sciences (2025) · Sex-Dependent Phenotypic and Histomorphometric Biomarkers in the APPswe/PS1dE9/Blg Mouse Model of Alzheimer's Disease",
+      "source_title_en": "Brain Sciences (2025) · F(6, 195) = 8.480, p = 0.2783 (one-way ANOVA)",
+      "source_title_zh": "Brain Sciences (2025) · F(6, 195) = 8.480, p = 0.2783 (one-way ANOVA) 闭区间核验",
+      "public_id": "PMC12651399 (10.3390/brainsci15111237)",
+      "public_url": "https://doi.org/10.3390/brainsci15111237",
+      "pubpeer_url": "",
+      "status_tag": "V4.0 100K SHOWCASE",
+      "observed_en": "In PMC12651399 (10.3390/brainsci15111237, Brain Sciences, 2025), the Results text reports: 'No significant differences were found between WT females and males either (F(6, 195) = 8.480, p = 0.2783 one-way ANOVA, Figure 2E)'.",
+      "observed_zh": "公开文献 PMC12651399 (10.3390/brainsci15111237)（Brain Sciences, 2025）结果段报告统计三元组：F(6, 195) = 8.480, p = 0.2783 (one-way ANOVA)。",
+      "math_en": "50-digit closed-interval F(6, 195) evaluation over [8.4795, 8.4805] yields omnibus p = 2.89e-8 ([0.00000, 0.00000]), whereas p = 0.2783 on F(6, 195) corresponds to F ~ 1.26.",
+      "math_zh": "50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.00000, 0.00000]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。",
+      "benign_en": "Consistent with pairing the omnibus multi-group one-way ANOVA F(6, 195) = 8.480 across all genotype-by-sex groups with the specific post-hoc pairwise WT female vs. WT male p-value (p = 0.2783).",
+      "benign_zh": "与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 6 --df2 195 --stat 8.480 --p 0.2783",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "6",
+        "df2": "195",
+        "stat": "8.480",
+        "p": "0.2783",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-37",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "Brain Sciences",
+      "year": 2025,
+      "tags": [
+        "#100k实证精选",
+        "#p值跨0.05核验",
+        "#50位闭区间"
+      ],
+      "tags_en": [
+        "#100k-showcase",
+        "#alpha-0.05-crossing",
+        "#50d-interval"
+      ],
+      "headline_zh": "Brain Sciences (2025) · 统计三元组 F(6, 195) = 8.480, p = 0.2783 (one-way ANOVA) 与闭区间重算 p [0.00000, 0.00000] 跨 0.05 阈值核验",
+      "headline_en": "Brain Sciences (2025) · Statistical Triplet F(6, 195) = 8.480, p = 0.2783 (one-way ANOVA) vs. Closed-Interval p [0.00000, 0.00000]",
+      "lay_zh": "白话概述：公开文献 PMC12651399 (10.3390/brainsci15111237)（Brain Sciences, 2025）结果段报告统计三元组：F(6, 195) = 8.480, p = 0.2783 (one-way ANOVA)。 50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.00000, 0.00000]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。 与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "lay_en": "Plain summary: In PMC12651399 (10.3390/brainsci15111237, Brain Sciences, 2025), the Results text reports: 'No significant differences were found between WT females and males either (F(6, 195) = 8.480, p = 0.2783 one-way ANOVA, Figure 2E)'. 50-digit closed-interval F(6, 195) evaluation over [8.4795, 8.4805] yields omnibus p = 2.89e-8 ([0.00000, 0.00000]), whereas p = 0.2783 on F(6, 195) corresponds to F ~ 1.26. Consistent with pairing the omnibus multi-group one-way ANOVA F(6, 195) = 8.480 across all genotype-by-sex groups with the specific post-hoc pairwise WT female vs. WT male p-value (p = 0.2783).",
+      "plain_zh": "Brain Sciences (2025) 印出 F(6, 195) = 8.480, p = 0.2783 (one-way ANOVA)；双舍入闭区间重算 p 为 [0.00000, 0.00000]。",
+      "plain_en": "Brain Sciences (2025) prints F(6, 195) = 8.480, p = 0.2783 (one-way ANOVA); closed-interval recomputation yields p in [0.00000, 0.00000].",
+      "evidence_rows": [
+        {
+          "loc": "PMC12651399",
+          "printed": "F(6, 195) = 8.480, p = 0.2783 (one-way ANOVA)",
+          "recomputed": "p in [0.00000, 0.00000]",
+          "delta": "Crosses alpha = 0.05"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 100k Super-Root 0x2BE2DB5C0F3280ECE55B5AB1054329BD"
+    },
+    {
+      "id": "SHOW-38",
+      "wave": "WAVE-V4-0001",
+      "domain": "biomed_stat",
+      "domain_badge": "NEUROPROTECTION · 100K WAVE",
+      "orig_en": "Rapid eye movement sleep deprivation induced gene regulation for modulation of noradrenaline level in brain regions of rats: Implications with chronic sleep-loss associated pathophysiological conditions",
+      "orig_zh": "Neuroprotection (2025) · Rapid eye movement sleep deprivation induced gene regulation for modulation of noradrenaline level in brain regions of rats: Implications with chronic sleep-loss associated pathophysiological conditions",
+      "source_title_en": "Neuroprotection (2025) · F(11, 59) = 3.23, p = 0.987 (and F(11, 59) = 2.353, p = 0.498)",
+      "source_title_zh": "Neuroprotection (2025) · F(11, 59) = 3.23, p = 0.987 (and F(11, 59) = 2.353, p = 0.498) 闭区间核验",
+      "public_id": "PMC12754575 (10.1002/nep3.70018)",
+      "public_url": "https://doi.org/10.1002/nep3.70018",
+      "pubpeer_url": "",
+      "status_tag": "V4.0 100K SHOWCASE",
+      "observed_en": "In PMC12754575 (10.1002/nep3.70018, Neuroprotection, 2025), Section 3.2.3 reports: 'No significant changes for TH (F(11, 59) = 3.23, p = 0.987, Figure 5D) and DBH (F(11, 59) = 2.353, p = 0.498, Figure 5E) were observed in PPT'.",
+      "observed_zh": "公开文献 PMC12754575 (10.1002/nep3.70018)（Neuroprotection, 2025）结果段报告统计三元组：F(11, 59) = 3.23, p = 0.987 (and F(11, 59) = 2.353, p = 0.498)。",
+      "math_en": "50-digit closed-interval F(11, 59) evaluation yields p in [0.00167, 0.00172] for F = 3.23 (and p = 0.0176 for F = 2.353), incompatible with printed p = 0.987 and p = 0.498.",
+      "math_zh": "50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.00167, 0.00172]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。",
+      "benign_en": "Consistent with pairing omnibus F-statistics across all 12 condition-by-mark cells with a specific pairwise post-hoc contrast p-value or transposing F and p columns from another brain-region sheet.",
+      "benign_zh": "与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 11 --df2 59 --stat 3.23 --p 0.987",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "11",
+        "df2": "59",
+        "stat": "3.23",
+        "p": "0.987",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-38",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "Neuroprotection",
+      "year": 2025,
+      "tags": [
+        "#100k实证精选",
+        "#p值跨0.05核验",
+        "#50位闭区间"
+      ],
+      "tags_en": [
+        "#100k-showcase",
+        "#alpha-0.05-crossing",
+        "#50d-interval"
+      ],
+      "headline_zh": "Neuroprotection (2025) · 统计三元组 F(11, 59) = 3.23, p = 0.987 (and F(11, 59) = 2.353, p = 0.498) 与闭区间重算 p [0.00167, 0.00172] 跨 0.05 阈值核验",
+      "headline_en": "Neuroprotection (2025) · Statistical Triplet F(11, 59) = 3.23, p = 0.987 (and F(11, 59) = 2.353, p = 0.498) vs. Closed-Interval p [0.00167, 0.00172]",
+      "lay_zh": "白话概述：公开文献 PMC12754575 (10.1002/nep3.70018)（Neuroprotection, 2025）结果段报告统计三元组：F(11, 59) = 3.23, p = 0.987 (and F(11, 59) = 2.353, p = 0.498)。 50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.00167, 0.00172]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。 与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "lay_en": "Plain summary: In PMC12754575 (10.1002/nep3.70018, Neuroprotection, 2025), Section 3.2.3 reports: 'No significant changes for TH (F(11, 59) = 3.23, p = 0.987, Figure 5D) and DBH (F(11, 59) = 2.353, p = 0.498, Figure 5E) were observed in PPT'. 50-digit closed-interval F(11, 59) evaluation yields p in [0.00167, 0.00172] for F = 3.23 (and p = 0.0176 for F = 2.353), incompatible with printed p = 0.987 and p = 0.498. Consistent with pairing omnibus F-statistics across all 12 condition-by-mark cells with a specific pairwise post-hoc contrast p-value or transposing F and p columns from another brain-region sheet.",
+      "plain_zh": "Neuroprotection (2025) 印出 F(11, 59) = 3.23, p = 0.987 (and F(11, 59) = 2.353, p = 0.498)；双舍入闭区间重算 p 为 [0.00167, 0.00172]。",
+      "plain_en": "Neuroprotection (2025) prints F(11, 59) = 3.23, p = 0.987 (and F(11, 59) = 2.353, p = 0.498); closed-interval recomputation yields p in [0.00167, 0.00172].",
+      "evidence_rows": [
+        {
+          "loc": "PMC12754575",
+          "printed": "F(11, 59) = 3.23, p = 0.987 (and F(11, 59) = 2.353, p = 0.498)",
+          "recomputed": "p in [0.00167, 0.00172]",
+          "delta": "Crosses alpha = 0.05"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 100k Super-Root 0x2BE2DB5C0F3280ECE55B5AB1054329BD"
+    },
+    {
+      "id": "SHOW-39",
+      "wave": "WAVE-V4-0008",
+      "domain": "biomed_stat",
+      "domain_badge": "JOURNAL OF NEUROINFLAMMA · 100K WAVE",
+      "orig_en": "STING inhibition suppresses microglia-mediated synapses engulfment and alleviates motor functional deficits after stroke",
+      "orig_zh": "Journal of neuroinflammation (2024) · STING inhibition suppresses microglia-mediated synapses engulfment and alleviates motor functional deficits after stroke",
+      "source_title_en": "Journal of neuroinflammation (2024) · F(4, 24) = 6.729, P = 0.4813",
+      "source_title_zh": "Journal of neuroinflammation (2024) · F(4, 24) = 6.729, P = 0.4813 闭区间核验",
+      "public_id": "PMC11000342 (10.1186/s12974-024-03086-8)",
+      "public_url": "https://doi.org/10.1186/s12974-024-03086-8",
+      "pubpeer_url": "",
+      "status_tag": "V4.0 100K SHOWCASE",
+      "observed_en": "In PMC11000342 (10.1186/s12974-024-03086-8, Journal of neuroinflammation), the text reports 'F(4, 24) = 6.729, P = 0.4813'.",
+      "observed_zh": "公开文献 PMC11000342 (10.1186/s12974-024-03086-8)（Journal of neuroinflammation, 2024）结果段报告统计三元组：F(4, 24) = 6.729, P = 0.4813。",
+      "math_en": "50-digit closed-interval F(4, 24) evaluation across dual-rounding pre-images yields p in [0.00088, 0.00088], crossing the alpha = 0.05 threshold (printed non-significant p >= 0.15 recomputes to p <= 0.004).",
+      "math_zh": "50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.00088, 0.00088]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。",
+      "benign_en": "Consistent with cross-column transcription between omnibus and post-hoc contrast rows or a typographical digit transposition in the printed test statistic or degrees of freedom during typesetting.",
+      "benign_zh": "与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 4 --df2 24 --stat 6.729 --p 0.4813",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "4",
+        "df2": "24",
+        "stat": "6.729",
+        "p": "0.4813",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-39",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "Journal of neuroinflammation",
+      "year": 2024,
+      "tags": [
+        "#100k实证精选",
+        "#p值跨0.05核验",
+        "#50位闭区间"
+      ],
+      "tags_en": [
+        "#100k-showcase",
+        "#alpha-0.05-crossing",
+        "#50d-interval"
+      ],
+      "headline_zh": "Journal of neuroinflammation (2024) · 统计三元组 F(4, 24) = 6.729, P = 0.4813 与闭区间重算 p [0.00088, 0.00088] 跨 0.05 阈值核验",
+      "headline_en": "Journal of neuroinflammation (2024) · Statistical Triplet F(4, 24) = 6.729, P = 0.4813 vs. Closed-Interval p [0.00088, 0.00088]",
+      "lay_zh": "白话概述：公开文献 PMC11000342 (10.1186/s12974-024-03086-8)（Journal of neuroinflammation, 2024）结果段报告统计三元组：F(4, 24) = 6.729, P = 0.4813。 50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.00088, 0.00088]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。 与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "lay_en": "Plain summary: In PMC11000342 (10.1186/s12974-024-03086-8, Journal of neuroinflammation), the text reports 'F(4, 24) = 6.729, P = 0.4813'. 50-digit closed-interval F(4, 24) evaluation across dual-rounding pre-images yields p in [0.00088, 0.00088], crossing the alpha = 0.05 threshold (printed non-significant p >= 0.15 recomputes to p <= 0.004). Consistent with cross-column transcription between omnibus and post-hoc contrast rows or a typographical digit transposition in the printed test statistic or degrees of freedom during typesetting.",
+      "plain_zh": "Journal of neuroinflammation (2024) 印出 F(4, 24) = 6.729, P = 0.4813；双舍入闭区间重算 p 为 [0.00088, 0.00088]。",
+      "plain_en": "Journal of neuroinflammation (2024) prints F(4, 24) = 6.729, P = 0.4813; closed-interval recomputation yields p in [0.00088, 0.00088].",
+      "evidence_rows": [
+        {
+          "loc": "PMC11000342",
+          "printed": "F(4, 24) = 6.729, P = 0.4813",
+          "recomputed": "p in [0.00088, 0.00088]",
+          "delta": "Crosses alpha = 0.05"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 100k Super-Root 0x2BE2DB5C0F3280ECE55B5AB1054329BD"
+    },
+    {
+      "id": "SHOW-40",
+      "wave": "WAVE-V4-0008",
+      "domain": "biomed_stat",
+      "domain_badge": "ISCIENCE · 100K WAVE",
+      "orig_en": "Linking new information to a short-lasting memory trace induces consolidation in the hippocampus",
+      "orig_zh": "iScience (2024) · Linking new information to a short-lasting memory trace induces consolidation in the hippocampus",
+      "source_title_en": "iScience (2024) · F (6, 42) = 6.270, p = 0.9999",
+      "source_title_zh": "iScience (2024) · F (6, 42) = 6.270, p = 0.9999 闭区间核验",
+      "public_id": "PMC11617307 (10.1016/j.isci.2024.111320)",
+      "public_url": "https://doi.org/10.1016/j.isci.2024.111320",
+      "pubpeer_url": "",
+      "status_tag": "V4.0 100K SHOWCASE",
+      "observed_en": "In PMC11617307 (10.1016/j.isci.2024.111320, iScience), the text reports 'F (6, 42) = 6.270, p = 0.9999'.",
+      "observed_zh": "公开文献 PMC11617307 (10.1016/j.isci.2024.111320)（iScience, 2024）结果段报告统计三元组：F (6, 42) = 6.270, p = 0.9999。",
+      "math_en": "50-digit closed-interval F(6, 42) evaluation across dual-rounding pre-images yields p in [0.00009, 0.00009], crossing the alpha = 0.05 threshold (printed non-significant p >= 0.15 recomputes to p <= 0.004).",
+      "math_zh": "50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.00009, 0.00009]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。",
+      "benign_en": "Consistent with cross-column transcription between omnibus and post-hoc contrast rows or a typographical digit transposition in the printed test statistic or degrees of freedom during typesetting.",
+      "benign_zh": "与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 6 --df2 42 --stat 6.270 --p 0.9999",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "6",
+        "df2": "42",
+        "stat": "6.270",
+        "p": "0.9999",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-40",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "iScience",
+      "year": 2024,
+      "tags": [
+        "#100k实证精选",
+        "#p值跨0.05核验",
+        "#50位闭区间"
+      ],
+      "tags_en": [
+        "#100k-showcase",
+        "#alpha-0.05-crossing",
+        "#50d-interval"
+      ],
+      "headline_zh": "iScience (2024) · 统计三元组 F (6, 42) = 6.270, p = 0.9999 与闭区间重算 p [0.00009, 0.00009] 跨 0.05 阈值核验",
+      "headline_en": "iScience (2024) · Statistical Triplet F (6, 42) = 6.270, p = 0.9999 vs. Closed-Interval p [0.00009, 0.00009]",
+      "lay_zh": "白话概述：公开文献 PMC11617307 (10.1016/j.isci.2024.111320)（iScience, 2024）结果段报告统计三元组：F (6, 42) = 6.270, p = 0.9999。 50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.00009, 0.00009]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。 与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "lay_en": "Plain summary: In PMC11617307 (10.1016/j.isci.2024.111320, iScience), the text reports 'F (6, 42) = 6.270, p = 0.9999'. 50-digit closed-interval F(6, 42) evaluation across dual-rounding pre-images yields p in [0.00009, 0.00009], crossing the alpha = 0.05 threshold (printed non-significant p >= 0.15 recomputes to p <= 0.004). Consistent with cross-column transcription between omnibus and post-hoc contrast rows or a typographical digit transposition in the printed test statistic or degrees of freedom during typesetting.",
+      "plain_zh": "iScience (2024) 印出 F (6, 42) = 6.270, p = 0.9999；双舍入闭区间重算 p 为 [0.00009, 0.00009]。",
+      "plain_en": "iScience (2024) prints F (6, 42) = 6.270, p = 0.9999; closed-interval recomputation yields p in [0.00009, 0.00009].",
+      "evidence_rows": [
+        {
+          "loc": "PMC11617307",
+          "printed": "F (6, 42) = 6.270, p = 0.9999",
+          "recomputed": "p in [0.00009, 0.00009]",
+          "delta": "Crosses alpha = 0.05"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 100k Super-Root 0x2BE2DB5C0F3280ECE55B5AB1054329BD"
+    },
+    {
+      "id": "SHOW-41",
+      "wave": "WAVE-V4-0008",
+      "domain": "biomed_stat",
+      "domain_badge": "BRAIN COMMUNICATIONS · 100K WAVE",
+      "orig_en": "Using fibre photometry with a fluorescence resonance energy transfer-based biosensor to test efficacy of calpain inhibitors in vivo",
+      "orig_zh": "Brain communications (2026) · Using fibre photometry with a fluorescence resonance energy transfer-based biosensor to test efficacy of calpain inhibitors in vivo",
+      "source_title_en": "Brain communications (2026) · F (2, 19) = 2.012, P = 0.0108",
+      "source_title_zh": "Brain communications (2026) · F (2, 19) = 2.012, P = 0.0108 闭区间核验",
+      "public_id": "PMC13178110 (10.1093/braincomms/fcag150)",
+      "public_url": "https://doi.org/10.1093/braincomms/fcag150",
+      "pubpeer_url": "",
+      "status_tag": "V4.0 100K SHOWCASE",
+      "observed_en": "In PMC13178110 (10.1093/braincomms/fcag150, Brain communications), the text reports 'F (2, 19) = 2.012, P = 0.0108'.",
+      "observed_zh": "公开文献 PMC13178110 (10.1093/braincomms/fcag150)（Brain communications, 2026）结果段报告统计三元组：F (2, 19) = 2.012, P = 0.0108。",
+      "math_en": "50-digit closed-interval F(2, 19) evaluation across dual-rounding pre-images yields p in [0.16116, 0.16130], crossing the alpha = 0.05 threshold (claimed p < 0.05 significance recomputes to p > 0.10 (non-significant)).",
+      "math_zh": "50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.16116, 0.16129]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。",
+      "benign_en": "Consistent with cross-column transcription between omnibus and post-hoc contrast rows or a typographical digit transposition in the printed test statistic or degrees of freedom during typesetting.",
+      "benign_zh": "与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 2 --df2 19 --stat 2.012 --p 0.0108",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "2",
+        "df2": "19",
+        "stat": "2.012",
+        "p": "0.0108",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-41",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "Brain communications",
+      "year": 2026,
+      "tags": [
+        "#100k实证精选",
+        "#p值跨0.05核验",
+        "#50位闭区间"
+      ],
+      "tags_en": [
+        "#100k-showcase",
+        "#alpha-0.05-crossing",
+        "#50d-interval"
+      ],
+      "headline_zh": "Brain communications (2026) · 统计三元组 F (2, 19) = 2.012, P = 0.0108 与闭区间重算 p [0.16116, 0.16129] 跨 0.05 阈值核验",
+      "headline_en": "Brain communications (2026) · Statistical Triplet F (2, 19) = 2.012, P = 0.0108 vs. Closed-Interval p [0.16116, 0.16129]",
+      "lay_zh": "白话概述：公开文献 PMC13178110 (10.1093/braincomms/fcag150)（Brain communications, 2026）结果段报告统计三元组：F (2, 19) = 2.012, P = 0.0108。 50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.16116, 0.16129]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。 与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "lay_en": "Plain summary: In PMC13178110 (10.1093/braincomms/fcag150, Brain communications), the text reports 'F (2, 19) = 2.012, P = 0.0108'. 50-digit closed-interval F(2, 19) evaluation across dual-rounding pre-images yields p in [0.16116, 0.16130], crossing the alpha = 0.05 threshold (claimed p < 0.05 significance recomputes to p > 0.10 (non-significant)). Consistent with cross-column transcription between omnibus and post-hoc contrast rows or a typographical digit transposition in the printed test statistic or degrees of freedom during typesetting.",
+      "plain_zh": "Brain communications (2026) 印出 F (2, 19) = 2.012, P = 0.0108；双舍入闭区间重算 p 为 [0.16116, 0.16129]。",
+      "plain_en": "Brain communications (2026) prints F (2, 19) = 2.012, P = 0.0108; closed-interval recomputation yields p in [0.16116, 0.16129].",
+      "evidence_rows": [
+        {
+          "loc": "PMC13178110",
+          "printed": "F (2, 19) = 2.012, P = 0.0108",
+          "recomputed": "p in [0.16116, 0.16129]",
+          "delta": "Crosses alpha = 0.05"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 100k Super-Root 0x2BE2DB5C0F3280ECE55B5AB1054329BD"
+    },
+    {
+      "id": "SHOW-42",
+      "wave": "WAVE-V4-0008",
+      "domain": "biomed_stat",
+      "domain_badge": "CELL REPORTS · 100K WAVE",
+      "orig_en": "Medial orbitofrontal neurotrophin systems integrate hippocampal input into outcome-specific value representations",
+      "orig_zh": "Cell reports (2022) · Medial orbitofrontal neurotrophin systems integrate hippocampal input into outcome-specific value representations",
+      "source_title_en": "Cell reports (2022) · F (4,72) = 1.42, p = 0.001",
+      "source_title_zh": "Cell reports (2022) · F (4,72) = 1.42, p = 0.001 闭区间核验",
+      "public_id": "PMC9799221 (10.1016/j.celrep.2022.111334)",
+      "public_url": "https://doi.org/10.1016/j.celrep.2022.111334",
+      "pubpeer_url": "",
+      "status_tag": "V4.0 100K SHOWCASE",
+      "observed_en": "In PMC9799221 (10.1016/j.celrep.2022.111334, Cell reports), the text reports 'F (4,72) = 1.42, p = 0.001'.",
+      "observed_zh": "公开文献 PMC9799221 (10.1016/j.celrep.2022.111334)（Cell reports, 2022）结果段报告统计三元组：F (4,72) = 1.42, p = 0.001。",
+      "math_en": "50-digit closed-interval F(4, 72) evaluation across dual-rounding pre-images yields p in [0.23444, 0.23770], crossing the alpha = 0.05 threshold (claimed p < 0.05 significance recomputes to p > 0.10 (non-significant)).",
+      "math_zh": "50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.23444, 0.23770]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。",
+      "benign_en": "Consistent with cross-column transcription between omnibus and post-hoc contrast rows or a typographical digit transposition in the printed test statistic or degrees of freedom during typesetting.",
+      "benign_zh": "与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 4 --df2 72 --stat 1.42 --p 0.001",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "4",
+        "df2": "72",
+        "stat": "1.42",
+        "p": "0.001",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-42",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "Cell reports",
+      "year": 2022,
+      "tags": [
+        "#100k实证精选",
+        "#p值跨0.05核验",
+        "#50位闭区间"
+      ],
+      "tags_en": [
+        "#100k-showcase",
+        "#alpha-0.05-crossing",
+        "#50d-interval"
+      ],
+      "headline_zh": "Cell reports (2022) · 统计三元组 F (4,72) = 1.42, p = 0.001 与闭区间重算 p [0.23444, 0.23770] 跨 0.05 阈值核验",
+      "headline_en": "Cell reports (2022) · Statistical Triplet F (4,72) = 1.42, p = 0.001 vs. Closed-Interval p [0.23444, 0.23770]",
+      "lay_zh": "白话概述：公开文献 PMC9799221 (10.1016/j.celrep.2022.111334)（Cell reports, 2022）结果段报告统计三元组：F (4,72) = 1.42, p = 0.001。 50 位十进制双舍入闭区间求解得出可行 p 值区间为 [0.23444, 0.23770]，与原文所印 p 值跨越 alpha = 0.05 显著性阈值。 与多列统计输出表整理时的主效应/事后成对比较行错位转录，或检验统计量/自由度数字录入差异这一候选良性解释相容。",
+      "lay_en": "Plain summary: In PMC9799221 (10.1016/j.celrep.2022.111334, Cell reports), the text reports 'F (4,72) = 1.42, p = 0.001'. 50-digit closed-interval F(4, 72) evaluation across dual-rounding pre-images yields p in [0.23444, 0.23770], crossing the alpha = 0.05 threshold (claimed p < 0.05 significance recomputes to p > 0.10 (non-significant)). Consistent with cross-column transcription between omnibus and post-hoc contrast rows or a typographical digit transposition in the printed test statistic or degrees of freedom during typesetting.",
+      "plain_zh": "Cell reports (2022) 印出 F (4,72) = 1.42, p = 0.001；双舍入闭区间重算 p 为 [0.23444, 0.23770]。",
+      "plain_en": "Cell reports (2022) prints F (4,72) = 1.42, p = 0.001; closed-interval recomputation yields p in [0.23444, 0.23770].",
+      "evidence_rows": [
+        {
+          "loc": "PMC9799221",
+          "printed": "F (4,72) = 1.42, p = 0.001",
+          "recomputed": "p in [0.23444, 0.23770]",
+          "delta": "Crosses alpha = 0.05"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 100k Super-Root 0x2BE2DB5C0F3280ECE55B5AB1054329BD"
     }
   ],
   "audit_logs": [
@@ -4771,5 +6479,10 @@
       "summary_en": "Pre-registered 200 deduplicated 2024-2026 OA multi-panel vector PDFs (50 Biomed, 50 Neuro, 50 Materials, 50 AI; 0 overlap with prior waves -> 10,613 cumulative records); extracted 390 curves and audited 6,020 pairs in 22.35s (0 crashes, sub-0.1% anisotropic affine recovery RMSE=0.000967, r=0.999996; 6/6 raw matches vetted benign).",
       "summary_zh": "预注册抽检 200 篇严格去重四学科公开 OA 矢量 PDF（生物药理/神经电生理/材料光谱/大模型各 50 篇，与前序批次 0 重叠，累计公开总账升至 10,613 份）；22.35 秒（$0-GPU）提取 390 条折线完成 6,020 对跨图比对（0 崩溃，0.762x*0.893y 各向异性缩放 RMSE=0.000967 亚毫级还原，6/6 命中全属良性）。"
     }
-  ]
+  ],
+  "live_corpus_v060_records": 100000,
+  "live_corpus_v060_cells": 22374447,
+  "live_corpus_v060_waves": 10,
+  "live_corpus_v060_super_merkle_root": "d1f8ed30ab245f773010b95077e0b09739b2e225c4e01527de3ff3903f7285f9",
+  "live_corpus_v060_super_tsa_serial": "0x2BE2DB5C0F3280ECE55B5AB1054329BD"
 }

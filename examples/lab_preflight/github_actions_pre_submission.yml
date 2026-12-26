@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
+# SPDX-License-Identifier: MIT
+# Copy this file to `.github/workflows/openaudit_pre_submission.yml` in your lab repository.
+# 100% local runner execution: zero external uploads, zero third-party telemetry, read-only permissions.
+name: OpenAudit Pre-Submission Safety Belt
+
+on:
+  pull_request:
+    paths:
+      - "**/*.xlsx"
+      - "**/*.csv"
+      - "**/*.tsv"
+      - "**/*.xml"
+      - "**/*.jats"
+      - "**/*.html"
+      - "**/*.md"
+      - "**/*.tex"
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  preflight-selfcheck:
+    name: Offline Source-Data & Statistical Preflight (0 Bytes Uploaded)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python (>= 3.10, pure stdlib runtime)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install truthlens-openaudit (zero transitive dependencies)
+        run: python -m pip install --no-deps truthlens-openaudit
+
+      - name: Run offline pre-submission preflight & write neutral receipt to PR summary
+        run: |
+          openaudit preflight . \
+            --report-md "$GITHUB_STEP_SUMMARY" \
+            --multiqc-json openaudit_preflight_mqc.json

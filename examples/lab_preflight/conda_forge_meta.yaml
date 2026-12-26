@@ -1,0 +1,49 @@
+# SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
+# SPDX-License-Identifier: MIT
+# Reference `conda-forge/staged-recipes` (`noarch: python`) recipe template for `truthlens-openaudit`.
+# Pure Python >= 3.10 standard library runtime (zero third-party runtime dependencies).
+{% set name = "truthlens-openaudit" %}
+{% set version = "0.6.0" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/truthlens_openaudit-{{ version }}.tar.gz
+  sha256: REPLACE_WITH_PYPI_SDIST_SHA256_ON_RELEASE
+
+build:
+  noarch: python
+  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  number: 0
+  entry_points:
+    - openaudit = truthlens_openaudit.cli:main
+    - openaudit-mcp = truthlens_openaudit.mcp_server:main
+
+requirements:
+  host:
+    - python >=3.10
+    - setuptools >=77
+    - pip
+  run:
+    - python >=3.10
+
+test:
+  imports:
+    - truthlens_openaudit
+  commands:
+    - pip check
+    - openaudit --version
+    - openaudit preflight --help
+
+about:
+  home: https://github.com/Ziqi/truthlens-openaudit
+  summary: Zero-dependency deterministic scientific source-data & statistical consistency pre-submission verifier
+  license: MIT
+  license_file: LICENSE
+  dev_url: https://github.com/Ziqi/truthlens-openaudit
+
+extra:
+  recipe-maintainers:
+    - Ziqi

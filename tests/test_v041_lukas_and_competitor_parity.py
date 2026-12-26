@@ -86,7 +86,7 @@ def _run_cli_captured(argv: list[str]) -> tuple[int, str, str]:
 
 class TestV041LukasAndCompetitorParity(unittest.TestCase):
     def test_version_is_041(self) -> None:
-        self.assertEqual(__version__, "0.5.0")
+        self.assertEqual(__version__, "0.6.0")
 
     def test_lukas_wallrich_live_commands_cli_and_api(self) -> None:
         # Command #1: openaudit grim 3.0 2 --sd 2.0 --min 1 --max 5
@@ -181,7 +181,7 @@ class TestV041LukasAndCompetitorParity(unittest.TestCase):
         tools_resp = handle_jsonrpc_request({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}})
         tools = tools_resp["result"]["tools"]
         names = {t["name"] for t in tools}
-        self.assertEqual(len(tools), 19)
+        self.assertEqual(len(tools), 21)
         self.assertTrue(
             {
                 "check_debit",
@@ -452,7 +452,7 @@ class TestV041LukasAndCompetitorParity(unittest.TestCase):
             return
         node_bin = shutil.which("node")
         if node_bin is None:
-            for cand in ("/Users/xiaoziqi/.local/node/bin/node", "/opt/homebrew/bin/node", "/usr/local/bin/node"):
+            for cand in ("/opt/homebrew/bin/node", "/usr/local/bin/node"):
                 if Path(cand).is_file():
                     node_bin = cand
                     break

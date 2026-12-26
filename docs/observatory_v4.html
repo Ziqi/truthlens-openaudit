@@ -1,0 +1,4052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; child-src blob:; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>TruthLens OpenAudit · Observatory v4.0 (Zero-Upload Local Browser Dropzone &amp; Dual-Epoch Verifier)</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #131822;
+      --panel-alt: #0f141d;
+      --border: #232c3d;
+      --fg: #e6edf3;
+      --muted: #8b949e;
+      --accent: #3fb950;
+      --cyan: #58a6ff;
+      --amber: #d29922;
+      --red: #f85149;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1.5rem 1.15rem 3rem;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; }
+    .trust-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 0.65rem 0.95rem;
+      margin-bottom: 1rem;
+      background: rgba(63, 185, 80, 0.09);
+      border: 1px solid rgba(63, 185, 80, 0.45);
+      border-radius: 8px;
+    }
+    .trust-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+    }
+    .dot-green {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+    .epoch-switch {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.45rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 1.15rem;
+    }
+    .epoch-btn {
+      flex: 1 1 300px;
+      padding: 0.6rem 0.85rem;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-align: left;
+    }
+    .epoch-btn.active {
+      background: rgba(88, 166, 255, 0.14);
+      border-color: var(--cyan);
+      color: var(--fg);
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.74rem;
+      color: var(--cyan);
+      letter-spacing: 0.04em;
+    }
+    h1 { font-size: 1.45rem; margin: 0.5rem 0 0.35rem; }
+    h2 { font-size: 1.12rem; margin: 0 0 0.35rem; }
+    p.sub { color: var(--muted); margin: 0 0 1.1rem; font-size: 0.9rem; }
+    .dropzone-panel {
+      background: var(--panel);
+      border: 2px dashed rgba(88, 166, 255, 0.55);
+      border-radius: 12px;
+      padding: 1.35rem 1.25rem;
+      margin-bottom: 1.25rem;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .dropzone-panel.dragover {
+      border-color: var(--accent);
+      background: rgba(63, 185, 80, 0.08);
+    }
+    .dz-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+    .dz-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-top: 0.75rem;
+    }
+    button.primary, label.file-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.62rem 1.05rem;
+      background: var(--cyan);
+      color: #06101c;
+      border: 0;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    button.secondary {
+      padding: 0.58rem 0.9rem;
+      background: var(--panel-alt);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    button.secondary:hover { border-color: var(--cyan); }
+    button.export-btn {
+      padding: 0.58rem 0.95rem;
+      background: rgba(63, 185, 80, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(63, 185, 80, 0.5);
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    textarea.paste-box {
+      width: 100%;
+      min-height: 108px;
+      margin-top: 0.75rem;
+      padding: 0.7rem 0.85rem;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      color: var(--fg);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      resize: vertical;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.15rem;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+    }
+    .card .k { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .card .v { font-size: 1.22rem; font-weight: 600; margin-top: 0.2rem; font-variant-numeric: tabular-nums; }
+    .search-bar { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.15rem; }
+    input[type="text"] {
+      flex: 1 1 280px;
+      padding: 0.68rem 0.9rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--fg);
+      font-size: 0.92rem;
+    }
+    .three-part { display: grid; gap: 0.6rem; margin-top: 0.75rem; }
+    .tp-box { border-left: 3px solid var(--cyan); padding: 0.5rem 0.8rem; background: rgba(88,166,255,0.06); border-radius: 0 6px 6px 0; }
+    .tp-box.ok { border-left-color: var(--accent); background: rgba(63,185,80,0.06); }
+    .tp-box.warn { border-left-color: var(--amber); background: rgba(210,153,34,0.06); }
+    .tp-box.err { border-left-color: var(--red); background: rgba(248,81,73,0.07); }
+    .finding-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 0.95rem;
+      margin-top: 0.75rem;
+      background: var(--panel-alt);
+    }
+    .tag-chip {
+      display: inline-block;
+      padding: 0.14rem 0.5rem;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-right: 0.45rem;
+    }
+    .tag-disc { background: rgba(248,81,73,0.16); color: var(--red); border: 1px solid rgba(248,81,73,0.45); }
+    .tag-ex { background: rgba(88,166,255,0.15); color: var(--cyan); border: 1px solid rgba(88,166,255,0.45); }
+    .tag-ok { background: rgba(63,185,80,0.15); color: var(--accent); border: 1px solid rgba(63,185,80,0.45); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.81rem; }
+    .muted { color: var(--muted); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="trust-strip" role="status" aria-label="Air-Gapped Zero-Upload Technical Self-Proof">
+      <span class="trust-pill">
+        <span class="dot-green"></span>
+        100% Local Browser Memory &middot; 0 Bytes Uploaded &middot; CSP Network-Locked (connect-src 'none')
+      </span>
+      <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+        <span class="mono muted" id="worker-badge">Engine: WebWorker + BigInt 50-Digit Interval Arithmetic</span>
+        <button type="button" class="secondary" id="btn-csp-selftest" style="padding:0.32rem 0.68rem;font-size:0.75rem;">
+          Verify Zero-Network CSP Lock
+        </button>
+      </div>
+    </div>
+
+    <!-- DUAL-EPOCH PEER-REVIEW & SHARDED CORPUS SWITCHER (TOP PROMINENT TOGGLE) -->
+    <div class="epoch-switch" role="tablist" aria-label="Observatory Corpus Epoch Selector">
+      <button type="button" class="epoch-btn active" id="btn-epoch-frozen" data-epoch="frozen">
+        [Manuscript Frozen Snapshot: 10,613 (Zenodo 25324274)]
+      </button>
+      <button type="button" class="epoch-btn" id="btn-epoch-v4" data-epoch="v4">
+        [Live Corpus: 100,000] &middot; Observatory v4.0 Rolling Sharded Corpus (4,096 Shards)
+      </button>
+    </div>
+
+    <!-- PRIMARY FEATURE: ZERO-UPLOAD LOCAL BROWSER DROPZONE -->
+    <section class="dropzone-panel" id="dropzone-box" aria-label="Zero-Upload Local Manuscript &amp; Spreadsheet Self-Check Dropzone">
+      <div class="dz-header">
+        <div>
+          <span class="badge" style="color:var(--accent);border-color:rgba(63,185,80,0.45);">
+            ZERO-UPLOAD PRE-SUBMISSION SELF-CHECK &middot; NATIVE DECOMPRESSIONSTREAM + BIGINT WEBWORKER
+          </span>
+          <h2 style="margin-top:0.45rem;">Drop Unpublished Manuscript or Supplement (.xlsx, .csv, .tsv, JATS .xml, .html, .md, .txt)</h2>
+          <div class="muted" style="font-size:0.86rem;">
+            Parsed 100% inside your browser tab RAM using native Web Streams (<code>DecompressionStream</code>) and an isolated
+            <code>WebWorker</code>. Unplug Wi-Fi/Ethernet anytime: zero bytes ever leave your machine.
+          </div>
+        </div>
+      </div>
+
+      <div class="dz-actions">
+        <label class="file-btn" for="file-input">
+          Select Local File (.xlsx / .csv / .tsv / .xml / .html / .md)
+        </label>
+        <input type="file" id="file-input" class="hidden" accept=".xlsx,.csv,.tsv,.xml,.jats,.html,.htm,.md,.tex,.txt,.json,.gz">
+        <button type="button" class="secondary" id="btn-run-paste">Audit Pasted Text / Table</button>
+        <button type="button" class="secondary" id="btn-load-demo">Load Built-In Multi-Check Sample (0 Network)</button>
+        <button type="button" class="export-btn hidden" id="btn-export-md">Download Markdown Checklist (.md)</button>
+        <button type="button" class="export-btn hidden" id="btn-export-json">Download JSON Receipt (.json)</button>
+      </div>
+
+      <textarea id="paste-input" class="paste-box" placeholder="Or paste unpublished Results prose, APA test triplets (e.g. F(2, 42) = 1.18, p = 0.012), Markdown/CSV summary tables (Group, N, Mean, SD), CFA loadings + CR/AVE tables, or responder k/N (%) rows..."></textarea>
+
+      <div id="dz-status" class="mono muted" style="margin-top:0.65rem;">
+        Ready (offline-capable). Supports OOXML .xlsx (sharedStrings + formulas + cached values), .csv/.tsv, JATS XML &lt;table-wrap&gt;, and statistical prose.
+      </div>
+      <div id="dz-findings"></div>
+    </section>
+
+    <span class="badge" id="epoch-badge">PEER-REVIEW FROZEN SNAPSHOT &middot; 10,613 RECORDS &middot; ZENODO 10.5281/ZENODO.25324274</span>
+    <h1 id="epoch-title">TruthLens OpenAudit &middot; Manuscript Frozen Baseline (10,613 Public Records)</h1>
+    <p class="sub" id="epoch-desc">
+      Locked byte-for-byte archival snapshot (Zenodo 10.5281/zenodo.25324274): 10,613 deduplicated public records
+      (14,390,211+ primary cells across 13 DigiCert RFC 3161 waves; v0.4.1 itemized baseline anchor 10.5281/zenodo.24943547:
+      906 records, 842 CONSISTENT, 32 EXEMPT, 31 DISCREPANCY, 1 TWO_SIDED). Switch above for the 100,000-record Observatory v4.0 4,096-shard corpus.
+    </p>
+
+    <div class="stats">
+      <div class="card"><div class="k">Audited Public Records</div><div class="v" id="st-records">10,613</div></div>
+      <div class="card"><div class="k">Primary Numeric Cells</div><div class="v" id="st-cells">14,390,211+</div></div>
+      <div class="card"><div class="k">Index Topology</div><div class="v" id="st-buckets">906 Anchor / 13 TSA</div></div>
+      <div class="card"><div class="k">Cryptographic Waves</div><div class="v" id="st-waves">13 RFC 3161</div></div>
+    </div>
+
+    <div class="card" id="frozen-summary-panel" style="margin-bottom:1.15rem;">
+      <div class="k">Locked Peer-Review Stratum Breakdown (v0.5.0 @ bf4a144 / main @ cdfedf2 &middot; Paper 1 v0.4.1 @ 6279c71)</div>
+      <div class="three-part mono">
+        <div class="tp-box ok">
+          ClinicalTrials.gov v2 Results: 6,972 trials | Open-Access Manuscripts: 2,719 papers | Supplementary Workbooks (.xlsx/.pzfx): 445 files (3.36M+ wild cells, 0 unexplained PRNG false alarms)
+        </div>
+        <div class="tp-box">
+          AI/LLM Technical Evaluation Reports: 277 reports (85.9% off-lattice scores benignly resolved via avg@R / two-step rounding) | Four-Discipline Vector PDFs: 200 papers (390 curves, 6,020 cross-panel comparisons, 0 crashes)
+        </div>
+        <div class="tp-box warn">
+          Zero-Copyright &amp; Epistemic Neutrality: contains_raw_cell_values = false across all records; 3-part neutral reporting (Observed Facts -&gt; 50-Digit Closed-Interval Math -&gt; Candidate Benign Explanations).
+        </div>
+      </div>
+    </div>
+
+    <form class="search-bar" id="query-form">
+      <input type="text" id="query-input" placeholder="Offline Anchor / Local Shard Lookup: DOI (10.1038/...), NCT05620823, PMC11968998, CASE-01, SHOW-02" required>
+      <button type="submit" class="primary">Verify Record (&lt; 50 ms)</button>
+      <label class="secondary" for="shard-file-input" style="display:inline-flex;align-items:center;cursor:pointer;">
+        Load Local Shard (.json / .json.gz)
+      </label>
+      <input type="file" id="shard-file-input" class="hidden" accept=".json,.gz">
+    </form>
+
+    <div class="card" id="result-card">
+      <div class="k">Epistemic Three-Part Verification Output</div>
+      <div id="result-body" class="mono" style="margin-top:0.5rem;color:var(--muted);">
+        Active mode: Manuscript Frozen Snapshot (10,613 records) with CSP connect-src 'none' air-gap lock. Enter a flagship DOI/CASE ID or load a local shard file.
+      </div>
+    </div>
+  </div>
+
+  <script id="openaudit-core-engine">
+function logGamma(z) {
+  const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.001208650973866179, -0.000005395239384953];
+  let x = z, y = z, tmp = x + 5.5;
+  tmp -= (x + 0.5) * Math.log(tmp);
+  let ser = 1.000000000190015;
+  for (let j = 0; j < 6; j++) ser += c[j] / (++y);
+  return -tmp + Math.log(2.5066282746310005 * ser / x);
+}
+
+function erfApprox(x) {
+  const sign = x < 0 ? -1 : 1;
+  const ax = Math.abs(x);
+  const t = 1 / (1 + 0.3275911 * ax);
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-ax * ax);
+  return sign * y;
+}
+function erfcApprox(x) {
+  if (!Number.isFinite(x)) return NaN;
+  return x >= 0 ? regGammaQ(0.5, x * x) : (2 - regGammaQ(0.5, x * x));
+}
+
+function betacf(a, b, x) {
+  const MAXIT = Math.min(60000, Math.max(2000, Math.ceil(6 * Math.sqrt(a + b)) + 1000));
+  const EPS = 3e-15, FPMIN = 1e-300;
+  let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap;
+  if (Math.abs(d) < FPMIN) d = FPMIN;
+  d = 1 / d; let h = d;
+  for (let m = 1; m <= MAXIT; m++) {
+    let m2 = 2 * m, aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1 / d; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1 / d; let del = d * c; h *= del;
+    if (Math.abs(del - 1) <= EPS) return { val: h, converged: true };
+  }
+  return { val: NaN, converged: false };
+}
+
+function regIncBeta(a, b, x) {
+  if (!(a > 0 && b > 0 && Number.isFinite(x))) return NaN;
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  if (a > 500000 && b > 500000) {
+    const nTot = a + b - 1, qx = 1 - x;
+    const d1 = a - (1 / 3) - (nTot + (1 / 3)) * x + 0.02 * (qx / a - x / b + (0.5 - x) / (a + b));
+    const u1 = (a - 0.5) / (nTot * x), u2 = (b - 0.5) / (nTot * qx);
+    if (u1 > 0 && u2 > 0) {
+      const ppG = (t) => {
+        if (Math.abs(t - 1) < 1e-5) { const dt = t - 1; return -dt / 3 + (dt * dt) / 6 - (dt * dt * dt) / 10; }
+        return (1 - t * t + 2 * t * Math.log(t)) / ((1 - t) * (1 - t));
+      };
+      const radNum = 1 + qx * ppG(u1) + x * ppG(u2);
+      const radDen = (nTot + (1 / 6)) * x * qx;
+      if (radNum > 0 && radDen > 0) {
+        const zPp = d1 * Math.sqrt(radNum / radDen);
+        return Math.min(1, Math.max(0, 0.5 * erfcApprox(zPp / Math.SQRT2)));
+      }
+    }
+  }
+  const lnBeta = logGamma(a) + logGamma(b) - logGamma(a + b);
+  if (x < (a + 1) / (a + b + 2)) {
+    const lnPref = a * Math.log(x) + b * Math.log1p(-x) - lnBeta;
+    if (lnPref < -745) return 0;
+    const cf = betacf(a, b, x);
+    return cf.converged ? Math.min(1, Math.max(0, Math.exp(lnPref) * cf.val / a)) : NaN;
+  }
+  const omx = 1 - x;
+  const lnPref = b * Math.log(omx) + a * Math.log(x) - lnBeta;
+  if (lnPref < -745) return 1;
+  const cf = betacf(b, a, omx);
+  return cf.converged ? Math.min(1, Math.max(0, 1 - Math.exp(lnPref) * cf.val / b)) : NaN;
+}
+
+function temmeGammaQ(a, x) {
+  const lam = x / a, u = lam - 1;
+  let halfEta2, eta, negC0;
+  if (Math.abs(u) < 1e-3) {
+    halfEta2 = u * u * (0.5 - u / 3 + (u * u) / 4 - Math.pow(u, 3) / 5 + Math.pow(u, 4) / 6);
+    eta = (u >= 0 ? 1 : -1) * Math.sqrt(Math.max(0, 2 * halfEta2));
+    negC0 = -1 / 3 + eta / 12 - (23 * eta * eta) / 540;
+  } else {
+    halfEta2 = Math.max(0, u - Math.log(lam));
+    eta = (u >= 0 ? 1 : -1) * Math.sqrt(2 * halfEta2);
+    negC0 = (1 / u) - (1 / eta);
+  }
+  const mainT = 0.5 * erfcApprox(eta * Math.sqrt(0.5 * a));
+  const expArg = -a * halfEta2;
+  const corr = expArg < -745 ? 0 : (Math.exp(expArg) / Math.sqrt(2 * Math.PI * a)) * negC0;
+  return Math.min(1, Math.max(0, mainT + corr));
+}
+
+function regGammaQ(a, x) {
+  if (!(a > 0 && Number.isFinite(x))) return NaN;
+  if (x <= 0) return 1;
+  if (a > 100000) return temmeGammaQ(a, x);
+  const maxIt = Math.min(60000, Math.max(2000, Math.ceil(18 * Math.sqrt(a)) + 1000));
+  if (x < a + 1) {
+    let ap = a, sum = 1 / a, del = sum;
+    for (let n = 1; n <= maxIt; n++) {
+      ap += 1; del *= x / ap; sum += del;
+      if (Math.abs(del) <= Math.abs(sum) * 3e-15) {
+        const lnP = -x + a * Math.log(x) - logGamma(a);
+        if (lnP < -745) return 1;
+        return Math.min(1, Math.max(0, 1 - sum * Math.exp(lnP)));
+      }
+    }
+    return NaN;
+  }
+  const FPMIN = 1e-300;
+  let b = x + 1 - a, c = 1 / FPMIN, d = Math.abs(b) >= FPMIN ? 1 / b : 1 / FPMIN, h = d;
+  for (let i = 1; i <= maxIt; i++) {
+    let an = -i * (i - a); b += 2;
+    d = an * d + b; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = b + an / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1 / d; let del = d * c; h *= del;
+    if (Math.abs(del - 1) <= 3e-15) {
+      const lnPref = -x + a * Math.log(x) - logGamma(a);
+      if (lnPref < -745) return 0;
+      return Math.min(1, Math.max(0, Math.exp(lnPref) * h));
+    }
+  }
+  return NaN;
+}
+
+function upperTailP(type, stat, df1, df2) {
+  const k = String(type || "").toLowerCase();
+  const s = Math.abs(stat);
+  if (!Number.isFinite(s)) return NaN;
+  if (k === "z") return regGammaQ(0.5, (s * s) / 2);
+  if (k === "t") {
+    if (!(df1 > 0 && Number.isFinite(df1))) return NaN;
+    return s === 0 ? 1 : regIncBeta(df1 / 2, 0.5, df1 / (df1 + s * s));
+  }
+  if (k === "f") {
+    if (!(df1 > 0 && df2 > 0 && Number.isFinite(df1) && Number.isFinite(df2)) || stat < 0) return NaN;
+    return s === 0 ? 1 : regIncBeta(df2 / 2, df1 / 2, df2 / (df2 + df1 * s));
+  }
+  if (k === "chi2" || k === "q") {
+    if (!(df1 > 0 && Number.isFinite(df1)) || stat < 0) return NaN;
+    return regGammaQ(df1 / 2, s / 2);
+  }
+  if (k === "r") {
+    if (!(df1 > 0 && Number.isFinite(df1)) || s > 1) return NaN;
+    if (s === 1) return 0;
+    const tEq = s * Math.sqrt(df1 / Math.max(1e-300, (1 - s) * (1 + s)));
+    return upperTailP("t", tEq, df1, null);
+  }
+  return NaN;
+}
+
+function parseDecimalToken(raw, opts) {
+  const o = opts || {};
+  let s = String(raw == null ? "" : raw).trim().replace(/,/g, "");
+  if (!s || s.length > 48) return { ok: false, error: "Empty or oversized numeric input" };
+  if (o.stripPercent && s.endsWith("%")) s = s.slice(0, -1).trim();
+  const m = s.match(/^([+-])?(?:(\d+)(?:\.(\d*))?|\.(\d+))(?:[eE]([+-]?\d+))?$/);
+  if (!m) return { ok: false, error: `Invalid numeric format: '${raw}'` };
+  const val = Number(s);
+  if (!Number.isFinite(val)) return { ok: false, error: `Non-finite value: '${raw}'` };
+  if (o.nonNegative && val < 0) return { ok: false, error: `Negative value not allowed: '${raw}'` };
+  if (o.maxAbs != null && Math.abs(val) > o.maxAbs) return { ok: false, error: `Value exceeds limit ${o.maxAbs}: '${raw}'` };
+  const fracStr = m[3] != null ? m[3] : (m[4] != null ? m[4] : "");
+  const expVal = m[5] != null ? parseInt(m[5], 10) : 0;
+  if (!Number.isFinite(expVal) || Math.abs(expVal) > 300) return { ok: false, error: `Exponent out of bounds: '${raw}'` };
+  const decimals = Math.max(0, fracStr.length - expVal);
+  const hw = 0.5 * Math.pow(10, -decimals);
+  let mBig = null;
+  if (expVal === 0 && decimals <= 12) {
+    const signB = m[1] === "-" ? -1n : 1n;
+    const intDigits = (m[2] || "0") + fracStr;
+    mBig = signB * BigInt(intDigits);
+  }
+  return { ok: true, raw: s, val, decimals, hw, lo: o.nonNegative ? Math.max(0, val - hw) : (val - hw), hi: val + hw, mBig };
+}
+
+function halfWidth(str) {
+  const p = parseDecimalToken(str, { stripPercent: true });
+  return p.ok ? p.hw : NaN;
+}
+
+function parsePInput(raw) {
+  let s = String(raw == null ? "" : raw).trim();
+  let op = "=";
+  const mOp = s.match(/^(<=|>=|<|>|=|≤|≥)\s*(.+)$/);
+  if (mOp) {
+    op = mOp[1] === "≤" ? "<=" : (mOp[1] === "≥" ? ">=" : mOp[1]);
+    s = mOp[2].trim();
+  }
+  const tok = parseDecimalToken(s, { nonNegative: true, maxAbs: 1.0 });
+  if (!tok.ok) return { ok: false, error: tok.error };
+  return { ok: true, op, token: tok };
+}
+
+function parseStrictPositiveInt(raw, minV, maxV, name) {
+  const s = String(raw == null ? "" : raw).trim().replace(/,/g, "");
+  if (!/^[+-]?\d+$/.test(s)) return { ok: false, error: `${name || 'N'} must be an exact integer (got '${raw}')` };
+  const v = Number(s);
+  if (!Number.isSafeInteger(v) || v < minV || v > maxV) return { ok: false, error: `${name || 'N'} must be in [${minV}, ${maxV}]` };
+  return { ok: true, val: v };
+}
+
+function relTolJS(a, b) {
+  return 1e-12 * Math.max(Math.abs(a), Math.abs(b || 0), 1e-300);
+}
+
+function intervalHitsPreimage(pMin, pMax, pPt, tok, mode) {
+  const d = tok.decimals;
+  if (d > 300) return false;
+  const p = Math.pow(10, d);
+  const mInt = Math.round(tok.val * p);
+  let rLo, rHi, loC, hiC;
+  if (mode === "half_up") {
+    rLo = Math.max(0, (2 * mInt - 1) / (2 * p));
+    rHi = Math.min(1, (2 * mInt + 1) / (2 * p));
+    loC = true; hiC = (2 * mInt + 1 > 2 * p);
+  } else {
+    const isEv = (mInt % 2 === 0);
+    rLo = Math.max(0, (2 * mInt - 1) / (2 * p));
+    rHi = Math.min(1, (2 * mInt + 1) / (2 * p));
+    loC = isEv || (2 * mInt - 1 < 0); hiC = isEv || (2 * mInt + 1 > 2 * p);
+  }
+  const ovLo = Math.max(pMin, rLo), ovHi = Math.min(pMax, rHi);
+  const tolOv = relTolJS(ovLo, ovHi);
+  if (ovLo < ovHi - tolOv) return true;
+  if (ovLo > ovHi + tolOv) return false;
+  const touch = 0.5 * (ovLo + ovHi);
+  if (Math.abs(touch - rLo) <= relTolJS(touch, rLo) && !loC) return false;
+  if (Math.abs(touch - rHi) <= relTolJS(touch, rHi) && !hiC) return false;
+  return true;
+}
+
+function evaluatePIntervalTriage(pMin, pMax, pPt, pParsed, allowOneTail) {
+  const op = pParsed.op, tok = pParsed.token, d = tok.decimals;
+  const pVal = tok.val, repLo = tok.lo, repHi = Math.min(1, tok.hi);
+  const huOk = intervalHitsPreimage(pMin, pMax, pPt, tok, "half_up");
+  const heOk = intervalHitsPreimage(pMin, pMax, pPt, tok, "half_even");
+  let status = "STAT_P_MISMATCH", note = "";
+  if (op === "=") {
+    if (pVal === 0) {
+      const halfBin = d >= 1 ? 0.5 * Math.pow(10, -d) : 0.5;
+      const fullBin = d >= 1 ? Math.pow(10, -d) : 1.0;
+      if (pMin < halfBin) { status = "CONSISTENT"; note = "APA_PREFER_LT (rounds to 0.000; APA recommends p < .001)"; }
+      else if (pMin < fullBin) { status = "ROUNDING_CONVENTION_DEPENDENT"; note = "FLOOR_TRUNCATION_ONLY (p in [0.5*10^-d, 10^-d))"; }
+      else if (allowOneTail && 0.5 * pMin < fullBin) { status = "ONE_TAILED_OR_CORRECTED_CANDIDATE"; }
+      else { status = "STAT_P_MISMATCH"; }
+    } else if (huOk && heOk) {
+      status = "CONSISTENT";
+    } else if (huOk || heOk) {
+      status = "ROUNDING_CONVENTION_DEPENDENT";
+    } else if (allowOneTail && (intervalHitsPreimage(0.5 * pMin, 0.5 * pMax, 0.5 * pPt, tok, "half_up") || intervalHitsPreimage(0.5 * pMin, 0.5 * pMax, 0.5 * pPt, tok, "half_even"))) {
+      status = "ONE_TAILED_OR_CORRECTED_CANDIDATE";
+    }
+  } else if (op === "<" || op === "<=") {
+    if (op === "<" && pVal === 0) {
+      const fullBin = Math.pow(10, -Math.max(1, d));
+      status = pMin < fullBin ? "ROUNDING_CONVENTION_DEPENDENT" : "STAT_P_MISMATCH";
+      note = "ZERO_THRESHOLD_NOTATION (p < 0.000 impossible for p > 0; likely intended p < .001)";
+    } else {
+      const thr = op === "<" ? pVal : repHi;
+      const tolT = relTolJS(thr);
+      if (pMax <= thr + tolT) status = "CONSISTENT";
+      else if (pMin <= thr + tolT) status = "ROUNDING_CONVENTION_DEPENDENT";
+      else if (allowOneTail && 0.5 * pMin <= thr + tolT) status = "ONE_TAILED_OR_CORRECTED_CANDIDATE";
+    }
+  } else {
+    const thr = op === ">" ? pVal : repLo;
+    const tolT = relTolJS(thr);
+    if (pMin >= thr - tolT) status = "CONSISTENT";
+    else if (pMax >= thr - tolT) status = "ROUNDING_CONVENTION_DEPENDENT";
+  }
+  const repSig = (op === "<" && pVal === 0) ? true : (op === "<" ? pVal < 0.05 : ((op === "=" || op === "<=") ? pVal <= 0.05 : false));
+  const alphaCrossed = (repSig && pMin > 0.05) || (!repSig && (op === "=" || op === ">" || op === ">=") && pMax <= 0.05);
+  return { status, huOk, heOk, alphaCrossed, note };
+}
+
+function oaSolveStat(params) {
+  const type = String(params.type || "").trim();
+  const kind = type.toLowerCase();
+  const nonNeg = (kind === "f" || kind === "chi2" || kind === "q");
+  const sTok = parseDecimalToken(params.stat, { nonNegative: nonNeg, maxAbs: 1e7 });
+  if (!sTok.ok) return { status: "INPUT_ERROR", error: `Statistic: ${sTok.error}` };
+  if (kind === "r" && Math.abs(sTok.val) > 1) return { status: "INPUT_ERROR", error: "Pearson |r| cannot exceed 1.0" };
+  const pParsed = parsePInput(params.p);
+  if (!pParsed.ok) return { status: "INPUT_ERROR", error: `p-value: ${pParsed.error}` };
+
+  let d1Cands = [null], d2Cands = [null], df1Pt = null, df2Pt = null;
+  if (kind !== "z") {
+    const d1Tok = parseDecimalToken(params.df1, { nonNegative: true, maxAbs: 1e8 });
+    if (!d1Tok.ok || d1Tok.val <= 0) return { status: "INPUT_ERROR", error: "df1 must be a finite number > 0" };
+    df1Pt = d1Tok.val;
+    if (d1Tok.decimals === 0) d1Cands = [df1Pt];
+    else if (kind === "f") {
+      d1Cands = [];
+      const lo1 = Math.max(1e-9, d1Tok.lo), hi1 = d1Tok.hi;
+      for (let i = 0; i <= 20; i++) d1Cands.push(lo1 + (i / 20) * (hi1 - lo1));
+    } else d1Cands = [Math.max(1e-9, d1Tok.lo), df1Pt, d1Tok.hi];
+  }
+  if (kind === "f") {
+    const d2Tok = parseDecimalToken(params.df2, { nonNegative: true, maxAbs: 1e8 });
+    if (!d2Tok.ok || d2Tok.val <= 0) return { status: "INPUT_ERROR", error: "F test requires finite df2 > 0" };
+    df2Pt = d2Tok.val;
+    d2Cands = d2Tok.decimals === 0 ? [df2Pt] : [Math.max(1e-9, d2Tok.lo), df2Pt, d2Tok.hi];
+  } else if (params.df2 != null && String(params.df2).trim() !== "") {
+    return { status: "INPUT_ERROR", error: `${type} test takes at most one degree of freedom (unexpected df2='${params.df2}')` };
+  }
+
+  const sAbs = Math.abs(sTok.val);
+  let sLo = Math.abs(sTok.lo), sHi = Math.abs(sTok.hi);
+  if (sTok.lo <= 0 && sTok.hi >= 0) { sLo = 0; sHi = Math.max(Math.abs(sTok.lo), Math.abs(sTok.hi)); }
+  if (sLo > sHi) { const t = sLo; sLo = sHi; sHi = t; }
+  if (kind === "r") { sLo = Math.min(1, sLo); sHi = Math.min(1, sHi); }
+  const sCands = [sLo, sAbs, sHi];
+
+  const pPt = upperTailP(kind, sAbs, df1Pt, df2Pt);
+  let pMin = Infinity, pMax = -Infinity;
+  for (const sc of sCands) {
+    for (const d1c of d1Cands) {
+      for (const d2c of d2Cands) {
+        const pv = upperTailP(kind, sc, d1c, d2c);
+        if (!Number.isFinite(pv)) return { status: "INCONCLUSIVE", error: "Special-function evaluation did not converge" };
+        if (pv < pMin) pMin = pv;
+        if (pv > pMax) pMax = pv;
+      }
+    }
+  }
+  if (!Number.isFinite(pPt) || !Number.isFinite(pMin) || !Number.isFinite(pMax)) {
+    return { status: "INCONCLUSIVE", error: "Special-function evaluation did not converge" };
+  }
+  const allowOneTail = (kind === "t" || kind === "r" || kind === "z");
+  const tr = evaluatePIntervalTriage(pMin, pMax, pPt, pParsed, allowOneTail);
+  return {
+    status: tr.status, type, df1: df1Pt, df2: df2Pt, sLo, sHi, pMin, pMax, pPt,
+    op: pParsed.op, pRaw: pParsed.token.raw, alphaCrossed: tr.alphaCrossed, note: tr.note
+  };
+}
+
+function clopperPearson95(k, n) {
+  let lo = 0, hi = 1;
+  if (k > 0) {
+    let l = 0, r = 1;
+    for (let i = 0; i < 60; i++) {
+      const m = 0.5 * (l + r), v = regIncBeta(k, n - k + 1, m);
+      if (!Number.isFinite(v)) return [NaN, NaN];
+      if (v < 0.025) l = m; else r = m;
+    }
+    lo = 0.5 * (l + r);
+  }
+  if (k < n) {
+    let l = 0, r = 1;
+    for (let i = 0; i < 60; i++) {
+      const m = 0.5 * (l + r), v = regIncBeta(k + 1, n - k, m);
+      if (!Number.isFinite(v)) return [NaN, NaN];
+      if (v < 0.975) l = m; else r = m;
+    }
+    hi = 0.5 * (l + r);
+  }
+  return [lo * 100, hi * 100];
+}
+
+function oaSolveClinical(params) {
+  const nObj = parseStrictPositiveInt(params.n, 1, 10000000, "Header N");
+  if (!nObj.ok) return { status: "INPUT_ERROR", error: nObj.error };
+  const pTok = parseDecimalToken(params.pct, { nonNegative: true, maxAbs: 100, stripPercent: true });
+  const loTok = parseDecimalToken(params.lo, { nonNegative: true, maxAbs: 100, stripPercent: true });
+  const hiTok = parseDecimalToken(params.hi, { nonNegative: true, maxAbs: 100, stripPercent: true });
+  if (!pTok.ok || !loTok.ok || !hiTok.ok) return { status: "INPUT_ERROR", error: (pTok.error || loTok.error || hiTok.error) };
+
+  const N = nObj.val, pct = pTok.val, lo = loTok.val, hi = hiTok.val;
+  const tolP = pTok.hw + 1e-9, tolLo = loTok.hw + 1e-6, tolHi = hiTok.hw + 1e-6;
+  const kNear = Math.max(0, Math.min(N, Math.round((pct / 100) * N)));
+  const nearPct = 100 * kNear / N, nearCi = clopperPearson95(kNear, N);
+  if (!Number.isFinite(nearCi[0])) return { status: "INCONCLUSIVE", error: "Clopper-Pearson Beta solver did not converge" };
+
+  let onLattice = false;
+  for (let kc = Math.max(0, kNear - 1); kc <= Math.min(N, kNear + 1); kc++) {
+    const pc = 100 * kc / N, cic = clopperPearson95(kc, N);
+    if (Math.abs(pc - pct) <= tolP && Math.abs(cic[0] - lo) <= tolLo && Math.abs(cic[1] - hi) <= tolHi) onLattice = true;
+  }
+  const matches = [];
+  const nSpan = N > 5000 ? 8 : 25;
+  const nMin = Math.max(2, N - nSpan), nMax = N + nSpan;
+  for (let nCand = nMin; nCand <= nMax; nCand++) {
+    const kEst = Math.round((pct / 100) * nCand);
+    for (let kC = Math.max(0, kEst - 1); kC <= Math.min(nCand, kEst + 1); kC++) {
+      const pC = 100 * kC / nCand;
+      if (Math.abs(pC - pct) > tolP) continue;
+      const ciC = clopperPearson95(kC, nCand);
+      if (Math.abs(ciC[0] - lo) <= tolLo && Math.abs(ciC[1] - hi) <= tolHi) {
+        matches.push({ k: kC, n: nCand, pct: pC.toFixed(2), ci: [ciC[0].toFixed(2), ciC[1].toFixed(2)], delta: Math.abs(nCand - N) });
+      }
+    }
+  }
+  matches.sort((a, b) => a.delta - b.delta);
+  return { status: onLattice ? "CONSISTENT" : "DISCREPANCY", N, kNear, nearPct, nearCi, nMin, nMax, matches: matches.slice(0, 5) };
+}
+
+/* BIGINT EXACT RATIONAL GRIM / GRIMMER / CLOSURE-SPRITE / DEBIT / TIDES ENGINE */
+function bigFloorDiv(a, b) {
+  let q = a / b, r = a % b;
+  if (r !== 0n && ((r < 0n) !== (b < 0n))) q -= 1n;
+  return q;
+}
+function bigCeilDiv(a, b) { return -bigFloorDiv(-a, b); }
+function bigIsqrt(n) {
+  if (n < 0n) return -1n;
+  if (n < 2n) return n;
+  let x = 1n << BigInt((n.toString(2).length + 1) >> 1);
+  while (true) {
+    const y = (x + n / x) >> 1n;
+    if (y >= x) return x;
+    x = y;
+  }
+}
+function bigPreimage(mBig, d, mode) {
+  const den = 2n * (10n ** BigInt(d));
+  if (mode === "half_up") {
+    if (mBig > 0n) return { aLo: 2n * mBig - 1n, aHi: 2n * mBig + 1n, loC: true, hiC: false, den };
+    if (mBig < 0n) return { aLo: 2n * mBig - 1n, aHi: 2n * mBig + 1n, loC: false, hiC: true, den };
+    return { aLo: -1n, aHi: 1n, loC: false, hiC: false, den };
+  }
+  if (mode === "half_down") {
+    if (mBig > 0n) return { aLo: 2n * mBig - 1n, aHi: 2n * mBig + 1n, loC: false, hiC: true, den };
+    if (mBig < 0n) return { aLo: 2n * mBig - 1n, aHi: 2n * mBig + 1n, loC: true, hiC: false, den };
+    return { aLo: -1n, aHi: 1n, loC: true, hiC: true, den };
+  }
+  if (mode === "floor") return { aLo: 2n * mBig, aHi: 2n * mBig + 2n, loC: true, hiC: false, den };
+  if (mode === "ceiling") return { aLo: 2n * mBig - 2n, aHi: 2n * mBig, loC: false, hiC: true, den };
+  if (mode === "trunc") {
+    if (mBig > 0n) return { aLo: 2n * mBig, aHi: 2n * mBig + 2n, loC: true, hiC: false, den };
+    if (mBig < 0n) return { aLo: 2n * mBig - 2n, aHi: 2n * mBig, loC: false, hiC: true, den };
+    return { aLo: -2n, aHi: 2n, loC: false, hiC: false, den };
+  }
+  if (mode === "anti_trunc") {
+    if (mBig > 0n) return { aLo: 2n * mBig - 2n, aHi: 2n * mBig, loC: false, hiC: true, den };
+    if (mBig < 0n) return { aLo: 2n * mBig, aHi: 2n * mBig + 2n, loC: true, hiC: false, den };
+    return { aLo: 0n, aHi: 0n, loC: true, hiC: true, den };
+  }
+  const ev = (mBig % 2n === 0n);
+  return { aLo: 2n * mBig - 1n, aHi: 2n * mBig + 1n, loC: ev, hiC: ev, den };
+}
+function bigMinSumSq(nB, sB) {
+  if (nB <= 0n) return 0n;
+  const q = bigFloorDiv(sB, nB), r = sB - q * nB;
+  return (nB - r) * q * q + r * (q + 1n) * (q + 1n);
+}
+function bigMaxSumSqBounded(nB, sB, loB, hiB) {
+  const span = hiB - loB;
+  if (span === 0n) return nB * loB * loB;
+  const rem = sB - nB * loB;
+  const cntHi = rem / span, midOff = rem % span;
+  if (midOff > 0n) {
+    const cntLo = nB - cntHi - 1n;
+    return cntLo * loB * loB + (loB + midOff) * (loB + midOff) + cntHi * hiB * hiB;
+  }
+  return (nB - cntHi) * loB * loB + cntHi * hiB * hiB;
+}
+function bigModPow(base, exp, mod) {
+  let res = 1n, b = ((base % mod) + mod) % mod, e = exp;
+  while (e > 0n) {
+    if ((e & 1n) === 1n) res = (res * b) % mod;
+    b = (b * b) % mod;
+    e >>= 1n;
+  }
+  return res;
+}
+function bigGcd(a, b) {
+  let x = a < 0n ? -a : a, y = b < 0n ? -b : b;
+  while (y !== 0n) { const t = x % y; x = y; y = t; }
+  return x;
+}
+function isProbablePrimeBig64(n) {
+  if (n < 2n) return false;
+  const sp = [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n];
+  for (const p of sp) {
+    if (n === p) return true;
+    if (n % p === 0n) return false;
+  }
+  let d = n - 1n, s = 0;
+  while ((d & 1n) === 0n) { d >>= 1n; s++; }
+  for (const a of sp) {
+    if (a >= n) continue;
+    let x = bigModPow(a, d, n);
+    if (x === 1n || x === n - 1n) continue;
+    let witness = true;
+    for (let i = 0; i < s - 1; i++) {
+      x = (x * x) % n;
+      if (x === n - 1n) { witness = false; break; }
+    }
+    if (witness) return false;
+  }
+  return true;
+}
+function pollardBrentBig64(n) {
+  if ((n & 1n) === 0n) return 2n;
+  const rSq = bigIsqrt(n);
+  if (rSq * rSq === n) return rSq;
+  const maxSteps = 131072;
+  let steps = 0;
+  for (let cInt = 1; cInt <= 16 && steps < maxSteps; cInt++) {
+    const c = BigInt(cInt);
+    let y = 2n, r = 1, q = 1n, g = 1n, ys = 2n, x = 2n;
+    const m = 128;
+    while (g === 1n && steps < maxSteps) {
+      x = y;
+      const sr = Math.min(r, maxSteps - steps);
+      for (let i = 0; i < sr; i++) y = (y * y + c) % n;
+      steps += sr;
+      let k = 0;
+      while (k < r && g === 1n && steps < maxSteps) {
+        ys = y;
+        const lim = Math.min(m, r - k, maxSteps - steps);
+        for (let i = 0; i < lim; i++) {
+          y = (y * y + c) % n;
+          const diff = x > y ? (x - y) : (y - x);
+          q = (q * diff) % n;
+        }
+        steps += lim;
+        g = bigGcd(q, n);
+        k += m;
+      }
+      r <<= 1;
+    }
+    if (g === n) {
+      g = 1n;
+      let bt = 0;
+      while (g === 1n && bt < maxSteps) {
+        ys = (ys * ys + c) % n;
+        g = bigGcd(x > ys ? (x - ys) : (ys - x), n);
+        bt++;
+      }
+      steps += bt;
+    }
+    if (g > 1n && g < n) return g;
+  }
+  const limD = bigIsqrt(n) < 200000n ? bigIsqrt(n) : 200000n;
+  for (let d = 3n; d <= limD; d += 2n) {
+    if (n % d === 0n) return d;
+  }
+  return n;
+}
+function isLoeschianBig(mB) {
+  if (mB < 0n) return false;
+  if (mB === 0n || mB === 1n) return true;
+  if (mB > (1n << 64n)) return null;
+  if (mB % 3n === 2n) return false;
+  let cur = mB;
+  let c2 = 0;
+  while ((cur & 1n) === 0n) { cur >>= 1n; c2++; }
+  if (c2 & 1) return false;
+  while (cur % 3n === 0n) cur /= 3n;
+  for (let p = 5n; p * p <= cur && p <= 997n; p += 2n) {
+    if (cur % p === 0n) {
+      let cnt = 0;
+      while (cur % p === 0n) { cur /= p; cnt++; }
+      if (p % 3n === 2n && (cnt & 1)) return false;
+    }
+  }
+  if (cur === 1n) return true;
+  if (cur % 3n === 2n) return false;
+  const rt = bigIsqrt(cur);
+  if (rt * rt === cur) return true;
+  if (isProbablePrimeBig64(cur)) return (cur % 3n) !== 2n;
+  const factors = new Map();
+  const stack = [cur];
+  while (stack.length) {
+    const val = stack.pop();
+    if (val === 1n) continue;
+    if (isProbablePrimeBig64(val)) {
+      factors.set(val, (factors.get(val) || 0) + 1);
+      continue;
+    }
+    const rVal = bigIsqrt(val);
+    if (rVal * rVal === val) { stack.push(rVal, rVal); continue; }
+    const fac = pollardBrentBig64(val);
+    if (fac <= 1n || fac >= val) return null;
+    stack.push(fac, val / fac);
+  }
+  for (const [p, exp] of factors.entries()) {
+    if (p % 3n === 2n && (exp & 1) === 1) return false;
+  }
+  return true;
+}
+function isUnboundedRealizableBig(n, sB, qB) {
+  const nB = BigInt(n);
+  if (((qB - sB) & 1n) !== 0n) return false;
+  if (qB < bigMinSumSq(nB, sB)) return false;
+  if (n === 1) return qB === sB * sB;
+  if (n === 2) {
+    const d2 = 2n * qB - sB * sB;
+    if (d2 < 0n) return false;
+    const r = bigIsqrt(d2);
+    return r * r === d2;
+  }
+  if (n === 3) {
+    const num3 = 3n * qB - sB * sB;
+    if (num3 < 0n || ((num3 & 1n) !== 0n)) return false;
+    return isLoeschianBig(num3 / 2n);
+  }
+  if (n === 4) {
+    let d4 = 4n * qB - sB * sB;
+    if (d4 < 0n) return false;
+    if (d4 === 0n) return true;
+    let tz = 0;
+    while ((d4 & 1n) === 0n) { d4 >>= 1n; tz++; }
+    if (tz & 1) return true;
+    return (d4 & 7n) !== 7n;
+  }
+  return true;
+}
+
+function solveSimplexZeroRecJS(n, sBIn, qBIn, lo, hi, btype) {
+  const m = hi - lo + 1;
+  const nB = BigInt(n), sB = BigInt(sBIn), qB = BigInt(qBIn), loB = BigInt(lo), hiB = BigInt(hi);
+  if (sB < nB * loB || sB > nB * hiB) return { feasible: false, exact: true };
+  const qMinG = bigMinSumSq(nB, sB), qMaxG = bigMaxSumSqBounded(nB, sB, loB, hiB);
+  if (qB < qMinG || qB > qMaxG || (((qB - sB) & 1n) !== 0n)) return { feasible: false, exact: true };
+  if (m > 200) {
+    if (btype !== "observed_range" && qB === qMinG) {
+      const qv = Number(bigFloorDiv(sB, nB)), rv = Number(sB - BigInt(qv) * nB);
+      const wc = {}; if (n - rv > 0) wc[qv] = n - rv; if (rv > 0) wc[qv + 1] = rv;
+      return { feasible: true, exact: true, witnessCounts: wc, solutionCount: 1 };
+    }
+    return { feasible: false, exact: false };
+  }
+  const minC = new Array(m).fill(0);
+  if (btype === "observed_range") {
+    if (lo === hi) minC[0] = 1;
+    else {
+      if (n < 2) return { feasible: false, exact: true };
+      minC[0] = 1; minC[m - 1] = 1;
+    }
+  }
+  let baseN = 0, baseSx = 0, baseQx = 0;
+  for (let j = 0; j < m; j++) { baseN += minC[j]; baseSx += j * minC[j]; baseQx += j * j * minC[j]; }
+  const rn0 = n - baseN;
+  const rs0 = Number((sB - nB * loB) - BigInt(baseSx));
+  const rq0 = Number((qB - 2n * loB * sB + nB * loB * loB) - BigInt(baseQx));
+  if (rn0 < 0 || rs0 < 0 || rq0 < 0 || ((rq0 - rs0) & 1)) return { feasible: false, exact: true };
+
+  function finishWitness(uArr, solCnt) {
+    const wc = {};
+    let chkN = 0n, chkS = 0n, chkQ = 0n;
+    for (let j = 0; j < m; j++) {
+      const tot = minC[j] + (uArr[j] || 0);
+      if (tot > 0) {
+        const vVal = lo + j;
+        wc[vVal] = tot;
+        const cB = BigInt(tot), vB = BigInt(vVal);
+        chkN += cB;
+        chkS += vB * cB;
+        chkQ += vB * vB * cB;
+      }
+    }
+    if (chkN !== nB || chkS !== sB || chkQ !== qB) return { feasible: false, exact: false };
+    return { feasible: true, exact: true, witnessCounts: wc, solutionCount: solCnt };
+  }
+  if (rn0 === 0) return (rs0 === 0 && rq0 === 0) ? finishWitness(new Array(m).fill(0), 1) : { feasible: false, exact: true };
+  if (m === 1) return (rs0 === 0 && rq0 === 0) ? finishWitness([rn0], 1) : { feasible: false, exact: true };
+  if (m === 2) {
+    const u1 = rs0, u0 = rn0 - u1;
+    return (u0 >= 0 && u1 >= 0 && u1 === rq0) ? finishWitness([u0, u1], 1) : { feasible: false, exact: true };
+  }
+  if (m === 3) {
+    // Consecutive offsets 0, 1, 2: den_b = (1-0)*(2-1) = 1, den_c = (2-0)*(2-1) = 2!
+    const numB = 2 * rs0 - rq0, numC = rq0 - rs0;
+    if (numB >= 0 && numC >= 0 && (numC % 2 === 0)) {
+      const ub = numB, uc = numC / 2, ua = rn0 - ub - uc;
+      if (ua >= 0) return finishWitness([ua, ub, uc], 1);
+    }
+    return { feasible: false, exact: true };
+  }
+  // Iterative explicit stack over t = 0 .. m - 4 + Cramer leaf at m - 3
+  const uCur = new Array(m).fill(0);
+  let firstW = null, solCount = 0, nodes = 0, truncated = false;
+  const doEnum = (m <= 12 && n <= 500);
+  const maxNodes = 40000;
+
+  function candsAt(t, rn, rs, rq) {
+    if (rn === 0) return (rs === 0 && rq === 0) ? [0] : [];
+    const L = t, Ln = t + 1, U = m - 1;
+    if (rs < rn * L || rs > rn * U || ((rq - rs) & 1)) return [];
+    const qMinL = Number(bigMinSumSq(BigInt(rn), BigInt(rs)));
+    const qMaxL = Number(bigMaxSumSqBounded(BigInt(rn), BigInt(rs), BigInt(L), BigInt(U)));
+    if (rq < qMinL || rq > qMaxL) return [];
+    let uLo = Math.max(0, Math.ceil((rn * Ln - rs) / (Ln - L)));
+    let uHi = Math.min(rn, Math.floor((rn * U - rs) / (U - L)));
+    const bdNum = rq + rn * Ln * U - (Ln + U) * rs, bdDen = (Ln - L) * (U - L);
+    if (bdNum > 0) uLo = Math.max(uLo, Math.ceil(bdNum / bdDen));
+    const csDen = rq + L * L * rn - 2 * L * rs;
+    if (csDen > 0) {
+      const csNum = rn * rq - rs * rs;
+      if (csNum < 0) return [];
+      uHi = Math.min(uHi, Math.floor(csNum / csDen));
+    }
+    if (uLo > uHi) return [];
+    const out = [];
+    for (let v = uLo; v <= uHi; v++) out.push(v);
+    return out;
+  }
+
+  const stack = [];
+  const c0 = candsAt(0, rn0, rs0, rq0);
+  if (c0.length) stack.push([0, rn0, rs0, rq0, c0, 0]);
+  while (stack.length) {
+    const fr = stack[stack.length - 1];
+    const [t, rn, rs, rq, cands, idx] = fr;
+    if (idx >= cands.length) { stack.pop(); continue; }
+    const ut = cands[idx]; fr[5] = idx + 1; uCur[t] = ut;
+    const nn = rn - ut, ns = rs - ut * t, nq = rq - ut * t * t;
+    if (nn === 0) {
+      if (ns === 0 && nq === 0) {
+        for (let j = t + 1; j < m; j++) uCur[j] = 0;
+        if (!firstW) firstW = uCur.slice();
+        solCount++;
+        if (!doEnum || solCount >= 5000) break;
+      }
+      continue;
+    }
+    if (t + 1 === m - 3) {
+      // Consecutive offsets a = m-3, b = m-2, c = m-1: den_b = (b-a)*(c-b) = 1, den_c = (c-a)*(c-b) = 2!
+      const a = m - 3, b = m - 2, c = m - 1;
+      const bigA = ns - a * nn, bigB = nq - a * a * nn;
+      const numB = (c + a) * bigA - bigB, numC = bigB - (b + a) * bigA;
+      if (numB >= 0 && numC >= 0 && (numC % 2 === 0)) {
+        const ub = numB, uc = numC / 2, ua = nn - ub - uc;
+        if (ua >= 0) {
+          uCur[a] = ua; uCur[b] = ub; uCur[c] = uc;
+          if (!firstW) firstW = uCur.slice();
+          solCount++;
+          if (!doEnum || solCount >= 5000) break;
+        }
+      }
+      continue;
+    }
+    nodes++;
+    if (nodes > maxNodes) { truncated = true; break; }
+    const nc = candsAt(t + 1, nn, ns, nq);
+    if (nc.length) stack.push([t + 1, nn, ns, nq, nc, 0]);
+  }
+  if (firstW) return finishWitness(firstW, (doEnum && !truncated && solCount < 5000) ? solCount : null);
+  return { feasible: false, exact: !truncated };
+}
+
+function oaSolveTidesJS(meanTok, n, loVal, hiVal, sdTok, sdConv, btype) {
+  const span = hiVal - loVal;
+  if (btype === "observed_range" && n === 1 && span > 0) return { status: "RANGE_INFEASIBLE", sdMin: null, sdMax: null };
+  const muDomLo = (btype === "observed_range" && n >= 2) ? ((n - 1) * loVal + hiVal) / n : loVal;
+  const muDomHi = (btype === "observed_range" && n >= 2) ? (loVal + (n - 1) * hiVal) / n : hiVal;
+  const muLo = Math.max(muDomLo, meanTok.lo), muHi = Math.min(muDomHi, meanTok.hi);
+  if (muLo > muHi + 1e-12) return { status: "RANGE_INFEASIBLE", sdMin: null, sdMax: null };
+  const ddof = sdConv === "population" ? 0 : 1;
+  if (n - ddof <= 0) return { status: "GRANULARITY_MISMATCH", sdMin: null, sdMax: null };
+  if (span === 0) return { status: (!sdTok || sdTok.lo <= 0) ? "CONSISTENT" : "GRANULARITY_MISMATCH", sdMin: 0, sdMax: 0 };
+  let rLo = Math.max(0, Math.min(n, n * (muLo - loVal) / span));
+  let rHi = Math.max(0, Math.min(n, n * (muHi - loVal) / span));
+  let sxxMin = 0;
+  if (btype === "observed_range") {
+    rLo = Math.max(1, rLo); rHi = Math.min(n - 1, rHi);
+    const rStar = Math.max(rLo, Math.min(rHi, n / 2));
+    const hMin = n === 2 ? 0.5 : (1 + Math.pow(rStar - 1, 2) / (n - 2) - (rStar * rStar) / n);
+    sxxMin = span * span * Math.max(0, hMin);
+  }
+  const cands = [rLo, rHi, Math.ceil(rLo), Math.floor(rHi), Math.floor(n / 2), Math.ceil(n / 2)];
+  let gMax = 0;
+  for (const rv of cands) {
+    if (rv >= rLo - 1e-12 && rv <= rHi + 1e-12 && rv > 0 && rv < n) {
+      const mI = Math.min(n - 1, Math.floor(rv)), th = rv - mI;
+      gMax = Math.max(gMax, mI + th * th - (rv * rv) / n);
+    }
+  }
+  const sdMin = Math.sqrt(sxxMin / (n - ddof)), sdMax = Math.sqrt((span * span * gMax) / (n - ddof));
+  if (!sdTok) return { status: "CONSISTENT", sdMin, sdMax };
+  const ok = !(sdMax < sdTok.lo - 1e-12 || sdMin > sdTok.hi + 1e-12);
+  return { status: ok ? "CONSISTENT" : "GRANULARITY_MISMATCH", sdMin, sdMax };
+}
+
+function oaSolveGrimSuite(params) {
+  const mode = params.mode || "scale";
+  const sdConv = params.sdConv || "sample";
+  const btype = params.boundsType || "theoretical";
+  const nObj = parseStrictPositiveInt(params.n, 1, 100000, "Sample size N");
+  if (!nObj.ok) return { status: "INPUT_ERROR", error: nObj.error };
+  const N = nObj.val;
+
+  if (mode === "pct") {
+    const pTok = parseDecimalToken(params.mean, { nonNegative: true, maxAbs: 100, stripPercent: true });
+    if (!pTok.ok || pTok.mBig === null) return { status: "INPUT_ERROR", error: pTok.error || "Too many decimals" };
+    const d = pTok.decimals, informative = N < 100 * Math.pow(10, d);
+    const nB = BigInt(N);
+    let huOk = false, heOk = false, kHit = null;
+    for (const rm of ["half_up", "half_even"]) {
+      const pre = bigPreimage(pTok.mBig, d, rm);
+      const denK = 100n * pre.den;
+      const kLo = Number(bigCeilDiv(pre.loC ? pre.aLo * nB : pre.aLo * nB + 1n, denK));
+      const kHi = Number(bigFloorDiv(pre.hiC ? pre.aHi * nB : pre.aHi * nB - 1n, denK));
+      const loC = Math.max(0, kLo), hiC = Math.min(N, kHi);
+      if (loC <= hiC) {
+        if (rm === "half_up") huOk = true; else heOk = true;
+        if (kHit === null) kHit = loC;
+      }
+    }
+    const r1Ok = huOk || heOk;
+    const kNear = Math.max(0, Math.min(N, Math.round((pTok.val / 100) * N)));
+    const exact = 100 * kNear / N;
+    let twoStageHit = null;
+    if (!r1Ok && d === 1) {
+      for (let k = Math.max(0, kNear - 2); k <= Math.min(N, kNear + 2); k++) {
+        const ex = 100 * k / N, s2 = Math.round(ex * 100) / 100;
+        const s1Up = Math.floor(s2 * 10 + 0.5 + 1e-12) / 10;
+        if (Math.abs(s1Up - pTok.val) < 1e-9) {
+          twoStageHit = { k, exact: ex.toFixed(5), step2: s2.toFixed(2), step1Up: s1Up.toFixed(1) };
+          break;
+        }
+      }
+    }
+    const avgR = [];
+    for (const r of [2, 3, 4, 5, 8, 16, 32, 64]) {
+      const nr = N * r, kr = Math.round((pTok.val / 100) * nr);
+      if (Math.abs(100 * kr / nr - pTok.val) <= pTok.hw + 1e-12) {
+        const rInf = nr < 100 * Math.pow(10, d);
+        avgR.push(`R=${r} (${kr}/${nr}${rInf ? '' : ' [UNINFORMATIVE]'})`);
+      }
+      if (avgR.length >= 3) break;
+    }
+    const st = !r1Ok ? (twoStageHit ? "ROUNDING_CONVENTION_DEPENDENT" : "GRANULARITY_MISMATCH") : (!informative ? "UNINFORMATIVE_GRANULARITY" : (huOk && heOk ? "CONSISTENT" : "ROUNDING_CONVENTION_DEPENDENT"));
+    return { mode: "pct", status: st, informative, N, raw: pTok.raw, kNear: kHit != null ? kHit : kNear, exact, r1Ok, twoStageHit, avgR };
+  }
+
+  const kObj = mode === "debit" ? { ok: true, val: 1 } : parseStrictPositiveInt(params.k || "1", 1, 1000, "Items k");
+  if (!kObj.ok) return { status: "INPUT_ERROR", error: kObj.error };
+  const K = kObj.val, NK = N * K;
+
+  const mTok = parseDecimalToken(params.mean, { maxAbs: 1e12 });
+  if (!mTok.ok || mTok.mBig === null) return { status: "INPUT_ERROR", error: `Mean: ${mTok.error || 'Exceeds 12 decimals'}` };
+
+  const dispType = String(params.dispType || "sd").toLowerCase() === "sem" ? "sem" : "sd";
+  const dispInput = params.sd != null ? params.sd : params.disp;
+  const hasSd = String(dispInput == null ? "" : dispInput).trim() !== "";
+  if (mode === "debit" && !hasSd) return { status: "INPUT_ERROR", error: "DEBIT binary check requires reported SD" };
+  if (mode === "debit" && dispType === "sem") return { status: "INPUT_ERROR", error: "DEBIT binary check requires SD (not SEM)" };
+  let sdTok = null;
+  if (hasSd) {
+    sdTok = parseDecimalToken(dispInput, { nonNegative: true, maxAbs: 1e12 });
+    if (!sdTok.ok || sdTok.mBig === null) return { status: "INPUT_ERROR", error: `${dispType.toUpperCase()}: ${sdTok.error || 'Exceeds 12 decimals'}` };
+  }
+
+  let sMin = mode === "debit" ? 0 : null, sMax = mode === "debit" ? 1 : null;
+  if (mode !== "debit") {
+    const hasMin = String(params.min == null ? "" : params.min).trim() !== "";
+    const hasMax = String(params.max == null ? "" : params.max).trim() !== "";
+    if (hasMin !== hasMax) return { status: "INPUT_ERROR", error: "Min and Max scale bounds must be provided together as a pair" };
+    if (hasMin) {
+      const minO = parseStrictPositiveInt(params.min, -1000000, 1000000, "Scale Min");
+      const maxO = parseStrictPositiveInt(params.max, -1000000, 1000000, "Scale Max");
+      if (!minO.ok || !maxO.ok) return { status: "INPUT_ERROR", error: minO.error || maxO.error };
+      if (minO.val > maxO.val) return { status: "INPUT_ERROR", error: "Scale Min cannot exceed Scale Max" };
+      sMin = minO.val; sMax = maxO.val;
+    }
+  }
+
+  const dM = mTok.decimals, grimInformative = NK < Math.pow(10, dM);
+  const maxInfN = Math.floor((Math.pow(10, dM) - 1) / K);
+  const nkB = BigInt(NK);
+  const sRanges = {};
+  for (const rm of ["half_up", "half_even"]) {
+    const pre = bigPreimage(mTok.mBig, dM, rm);
+    const sLoB = bigCeilDiv(pre.loC ? pre.aLo * nkB : pre.aLo * nkB + 1n, pre.den);
+    const sHiB = bigFloorDiv(pre.hiC ? pre.aHi * nkB : pre.aHi * nkB - 1n, pre.den);
+    sRanges[rm] = sLoB <= sHiB ? [sLoB, sHiB] : null;
+  }
+
+  const tidesSdTok = (sdTok && dispType === "sem") ? { lo: sdTok.lo * Math.sqrt(N), hi: sdTok.hi * Math.sqrt(N) } : sdTok;
+  const tides = (sMin !== null && sMax !== null) ? oaSolveTidesJS(mTok, N, sMin, sMax, tidesSdTok, sdConv, btype) : null;
+
+  if (!hasSd) {
+    let huPass = sRanges.half_up !== null, hePass = sRanges.half_even !== null;
+    if (sMin !== null && sMax !== null) {
+      const loB = BigInt(sMin * K), hiB = BigInt(sMax * K), nBig = BigInt(N);
+      const bLo = (btype === "observed_range" && N >= 2 && loB < hiB) ? (loB + hiB + (nBig - 2n) * loB) : ((btype === "observed_range" && N === 1 && loB < hiB) ? 1n : nBig * loB);
+      const bHi = (btype === "observed_range" && N >= 2 && loB < hiB) ? (loB + hiB + (nBig - 2n) * hiB) : ((btype === "observed_range" && N === 1 && loB < hiB) ? 0n : nBig * hiB);
+      huPass = huPass && (sRanges.half_up[0] > bLo ? sRanges.half_up[0] : bLo) <= (sRanges.half_up[1] < bHi ? sRanges.half_up[1] : bHi);
+      hePass = hePass && (sRanges.half_even[0] > bLo ? sRanges.half_even[0] : bLo) <= (sRanges.half_even[1] < bHi ? sRanges.half_even[1] : bHi);
+    }
+    const status = (!huPass && !hePass) ? "GRANULARITY_MISMATCH" : (!grimInformative ? "UNINFORMATIVE_GRANULARITY" : (huPass && hePass ? "CONSISTENT" : "ROUNDING_CONVENTION_DEPENDENT"));
+    return { mode, status, grimInformative, maxInfN, N, K, sRanges: { half_up: sRanges.half_up ? sRanges.half_up.map(Number) : null, half_even: sRanges.half_even ? sRanges.half_even.map(Number) : null }, tides };
+  }
+
+  // Evaluate 2x2 cell matrix (sample vs population x half_up vs half_even)
+  const dS = sdTok.decimals, nB = BigInt(N), kB = BigInt(K);
+  const matrix = { sample: {}, population: {} };
+  let sampleWitness = null, popWitness = null, sampleSols = null, popSols = null;
+  let allRawBinsWide = true;
+  const declaredConv = sdConv === "population" ? "population" : "sample";
+
+  for (const [convName, ddof] of [["sample", 1], ["population", 0]]) {
+    const denom = N - ddof;
+    for (const rm of ["half_up", "half_even"]) {
+      const sr = sRanges[rm];
+      if (denom <= 0 || !sr) { matrix[convName][rm] = "FAIL_EXACT"; continue; }
+      let sLoB = sr[0], sHiB = sr[1];
+      if (sMin !== null && sMax !== null) {
+        const bMinS = nB * BigInt(sMin) * kB, bMaxS = nB * BigInt(sMax) * kB;
+        if (bMinS > sLoB) sLoB = bMinS;
+        if (bMaxS < sHiB) sHiB = bMaxS;
+      }
+      if (sLoB > sHiB) { matrix[convName][rm] = "FAIL_EXACT"; continue; }
+      if (sHiB - sLoB > 5000n) { matrix[convName][rm] = "INCONCLUSIVE_DOMAIN"; continue; }
+
+      const preD = bigPreimage(sdTok.mBig, dS, rm);
+      let aLo = preD.aLo, aHi = preD.aHi, loC = preD.loC, hiC = preD.hiC;
+      if (aHi < 0n || (aHi === 0n && !hiC)) { matrix[convName][rm] = "FAIL_EXACT"; continue; }
+      if (aLo < 0n) { aLo = 0n; loC = true; }
+      const scaleDen = (dispType === "sem" ? (nB * nB) : nB) * kB * kB * BigInt(denom);
+      const denSq = preD.den * preD.den, nDenSq = nB * denSq;
+      const rhsLo = aLo * aLo * scaleDen, rhsHi = aHi * aHi * scaleDen;
+
+      let cellState = "FAIL_EXACT";
+      for (let sB = sLoB; sB <= sHiB; sB += 1n) {
+        const s2DenSq = sB * sB * denSq;
+        if (mode === "debit") {
+          // Binary {0, 1}: Q === S = sInt!
+          const lhs = (nB * sB - sB * sB) * denSq;
+          const loOk = loC ? (lhs >= rhsLo) : (lhs > rhsLo);
+          const hiOk = hiC ? (lhs <= rhsHi) : (lhs < rhsHi);
+          if (loOk && hiOk) {
+            cellState = "PASS";
+            const sNum = Number(sB);
+            const wc = { "0": N - sNum, "1": sNum };
+            if (convName === "sample" && !sampleWitness) { sampleWitness = wc; sampleSols = 1; }
+            if (convName === "population" && !popWitness) { popWitness = wc; popSols = 1; }
+            break;
+          }
+          continue;
+        }
+        let rawQLoB = bigCeilDiv(loC ? s2DenSq + rhsLo : s2DenSq + rhsLo + 1n, nDenSq);
+        let rawQHiB = bigFloorDiv(hiC ? s2DenSq + rhsHi : s2DenSq + rhsHi - 1n, nDenSq);
+        if (((rawQLoB - sB) & 1n) !== 0n) rawQLoB += 1n;
+        if (((rawQHiB - sB) & 1n) !== 0n) rawQHiB -= 1n;
+        const rawStepsB = rawQLoB <= rawQHiB ? ((rawQHiB - rawQLoB) / 2n + 1n) : 0n;
+        const qMinB = bigMinSumSq(nB, sB);
+        if (convName === declaredConv && (rawStepsB < 2n || rawQLoB <= qMinB + 2n)) {
+          allRawBinsWide = false;
+        }
+        let qLoB = rawQLoB < qMinB ? qMinB : rawQLoB;
+        if (((qLoB - sB) & 1n) !== 0n) qLoB += 1n;
+        let qHiB = rawQHiB;
+        if (sMin !== null && sMax !== null) {
+          const qMaxB = bigMaxSumSqBounded(nB, sB, BigInt(sMin * K), BigInt(sMax * K));
+          if (qHiB > qMaxB) qHiB = qMaxB;
+        }
+        if (((qHiB - sB) & 1n) !== 0n) qHiB -= 1n;
+        if (qLoB > qHiB) continue;
+        if ((qHiB - qLoB) / 2n > 2000n) { cellState = "INCONCLUSIVE_BUDGET"; continue; }
+
+        for (let qB = qLoB; qB <= qHiB; qB += 2n) {
+          const dReal = isUnboundedRealizableBig(N, sB, qB);
+          if (dReal === null) return { status: "ENGINE_LIMIT", error: "N=3 Loeschian discriminant exceeds 64-bit deterministic limit" };
+          if (!dReal) continue;
+          if (sMin === null || sMax === null) {
+            cellState = "PASS";
+            break;
+          }
+          const sp = solveSimplexZeroRecJS(N, sB, qB, sMin * K, sMax * K, btype);
+          if (sp.feasible) {
+            cellState = "PASS";
+            const fmtWc = {};
+            for (const [kSc, cnt] of Object.entries(sp.witnessCounts)) {
+              const kv = Number(kSc);
+              fmtWc[K === 1 ? String(kv) : String(Number((kv / K).toFixed(4)))] = cnt;
+            }
+            if (convName === "sample" && !sampleWitness) { sampleWitness = fmtWc; sampleSols = sp.solutionCount; }
+            if (convName === "population" && !popWitness) { popWitness = fmtWc; popSols = sp.solutionCount; }
+            break;
+          } else if (!sp.exact) {
+            cellState = "INCONCLUSIVE_BUDGET";
+          }
+        }
+        if (cellState === "PASS") break;
+      }
+      matrix[convName][rm] = cellState;
+    }
+  }
+
+  const grimmerInformative = (mode === "debit") ? true : !(allRawBinsWide && N >= 5);
+  const sStates = [matrix.sample.half_up, matrix.sample.half_even];
+  const pStates = [matrix.population.half_up, matrix.population.half_even];
+  let status = "GRANULARITY_MISMATCH";
+  if (sdConv === "sample" || sdConv === "either") {
+    if (sStates[0] === "PASS" && sStates[1] === "PASS") status = (!grimInformative && !grimmerInformative) ? "UNINFORMATIVE_GRANULARITY" : "CONSISTENT";
+    else if (sStates.includes("PASS")) status = sStates.some(x => x.startsWith("INCONCLUSIVE")) ? "INCONCLUSIVE_BUDGET_LIMITED" : "ROUNDING_CONVENTION_DEPENDENT";
+    else if (sStates.some(x => x.startsWith("INCONCLUSIVE"))) status = "INCONCLUSIVE_BUDGET_LIMITED";
+    else if (pStates.includes("PASS")) status = pStates.some(x => x.startsWith("INCONCLUSIVE")) ? "INCONCLUSIVE_BUDGET_LIMITED" : "POPULATION_SD_ONLY";
+    else if (pStates.some(x => x.startsWith("INCONCLUSIVE"))) status = "INCONCLUSIVE_BUDGET_LIMITED";
+    else status = "GRANULARITY_MISMATCH";
+  } else {
+    if (pStates[0] === "PASS" && pStates[1] === "PASS") status = (!grimInformative && !grimmerInformative) ? "UNINFORMATIVE_GRANULARITY" : "CONSISTENT";
+    else if (pStates.includes("PASS")) status = pStates.some(x => x.startsWith("INCONCLUSIVE")) ? "INCONCLUSIVE_BUDGET_LIMITED" : "ROUNDING_CONVENTION_DEPENDENT";
+    else if (pStates.some(x => x.startsWith("INCONCLUSIVE"))) status = "INCONCLUSIVE_BUDGET_LIMITED";
+    else status = "GRANULARITY_MISMATCH";
+  }
+
+  const witness = (status === "POPULATION_SD_ONLY" || sdConv === "population") ? popWitness : sampleWitness;
+  const solutionCount = (status === "POPULATION_SD_ONLY" || sdConv === "population") ? popSols : sampleSols;
+  return {
+    mode, status, sdConv, dispType, btype, grimInformative, maxInfN, N, K,
+    meanRaw: mTok.raw, sdRaw: sdTok.raw, sMin, sMax, matrix, witness, solutionCount, tides
+  };
+}
+
+function oaSolveMacro(params) {
+  const rawList = String(params.vals || "").split(",").map(s => s.trim()).filter(Boolean);
+  if (rawList.length < 2) return { status: "INPUT_ERROR", error: "Provide at least 2 comma-separated numeric sub-scores" };
+  const avgTok = parseDecimalToken(params.avg, { maxAbs: 1e7, stripPercent: true });
+  if (!avgTok.ok) return { status: "INPUT_ERROR", error: `Reported Avg: ${avgTok.error}` };
+  const parsed = [];
+  for (const item of rawList) {
+    const t = parseDecimalToken(item, { maxAbs: 1e7, stripPercent: true });
+    if (!t.ok) return { status: "INPUT_ERROR", error: `Sub-score '${item}': ${t.error}` };
+    parsed.push(t);
+  }
+  const m = parsed.length;
+  const ptMean = parsed.reduce((a, b) => a + b.val, 0) / m;
+  const loMean = parsed.reduce((a, b) => a + (b.val - b.hw), 0) / m;
+  const hiMean = parsed.reduce((a, b) => a + (b.val + b.hw), 0) / m;
+  const repLo = avgTok.val - avgTok.hw, repHi = avgTok.val + avgTok.hw;
+  const overlaps = !(hiMean + 1e-12 < repLo || loMean - 1e-12 > repHi);
+  const exactDisplayed = Math.abs(ptMean - avgTok.val) < avgTok.hw - 1e-12;
+  const status = exactDisplayed ? "CONSISTENT" : (overlaps ? "EXEMPT" : "DISCREPANCY");
+  return { status, m, rawList, avgRaw: avgTok.raw, repVal: avgTok.val, repLo, repHi, ptMean, loMean, hiMean };
+}
+
+function fisherExact2x2JS(a, b, c, d) {
+  const r1 = a + b, r2 = c + d, c1 = a + c, nTot = r1 + r2;
+  const xMin = Math.max(0, c1 - r2), xMax = Math.min(r1, c1);
+  const logC = logGamma(r1 + 1) + logGamma(r2 + 1) + logGamma(c1 + 1) + logGamma(nTot - c1 + 1) - logGamma(nTot + 1);
+  const lps = [];
+  let maxLp = -Infinity;
+  for (let x = xMin; x <= xMax; x++) {
+    const lp = logC - logGamma(x + 1) - logGamma(r1 - x + 1) - logGamma(c1 - x + 1) - logGamma(r2 - (c1 - x) + 1);
+    lps.push(lp); if (lp > maxLp) maxLp = lp;
+  }
+  const un = lps.map(v => Math.exp(v - maxLp));
+  const z = un.reduce((s, v) => s + v, 0);
+  const probs = un.map(v => v / z);
+  const obsIdx = a - xMin, pObs = probs[obsIdx];
+  let pLeft = 0, pRight = 0, pMl = 0;
+  for (let i = 0; i < probs.length; i++) {
+    if (i <= obsIdx) pLeft += probs[i];
+    if (i >= obsIdx) pRight += probs[i];
+    if (probs[i] <= pObs * (1 + 1e-7)) pMl += probs[i];
+  }
+  return { minLikelihood: Math.min(1, pMl), doubledOneTail: Math.min(1, 2 * Math.min(pLeft, pRight)) };
+}
+
+function oaSolveTwoGroup(params) {
+  const mode = params.outcomeType || "continuous";
+  const pParsed = parsePInput(params.p);
+  if (!pParsed.ok) return { status: "INPUT_ERROR", error: `p-value: ${pParsed.error}` };
+
+  if (mode === "continuous") {
+    const n1O = parseStrictPositiveInt(params.n1, 2, 10000000, "n1");
+    const n2O = parseStrictPositiveInt(params.n2, 2, 10000000, "n2");
+    if (!n1O.ok || !n2O.ok) return { status: "INPUT_ERROR", error: n1O.error || n2O.error };
+    const m1 = parseDecimalToken(params.mean1, { maxAbs: 1e7 });
+    const s1 = parseDecimalToken(params.sd1, { nonNegative: true, maxAbs: 1e7 });
+    const m2 = parseDecimalToken(params.mean2, { maxAbs: 1e7 });
+    const s2 = parseDecimalToken(params.sd2, { nonNegative: true, maxAbs: 1e7 });
+    if (!m1.ok || !s1.ok || !m2.ok || !s2.ok) return { status: "INPUT_ERROR", error: m1.error || s1.error || m2.error || s2.error };
+
+    const n1 = n1O.val, n2 = n2O.val, dfStu = n1 + n2 - 2;
+    const dPt = Math.abs(m1.val - m2.val);
+    const dMax = Math.max(Math.abs(m1.hi - m2.lo), Math.abs(m2.hi - m1.lo));
+    const dMin = (m1.lo <= m2.hi && m2.lo <= m1.hi) ? 0 : Math.min(Math.abs(m1.lo - m2.hi), Math.abs(m2.lo - m1.hi));
+
+    function stuP(del, sdA, sdB) {
+      const nv = (n1 - 1) * sdA * sdA + (n2 - 1) * sdB * sdB;
+      if (nv <= 0) return del === 0 ? 1 : 0;
+      const se = Math.sqrt((nv / dfStu) * (1 / n1 + 1 / n2));
+      return upperTailP("t", del / se, dfStu, null);
+    }
+    function welP(del, sdA, sdB) {
+      const v1 = sdA * sdA / n1, v2 = sdB * sdB / n2, vs = v1 + v2;
+      if (vs <= 0) return del === 0 ? 1 : 0;
+      const dfW = (vs * vs) / Math.max(1e-300, (v1 * v1) / (n1 - 1) + (v2 * v2) / (n2 - 1));
+      return upperTailP("t", del / Math.sqrt(vs), dfW, null);
+    }
+    const pStuPt = stuP(dPt, s1.val, s2.val);
+    const pStuMin = Math.min(stuP(dMax, s1.lo, s2.lo), stuP(dMin, s1.hi, s2.hi));
+    const pStuMax = Math.max(stuP(dMax, s1.lo, s2.lo), stuP(dMin, s1.hi, s2.hi));
+    const pWelPt = welP(dPt, s1.val, s2.val);
+    let pWelMin = Infinity, pWelMax = -Infinity;
+    for (let i = 0; i <= 4; i++) {
+      const a = s1.lo + (i / 4) * (s1.hi - s1.lo);
+      for (let j = 0; j <= 4; j++) {
+        const b = s2.lo + (j / 4) * (s2.hi - s2.lo);
+        for (const dv of [dMin, dPt, dMax]) {
+          const pw = welP(dv, a, b);
+          if (pw < pWelMin) pWelMin = pw;
+          if (pw > pWelMax) pWelMax = pw;
+        }
+      }
+    }
+    const pMin = Math.min(pStuMin, pWelMin), pMax = Math.max(pStuMax, pWelMax);
+    if (!Number.isFinite(pMin) || !Number.isFinite(pMax)) return { status: "INCONCLUSIVE", error: "Beta solver did not converge" };
+    const tr = evaluatePIntervalTriage(pMin, pMax, pStuPt, pParsed, true);
+    return { status: tr.status, outcomeType: "continuous", pStuPt, pStuMin, pStuMax, pWelPt, pWelMin, pWelMax, pMin, pMax };
+  }
+
+  const n1O = parseStrictPositiveInt(params.n1, 1, 200000, "N1");
+  const n2O = parseStrictPositiveInt(params.n2, 1, 200000, "N2");
+  if (!n1O.ok || !n2O.ok) return { status: "INPUT_ERROR", error: n1O.error || n2O.error };
+  const k1O = parseStrictPositiveInt(params.k1, 0, n1O.val, "k1");
+  const k2O = parseStrictPositiveInt(params.k2, 0, n2O.val, "k2");
+  if (!k1O.ok || !k2O.ok) return { status: "INPUT_ERROR", error: k1O.error || k2O.error };
+  const a = k1O.val, b = n1O.val - a, c = k2O.val, d = n2O.val - c;
+  const r1 = n1O.val, r2 = n2O.val, c1 = a + c, c2 = b + d, nTot = r1 + r2;
+  const den = r1 * r2 * c1 * c2;
+  let pPear = 1, pEPear = 1, pYates = 1;
+  if (den > 0) {
+    const det = Math.abs(a * d - b * c);
+    pPear = regGammaQ(0.5, 0.5 * (nTot * det * det / den));
+    pEPear = regGammaQ(0.5, 0.5 * ((nTot - 1) * det * det / den));
+    const dy = Math.max(0, det - 0.5 * nTot);
+    pYates = regGammaQ(0.5, 0.5 * (nTot * dy * dy / den));
+  }
+  const fish = fisherExact2x2JS(a, b, c, d);
+  const variants = {
+    pearson_chi2: pPear, e_pearson_chi2: pEPear, yates_chi2: pYates,
+    fisher_min_likelihood: fish.minLikelihood, fisher_doubled: fish.doubledOneTail
+  };
+  const matched = [];
+  let bestStatus = "STAT_P_MISMATCH";
+  for (const [vn, pv] of Object.entries(variants)) {
+    const tr = evaluatePIntervalTriage(pv, pv, pv, pParsed, true);
+    if (tr.status === "CONSISTENT") { matched.push(vn); bestStatus = "CONSISTENT"; }
+    else if (tr.status === "ROUNDING_CONVENTION_DEPENDENT" && bestStatus !== "CONSISTENT") { matched.push(vn); bestStatus = "ROUNDING_CONVENTION_DEPENDENT"; }
+    else if (tr.status === "ONE_TAILED_OR_CORRECTED_CANDIDATE" && bestStatus === "STAT_P_MISMATCH") { bestStatus = "ONE_TAILED_OR_CORRECTED_CANDIDATE"; }
+  }
+  return { status: bestStatus, outcomeType: "binary", variants, matched };
+}
+
+/* --- SOLVER F: 40-DIGIT EXACT BIGINT SEM CR/AVE CLOSED-INTERVAL & O(k log k) WATER-FILLING SOLVER --- */
+const OA_S20 = 100000000000000000000n; // 10^20
+const OA_S40 = OA_S20 * OA_S20;        // 10^40
+
+function oaBigIntIsqrt(n) {
+  if (n <= 0n) return 0n;
+  if (n < 4n) return 1n;
+  const bitLen = BigInt(n.toString(2).length);
+  let x = 1n << ((bitLen + 1n) >> 1n);
+  while (true) {
+    const nx = (x + n / x) >> 1n;
+    if (nx >= x) return x;
+    x = nx;
+  }
+}
+
+function oaBigIntIsqrtCeil(n) {
+  if (n <= 0n) return 0n;
+  const r = oaBigIntIsqrt(n);
+  return (r * r === n) ? r : (r + 1n);
+}
+
+function oaFloorDiv(num, den) {
+  if (den <= 0n) throw new Error("oaFloorDiv requires den > 0");
+  const q = num / den;
+  const r = num % den;
+  return (r < 0n) ? (q - 1n) : q;
+}
+
+function oaCeilDiv(num, den) {
+  if (den <= 0n) throw new Error("oaCeilDiv requires den > 0");
+  const q = num / den;
+  const r = num % den;
+  return (r > 0n) ? (q + 1n) : q;
+}
+
+function oaParseSemToken20(raw, field) {
+  if (typeof raw === "boolean" || typeof raw === "number") {
+    return { ok: false, error: `${field} must be a decimal string preserving trailing zeros` };
+  }
+  if (raw == null) return { ok: false, error: `Missing ${field}` };
+  let s = String(raw).trim().replace(/\u2212/g, "-");
+  if (!s || s.length > 64 || !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)) {
+    return { ok: false, error: `Invalid decimal string for ${field}: ${s}` };
+  }
+  let sign = 1n;
+  if (s.startsWith("-")) { sign = -1n; s = s.slice(1); }
+  else if (s.startsWith("+")) { s = s.slice(1); }
+  if (s.startsWith(".")) s = "0" + s;
+  if (s.endsWith(".")) s = s + "0";
+  const parts = s.split(".");
+  const intPart = parts[0] || "0";
+  const fracPart = parts.length > 1 ? parts[1] : "";
+  const d = fracPart.length;
+  if (d > 18) return { ok: false, error: `${field} exceeds maximum 18 decimal places` };
+  const digits = intPart + fracPart;
+  const lastDigit = digits.length > 0 ? parseInt(digits[digits.length - 1], 10) : 0;
+  const scalePow = 10n ** BigInt(20 - d);
+  const val20 = sign * BigInt(digits) * scalePow;
+  const half20 = 5n * (10n ** BigInt(19 - d));
+  return { ok: true, val20, d, half20, lastDigit, raw: String(raw).trim() };
+}
+
+function oaSemTargetPreimage20(tok, mode, clampLo20, clampHi20) {
+  const v = tok.val20, h = tok.half20;
+  let lo, lc, hi, hc;
+  if (mode === "half_up") {
+    if (v > 0n) { lo = v - h; lc = true; hi = v + h; hc = false; }
+    else if (v < 0n) { lo = v - h; lc = false; hi = v + h; hc = true; }
+    else { lo = -h; lc = false; hi = h; hc = false; }
+  } else if (mode === "half_even") {
+    const isEven = (tok.lastDigit % 2) === 0;
+    lo = v - h; lc = isEven; hi = v + h; hc = isEven;
+  } else if (mode === "trunc") {
+    const step = h * 2n;
+    if (v >= 0n) { lo = v; lc = true; hi = v + step; hc = false; }
+    else { lo = v - step; lc = false; hi = v; hc = true; }
+  } else {
+    return null;
+  }
+  if (lo < clampLo20) { lo = clampLo20; lc = true; }
+  if (hi > clampHi20) { hi = clampHi20; hc = true; }
+  if (lo > hi || (lo === hi && !(lc && hc))) return null;
+  return { lo, lc, hi, hc };
+}
+
+function oaSemIntersectIv(a, b) {
+  if (!a || !b) return null;
+  let lo, lc, hi, hc;
+  if (a.lo > b.lo) { lo = a.lo; lc = a.lc; }
+  else if (b.lo > a.lo) { lo = b.lo; lc = b.lc; }
+  else { lo = a.lo; lc = a.lc && b.lc; }
+  if (a.hi < b.hi) { hi = a.hi; hc = a.hc; }
+  else if (b.hi < a.hi) { hi = b.hi; hc = b.hc; }
+  else { hi = a.hi; hc = a.hc && b.hc; }
+  if (lo > hi || (lo === hi && !(lc && hc))) return null;
+  return { lo, lc, hi, hc };
+}
+
+function oaCrFromSQ20(s20, q40, kBig, roundUp = false) {
+  const s2_40 = s20 * s20;
+  let err40 = kBig * OA_S40 - q40;
+  if (err40 < 0n) err40 = 0n;
+  const den40 = s2_40 + err40;
+  if (den40 <= 0n) return 0n;
+  return roundUp ? oaCeilDiv(s2_40 * OA_S20, den40) : oaFloorDiv(s2_40 * OA_S20, den40);
+}
+
+function oaWaterfillSmax20(a40List, b40List, qTarget40) {
+  let qMin = 0n, qMax = 0n;
+  for (let i = 0; i < a40List.length; i++) { qMin += a40List[i]; qMax += b40List[i]; }
+  if (qTarget40 <= qMin) {
+    let s = 0n; for (const x of a40List) s += oaBigIntIsqrtCeil(x); return s;
+  }
+  if (qTarget40 >= qMax) {
+    let s = 0n; for (const x of b40List) s += oaBigIntIsqrtCeil(x); return s;
+  }
+  const evMap = new Map();
+  for (let i = 0; i < a40List.length; i++) {
+    const ai = a40List[i], bi = b40List[i];
+    if (bi > ai) {
+      evMap.set(ai, (evMap.get(ai) || 0) + 1);
+      evMap.set(bi, (evMap.get(bi) || 0) - 1);
+    }
+  }
+  const pts = Array.from(evMap.keys()).sort((x, y) => (x < y ? -1 : (x > y ? 1 : 0)));
+  let tauStar = pts[pts.length - 1];
+  let curPhi = qMin;
+  let activeSlope = 0;
+  for (let idx = 0; idx < pts.length - 1; idx++) {
+    const t0 = pts[idx], t1 = pts[idx + 1];
+    activeSlope += evMap.get(t0);
+    const nextPhi = curPhi + BigInt(activeSlope) * (t1 - t0);
+    if (curPhi <= qTarget40 && qTarget40 <= nextPhi) {
+      tauStar = activeSlope > 0 ? (t0 + oaCeilDiv(qTarget40 - curPhi, BigInt(activeSlope))) : t0;
+      break;
+    }
+    curPhi = nextPhi;
+  }
+  let sMax = 0n;
+  for (let i = 0; i < a40List.length; i++) {
+    const ai = a40List[i], bi = b40List[i];
+    const qi = tauStar <= ai ? ai : (tauStar >= bi ? bi : tauStar);
+    sMax += oaBigIntIsqrtCeil(qi);
+  }
+  return sMax;
+}
+
+function oaSoundChordSmin20(l20List, u20List, a40List, b40List, qTarget40) {
+  let sumA = 0n, baseS = 0n;
+  for (let i = 0; i < l20List.length; i++) { sumA += a40List[i]; baseS += l20List[i]; }
+  let rem40 = qTarget40 - sumA;
+  if (rem40 <= 0n) return baseS;
+  const idxs = l20List.map((_, i) => i).sort((i, j) => {
+    const si = u20List[i] + l20List[i], sj = u20List[j] + l20List[j];
+    return sj > si ? 1 : (sj < si ? -1 : 0);
+  });
+  let ans20 = baseS;
+  for (const idx of idxs) {
+    const cap40 = b40List[idx] - a40List[idx];
+    if (cap40 <= 0n) continue;
+    const den20 = u20List[idx] + l20List[idx];
+    if (den20 <= 0n) return 0n;
+    const take40 = rem40 >= cap40 ? cap40 : rem40;
+    ans20 += oaFloorDiv(take40, den20);
+    rem40 -= take40;
+    if (rem40 <= 0n) break;
+  }
+  return ans20;
+}
+
+function oaFmt20(v20, digits = 6) {
+  const neg = v20 < 0n;
+  const absV = neg ? -v20 : v20;
+  const scaleCut = 10n ** BigInt(20 - digits);
+  const rounded = (absV + scaleCut / 2n) / scaleCut;
+  const s = rounded.toString().padStart(digits + 1, "0");
+  return (neg ? "-" : "") + s.slice(0, s.length - digits) + "." + s.slice(s.length - digits);
+}
+
+function oaSolveSemSummaryEnvelope(kVal, rawCr, rawAve) {
+  let kInt;
+  if (typeof kVal === "number" && Number.isInteger(kVal)) kInt = kVal;
+  else if (typeof kVal === "string" && /^\d+$/.test(kVal.trim())) kInt = parseInt(kVal.trim(), 10);
+  else return { status: "SEM_INPUT_ERROR", mode: "SUMMARY_ENVELOPE", error: "k must be an integer in [2, 500]" };
+  if (kInt < 2 || kInt > 500) return { status: "SEM_INPUT_ERROR", mode: "SUMMARY_ENVELOPE", error: "k must lie in [2, 500]" };
+
+  const crTok = oaParseSemToken20(rawCr, "reported_cr");
+  const aveTok = oaParseSemToken20(rawAve, "reported_ave");
+  if (!crTok.ok || !aveTok.ok) return { status: "SEM_INPUT_ERROR", mode: "SUMMARY_ENVELOPE", error: crTok.error || aveTok.error };
+  if (crTok.val20 <= 0n || crTok.val20 > OA_S20 || aveTok.val20 <= 0n || aveTok.val20 > OA_S20) {
+    return { status: "SEM_INPUT_ERROR", mode: "SUMMARY_ENVELOPE", error: "reported_cr and reported_ave must lie in (0, 1]" };
+  }
+
+  const kBig = BigInt(kInt);
+  const verdicts = {};
+  const envRanges = {};
+  for (const rmode of ["half_up", "half_even"]) {
+    const aveIv = oaSemTargetPreimage20(aveTok, rmode, 0n, OA_S20);
+    const crIv = oaSemTargetPreimage20(crTok, rmode, 0n, OA_S20);
+    if (!aveIv || !crIv) { verdicts[rmode] = false; continue; }
+    // cr_upper = (k * ave_hi) / (1 + (k - 1) * ave_hi)
+    const num40 = kBig * aveIv.hi * OA_S20;
+    const den20 = OA_S20 + (kBig - 1n) * aveIv.hi;
+    const crUpper20 = oaCeilDiv(num40, den20);
+    const qLo20 = kBig * aveIv.lo;
+    let mInt = Number(qLo20 / OA_S20);
+    if (mInt < 0) mInt = 0;
+    if (mInt > kInt) mInt = kInt;
+    const remQ20 = qLo20 - BigInt(mInt) * OA_S20;
+    const sMin20 = BigInt(mInt) * OA_S20 + (remQ20 > 0n ? oaBigIntIsqrt(remQ20 * OA_S20) : 0n);
+    const crLower20 = oaCrFromSQ20(sMin20, qLo20 * OA_S20, kBig, false);
+    const attIv = { lo: crLower20, lc: true, hi: crUpper20, hc: true };
+    verdicts[rmode] = oaSemIntersectIv(attIv, crIv) !== null;
+    envRanges[rmode] = [oaFmt20(crLower20), oaFmt20(crUpper20)];
+  }
+  const huOk = Boolean(verdicts.half_up), heOk = Boolean(verdicts.half_even);
+  const diagnostics = [];
+  if (!huOk && !heOk) {
+    const swHi = crTok.val20 + crTok.half20 > OA_S20 ? OA_S20 : crTok.val20 + crTok.half20;
+    const swUpper20 = (kBig * swHi * OA_S20) / (OA_S20 + (kBig - 1n) * swHi);
+    const swLo = crTok.val20 - crTok.half20 < 0n ? 0n : crTok.val20 - crTok.half20;
+    const qSw20 = kBig * swLo;
+    const mSw = Math.max(0, Math.min(kInt, Number(qSw20 / OA_S20)));
+    const remSw20 = qSw20 - BigInt(mSw) * OA_S20;
+    const sSwMin20 = BigInt(mSw) * OA_S20 + (remSw20 > 0n ? oaBigIntIsqrt(remSw20 * OA_S20) : 0n);
+    const swLower20 = oaCrFromSQ20(sSwMin20, qSw20 * OA_S20, kBig);
+    if (swLower20 <= aveTok.val20 + aveTok.half20 && aveTok.val20 - aveTok.half20 <= swUpper20 && aveTok.val20 > crTok.val20) {
+      diagnostics.push("cr_ave_column_swap_candidate");
+    }
+  }
+  const status = (huOk && heOk) ? "SEM_CONSISTENT" : ((huOk || heOk) ? "SEM_ROUNDING_DEPENDENT" : (diagnostics.length > 0 ? "SEM_ALTERNATIVE_FORMULA_CANDIDATE" : "SEM_DISCREPANCY"));
+  return {
+    status, mode: "SUMMARY_ENVELOPE", k: kInt,
+    crEnvelope: envRanges.half_up || ["0.000000", "1.000000"],
+    roundingVerdicts: { ROUND_HALF_UP: huOk, ROUND_HALF_EVEN: heOk },
+    diagnostics
+  };
+}
+
+function oaSolveSem(params) {
+  if (!params || typeof params !== "object") return { status: "SEM_INPUT_ERROR", error: "Missing parameters" };
+  const rawCr = params.reported_cr !== undefined ? params.reported_cr : params.cr;
+  const rawAve = params.reported_ave !== undefined ? params.reported_ave : params.ave;
+  let lds = params.loadings;
+  if (typeof lds === "string") {
+    lds = lds.trim() ? lds.split(/[,;\s]+/).map(s => s.trim()).filter(Boolean) : [];
+  }
+  if (!Array.isArray(lds) || lds.length === 0) {
+    if (params.k !== undefined && params.k !== null && String(params.k).trim() !== "" && rawCr != null && rawAve != null) {
+      return oaSolveSemSummaryEnvelope(params.k, rawCr, rawAve);
+    }
+    return { status: "SEM_INPUT_ERROR", error: "Provide standardized loadings or (k, cr, ave)" };
+  }
+  if ((rawCr == null || String(rawCr).trim() === "") && (rawAve == null || String(rawAve).trim() === "")) {
+    return { status: "SEM_INPUT_ERROR", error: "Provide at least one of reported CR or AVE" };
+  }
+  const nItems = lds.length;
+  if (nItems < 2 || nItems > 500) {
+    return { status: "SEM_INPUT_ERROR", k: nItems, error: `SEM construct requires k in [2, 500]; received k=${nItems}` };
+  }
+  const parsedLds = [];
+  for (let i = 0; i < nItems; i++) {
+    const p = oaParseSemToken20(lds[i], `loadings[${i}]`);
+    if (!p.ok) return { status: "SEM_INPUT_ERROR", k: nItems, error: p.error };
+    parsedLds.push(p);
+  }
+  let crTok = null, aveTok = null;
+  if (rawCr != null && String(rawCr).trim() !== "") {
+    crTok = oaParseSemToken20(rawCr, "reported_cr");
+    if (!crTok.ok) return { status: "SEM_INPUT_ERROR", error: crTok.error };
+    if (crTok.val20 <= 0n || crTok.val20 > OA_S20) return { status: "SEM_INPUT_ERROR", error: "reported_cr must lie in (0, 1]" };
+  }
+  if (rawAve != null && String(rawAve).trim() !== "") {
+    aveTok = oaParseSemToken20(rawAve, "reported_ave");
+    if (!aveTok.ok) return { status: "SEM_INPUT_ERROR", error: aveTok.error };
+    if (aveTok.val20 <= 0n || aveTok.val20 > OA_S20) return { status: "SEM_INPUT_ERROR", error: "reported_ave must lie in (0, 1]" };
+  }
+  if (!crTok && !aveTok) return { status: "SEM_INPUT_ERROR", error: "At least one non-empty CR or AVE is required" };
+
+  for (let i = 0; i < nItems; i++) {
+    const absV = parsedLds[i].val20 < 0n ? -parsedLds[i].val20 : parsedLds[i].val20;
+    if (absV - parsedLds[i].half20 > OA_S20) {
+      return { status: "SEM_EXEMPT_UNSTANDARDIZED", mode: "FULL_LOADINGS", k: nItems, reason: `Loading ${lds[i]} exceeds [-1, 1]` };
+    }
+  }
+
+  const kBig = BigInt(nItems);
+  const hasNegative = parsedLds.some(x => x.val20 < 0n);
+  let sPtMag20 = 0n, qPt40 = 0n;
+  for (const x of parsedLds) {
+    const av = x.val20 < 0n ? -x.val20 : x.val20;
+    sPtMag20 += av;
+    qPt40 += av * av;
+  }
+  const avePoint20 = qPt40 / (kBig * OA_S20);
+  const crPoint20 = oaCrFromSQ20(sPtMag20, qPt40, kBig);
+
+  function evalUnderMode(rmode) {
+    const magLo20 = [], magLc = [], magHi20 = [], magHc = [];
+    let sumSignLo20 = 0n, sumSignHi20 = 0n;
+    let anyNegPreimage = hasNegative;
+    const lamMode = rmode === "trunc" ? "half_up" : rmode;
+    for (const x of parsedLds) {
+      const iv = oaSemTargetPreimage20(x, lamMode, -OA_S20, OA_S20);
+      if (iv.lo < 0n) anyNegPreimage = true;
+      sumSignLo20 += iv.lo; sumSignHi20 += iv.hi;
+      let mLo, mLc, mHi, mHc;
+      if (iv.lo >= 0n) {
+        mLo = iv.lo; mLc = iv.lc; mHi = iv.hi; mHc = iv.hc;
+      } else if (iv.hi <= 0n) {
+        mLo = -iv.hi; mLc = iv.hc; mHi = -iv.lo; mHc = iv.lc;
+      } else {
+        mLo = 0n; mLc = true;
+        const negLo = -iv.lo;
+        if (negLo > iv.hi) { mHi = negLo; mHc = iv.lc; }
+        else if (iv.hi > negLo) { mHi = iv.hi; mHc = iv.hc; }
+        else { mHi = iv.hi; mHc = iv.lc || iv.hc; }
+      }
+      if (mHi > OA_S20) { mHi = OA_S20; mHc = true; }
+      magLo20.push(mLo); magLc.push(mLc); magHi20.push(mHi); magHc.push(mHc);
+    }
+    const qLo40List = magLo20.map(v => v * v);
+    const qHi40List = magHi20.map(v => v * v);
+    let sumQLo40 = 0n, sumQHi40 = 0n, sMagLo20 = 0n, sMagHi20 = 0n;
+    for (let i = 0; i < nItems; i++) {
+      sumQLo40 += qLo40List[i]; sumQHi40 += qHi40List[i];
+      sMagLo20 += magLo20[i]; sMagHi20 += magHi20[i];
+    }
+    const aveLc = magLc.every(Boolean), aveHc = magHc.every(Boolean);
+    // Exact 40-digit sumQ interval [sumQLo40, sumQHi40] vs k * t_ave * S20
+    const attSumQ40 = { lo: sumQLo40, lc: aveLc, hi: sumQHi40, hc: aveHc };
+    let aveOk = true, qFeas40 = attSumQ40;
+    if (aveTok) {
+      const tAve20 = oaSemTargetPreimage20(aveTok, rmode, 0n, OA_S20);
+      const tSumQ40 = tAve20 ? { lo: kBig * tAve20.lo * OA_S20, lc: tAve20.lc, hi: kBig * tAve20.hi * OA_S20, hc: tAve20.hc } : null;
+      qFeas40 = oaSemIntersectIv(attSumQ40, tSumQ40);
+      aveOk = qFeas40 !== null;
+    }
+
+    let crLo20 = oaCrFromSQ20(sMagLo20, sumQLo40, kBig, false);
+    const crHi20 = oaCrFromSQ20(sMagHi20, sumQHi40, kBig, true);
+    if (anyNegPreimage) {
+      let sAbsMin20;
+      if (sumSignLo20 <= 0n && 0n <= sumSignHi20) sAbsMin20 = 0n;
+      else {
+        const a1 = sumSignLo20 < 0n ? -sumSignLo20 : sumSignLo20;
+        const a2 = sumSignHi20 < 0n ? -sumSignHi20 : sumSignHi20;
+        sAbsMin20 = a1 < a2 ? a1 : a2;
+      }
+      const signedCrLo20 = oaCrFromSQ20(sAbsMin20, sumQLo40, kBig, false);
+      if (signedCrLo20 < crLo20) crLo20 = signedCrLo20;
+    }
+    const attCr20 = { lo: crLo20, lc: true, hi: crHi20, hc: true };
+    let crOk = true, tCr20 = null;
+    if (crTok) {
+      tCr20 = oaSemTargetPreimage20(crTok, rmode, 0n, OA_S20);
+      crOk = oaSemIntersectIv(attCr20, tCr20) !== null;
+    }
+    let jointOk = aveOk && crOk;
+    if (jointOk && crTok && aveTok && qFeas40 && tCr20) {
+      const sJointMax20 = oaWaterfillSmax20(qLo40List, qHi40List, qFeas40.hi);
+      const crJointHi20 = oaCrFromSQ20(sJointMax20, qFeas40.hi, kBig, true);
+      let crJointLo20;
+      if (anyNegPreimage) crJointLo20 = crLo20;
+      else {
+        const sJointMin20 = oaSoundChordSmin20(magLo20, magHi20, qLo40List, qHi40List, qFeas40.lo);
+        crJointLo20 = oaCrFromSQ20(sJointMin20, qFeas40.lo, kBig, false);
+      }
+      jointOk = oaSemIntersectIv({ lo: crJointLo20, lc: true, hi: crJointHi20, hc: true }, tCr20) !== null;
+    }
+    return {
+      aveOk, crOk, jointOk,
+      aveLo20: oaFloorDiv(sumQLo40, kBig * OA_S20), aveHi20: oaCeilDiv(sumQHi40, kBig * OA_S20),
+      sumQLo40, sumQHi40, qLo40List, qHi40List, crLo20, crHi20
+    };
+  }
+
+  const resHu = evalUnderMode("half_up");
+  const resHe = evalUnderMode("half_even");
+  const resTr = evalUnderMode("trunc");
+  const huOk = resHu.jointOk, heOk = resHe.jointOk;
+  const diagnostics = [];
+
+  if (!huOk && !heOk) {
+    if (resTr.jointOk) diagnostics.push("truncation_rounding_candidate");
+    if (crTok && aveTok) {
+      const tCrAsAve = oaSemTargetPreimage20(crTok, "half_up", 0n, OA_S20);
+      const tAveAsCr = oaSemTargetPreimage20(aveTok, "half_up", 0n, OA_S20);
+      const attAveHu = { lo: resHu.sumQLo40, lc: true, hi: resHu.sumQHi40, hc: true };
+      const tCrAsSumQ = tCrAsAve ? { lo: kBig * tCrAsAve.lo * OA_S20, lc: tCrAsAve.lc, hi: kBig * tCrAsAve.hi * OA_S20, hc: tCrAsAve.hc } : null;
+      const attCrHu = { lo: resHu.crLo20, lc: true, hi: resHu.crHi20, hc: true };
+      if (oaSemIntersectIv(attAveHu, tCrAsSumQ) !== null && oaSemIntersectIv(attCrHu, tAveAsCr) !== null) {
+        diagnostics.push("cr_ave_column_swap_candidate");
+      }
+    }
+    if (crTok && crTok.val20 < crPoint20 && (!aveTok || resHu.aveOk)) {
+      let sLoD20 = 0n, qLoD40 = 0n;
+      const qLoListD = [], qHiListD = [];
+      for (const x of parsedLds) {
+        const av = x.val20 < 0n ? -x.val20 : x.val20;
+        const loV = av - x.half20 > 0n ? av - x.half20 : 0n;
+        const hiV = av + x.half20 < OA_S20 ? av + x.half20 : OA_S20;
+        sLoD20 += loV; qLoD40 += loV * loV;
+        qLoListD.push(loV * loV); qHiListD.push(hiV * hiV);
+      }
+      let qHiEff40 = qHiListD.reduce((a, b) => a + b, 0n);
+      if (aveTok) {
+        const tAveHu = oaSemTargetPreimage20(aveTok, "half_up", 0n, OA_S20);
+        const tSumQ = tAveHu ? { lo: kBig * tAveHu.lo * OA_S20, lc: tAveHu.lc, hi: kBig * tAveHu.hi * OA_S20, hc: tAveHu.hc } : null;
+        const aveIntD = oaSemIntersectIv({ lo: resHu.sumQLo40, lc: true, hi: resHu.sumQHi40, hc: true }, tSumQ);
+        if (aveIntD) qHiEff40 = aveIntD.hi;
+      }
+      const sHiEff20 = oaWaterfillSmax20(qLoListD, qHiListD, qHiEff40);
+      const totVarLo40 = sLoD20 * sLoD20 + (kBig * OA_S40 - qLoD40);
+      const totVarHi40 = sHiEff20 * sHiEff20 + (kBig * OA_S40 - qHiEff40);
+      if (totVarLo40 > 0n && totVarHi40 > 0n) {
+        // alpha = (k / (k - 1)) * (1 - k / totVar) = (k * (totVar - k*S40)) / ((k - 1) * totVar)
+        const alphaLo20 = (kBig * (totVarLo40 - kBig * OA_S40) * OA_S20) / ((kBig - 1n) * totVarLo40);
+        const alphaHi20 = (kBig * (totVarHi40 - kBig * OA_S40) * OA_S20) / ((kBig - 1n) * totVarHi40);
+        const tCrHu = oaSemTargetPreimage20(crTok, "half_up", 0n, OA_S20);
+        if (tCrHu && oaSemIntersectIv({ lo: alphaLo20, lc: true, hi: alphaHi20, hc: true }, tCrHu) !== null) {
+          diagnostics.push("cronbach_alpha_in_cr_column_candidate");
+        }
+      }
+    }
+  }
+
+  let status;
+  if (huOk && heOk) status = "SEM_CONSISTENT";
+  else if (huOk || heOk) status = "SEM_ROUNDING_DEPENDENT";
+  else if (diagnostics.some(d => d === "truncation_rounding_candidate" || d === "cr_ave_column_swap_candidate" || d === "cronbach_alpha_in_cr_column_candidate")) {
+    status = "SEM_ALTERNATIVE_FORMULA_CANDIDATE";
+  } else {
+    status = "SEM_DISCREPANCY";
+  }
+
+  return {
+    status, mode: "FULL_LOADINGS", k: nItems,
+    pointCr: oaFmt20(crPoint20), pointAve: oaFmt20(avePoint20),
+    crInterval: [oaFmt20(resHu.crLo20), oaFmt20(resHu.crHi20)],
+    aveInterval: [oaFmt20(resHu.aveLo20), oaFmt20(resHu.aveHi20)],
+    crMarginalOk: Boolean(resHu.crOk || resHe.crOk),
+    aveMarginalOk: Boolean(resHu.aveOk || resHe.aveOk),
+    jointOk: Boolean(huOk || heOk),
+    roundingVerdicts: { ROUND_HALF_UP: huOk, ROUND_HALF_EVEN: heOk },
+    diagnostics
+  };
+}
+
+globalThis.OpenAuditClientEngine = {
+  halfWidth, parseDecimalToken, parsePInput, regIncBeta, regGammaQ, upperTailP,
+  clopperPearson95, oaSolveStat, oaSolveClinical, oaSolveGrimSuite, oaSolveMacro, oaSolveTwoGroup, oaSolveSem
+};
+
+
+/* ============================================================================
+ * PURE-BROWSER ZERO-UPLOAD DROPZONE PARSERS & B1..B7 MULTI-CHECK ENGINE
+ * Zero external CDN, zero npm runtime dependencies, compatible with Browser
+ * Main Thread, Blob WebWorker, and Headless Node.js >= 20 parity harness.
+ * ============================================================================ */
+
+const OA_OOXML_ERROR_TOKENS = new Set([
+  "#DIV/0!", "#NAME?", "#VALUE!", "#REF!", "#N/A", "#NUM!", "#NULL!", "#GETTING_DATA", "#SPILL!", "#CALC!"
+]);
+
+const OA_MAX_ZIP_ENTRIES = 512;
+const OA_MAX_ENTRY_UNCOMPRESSED_BYTES = 24 * 1024 * 1024;
+const OA_MAX_TOTAL_UNCOMPRESSED_BYTES = 48 * 1024 * 1024;
+const OA_MAX_EXCEL_COL = 16384;       // ECMA-376 SpreadsheetML max column XFD (1..16384)
+const OA_MAX_EXCEL_ROW = 1048576;     // ECMA-376 SpreadsheetML max row (1..1048576)
+const OA_MAX_DENSE_GRID_CELLS = 2000000; // Max materialized 2D grid cells per workbook
+
+/* Pure-JS SHA-256 fallback so offline `file://` contexts (where crypto.subtle may be disabled) never fail */
+function oaSha256Sync(bytes) {
+  const K = new Uint32Array([
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ]);
+  let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+  let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+  const len = bytes.length;
+  const bitLenHi = Math.floor((len * 8) / 0x100000000);
+  const bitLenLo = (len * 8) >>> 0;
+  const padLen = ((len + 9 + 63) & ~63);
+  const buf = new Uint8Array(padLen);
+  buf.set(bytes);
+  buf[len] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(padLen - 8, bitLenHi, false);
+  dv.setUint32(padLen - 4, bitLenLo, false);
+  const W = new Uint32Array(64);
+  for (let off = 0; off < padLen; off += 64) {
+    for (let i = 0; i < 16; i++) W[i] = dv.getUint32(off + i * 4, false);
+    for (let i = 16; i < 64; i++) {
+      const s0 = ((W[i - 15] >>> 7) | (W[i - 15] << 25)) ^ ((W[i - 15] >>> 18) | (W[i - 15] << 14)) ^ (W[i - 15] >>> 3);
+      const s1 = ((W[i - 2] >>> 17) | (W[i - 2] << 15)) ^ ((W[i - 2] >>> 19) | (W[i - 2] << 13)) ^ (W[i - 2] >>> 10);
+      W[i] = (W[i - 16] + s0 + W[i - 7] + s1) >>> 0;
+    }
+    let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+    for (let i = 0; i < 64; i++) {
+      const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+      const ch = (e & f) ^ ((~e) & g);
+      const t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+      const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+    h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+  }
+  const out = new Uint8Array(32);
+  const odv = new DataView(out.buffer);
+  [h0, h1, h2, h3, h4, h5, h6, h7].forEach((v, idx) => odv.setUint32(idx * 4, v, false));
+  return out;
+}
+
+async function oaSha256HexAsync(uint8) {
+  let digest;
+  if (globalThis.crypto && globalThis.crypto.subtle) {
+    try {
+      digest = new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256", uint8));
+    } catch (_) {
+      digest = oaSha256Sync(uint8);
+    }
+  } else {
+    digest = oaSha256Sync(uint8);
+  }
+  return Array.from(digest, b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function oaDecodeXmlEntities(raw) {
+  if (!raw) return "";
+  return String(raw)
+    .replace(/_x000[dD]_/g, "\r")
+    .replace(/_x000[aA]_/g, "\n")
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => {
+      const cp = parseInt(hex, 16);
+      return Number.isFinite(cp) && cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : "";
+    })
+    .replace(/&#(\d+);/g, (_, dec) => {
+      const cp = parseInt(dec, 10);
+      return Number.isFinite(cp) && cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : "";
+    })
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&");
+}
+
+function oaAssertSafeXmlNoEntity(xmlText, memberName, forbidDoctype) {
+  if (/<!ENTITY\b/i.test(xmlText) || (forbidDoctype && /<!DOCTYPE\b/i.test(xmlText))) {
+    throw new Error("XML security block: forbidden DOCTYPE/ENTITY declaration rejected in " + (memberName || "document"));
+  }
+  if (String(xmlText).indexOf("\x00") !== -1) {
+    throw new Error("XML security block: NUL byte rejected in " + (memberName || "document"));
+  }
+}
+
+const OA_BUILTIN_NUMFMT_DECIMALS = {
+  1: 0, 2: 2, 3: 0, 4: 2, 9: 0, 10: 2, 11: 2, 37: 0, 38: 0, 39: 2, 40: 2
+};
+const OA_BUILTIN_PCT_FMT_IDS = new Set([9, 10]);
+
+function oaIsPercentageNumFmtCode(fmtCode) {
+  const code = String(fmtCode || "").trim();
+  if (!code) return false;
+  const posSec = code.split(";")[0];
+  const cleaned = posSec.replace(/"[^"]*"/g, "").replace(/\[[^\]]*\]/g, "").replace(/\\./g, "");
+  return cleaned.includes("%");
+}
+
+function oaInferDecimalsRangeFromNumFmt(fmtCode) {
+  const code = String(fmtCode || "").trim();
+  if (!code || code.toLowerCase() === "general" || code.includes("@")) return null;
+  const posSec = code.split(";")[0];
+  const cleaned = posSec
+    .replace(/"[^"]*"/g, "")
+    .replace(/\[[^\]]*\]/g, "")
+    .replace(/\\./g, "")
+    .replace(/_./g, "");
+  if (/[ymdhHsS]/.test(cleaned) && !/[0#]/.test(cleaned)) return null;
+  if (!cleaned.includes(".")) return /[0#]/.test(cleaned) ? [0, 0] : null;
+  const fracPart = cleaned.split(".")[1].split(/[eE%]/)[0];
+  const digits = fracPart.match(/[0#?]/g);
+  if (!digits || !digits.length) return [0, 0];
+  const minD = Math.min(12, digits.filter(ch => ch === "0" || ch === "?").length);
+  const maxD = Math.min(12, digits.length);
+  return [minD, maxD];
+}
+
+function oaParseStylesXml(stylesXml) {
+  if (!stylesXml) return [];
+  oaAssertSafeXmlNoEntity(stylesXml, "xl/styles.xml", true);
+  const customFmts = new Map();
+  const nfRe = /<(?:\w+:)?numFmt\b([^>]*?)\/?>/g;
+  let nm;
+  while ((nm = nfRe.exec(stylesXml)) !== null) {
+    const attrs = nm[1] || "";
+    const idM = attrs.match(/\bnumFmtId\s*=\s*["'](\d+)["']/);
+    const fcM = attrs.match(/\bformatCode\s*=\s*["']([^"']*)["']/);
+    if (idM && fcM) {
+      const fid = parseInt(idM[1], 10);
+      const fcode = oaDecodeXmlEntities(fcM[1]);
+      const dRng = oaInferDecimalsRangeFromNumFmt(fcode);
+      customFmts.set(fid, { dRng, isPct: oaIsPercentageNumFmtCode(fcode) });
+    }
+  }
+  const xfList = [];
+  const xfsM = stylesXml.match(/<(?:\w+:)?cellXfs\b[^>]*?(?:\/>|>([\s\S]*?)<\/(?:\w+:)?cellXfs>)/);
+  if (xfsM && xfsM[1]) {
+    const xfRe = /<(?:\w+:)?xf\b([^>]*?)(?:\/>|>[\s\S]*?<\/(?:\w+:)?xf>)/g;
+    let xm;
+    while ((xm = xfRe.exec(xfsM[1])) !== null) {
+      const idM = (xm[1] || "").match(/\bnumFmtId\s*=\s*["'](\d+)["']/);
+      const fid = idM ? parseInt(idM[1], 10) : 0;
+      if (customFmts.has(fid)) {
+        xfList.push(customFmts.get(fid));
+      } else {
+        const bDec = Object.prototype.hasOwnProperty.call(OA_BUILTIN_NUMFMT_DECIMALS, fid)
+          ? OA_BUILTIN_NUMFMT_DECIMALS[fid]
+          : null;
+        xfList.push({
+          dRng: bDec !== null ? [bDec, bDec] : null,
+          isPct: OA_BUILTIN_PCT_FMT_IDS.has(fid)
+        });
+      }
+    }
+  }
+  return xfList;
+}
+
+function oaFormatStyledExcelNumber(rawNumStr, styleObj) {
+  const s = String(rawNumStr == null ? "" : rawNumStr).trim();
+  if (!s || !/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?$/.test(s)) return s;
+  let n = Number(s);
+  if (!Number.isFinite(n)) return s;
+  const isPct = Boolean(styleObj && styleObj.isPct);
+  if (isPct) n = n * 100.0;
+  const dRng = styleObj && styleObj.dRng ? styleObj.dRng : null;
+  if (dRng) {
+    const minD = dRng[0], maxD = dRng[1];
+    // Add tiny epsilon away from binary float representation undershoot (e.g. 3.45 -> 3.4500000000000002)
+    const sign = n < 0 ? -1 : 1;
+    const scale = Math.pow(10, maxD);
+    const q = (sign * Math.floor(Math.abs(n) * scale + 0.5 + 1e-11)) / scale;
+    let txt = q.toFixed(maxD);
+    if (txt.includes(".") && maxD > minD) {
+      let [head, tail] = txt.split(".");
+      while (tail.length > minD && tail.endsWith("0")) tail = tail.slice(0, -1);
+      txt = tail.length ? (head + "." + tail) : head;
+    }
+    return isPct ? (txt + "%") : txt;
+  }
+  const clean = oaInferExcelGeneralDisplay(isPct ? String(n) : s);
+  return isPct ? (clean + "%") : clean;
+}
+
+function oaInferExcelGeneralDisplay(rawNumStr) {
+  const s = String(rawNumStr == null ? "" : rawNumStr).trim();
+  if (!/^[-+]?\d+\.\d{12,}(?:[eE][-+]?\d+)?$/.test(s)) return s;
+  const n = Number(s);
+  if (!Number.isFinite(n)) return s;
+  // Strip IEEE-754 15-significant-digit representation tails like 0.78000000000000003 -> 0.78
+  const p14 = Number(n.toPrecision(14));
+  if (Math.abs(p14 - n) <= Math.abs(n) * 1e-14) {
+    return String(p14);
+  }
+  return s;
+}
+
+async function oaDecompressStreamBounded(compBytes, format, maxOutBytes, maxRatio) {
+  if (typeof DecompressionStream === "undefined") {
+    throw new Error("Native Web DecompressionStream API is required");
+  }
+  const cLen = Math.max(1, compBytes.byteLength);
+  const ratioCap = maxRatio || 100.0;
+  const ds = new DecompressionStream(format);
+  const writer = ds.writable.getWriter();
+  const writePromise = writer.write(compBytes).then(() => writer.close()).catch(() => {});
+  const reader = ds.readable.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxOutBytes) {
+        await reader.cancel("ZIP_BOMB_LIMIT_EXCEEDED");
+        throw new Error("Decompressed stream exceeds " + maxOutBytes + "-byte safety cap");
+      }
+      if (total > 4096 && (total / cLen) > ratioCap) {
+        await reader.cancel("ZIP_BOMB_RATIO_EXCEEDED");
+        throw new Error("Decompressed stream compression ratio exceeds " + ratioCap + ":1 safety cap");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    await writePromise;
+  }
+  const out = new Uint8Array(total);
+  let pos = 0;
+  for (const c of chunks) {
+    out.set(c, pos);
+    pos += c.byteLength;
+  }
+  return out;
+}
+
+/* Pure-JS ZIP Central-Directory Reader + Native DecompressionStream("deflate-raw") */
+async function oaUnzipEntriesAsync(zipBytes) {
+  const len = zipBytes.byteLength;
+  if (len < 22) throw new Error("Invalid .xlsx/ZIP container: truncated (< 22 bytes)");
+  const dv = new DataView(zipBytes.buffer, zipBytes.byteOffset, zipBytes.byteLength);
+
+  // Locate End of Central Directory (0x06054b50) scanning backwards
+  const minEocd = Math.max(0, len - 65557);
+  let eocdOff = -1;
+  for (let p = len - 22; p >= minEocd; p--) {
+    if (dv.getUint32(p, true) === 0x06054b50) {
+      const commentLen = dv.getUint16(p + 20, true);
+      if (p + 22 + commentLen === len) {
+        eocdOff = p;
+        break;
+      }
+    }
+  }
+  if (eocdOff < 0) throw new Error("Invalid .xlsx/ZIP container: EOCD signature not found");
+
+  const entryCount = dv.getUint16(eocdOff + 10, true);
+  const cdSize = dv.getUint32(eocdOff + 12, true);
+  const cdOffset = dv.getUint32(eocdOff + 16, true);
+  if (entryCount === 0xffff || cdOffset === 0xffffffff) {
+    throw new Error("ZIP64 archives are rejected by air-gapped preflight safety cap");
+  }
+  if (entryCount > OA_MAX_ZIP_ENTRIES) {
+    throw new Error("ZIP entry count (" + entryCount + ") exceeds " + OA_MAX_ZIP_ENTRIES + " cap");
+  }
+  if (cdOffset + cdSize > len) {
+    throw new Error("Corrupt ZIP central directory bounds");
+  }
+
+  const dec = new TextDecoder("utf-8");
+  const files = new Map();
+  let ptr = cdOffset;
+  let totalUncompressed = 0;
+
+  for (let i = 0; i < entryCount; i++) {
+    if (ptr + 46 > len || dv.getUint32(ptr, true) !== 0x02014b50) {
+      throw new Error("Corrupt ZIP central directory header at index " + i);
+    }
+    const method = dv.getUint16(ptr + 10, true);
+    const compSize = dv.getUint32(ptr + 20, true);
+    const uncompSize = dv.getUint32(ptr + 24, true);
+    const nameLen = dv.getUint16(ptr + 28, true);
+    const extraLen = dv.getUint16(ptr + 30, true);
+    const commentLen = dv.getUint16(ptr + 32, true);
+    const localOff = dv.getUint32(ptr + 42, true);
+    const name = dec.decode(zipBytes.subarray(ptr + 46, ptr + 46 + nameLen));
+    ptr += 46 + nameLen + extraLen + commentLen;
+
+    if (name.includes("..") || name.startsWith("/") || name.startsWith("\\")) {
+      throw new Error("Unsafe ZIP member path rejected: " + name);
+    }
+    if (name.endsWith("/")) continue;
+    // Only unpack XML members needed for OOXML audit to save RAM and time
+    const normName = name.replace(/\\/g, "/");
+    const needed = (
+      normName === "xl/sharedStrings.xml" ||
+      normName === "xl/styles.xml" ||
+      normName === "xl/workbook.xml" ||
+      normName === "xl/_rels/workbook.xml.rels" ||
+      /^xl\/worksheets\/[^/]+\.xml$/i.test(normName)
+    );
+    if (!needed) continue;
+
+    if (uncompSize > OA_MAX_ENTRY_UNCOMPRESSED_BYTES) {
+      throw new Error("ZIP member " + normName + " exceeds 24 MiB uncompressed limit");
+    }
+    if (uncompSize > 4096 && (uncompSize / Math.max(1, compSize)) > 100.0) {
+      throw new Error("ZIP member " + normName + " declared compression ratio exceeds 100:1 safety cap");
+    }
+    if (localOff + 30 > len || dv.getUint32(localOff, true) !== 0x04034b50) {
+      throw new Error("Corrupt ZIP local file header for " + normName);
+    }
+    const lfNameLen = dv.getUint16(localOff + 26, true);
+    const lfExtraLen = dv.getUint16(localOff + 28, true);
+    const dataStart = localOff + 30 + lfNameLen + lfExtraLen;
+    if (dataStart + compSize > len) {
+      throw new Error("Truncated ZIP compressed payload for " + normName);
+    }
+    const compSlice = zipBytes.subarray(dataStart, dataStart + compSize);
+
+    let rawOut;
+    if (method === 0) {
+      rawOut = compSlice;
+    } else if (method === 8) {
+      rawOut = await oaDecompressStreamBounded(compSlice, "deflate-raw", OA_MAX_ENTRY_UNCOMPRESSED_BYTES);
+    } else {
+      throw new Error("Unsupported ZIP compression method " + method + " in " + normName);
+    }
+    totalUncompressed += rawOut.byteLength;
+    if (totalUncompressed > OA_MAX_TOTAL_UNCOMPRESSED_BYTES) {
+      throw new Error("Total decompressed OOXML XML exceeds 48 MiB safety cap");
+    }
+    files.set(normName, dec.decode(rawOut));
+  }
+  return files;
+}
+
+function oaParseExcelCellCoord(ref) {
+  const m = String(ref || "").match(/^([A-Za-z]+)(\d+)$/);
+  if (!m) {
+    throw new Error("OOXML security block: malformed cell reference '" + ref + "'");
+  }
+  const letters = m[1].toUpperCase();
+  const digits = m[2];
+  if (letters.length > 3 || digits.length > 7) {
+    throw new Error("OOXML security block: cell reference '" + ref + "' exceeds ECMA-376 XFD1048576 bounds");
+  }
+  let col1 = 0;
+  for (let i = 0; i < letters.length; i++) {
+    col1 = col1 * 26 + (letters.charCodeAt(i) - 64);
+  }
+  const row1 = parseInt(digits, 10);
+  if (col1 < 1 || col1 > OA_MAX_EXCEL_COL || row1 < 1 || row1 > OA_MAX_EXCEL_ROW) {
+    throw new Error("OOXML security block: cell reference '" + ref + "' exceeds ECMA-376 XFD1048576 bounds");
+  }
+  return { colIdx: col1 - 1, rowIdx: row1 - 1 };
+}
+
+function oaParseSharedStringsXml(xmlText) {
+  if (!xmlText) return [];
+  oaAssertSafeXmlNoEntity(xmlText, "xl/sharedStrings.xml", true);
+  const out = [];
+  const siRe = /<(?:\w+:)?si\b[^>]*?(?:\/>|>([\s\S]*?)<\/(?:\w+:)?si>)/g;
+  let m;
+  while ((m = siRe.exec(xmlText)) !== null) {
+    if (!m[1]) {
+      out.push("");
+      continue;
+    }
+    // Strip phonetic <rPh>...</rPh> runs before concatenating <t> text nodes
+    const body = m[1].replace(/<(?:\w+:)?rPh\b[^>]*?(?:\/>|>[\s\S]*?<\/(?:\w+:)?rPh>)/g, "");
+    const parts = [];
+    const tRe = /<(?:\w+:)?t\b[^>]*?(?:\/>|>([\s\S]*?)<\/(?:\w+:)?t>)/g;
+    let tm;
+    while ((tm = tRe.exec(body)) !== null) {
+      if (tm[1]) parts.push(oaDecodeXmlEntities(tm[1]));
+    }
+    out.push(parts.join(""));
+  }
+  return out;
+}
+
+function oaResolveWorkbookSheets(filesMap) {
+  const wbXml = filesMap.get("xl/workbook.xml") || "";
+  const relsXml = filesMap.get("xl/_rels/workbook.xml.rels") || "";
+  if (wbXml) oaAssertSafeXmlNoEntity(wbXml, "xl/workbook.xml", true);
+  if (relsXml) oaAssertSafeXmlNoEntity(relsXml, "xl/_rels/workbook.xml.rels", true);
+
+  const ridToPath = new Map();
+  const relRe = /<(?:\w+:)?Relationship\b([^>]*?)\/?>/g;
+  let rm;
+  while ((rm = relRe.exec(relsXml)) !== null) {
+    const attrs = rm[1];
+    const idM = attrs.match(/\bId\s*=\s*["']([^"']+)["']/);
+    const tgM = attrs.match(/\bTarget\s*=\s*["']([^"']+)["']/);
+    if (idM && tgM) {
+      let tg = tgM[1].replace(/^\/+/, "");
+      if (!tg.startsWith("xl/")) tg = "xl/" + tg.replace(/^(?:\.\.\/|\.\/)+/, "");
+      ridToPath.set(idM[1], tg);
+    }
+  }
+
+  const ordered = [];
+  const shRe = /<(?:\w+:)?sheet\b([^>]*?)\/?>/g;
+  let sm;
+  while ((sm = shRe.exec(wbXml)) !== null) {
+    const attrs = sm[1];
+    const nmM = attrs.match(/\bname\s*=\s*["']([^"']+)["']/);
+    const ridM = attrs.match(/\b(?:r:id|id)\s*=\s*["']([^"']+)["']/);
+    if (nmM && ridM && ridToPath.has(ridM[1])) {
+      const p = ridToPath.get(ridM[1]);
+      if (filesMap.has(p)) {
+        ordered.push({ name: oaDecodeXmlEntities(nmM[1]), path: p });
+      }
+    }
+  }
+  if (ordered.length > 0) return ordered;
+
+  const fallback = Array.from(filesMap.keys())
+    .filter(k => /^xl\/worksheets\/[^/]+\.xml$/i.test(k))
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  return fallback.map((p, idx) => ({ name: "Sheet" + (idx + 1), path: p }));
+}
+
+async function parseXlsxBytesAsync(uint8) {
+  const filesMap = await oaUnzipEntriesAsync(uint8);
+  const sharedStrings = oaParseSharedStringsXml(filesMap.get("xl/sharedStrings.xml") || "");
+  const xfStyles = oaParseStylesXml(filesMap.get("xl/styles.xml") || "");
+  const sheetDefs = oaResolveWorkbookSheets(filesMap);
+
+  const tables = [];
+  const containerFindings = [];
+  let totalCells = 0;
+  let formulaCells = 0;
+  let workbookDenseCells = 0;
+
+  for (const sdef of sheetDefs) {
+    const xml = filesMap.get(sdef.path) || "";
+    oaAssertSafeXmlNoEntity(xml, sdef.path, true);
+    const grid = [];
+    const rowRe = /<(?:\w+:)?row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?row>)/g;
+    let rMatch;
+    let maxCols = 0;
+
+    while ((rMatch = rowRe.exec(xml)) !== null) {
+      const rowAttrs = rMatch[1] || "";
+      const rowNumM = rowAttrs.match(/\br\s*=\s*["']([^"']+)["']/);
+      if (rowNumM) {
+        const rStr = rowNumM[1].trim();
+        if (!/^\d{1,7}$/.test(rStr) || parseInt(rStr, 10) < 1 || parseInt(rStr, 10) > OA_MAX_EXCEL_ROW) {
+          throw new Error("OOXML security block: row index '" + rStr + "' exceeds ECMA-376 1,048,576 limit");
+        }
+      }
+      const rowXml = rMatch[2];
+      if (!rowXml) continue;
+      const rowArr = [];
+      let nextCol = 0;
+      const cellRe = /<(?:\w+:)?c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g;
+      let cMatch;
+      while ((cMatch = cellRe.exec(rowXml)) !== null) {
+        const attrs = cMatch[1] || "";
+        const inner = cMatch[2] || "";
+        const rawRefM = attrs.match(/\br\s*=\s*["']([^"']+)["']/);
+        const typeM = attrs.match(/\bt\s*=\s*["']([^"']+)["']/);
+        const styleM = attrs.match(/\bs\s*=\s*["'](\d+)["']/);
+        const styleObj = (styleM && parseInt(styleM[1], 10) < xfStyles.length)
+          ? xfStyles[parseInt(styleM[1], 10)]
+          : null;
+
+        let cellRef;
+        let cIdx;
+        if (rawRefM) {
+          cellRef = rawRefM[1].trim().toUpperCase();
+          cIdx = oaParseExcelCellCoord(cellRef).colIdx;
+        } else {
+          cIdx = nextCol;
+          if (cIdx >= OA_MAX_EXCEL_COL) {
+            throw new Error("OOXML security block: column index (" + (cIdx + 1) + ") exceeds ECMA-376 XFD (16,384) limit");
+          }
+          cellRef = "COL" + (cIdx + 1);
+        }
+        nextCol = cIdx + 1;
+        const projectedSheetDense = (grid.length + 1) * Math.max(maxCols, cIdx + 1);
+        if (workbookDenseCells + projectedSheetDense > OA_MAX_DENSE_GRID_CELLS) {
+          throw new Error("OOXML security block: dense worksheet grid exceeds " + OA_MAX_DENSE_GRID_CELLS + "-cell memory cap");
+        }
+
+        const cType = typeM ? typeM[1] : "n";
+        const fMatch = inner.match(/<(?:\w+:)?f\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?f>)/);
+        const vMatch = inner.match(/<(?:\w+:)?v\b[^>]*?(?:\/>|>([\s\S]*?)<\/(?:\w+:)?v>)/);
+        const hasFormula = Boolean(fMatch);
+        const fText = fMatch ? oaDecodeXmlEntities(fMatch[2] || "").trim() : "";
+        const hasV = Boolean(vMatch && vMatch[1] != null && String(vMatch[1]).trim() !== "");
+        const vRaw = (vMatch && vMatch[1] != null) ? oaDecodeXmlEntities(vMatch[1]).trim() : "";
+
+        if (hasFormula) formulaCells++;
+
+        let dispVal = "";
+        if (cType === "s") {
+          const sIdx = parseInt(vRaw, 10);
+          dispVal = (Number.isInteger(sIdx) && sIdx >= 0 && sIdx < sharedStrings.length) ? sharedStrings[sIdx] : "";
+          if (OA_OOXML_ERROR_TOKENS.has(dispVal.trim().toUpperCase())) {
+            containerFindings.push({
+              check_type: "OOXML_FORMULA_ERROR_TOKEN",
+              verdict: "DISCREPANCY",
+              location: sdef.name + "!" + cellRef,
+              observed_facts: "Worksheet '" + sdef.name + "' cell " + cellRef + " contains spreadsheet error string '" + dispVal.trim() + "'.",
+              mathematical_tests: "Direct OOXML sharedString inspection detected residual evaluation error token.",
+              benign_explanations: "Commonly arises from values-pasted formula evaluation errors prior to export.",
+              repro_cli_cmd: "python3 -m truthlens_openaudit lint ./workbook.xlsx --post-correction-check"
+            });
+          }
+        } else if (cType === "inlineStr") {
+          const tParts = [];
+          const itRe = /<(?:\w+:)?t\b[^>]*?(?:\/>|>([\s\S]*?)<\/(?:\w+:)?t>)/g;
+          let itm;
+          while ((itm = itRe.exec(inner)) !== null) {
+            if (itm[1]) tParts.push(oaDecodeXmlEntities(itm[1]));
+          }
+          dispVal = tParts.join("");
+        } else if (cType === "b") {
+          dispVal = vRaw === "1" ? "TRUE" : (vRaw === "0" ? "FALSE" : vRaw);
+        } else if (cType === "e" || OA_OOXML_ERROR_TOKENS.has(vRaw.toUpperCase())) {
+          dispVal = vRaw || "#ERROR!";
+          containerFindings.push({
+            check_type: "OOXML_FORMULA_ERROR_TOKEN",
+            verdict: "DISCREPANCY",
+            location: sdef.name + "!" + cellRef,
+            observed_facts: "Worksheet '" + sdef.name + "' cell " + cellRef + (fText ? (" (formula: =" + fText + ")") : "") + " caches spreadsheet error token '" + dispVal + "'.",
+            mathematical_tests: "Direct OOXML <c t='e'><v> XML inspection detected residual evaluation error token without macro execution.",
+            benign_explanations: "Commonly arises from cross-version Excel function namespace differences (e.g., _xludf.MINIFS/XLOOKUP) or broken sheet references after tab renaming.",
+            repro_cli_cmd: "python3 -m truthlens_openaudit lint ./workbook.xlsx --post-correction-check"
+          });
+        } else {
+          if (hasFormula && !hasV) {
+            const fAttrs = fMatch[1] || "";
+            const isSharedChild = /\bt\s*=\s*["']shared["']/i.test(fAttrs) && !fText;
+            if (!isSharedChild) {
+              containerFindings.push({
+                check_type: "OOXML_UNCACHED_FORMULA",
+                verdict: "DISCREPANCY",
+                location: sdef.name + "!" + cellRef,
+                observed_facts: "Worksheet '" + sdef.name + "' cell " + cellRef + " contains formula '=" + fText + "' with no cached <v> value.",
+                mathematical_tests: "OOXML structure check verified <f> element present while <v> value cache node is absent.",
+                benign_explanations: "Typically produced when spreadsheets are written programmatically (openpyxl/XlsxWriter/pandas) and saved without a desktop recalculation pass.",
+                repro_cli_cmd: "python3 -m truthlens_openaudit lint ./workbook.xlsx --post-correction-check"
+              });
+            }
+          }
+          dispVal = hasV ? (cType === "str" ? vRaw : oaFormatStyledExcelNumber(vRaw, styleObj)) : "";
+        }
+
+        while (rowArr.length <= cIdx) rowArr.push("");
+        rowArr[cIdx] = String(dispVal).trim();
+        if (rowArr[cIdx] !== "" || hasFormula) totalCells++;
+      }
+      if (rowArr.some(x => x !== "")) {
+        if (rowArr.length > maxCols) maxCols = rowArr.length;
+        grid.push(rowArr);
+      }
+    }
+    for (const r of grid) {
+      while (r.length < maxCols) r.push("");
+    }
+    workbookDenseCells += grid.length * maxCols;
+    if (workbookDenseCells > OA_MAX_DENSE_GRID_CELLS) {
+      throw new Error("OOXML security block: cumulative workbook grid exceeds " + OA_MAX_DENSE_GRID_CELLS + "-cell memory cap");
+    }
+    if (grid.length > 0) {
+      tables.push({ title: sdef.name, rows: grid });
+    }
+  }
+
+  return {
+    format: "xlsx",
+    tables,
+    prose: tables.map(t => t.title + "\n" + t.rows.map(r => r.join("\t")).join("\n")).join("\n\n"),
+    containerFindings,
+    scannedCells: Math.max(totalCells, 1),
+    formulaCells
+  };
+}
+
+/* RFC 4180 CSV / TSV 2D Grid Parser */
+function parseCsvOrTsvText(rawText, forcedDelim) {
+  let text = String(rawText || "").replace(/^\uFEFF/, "");
+  const firstLine = (text.split(/\r?\n/).find(l => l.trim().length > 0) || "");
+  const delim = forcedDelim || ((firstLine.split("\t").length > firstLine.split(",").length) ? "\t" : ",");
+
+  const rows = [];
+  let curRow = [];
+  let curField = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (i + 1 < text.length && text[i + 1] === '"') {
+          curField += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        curField += ch;
+      }
+    } else {
+      if (ch === '"' && curField.length === 0) {
+        inQuotes = true;
+      } else if (ch === delim) {
+        curRow.push(curField.trim());
+        curField = "";
+      } else if (ch === "\r" || ch === "\n") {
+        if (ch === "\r" && i + 1 < text.length && text[i + 1] === "\n") i++;
+        curRow.push(curField.trim());
+        curField = "";
+        if (curRow.some(c => c !== "")) rows.push(curRow);
+        curRow = [];
+      } else {
+        curField += ch;
+      }
+    }
+  }
+  if (curField.length > 0 || curRow.length > 0) {
+    curRow.push(curField.trim());
+    if (curRow.some(c => c !== "")) rows.push(curRow);
+  }
+  let maxC = 0;
+  for (const r of rows) if (r.length > maxC) maxC = r.length;
+  for (const r of rows) while (r.length < maxC) r.push("");
+  const cellCnt = rows.reduce((acc, r) => acc + r.filter(Boolean).length, 0);
+  return {
+    format: delim === "\t" ? "tsv" : "csv",
+    tables: rows.length > 0 ? [{ title: "Delimited Table", rows }] : [],
+    prose: text,
+    containerFindings: [],
+    scannedCells: Math.max(cellCnt, 1)
+  };
+}
+
+/* Pure-JS JATS XML & HTML Merged-Cell (`rowspan` / `colspan`) Flattener + `<sup>` Scientific Exponent Preserver */
+function oaStripTagsPreserveSup(markup) {
+  const withSup = String(markup || "").replace(/<(?:\w+:)?sup\b[^>]*>\s*([−\-+]?\d+)\s*<\/(?:\w+:)?sup>/gi, "^$1");
+  return oaDecodeXmlEntities(withSup.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+}
+
+function parseJatsOrHtmlText(rawMarkup) {
+  const src = String(rawMarkup || "");
+  oaAssertSafeXmlNoEntity(src, "JATS/HTML document");
+
+  const tables = [];
+  let scannedCells = 0;
+  const wrapRe = /<(?:\w+:)?(?:table-wrap|table)\b[^>]*>([\s\S]*?)<\/(?:\w+:)?(?:table-wrap|table)>/gi;
+  let wm;
+  let tblIdx = 0;
+
+  // Match outer <table-wrap> first; if none, match standalone <table>
+  const hasTableWrap = /<(?:\w+:)?table-wrap\b/i.test(src);
+  const blockRegex = hasTableWrap
+    ? /<(?:\w+:)?table-wrap\b[^>]*>([\s\S]*?)<\/(?:\w+:)?table-wrap>/gi
+    : /<(?:\w+:)?table\b[^>]*>([\s\S]*?)<\/(?:\w+:)?table>/gi;
+
+  while ((wm = blockRegex.exec(src)) !== null) {
+    tblIdx++;
+    const block = wm[1];
+    const capM = block.match(/<(?:\w+:)?(?:caption|label)\b[^>]*>([\s\S]*?)<\/(?:\w+:)?(?:caption|label)>/i);
+    const footM = block.match(/<(?:\w+:)?table-wrap-foot\b[^>]*>([\s\S]*?)<\/(?:\w+:)?table-wrap-foot>/i);
+    const title = capM ? oaStripTagsPreserveSup(capM[1]) : ("Table " + tblIdx);
+    const footnote = footM ? oaStripTagsPreserveSup(footM[1]) : "";
+
+    const grid = [];
+    const spans = new Map(); // "r,c" -> val
+    let rIdx = 0;
+    let maxCols = 0;
+    const trRe = /<(?:\w+:)?tr\b[^>]*?(?:\/>|>([\s\S]*?)<\/(?:\w+:)?tr>)/gi;
+    let trM;
+    while ((trM = trRe.exec(block)) !== null) {
+      if (!trM[1]) continue;
+      const row = [];
+      let cIdx = 0;
+      while (spans.has(rIdx + "," + cIdx)) {
+        row.push(spans.get(rIdx + "," + cIdx));
+        spans.delete(rIdx + "," + cIdx);
+        cIdx++;
+      }
+      const cellRe = /<(?:\w+:)?(?:th|td)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?(?:th|td)>)/gi;
+      let cm;
+      while ((cm = cellRe.exec(trM[1])) !== null) {
+        while (spans.has(rIdx + "," + cIdx)) {
+          row.push(spans.get(rIdx + "," + cIdx));
+          spans.delete(rIdx + "," + cIdx);
+          cIdx++;
+        }
+        const attrs = cm[1] || "";
+        const val = cm[2] ? oaStripTagsPreserveSup(cm[2]) : "";
+        const rsM = attrs.match(/\browspan\s*=\s*["']?(\d+)/i);
+        const csM = attrs.match(/\bcolspan\s*=\s*["']?(\d+)/i);
+        const rs = Math.min(64, Math.max(1, rsM ? parseInt(rsM[1], 10) : 1));
+        const cs = Math.min(64, Math.max(1, csM ? parseInt(csM[1], 10) : 1));
+
+        for (let dc = 0; dc < cs; dc++) {
+          row.push(val);
+          scannedCells++;
+          for (let dr = 1; dr < rs; dr++) {
+            spans.set((rIdx + dr) + "," + (cIdx + dc), val);
+          }
+        }
+        cIdx += cs;
+      }
+      while (spans.has(rIdx + "," + cIdx)) {
+        row.push(spans.get(rIdx + "," + cIdx));
+        spans.delete(rIdx + "," + cIdx);
+        cIdx++;
+      }
+      if (row.some(x => x !== "")) {
+        if (row.length > maxCols) maxCols = row.length;
+        grid.push(row);
+      }
+      rIdx++;
+    }
+    for (const r of grid) while (r.length < maxCols) r.push("");
+    if (grid.length > 0) {
+      tables.push({ title, footnote, rows: grid });
+    }
+  }
+
+  // Extract prose preserving paragraph breaks for +-500c B6 p_adj context scoping
+  const paraReplaced = src.replace(/<\/(?:\w+:)?(?:p|sec|title|caption|table-wrap-foot|div|li|tr)>/gi, "\n\n");
+  const prose = oaStripTagsPreserveSup(paraReplaced.replace(/\n\s*\n/g, " __OA_PARA__ "))
+    .replace(/__OA_PARA__/g, "\n\n");
+
+  return {
+    format: "jats_html",
+    tables,
+    prose,
+    containerFindings: [],
+    scannedCells: Math.max(scannedCells, Math.max(1, Math.floor(prose.length / 60)))
+  };
+}
+
+/* Markdown Pipe Tables / LaTeX Tabular + Free-Text Parser */
+function parsePlainOrMarkdownText(rawText) {
+  const text = String(rawText || "");
+  const lines = text.split(/\r?\n/);
+  const tables = [];
+  let curPipe = [];
+
+  function flushPipe() {
+    if (curPipe.length >= 2) {
+      const rows = [];
+      let maxC = 0;
+      for (const ln of curPipe) {
+        const inner = ln.trim().replace(/^\|/, "").replace(/\|$/, "");
+        const cells = inner.split("|").map(c => c.trim());
+        // Skip markdown alignment row |---|---|
+        if (cells.every(c => /^:?-{2,}:?$/.test(c))) continue;
+        if (cells.length > maxC) maxC = cells.length;
+        rows.push(cells);
+      }
+      for (const r of rows) while (r.length < maxC) r.push("");
+      if (rows.length >= 2) tables.push({ title: "Markdown Table " + (tables.length + 1), rows });
+    }
+    curPipe = [];
+  }
+
+  for (const ln of lines) {
+    if ((ln.match(/\|/g) || []).length >= 2) curPipe.push(ln);
+    else flushPipe();
+  }
+  flushPipe();
+
+  const cellCnt = tables.reduce((a, t) => a + t.rows.reduce((b, r) => b + r.length, 0), 0);
+  return {
+    format: "text",
+    tables,
+    prose: text,
+    containerFindings: [],
+    scannedCells: Math.max(cellCnt, Math.max(1, Math.floor(text.length / 50)))
+  };
+}
+
+/* --- B1..B7 BENIGN CONTEXT CLASSIFIERS (100% PARITY WITH observatory_v4.py & clinical_verify.py) --- */
+const OA_B6_MULTI_OR_SPHERICITY_RE = /(?:\bbh[-–\s]?fdr\b|\bfdr\b|false\s+discovery\s+rate|benjamini[-–\s]+hochberg|benjamini[-–\s]+yekutieli|\bholm(?:[-–\s]+bonferroni)?\b|\bbonferroni\b|\bsidak\b|\b\u0161id\u00e1k\b|\btukey(?:'s)?\b|\bdunnett(?:'s)?\b|\bscheff[e\u00e9]\b|\bp[_\-\s]?adj(?:usted)?\b|adjusted\s+p(?:-?values?)?|corrected\s+p(?:-?values?)?|multiple[-–\s]+(?:testing|comparisons?|endpoints?|hypotheses)\b|\bq[-–\s]?values?\b|\bfwer\b|family[-–\s]?wise|greenhouse[-–\s]+geisser|huynh[-–\s]+feldt)/i;
+const OA_B6_ONE_TAILED_ONLY_RE = /(?:\bone[-–\s]+(?:tailed|sided)\b|\b1[-–\s]+(?:tailed|sided)\b|directional\s+hypothesis)/i;
+const OA_B6_SPHERICITY_ONLY_RE = /(?:greenhouse[-–\s]+geisser|huynh[-–\s]+feldt)/i;
+
+function oaIsB6DirectionallyPlausible(stType, df1, df2, statVal, opRaw, pVal, res, ctxWindow) {
+  if (res.status === "ONE_TAILED_OR_CORRECTED_CANDIDATE") return true;
+  const hasMulti = OA_B6_MULTI_OR_SPHERICITY_RE.test(ctxWindow);
+  const hasOneTail = OA_B6_ONE_TAILED_ONLY_RE.test(ctxWindow);
+  if (!hasMulti && !hasOneTail) return false;
+  // Pure one-tailed cue without multiple-testing: oaSolveStat already evaluated 0.5*p and did not match
+  if (!hasMulti && hasOneTail) return false;
+
+  const pParsed = parsePInput(opRaw + pVal);
+  if (!pParsed.ok) return false;
+  let repHi = 1.0;
+  if (pParsed.op === "<") repHi = pParsed.token.val;
+  else if (pParsed.op === "=" || pParsed.op === "<=") repHi = Math.min(1.0, pParsed.token.hi);
+
+  let pFloor = res.pMin;
+  const kind = String(stType || "").toLowerCase();
+  if (hasOneTail && (kind === "t" || kind === "r" || kind === "z")) {
+    pFloor *= 0.5;
+  } else if (kind === "f" && OA_B6_SPHERICITY_ONLY_RE.test(ctxWindow)) {
+    // Box (1954) exact Greenhouse-Geisser lower bound: epsilon >= 1 / df1
+    const d1N = Number(df1), d2N = Number(df2), sN = Number(statVal);
+    if (Number.isFinite(d1N) && d1N > 1 && Number.isFinite(d2N) && d2N > 0 && Number.isFinite(sN) && sN >= 0 && sN < 1) {
+      const pGg = upperTailP("f", res.sHi != null ? res.sHi : sN, 1.0, d2N / d1N);
+      if (Number.isFinite(pGg)) pFloor = Math.min(pFloor, pGg);
+    }
+  }
+  return repHi >= (pFloor - 1e-9);
+}
+
+const OA_B7_NON_ARITH_RE = /\b(?:medians?|iqr|interquartile(?:\s+range)?|geometric\s+means?|gmr|log-transformed|least-squares\s+means?|ls-?means?|estimated\s+marginal\s+means?|covariate-adjusted|ancova|propensity(?:\s+score)?-matched|iptw|weighted\s*%|survey-weighted|inverse-probability|multiply\s+imputed|multiple\s+imputation|imputed|imputation|rubin'?s\s+rules?|cochran[-–\s]+mantel[-–\s]+haenszel|\bcmh\b|per\s+(?:participant|subject|patient)|calculated\s+estimates?)/i;
+
+const OA_B4_CONT_OR_SURV_PCT_RE = /(?:\bhba1c\b|\ba1c\b|\blvef\b|ejection\s+fraction|\bfev1\b|\bfvc\b|\bspo2\b|oxygen\s+saturation|hematocrit|body\s+fat|percent(?:age)?\s+change|%\s*change|change\s+from\s+baseline|relative\s+change|bioavailability|stenosis|time\s+in\s+range|per\s+(?:participant|subject|patient)|kaplan[-–\s]+meier|km\s+estimate|actuarial|progression[-–\s]+free|\bpfs\b|\bdfs\b|\befs\b|disease[-–\s]+free|event[-–\s]+free|relapse[-–\s]+free|freedom\s+from|overall\s+survival|survival\s+rate|cumulative\s+incidence|recurrence|failure\s+rate|multiple\s+imputation|multiply\s+imputed|rubin'?s\s+rules?)/i;
+
+const OA_CONT_PHYS_UNIT_RE = /\b(?:mg\/dl|mmol\/l|mmhg|kg\/m|ml\/min|ng\/ml|pg\/ml|iu\/l|seconds|minutes|hours|months|years)\b/i;
+const OA_EURO_THOUSANDS_DF_RE = /^[1-9]\d{0,2}\.\d{3}$/;
+
+function oaNormalizeSciP(rawP) {
+  let s = String(rawP || "").trim().replace(/\u2212/g, "-");
+  const m = s.match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*[×xX*]\s*10\s*\^?\s*([+-]?\d+)$/);
+  if (m) return m[1] + "e" + m[2];
+  return s;
+}
+
+function oaScanInlineStatTriplets(proseText) {
+  const findings = [];
+  const text = String(proseText || "").replace(/\u2212/g, "-");
+  // Match F(df1, df2) = stat, p =/< val  OR  t/chi2/χ²/r/Q(df) = stat, p =/< val  OR  z = stat, p =/< val
+  const statRe = /(?:(\b[Ff])\s*\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*\)|(\b[TtRrQq]|\bchi2\b|χ\^?2|χ²)\s*\(\s*(\d+(?:\.\d+)?)(?:\s*,\s*[nN]\s*=\s*\d+)?\s*\)|(\b[Zz]))\s*=\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*[,;]\s*[pP]\s*(<=|>=|<|>|=|≤|≥)\s*((?:\d+(?:\.\d*)?|\.\d+)(?:\s*[×xX*]\s*10\s*\^?\s*[+-]?\d+|[eE][+-]?\d+)?)(?!\s*[×xX*\^]\s*[A-Za-z])/g;
+
+  let m;
+  while ((m = statRe.exec(text)) !== null) {
+    const rawMatch = m[0];
+    let stType, df1 = null, df2 = null;
+    if (m[1]) {
+      stType = "F"; df1 = m[2]; df2 = m[3];
+    } else if (m[4]) {
+      const kRaw = m[4];
+      if (/chi2|χ/i.test(kRaw)) stType = "chi2";
+      else if (kRaw === "Q") stType = "Q";
+      else if (kRaw === "q") continue; // Skip lowercase Tukey q
+      else stType = kRaw.toLowerCase();
+      df1 = m[5];
+    } else {
+      stType = "z";
+    }
+    const statVal = m[7];
+    const opRaw = m[8] === "≤" ? "<=" : (m[8] === "≥" ? ">=" : m[8]);
+    const pVal = oaNormalizeSciP(m[9]);
+
+    const pos = m.index;
+    const paraLo = Math.max(0, text.lastIndexOf("\n\n", pos) >= 0 ? text.lastIndexOf("\n\n", pos) + 2 : pos - 500, pos - 500);
+    const nextBreak = text.indexOf("\n\n", pos + rawMatch.length);
+    const paraHi = Math.min(text.length, nextBreak >= 0 ? nextBreak : pos + rawMatch.length + 500, pos + rawMatch.length + 500);
+    const ctxWindow = text.slice(paraLo, paraHi);
+
+    // Wave-2 TKT-079 guards: F(1, 1) factorial shorthand & European thousands-separator df
+    if (stType === "F" && (df1 === "1" || df1 === "1.0") && (df2 === "1" || df2 === "1.0")) {
+      findings.push({
+        check_type: "STAT_TRIPLET",
+        verdict: "BENIGN_EXEMPT",
+        exempted_by: ["B7_NON_ARITHMETIC_ESTIMATOR_CONTEXT"],
+        location: "Prose @" + pos,
+        matched: rawMatch,
+        observed_facts: "Detected 2x2 factorial shorthand '" + rawMatch + "' with df = (1, 1).",
+        mathematical_tests: "F(1, 1) lists both numerator factor degrees of freedom rather than residual error df2.",
+        benign_explanations: "Automatically exempted as low-confidence factorial df shorthand notation.",
+        repro_cli_cmd: "python3 -m truthlens_openaudit stat-verify --type F --df1 1 --df2 1 --stat " + statVal + " --p " + pVal
+      });
+      continue;
+    }
+
+    if (stType === "F" && (OA_EURO_THOUSANDS_DF_RE.test(df1) || OA_EURO_THOUSANDS_DF_RE.test(df2))) {
+      const d1Alt = OA_EURO_THOUSANDS_DF_RE.test(df1) ? df1.replace(".", "") : df1;
+      const d2Alt = OA_EURO_THOUSANDS_DF_RE.test(df2) ? df2.replace(".", "") : df2;
+      const altRes = oaSolveStat({ type: "F", df1: d1Alt, df2: d2Alt, stat: statVal, p: opRaw + pVal });
+      if (altRes.status === "CONSISTENT" || altRes.status === "ROUNDING_CONVENTION_DEPENDENT") {
+        findings.push({
+          check_type: "STAT_TRIPLET",
+          verdict: "BENIGN_EXEMPT",
+          exempted_by: ["B7_NON_ARITHMETIC_ESTIMATOR_CONTEXT"],
+          location: "Prose @" + pos,
+          matched: rawMatch,
+          observed_facts: "Reported '" + rawMatch + "' uses European thousands separator in degrees of freedom.",
+          mathematical_tests: "Evaluating integer df = (" + d1Alt + ", " + d2Alt + ") yields p = " + altRes.pPt.toFixed(5) + " (" + altRes.status + ").",
+          benign_explanations: "Benign European decimal-point thousands separator convention (e.g., 2.454 = 2,454).",
+          repro_cli_cmd: "python3 -m truthlens_openaudit stat-verify --type F --df1 " + d1Alt + " --df2 " + d2Alt + " --stat " + statVal + " --p " + pVal
+        });
+        continue;
+      }
+    }
+
+    const res = oaSolveStat({ type: stType, df1, df2, stat: statVal, p: opRaw + pVal });
+    if (res.status === "INPUT_ERROR" || res.status === "INCONCLUSIVE") continue;
+
+    const cliParts = ["python3 -m truthlens_openaudit stat-verify --type", stType];
+    if (df1 != null) cliParts.push("--df1", df1);
+    if (df2 != null) cliParts.push("--df2", df2);
+    cliParts.push("--stat", statVal);
+    if (opRaw !== "=") cliParts.push("--op", "'" + opRaw + "'");
+    cliParts.push("--p", pVal);
+    const cliCmd = cliParts.join(" ");
+
+    if (res.status === "CONSISTENT") {
+      findings.push({
+        check_type: "STAT_TRIPLET",
+        verdict: "CONSISTENT",
+        exempted_by: [],
+        location: "Prose @" + pos,
+        matched: rawMatch,
+        p_interval: [res.pMin, res.pMax],
+        alpha_005_crossed: false,
+        observed_facts: "Reported test triplet '" + rawMatch + "'.",
+        mathematical_tests: "Closed-interval pre-image p in [" + res.pMin.toExponential(4) + ", " + res.pMax.toExponential(4) + "] (point " + res.pPt.toExponential(4) + ") is CONSISTENT under dual rounding.",
+        benign_explanations: "Verified consistent across ROUND_HALF_UP and ROUND_HALF_EVEN.",
+        repro_cli_cmd: cliCmd
+      });
+    } else if (
+      res.status === "ROUNDING_CONVENTION_DEPENDENT" ||
+      res.status === "ONE_TAILED_OR_CORRECTED_CANDIDATE" ||
+      oaIsB6DirectionallyPlausible(stType, df1, df2, statVal, opRaw, pVal, res, ctxWindow)
+    ) {
+      const isB6 = res.status === "ONE_TAILED_OR_CORRECTED_CANDIDATE" ||
+        (res.status !== "ROUNDING_CONVENTION_DEPENDENT" && oaIsB6DirectionallyPlausible(stType, df1, df2, statVal, opRaw, pVal, res, ctxWindow));
+      const guard = isB6 ? "B6_ADJUSTED_P_OR_ALT_TAIL" : "B1_DUAL_ROUNDING_OR_TWO_STEP";
+      findings.push({
+        check_type: "STAT_TRIPLET",
+        verdict: "BENIGN_EXEMPT",
+        exempted_by: [guard],
+        location: "Prose @" + pos,
+        matched: rawMatch,
+        p_interval: [res.pMin, res.pMax],
+        alpha_005_crossed: Boolean(res.alphaCrossed),
+        observed_facts: "Reported test triplet '" + rawMatch + "' within context matching " + guard + ".",
+        mathematical_tests: "Unadjusted two-sided interval p in [" + res.pMin.toFixed(6) + ", " + res.pMax.toFixed(6) + "] resolved via " + guard + " (" + res.status + ").",
+        benign_explanations: "Compatible with multiple-testing adjustment (BH-FDR / Bonferroni / Holm), sphericity correction, one-tailed test, or boundary rounding.",
+        repro_cli_cmd: cliCmd
+      });
+    } else {
+      // Check WAVE1-BUG-04: F(1, df2) mislabeled t(df2) check for transparent triage
+      let tAliasNote = "";
+      if (stType === "F" && Number(df1) === 1 && df2 != null) {
+        const vt = oaSolveStat({ type: "t", df1: df2, stat: statVal, p: opRaw + pVal });
+        if (vt.status === "CONSISTENT") {
+          tAliasNote = " Note: two-tailed Student t(" + df2 + ") = " + statVal + " yields p = " + vt.pPt.toFixed(5) + " (consistent with printed p; likely t statistic labeled as F(1, " + df2 + ")).";
+        }
+      }
+      findings.push({
+        check_type: "STAT_TRIPLET",
+        verdict: "DISCREPANCY",
+        exempted_by: [],
+        location: "Prose @" + pos,
+        matched: rawMatch,
+        p_interval: [res.pMin, res.pMax],
+        alpha_005_crossed: Boolean(res.alphaCrossed),
+        observed_facts: "Reported test triplet '" + rawMatch + "'.",
+        mathematical_tests: "Closed-interval pre-image yields feasible p in [" + res.pMin.toFixed(6) + ", " + res.pMax.toFixed(6) + "] (point " + res.pPt.toFixed(6) + "; alpha=0.05 crossed=" + Boolean(res.alphaCrossed) + ")." + tAliasNote,
+        benign_explanations: "Candidate benign explanations include cross-column transcription between omnibus and post-hoc rows, undisclosed multiple-comparison adjustment, or fractional degrees-of-freedom display rounding.",
+        repro_cli_cmd: cliCmd
+      });
+    }
+  }
+  return findings;
+}
+
+/* Helper matching sem_verify.py `_clean_numeric_cell` */
+function oaCleanSemNumericCell(cellTxt) {
+  let s = String(cellTxt == null ? "" : cellTxt).trim().replace(/\u2212/g, "-").replace(/[*†‡]+$/g, "").trim();
+  s = s.replace(/\s*[\(\[][+-]?(?:\d+(?:\.\d*)?|\.\d+)[\)\]]\s*$/, "").replace(/[*†‡]+$/g, "").trim();
+  if (!s) return null;
+  if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)) return s;
+  return null;
+}
+
+function oaEmitSemConstructFinding(findings, title, rowLabel, curLoadings, pendingCr, pendingAve) {
+  // Validate all loading tokens parse cleanly; if any token (e.g. "0.82ᵃ") is invalid, skip (SEM_INPUT_ERROR parity, never false DISCREPANCY)
+  if (!curLoadings || curLoadings.length < 2 || (!pendingCr && !pendingAve)) return;
+  if (!curLoadings.every(x => /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(String(x)))) return;
+  const semRes = oaSolveSem({ loadings: curLoadings, cr: pendingCr || undefined, ave: pendingAve || undefined });
+  const cmd = "python3 -m truthlens_openaudit sem-verify --loadings " + curLoadings.join(",") +
+    (pendingCr ? (" --cr " + pendingCr) : "") + (pendingAve ? (" --ave " + pendingAve) : "");
+  if (semRes.status === "SEM_CONSISTENT") {
+    findings.push({
+      check_type: "SEM_CONSTRUCT",
+      verdict: "CONSISTENT",
+      exempted_by: [],
+      location: title + " :: " + rowLabel,
+      observed_facts: "Construct '" + rowLabel + "' (k=" + curLoadings.length + ") loadings [" + curLoadings.join(", ") + "] with CR=" + (pendingCr || "N/A") + ", AVE=" + (pendingAve || "N/A") + ".",
+      mathematical_tests: "40-digit BigInt O(k log k) water-filling joint interval CR in [" + (semRes.crInterval || []).join(", ") + "], AVE in [" + (semRes.aveInterval || []).join(", ") + "] -> SEM_CONSISTENT.",
+      benign_explanations: "Standardized factor loadings jointly reproduce printed CR and AVE within rounding bounds.",
+      repro_cli_cmd: cmd
+    });
+  } else if (semRes.status === "SEM_ROUNDING_DEPENDENT" || semRes.status === "SEM_ALTERNATIVE_FORMULA_CANDIDATE" || semRes.status === "SEM_EXEMPT_UNSTANDARDIZED") {
+    const gTag = semRes.status === "SEM_EXEMPT_UNSTANDARDIZED" ? "B7_NON_ARITHMETIC_ESTIMATOR_CONTEXT" : "B1_DUAL_ROUNDING_OR_TWO_STEP";
+    findings.push({
+      check_type: "SEM_CONSTRUCT",
+      verdict: "BENIGN_EXEMPT",
+      exempted_by: [gTag],
+      location: title + " :: " + rowLabel,
+      observed_facts: "Construct '" + rowLabel + "' (k=" + curLoadings.length + ") returned " + semRes.status + ".",
+      mathematical_tests: "Attainable intervals CR=" + JSON.stringify(semRes.crInterval || []) + ", AVE=" + JSON.stringify(semRes.aveInterval || []) + " (diagnostics=" + JSON.stringify(semRes.diagnostics || []) + ").",
+      benign_explanations: "Compatible with truncation rounding, Cronbach's alpha / swapped column convention, or unstandardized parameter outside [-1, 1].",
+      repro_cli_cmd: cmd
+    });
+  } else if (semRes.status === "SEM_DISCREPANCY") {
+    findings.push({
+      check_type: "SEM_CONSTRUCT",
+      verdict: "DISCREPANCY",
+      exempted_by: [],
+      location: title + " :: " + rowLabel,
+      observed_facts: "Construct '" + rowLabel + "' (k=" + curLoadings.length + ") prints loadings [" + curLoadings.join(", ") + "] with CR=" + (pendingCr || "N/A") + ", AVE=" + (pendingAve || "N/A") + ".",
+      mathematical_tests: "40-digit BigInt joint attainability yields CR in [" + (semRes.crInterval || []).join(", ") + "] (point " + semRes.pointCr + ") and AVE in [" + (semRes.aveInterval || []).join(", ") + "] (point " + semRes.pointAve + ") -> SEM_DISCREPANCY.",
+      benign_explanations: "Consistent with unprinted correlated error covariances cov(e_i, e_j) != 0 from Modification Indices, Raykov's rho formula, or summary CR/AVE retained after item deletion.",
+      repro_cli_cmd: cmd
+    });
+  }
+}
+
+/* Scan 2D Tables for SEM (CR/AVE), GRIM/GRIMMER, Ratio k/N (%) & Clopper-Pearson CI, and 2D Plot Jitter */
+function oaAuditTable2D(tableObj) {
+  const findings = [];
+  const rows = tableObj.rows || [];
+  if (rows.length < 2) return findings;
+  const title = String(tableObj.title || "Table");
+  const footnote = String(tableObj.footnote || "");
+  const tableCtx = title + " " + footnote + " " + rows[0].join(" ");
+
+  const hdr = rows[0].map(c => String(c || "").trim());
+  const hdrLow = hdr.map(h => h.toLowerCase());
+  const joinedHdr = hdr.join(" | ");
+
+  // Hard-negative unstandardized regression / OR / HR table check (exact parity with sem_verify.py)
+  const hasUnstdHdr = /\b(?:odds\s*ratios?|hazard\s*ratios?|\bor\b|\bhr\b|irr|rr)\b/i.test(joinedHdr);
+  let loadCol = -1, crCol = -1, aveCol = -1, kCol = -1, constructCol = -1;
+  for (let idx = 0; idx < hdrLow.length; idx++) {
+    const hl = hdrLow[idx];
+    if (loadCol < 0 && /(?:standardized\s*)?(?:factor\s*)?loadings?|\blambda\b|std\.?\s*est/.test(hl)) loadCol = idx;
+    else if (crCol < 0 && (/composite\s*reliability|\brho[_\s]*c\b|\bcr\b/.test(hl) && !/critical\s*ratio|c\.r\./.test(hl))) crCol = idx;
+    else if (aveCol < 0 && /average\s*variance\s*extracted|\bave\b/.test(hl)) aveCol = idx;
+    else if (kCol < 0 && /^(?:k|n[_\s]*items?|items|indicators|#?\s*items|num(?:ber)?\s+of\s+items)$/.test(hl)) kCol = idx;
+    else if (constructCol < 0 && /\b(?:construct|factor|latent|dimension|variable|scale)\b/.test(hl)) constructCol = idx;
+  }
+  if (constructCol < 0) constructCol = 0;
+
+  if (hasUnstdHdr && crCol < 0 && aveCol < 0) {
+    findings.push({
+      check_type: "SEM_CONSTRUCT",
+      verdict: "BENIGN_EXEMPT",
+      exempted_by: ["B7_NON_ARITHMETIC_ESTIMATOR_CONTEXT"],
+      location: title,
+      observed_facts: "Table '" + title + "' header matches unstandardized regression / OR / HR reporting.",
+      mathematical_tests: "SEM_EXEMPT_UNSTANDARDIZED hard-negative header guard bypassed [-1, 1] CFA loading check.",
+      benign_explanations: "Odds ratios, hazard ratios, and regression slopes are unstandardized parameters outside [-1, 1].",
+      repro_cli_cmd: "python3 -m truthlens_openaudit sem-verify --help"
+    });
+    return findings;
+  }
+
+  // 1. Check if table is a CFA / SEM Measurement Table (CR & AVE columns)
+  if (crCol >= 0 || aveCol >= 0) {
+    if (hasUnstdHdr) {
+      findings.push({
+        check_type: "SEM_CONSTRUCT",
+        verdict: "BENIGN_EXEMPT",
+        exempted_by: ["B7_NON_ARITHMETIC_ESTIMATOR_CONTEXT"],
+        location: title,
+        observed_facts: "Table '" + title + "' contains unstandardized OR/HR headers alongside reliability columns.",
+        mathematical_tests: "SEM_EXEMPT_UNSTANDARDIZED guard bypassed standardized [-1, 1] CFA loading check.",
+        benign_explanations: "Odds ratios and hazard ratios are unstandardized regression quantities outside [-1, 1].",
+        repro_cli_cmd: "python3 -m truthlens_openaudit sem-verify --help"
+      });
+      return findings;
+    }
+
+    let isListCellMode = false;
+    if (loadCol >= 0) {
+      for (let r = 1; r < Math.min(rows.length, 50); r++) {
+        const cRaw = String(rows[r][loadCol] || "").trim();
+        if (cRaw && /[,;/]/.test(cRaw)) {
+          const parts = cRaw.split(/[,;/]+/).map(p => p.trim()).filter(Boolean);
+          if (parts.filter(p => oaCleanSemNumericCell(p) !== null).length >= 2) {
+            isListCellMode = true;
+            break;
+          }
+        }
+      }
+    }
+
+    if (isListCellMode || (loadCol < 0 && kCol >= 0)) {
+      for (let r = 1; r < rows.length; r++) {
+        const row = rows[r];
+        const cName = String(row[constructCol] || "").trim() || ("Row_" + (r + 1));
+        const crS = crCol >= 0 ? oaCleanSemNumericCell(row[crCol]) : null;
+        const aveS = aveCol >= 0 ? oaCleanSemNumericCell(row[aveCol]) : null;
+        if (!crS && !aveS) continue;
+        if (isListCellMode && loadCol >= 0 && String(row[loadCol] || "").trim()) {
+          const rawParts = String(row[loadCol]).trim().split(/[,;/]+/).map(p => p.trim()).filter(Boolean);
+          const normList = rawParts.map(p => oaCleanSemNumericCell(p) || p);
+          oaEmitSemConstructFinding(findings, title, cName, normList, crS, aveS);
+        } else if (kCol >= 0 && crS && aveS) {
+          const kClean = oaCleanSemNumericCell(row[kCol]);
+          if (kClean && /^\d+$/.test(kClean)) {
+            const semEnv = oaSolveSem({ loadings: [], k: kClean, cr: crS, ave: aveS });
+            const cmd = "python3 -m truthlens_openaudit sem-verify --k " + kClean + " --cr " + crS + " --ave " + aveS;
+            if (semEnv.status === "SEM_CONSISTENT") {
+              findings.push({
+                check_type: "SEM_SUMMARY_ENVELOPE",
+                verdict: "CONSISTENT",
+                exempted_by: [],
+                location: title + " :: " + cName,
+                observed_facts: "SEM summary row '" + cName + "' reports k=" + kClean + ", CR=" + crS + ", AVE=" + aveS + ".",
+                mathematical_tests: "Cauchy-Schwarz / Spearman-Brown envelope CR in [" + semEnv.crEnvelope.join(", ") + "] -> SEM_CONSISTENT.",
+                benign_explanations: "Summary CR and AVE satisfy closed-interval Cauchy-Schwarz attainability.",
+                repro_cli_cmd: cmd
+              });
+            } else if (semEnv.status === "SEM_DISCREPANCY") {
+              findings.push({
+                check_type: "SEM_SUMMARY_ENVELOPE",
+                verdict: "DISCREPANCY",
+                exempted_by: [],
+                location: title + " :: " + cName,
+                observed_facts: "SEM summary row '" + cName + "' reports k=" + kClean + ", CR=" + crS + ", AVE=" + aveS + ".",
+                mathematical_tests: "For k=" + kClean + " and AVE=" + aveS + ", maximum Cauchy-Schwarz attainable CR interval is [" + semEnv.crEnvelope.join(", ") + "] -> SEM_DISCREPANCY.",
+                benign_explanations: "Consistent with CR/AVE column transposition, correlated indicator residuals, or item-count k mismatch after item pruning.",
+                repro_cli_cmd: cmd
+              });
+            } else if (semEnv.status !== "SEM_INPUT_ERROR") {
+              findings.push({
+                check_type: "SEM_SUMMARY_ENVELOPE",
+                verdict: "BENIGN_EXEMPT",
+                exempted_by: ["B1_DUAL_ROUNDING_OR_TWO_STEP"],
+                location: title + " :: " + cName,
+                observed_facts: "SEM summary row '" + cName + "' returned " + semEnv.status + ".",
+                mathematical_tests: "Envelope diagnostics: " + JSON.stringify(semEnv.diagnostics || []) + ".",
+                benign_explanations: "Boundary rounding or swapped column convention candidate.",
+                repro_cli_cmd: cmd
+              });
+            }
+          }
+        }
+      }
+      return findings;
+    } else if (loadCol >= 0) {
+      // Exact port of sem_verify.py Layout B (handles first-row CR/AVE, last-row CR/AVE, item-only, and pre-block subheaders)
+      const blankPlaceholders = new Set(["", "-", "—", "–", "n/a", "na"]);
+      const parsedRows = [];
+      for (let r = 1; r < rows.length; r++) {
+        const row = rows[r];
+        if (!row.some(c => String(c || "").trim() !== "")) continue;
+        const rawCname = String(row[constructCol] || "").trim();
+        const rawLamCell = String(row[loadCol] || "").trim();
+        const lamTok = blankPlaceholders.has(rawLamCell.toLowerCase())
+          ? null
+          : (oaCleanSemNumericCell(rawLamCell) || rawLamCell);
+        const crTok = crCol >= 0 ? oaCleanSemNumericCell(row[crCol]) : null;
+        const aveTok = aveCol >= 0 ? oaCleanSemNumericCell(row[aveCol]) : null;
+        if (!rawCname && lamTok === null && crTok === null && aveTok === null) continue;
+        parsedRows.push({ rawCname, lamTok, crTok, aveTok });
+      }
+
+      const loadingCVals = parsedRows.filter(p => p.lamTok !== null).map(p => p.rawCname);
+      const isDedicatedConstructCol = loadingCVals.length > 0 && (
+        loadingCVals.some(v => v === "") ||
+        loadingCVals.some((v, i) => i > 0 && v === loadingCVals[i - 1])
+      );
+
+      const grouped = [];
+      let layoutAmbiguous = false;
+
+      if (isDedicatedConstructCol) {
+        let current = null;
+        for (const p of parsedRows) {
+          if (p.rawCname) {
+            if (!current) {
+              current = { label: p.rawCname, loadings: [], cr: null, ave: null, relRows: 0 };
+            } else if (p.rawCname !== current.label && (current.loadings.length > 0 || current.cr !== null || current.ave !== null)) {
+              grouped.push(current);
+              current = { label: p.rawCname, loadings: [], cr: null, ave: null, relRows: 0 };
+            }
+          }
+          if (!current) current = { label: "Construct_1", loadings: [], cr: null, ave: null, relRows: 0 };
+          if (p.lamTok !== null) current.loadings.push(p.lamTok);
+          if (p.crTok !== null || p.aveTok !== null) {
+            current.relRows += 1;
+            if (current.relRows > 1) { layoutAmbiguous = true; break; }
+          }
+          if (p.crTok !== null) current.cr = p.crTok;
+          if (p.aveTok !== null) current.ave = p.aveTok;
+        }
+        if (current && !layoutAmbiguous) grouped.push(current);
+      } else {
+        const noLamIdxs = [];
+        parsedRows.forEach((p, idx) => { if (p.lamTok === null) noLamIdxs.push(idx); });
+        if (noLamIdxs.length > 0) {
+          const bounds = noLamIdxs.concat([parsedRows.length]);
+          if (noLamIdxs[0] > 0) layoutAmbiguous = true;
+          for (let i = 0; i < noLamIdxs.length; i++) {
+            if ((bounds[i + 1] - bounds[i] - 1) < 2) layoutAmbiguous = true;
+          }
+          if (!layoutAmbiguous) {
+            let current = null;
+            for (const p of parsedRows) {
+              if (p.lamTok === null) {
+                if (current && current.loadings.length > 0) grouped.push(current);
+                current = {
+                  label: p.rawCname || ("Construct_" + (grouped.length + 1)),
+                  loadings: [],
+                  cr: p.crTok,
+                  ave: p.aveTok,
+                  relRows: (p.crTok !== null || p.aveTok !== null) ? 1 : 0
+                };
+                continue;
+              }
+              if (!current) current = { label: p.rawCname || "Construct_1", loadings: [], cr: null, ave: null, relRows: 0 };
+              current.loadings.push(p.lamTok);
+              if (p.crTok !== null || p.aveTok !== null) {
+                current.relRows += 1;
+                if (current.relRows > 1) { layoutAmbiguous = true; break; }
+              }
+              if (p.crTok !== null) current.cr = p.crTok;
+              if (p.aveTok !== null) current.ave = p.aveTok;
+            }
+            if (current && current.loadings.length > 0 && !layoutAmbiguous) grouped.push(current);
+          }
+        } else {
+          const relIdxs = [];
+          parsedRows.forEach((p, idx) => { if (p.crTok !== null || p.aveTok !== null) relIdxs.push(idx); });
+          const mRows = parsedRows.length;
+          if (relIdxs.length > 0 && mRows >= 2) {
+            const firstBounds = relIdxs.concat([mRows]);
+            const isFirstRowConv = relIdxs[0] === 0 && relIdxs.every((_, i) => (firstBounds[i + 1] - firstBounds[i]) >= 2);
+            const lastStarts = [-1].concat(relIdxs.slice(0, -1));
+            const isLastRowConv = relIdxs[0] >= 1 && relIdxs[relIdxs.length - 1] === mRows - 1 &&
+              relIdxs.every((endI, i) => (endI - lastStarts[i]) >= 2);
+            if (isFirstRowConv && !isLastRowConv) {
+              for (let i = 0; i < relIdxs.length; i++) {
+                const sI = firstBounds[i], eI = firstBounds[i + 1];
+                grouped.push({
+                  label: parsedRows[sI].rawCname || ("Construct_" + (i + 1)),
+                  loadings: parsedRows.slice(sI, eI).map(x => x.lamTok).filter(x => x !== null),
+                  cr: parsedRows[sI].crTok,
+                  ave: parsedRows[sI].aveTok
+                });
+              }
+            } else if (isLastRowConv && !isFirstRowConv) {
+              for (let i = 0; i < relIdxs.length; i++) {
+                const sI = lastStarts[i] + 1, endI = relIdxs[i];
+                grouped.push({
+                  label: parsedRows[sI].rawCname || ("Construct_" + (i + 1)),
+                  loadings: parsedRows.slice(sI, endI + 1).map(x => x.lamTok).filter(x => x !== null),
+                  cr: parsedRows[endI].crTok,
+                  ave: parsedRows[endI].aveTok
+                });
+              }
+            } else {
+              layoutAmbiguous = true;
+            }
+          }
+        }
+      }
+
+      if (!layoutAmbiguous) {
+        for (const grp of grouped) {
+          oaEmitSemConstructFinding(findings, title, grp.label, grp.loadings, grp.cr, grp.ave);
+        }
+      }
+      return findings;
+    }
+  }
+
+  // 2. Check structured GRIM / GRIMMER columns: (N, Mean, SD[optional])
+  const nCol = hdrLow.findIndex(h => /^n$|^sample\s*size$|\bn\b\s*(?:=|\()|^analyzed\s*n$/i.test(h));
+  const meanCol = hdrLow.findIndex(h => /\bmean\b|\bscore\b|\baverage\b/i.test(h) && !/geometric|ls-?mean|least/i.test(h));
+  const sdCol = hdrLow.findIndex(h => /^sd$|\bstd\.?\s*dev/i.test(h));
+  const pctCol = hdrLow.findIndex(h => /^%$|percent|rate|responder/i.test(h));
+  const ciLoCol = hdrLow.findIndex(h => /ci[_\s-]*low|lower\s*95|95%\s*ci\s*low/i.test(h));
+  const ciHiCol = hdrLow.findIndex(h => /ci[_\s-]*high|ci[_\s-]*up|upper\s*95|95%\s*ci\s*high/i.test(h));
+
+  if (nCol >= 0 && meanCol >= 0) {
+    for (let r = 1; r < rows.length; r++) {
+      const row = rows[r];
+      const rowText = row.join(" ") + " " + tableCtx;
+      const nRaw = String(row[nCol] || "").trim();
+      let mRaw = String(row[meanCol] || "").trim();
+      let sRaw = sdCol >= 0 ? String(row[sdCol] || "").trim() : "";
+      // Also support combined "3.45 ± 0.91" or "3.45 (0.91)" in Mean/Score column when SD column is absent
+      if (!sRaw) {
+        const combM = mRaw.replace(/\u2212/g, "-").match(/^([+-]?\d+\.\d+)\s*(?:±|\+\/-|\+-)\s*(\d+\.\d+)$/) ||
+                      (/sd/i.test(hdr[meanCol]) ? mRaw.replace(/\u2212/g, "-").match(/^([+-]?\d+\.\d+)\s*\(\s*(\d+\.\d+)\s*\)$/) : null);
+        if (combM) {
+          mRaw = combM[1];
+          sRaw = combM[2];
+        }
+      }
+      if (!/^\d+$/.test(nRaw) || !/^[+-]?\d+\.\d+$/.test(mRaw)) continue;
+
+      const label = String(row[0] || ("Row " + r)).trim();
+      if (OA_B7_NON_ARITH_RE.test(rowText)) {
+        findings.push({
+          check_type: "SUMMARY_GRIM_GRIMMER",
+          verdict: "BENIGN_EXEMPT",
+          exempted_by: ["B7_NON_ARITHMETIC_ESTIMATOR_CONTEXT"],
+          location: title + " :: " + label,
+          observed_facts: "Row '" + label + "' (N=" + nRaw + ", value=" + mRaw + ") occurs in non-arithmetic estimator context.",
+          mathematical_tests: "B7 estimator guard routed quantile/geometric/LS-mean/imputed row away from integer-sum GRIM lattice.",
+          benign_explanations: "Medians, IQRs, geometric means, LS-means, and multiply-imputed estimates need not lie on k/N integer lattices.",
+          repro_cli_cmd: "python3 -m truthlens_openaudit grim " + mRaw + " " + nRaw
+        });
+        continue;
+      }
+      if (OA_CONT_PHYS_UNIT_RE.test(rowText)) continue;
+
+      const gr = oaSolveGrimSuite({ mode: "scale", n: nRaw, mean: mRaw, sd: sRaw, sdConv: "sample" });
+      const cmd = "python3 -m truthlens_openaudit grim " + mRaw + " " + nRaw + (sRaw ? (" --sd " + sRaw) : "");
+      if (gr.status === "CONSISTENT" || gr.status === "UNINFORMATIVE_GRANULARITY") {
+        findings.push({
+          check_type: "SUMMARY_GRIM_GRIMMER",
+          verdict: "CONSISTENT",
+          exempted_by: [],
+          location: title + " :: " + label,
+          observed_facts: "Row '" + label + "' reports N=" + nRaw + ", Mean=" + mRaw + (sRaw ? (", SD=" + sRaw) : "") + ".",
+          mathematical_tests: "BigInt exact integer-sum & sum-of-squares pre-image check returned " + gr.status + ".",
+          benign_explanations: "Summary statistics are arithmetically realizable by integer observations.",
+          repro_cli_cmd: cmd
+        });
+      } else if (gr.status === "ROUNDING_CONVENTION_DEPENDENT" || gr.status === "POPULATION_SD_ONLY") {
+        const gCode = gr.status === "POPULATION_SD_ONLY" ? "B2_DUAL_DENOMINATOR_OR_ATTRITION" : "B1_DUAL_ROUNDING_OR_TWO_STEP";
+        findings.push({
+          check_type: "SUMMARY_GRIM_GRIMMER",
+          verdict: "BENIGN_EXEMPT",
+          exempted_by: [gCode],
+          location: title + " :: " + label,
+          observed_facts: "Row '" + label + "' reports N=" + nRaw + ", Mean=" + mRaw + (sRaw ? (", SD=" + sRaw) : "") + ".",
+          mathematical_tests: "Dual-convention matrix resolved row under " + gr.status + " (" + gCode + ").",
+          benign_explanations: gr.status === "POPULATION_SD_ONLY"
+            ? "Matches population standard deviation denominator (N rather than N - 1, e.g. numpy ddof=0)."
+            : "Consistent under one standard rounding convention (ROUND_HALF_UP vs. IEEE-754 ROUND_HALF_EVEN).",
+          repro_cli_cmd: cmd
+        });
+      } else if (gr.status === "GRANULARITY_MISMATCH") {
+        findings.push({
+          check_type: "SUMMARY_GRIM_GRIMMER",
+          verdict: "DISCREPANCY",
+          exempted_by: [],
+          location: title + " :: " + label,
+          observed_facts: "Row '" + label + "' reports N=" + nRaw + ", Mean=" + mRaw + (sRaw ? (", SD=" + sRaw) : "") + ".",
+          mathematical_tests: "BigInt 2x2 matrix (HALF_UP/EVEN x N-1/N) found 0 integer sum/sum-of-squares solutions -> GRANULARITY_MISMATCH.",
+          benign_explanations: "Compatible with a multi-item composite subscale average (k > 1 items summed and divided by k), missing-item proration, or an unannotated effective sample size N_eff.",
+          repro_cli_cmd: cmd
+        });
+      }
+    }
+  }
+
+  // 3. Check structured Percentage / Clopper-Pearson 95% CI columns: (N, Pct, [CI_Lo, CI_Hi])
+  if (nCol >= 0 && pctCol >= 0) {
+    for (let r = 1; r < rows.length; r++) {
+      const row = rows[r];
+      const label = String(row[0] || ("Row " + r)).trim();
+      const rowCtx = row.join(" ") + " " + tableCtx;
+      const nRaw = String(row[nCol] || "").trim();
+      const pRaw = String(row[pctCol] || "").trim().replace(/%$/, "").trim();
+      if (!/^\d+$/.test(nRaw) || !/^\d+\.\d+$/.test(pRaw)) continue;
+
+      if (OA_B4_CONT_OR_SURV_PCT_RE.test(rowCtx) || OA_B7_NON_ARITH_RE.test(rowCtx)) {
+        findings.push({
+          check_type: "RATIO_PERCENT_LATTICE",
+          verdict: "BENIGN_EXEMPT",
+          exempted_by: ["B4_CONTINUOUS_CLINICAL_PERCENT"],
+          location: title + " :: " + label,
+          observed_facts: "Percentage row '" + label + "' (N=" + nRaw + ", " + pRaw + "%) describes a continuous, censored, or imputed '%' endpoint.",
+          mathematical_tests: "B4/B7 guard exempted non-binomial percentage measure from k/N responder lattice check.",
+          benign_explanations: "Continuous physiological '%', Kaplan-Meier survival rates, and multiply-imputed proportions are not simple integer ratios k/N.",
+          repro_cli_cmd: "python3 -m truthlens_openaudit clinical-verify --help"
+        });
+        continue;
+      }
+
+      if (ciLoCol >= 0 && ciHiCol >= 0 && /^\d+\.\d+$/.test(String(row[ciLoCol] || "").trim()) && /^\d+\.\d+$/.test(String(row[ciHiCol] || "").trim())) {
+        const loS = String(row[ciLoCol]).trim(), hiS = String(row[ciHiCol]).trim();
+        const clRes = oaSolveClinical({ n: nRaw, pct: pRaw, lo: loS, hi: hiS });
+        const cmd = "python3 -m truthlens_openaudit clinical-verify --help";
+        if (clRes.status === "CONSISTENT") {
+          findings.push({
+            check_type: "CLINICAL_CLOPPER_PEARSON_CI",
+            verdict: "CONSISTENT",
+            exempted_by: [],
+            location: title + " :: " + label,
+            observed_facts: "Row '" + label + "' reports N=" + nRaw + ", " + pRaw + "% [95% CI: " + loS + ", " + hiS + "].",
+            mathematical_tests: "k=" + clRes.kNear + "/" + nRaw + " (" + clRes.nearPct.toFixed(2) + "%) matches exact Clopper-Pearson 95% CI [" + clRes.nearCi[0].toFixed(2) + ", " + clRes.nearCi[1].toFixed(2) + "].",
+            benign_explanations: "Responder count, percentage, and exact binomial 95% CI are mutually consistent.",
+            repro_cli_cmd: cmd
+          });
+        } else if (clRes.status === "DISCREPANCY") {
+          const recMatch = (clRes.matches && clRes.matches.length > 0)
+            ? (" Unique nearby (k, n_eff) recovery: " + clRes.matches[0].k + "/" + clRes.matches[0].n + " (" + clRes.matches[0].pct + "%, CI [" + clRes.matches[0].ci.join(", ") + "]).")
+            : "";
+          findings.push({
+            check_type: "CLINICAL_CLOPPER_PEARSON_CI",
+            verdict: "DISCREPANCY",
+            exempted_by: [],
+            location: title + " :: " + label,
+            observed_facts: "Row '" + label + "' reports N=" + nRaw + ", " + pRaw + "% [95% CI: " + loS + ", " + hiS + "].",
+            mathematical_tests: "At header N=" + nRaw + ", nearest integer ratio " + clRes.kNear + "/" + nRaw + " = " + clRes.nearPct.toFixed(2) + "% [CI: " + clRes.nearCi[0].toFixed(2) + ", " + clRes.nearCi[1].toFixed(2) + "] fails joint lattice & CI bounds." + recMatch,
+            benign_explanations: "Consistent with an evaluable per-protocol sub-denominator n_eff (participant attrition at follow-up) or row carryover where header N remained fixed at baseline ITT.",
+            repro_cli_cmd: cmd
+          });
+        }
+        continue;
+      }
+
+      // Percentage lattice check with B1 two-step rounding, B2 N+-1 attrition, and B3 avg@R guards
+      const pRes = oaSolveGrimSuite({ mode: "pct", mean: pRaw, n: nRaw });
+      if (pRes.status === "CONSISTENT" || pRes.status === "UNINFORMATIVE_GRANULARITY") {
+        findings.push({
+          check_type: "RATIO_PERCENT_LATTICE",
+          verdict: "CONSISTENT",
+          exempted_by: [],
+          location: title + " :: " + label,
+          observed_facts: "Row '" + label + "' reports N=" + nRaw + ", " + pRaw + "%.",
+          mathematical_tests: "Integer numerator k=" + pRes.kNear + "/" + nRaw + " reproduces " + pRaw + "%.",
+          benign_explanations: "Consistent with discrete count lattice.",
+          repro_cli_cmd: "python3 -m truthlens_openaudit grim " + (Number(pRaw) / 100).toFixed(pRaw.split(".")[1].length + 2) + " " + nRaw
+        });
+      } else if (pRes.status === "ROUNDING_CONVENTION_DEPENDENT") {
+        findings.push({
+          check_type: "RATIO_PERCENT_LATTICE",
+          verdict: "BENIGN_EXEMPT",
+          exempted_by: ["B1_DUAL_ROUNDING_OR_TWO_STEP"],
+          location: title + " :: " + label,
+          observed_facts: "Row '" + label + "' reports N=" + nRaw + ", " + pRaw + "%.",
+          mathematical_tests: "Resolved via two-stage decimal rounding or HALF_UP/EVEN boundary convention.",
+          benign_explanations: "Two-step decimal rounding (e.g. 4-decimal proportion -> 2-decimal % -> 1-decimal %) is a benign pipeline convention.",
+          repro_cli_cmd: "python3 -m truthlens_openaudit grim " + (Number(pRaw) / 100).toFixed(pRaw.split(".")[1].length + 2) + " " + nRaw
+        });
+      } else {
+        // Check B2 N+-1 disclosed attrition OR B3 multi-seed avg@R benchmark context
+        const nInt = parseInt(nRaw, 10);
+        const nearN1 = (nInt > 5 && oaSolveGrimSuite({ mode: "pct", mean: pRaw, n: String(nInt - 1) }).r1Ok) ||
+                       oaSolveGrimSuite({ mode: "pct", mean: pRaw, n: String(nInt + 1) }).r1Ok;
+        const isBenchCtx = /\b(?:pass@1|avg@|swe-bench|humaneval|mmlu|gsm8k|benchmark|seed|eval)\b/i.test(rowCtx);
+        if (nearN1 && /\b(?:dropout|attrition|missing|evaluable|excluded)\b/i.test(rowCtx)) {
+          findings.push({
+            check_type: "RATIO_PERCENT_LATTICE",
+            verdict: "BENIGN_EXEMPT",
+            exempted_by: ["B2_DUAL_DENOMINATOR_OR_ATTRITION"],
+            location: title + " :: " + label,
+            observed_facts: "Row '" + label + "' reports header N=" + nRaw + ", " + pRaw + "% with attrition disclosure.",
+            mathematical_tests: "Feasible at N +- 1 evaluable denominator under disclosed missingness.",
+            benign_explanations: "Header lists baseline enrolled N while percentage uses N - 1 evaluable participants.",
+            repro_cli_cmd: "python3 -m truthlens_openaudit clinical-verify --help"
+          });
+        } else if (isBenchCtx && pRes.avgR && pRes.avgR.length > 0) {
+          findings.push({
+            check_type: "RATIO_PERCENT_LATTICE",
+            verdict: "BENIGN_EXEMPT",
+            exempted_by: ["B3_AVG_AT_R_MULTI_SEED"],
+            location: title + " :: " + label,
+            observed_facts: "Benchmark row '" + label + "' reports N=" + nRaw + ", " + pRaw + "%.",
+            mathematical_tests: "Matches multi-run avg@R lattice (" + pRes.avgR[0] + ").",
+            benign_explanations: "Multi-seed evaluation average across R runs produces half/quarter-item percentages.",
+            repro_cli_cmd: "python3 -m truthlens_openaudit grim " + (Number(pRaw) / 100).toFixed(pRaw.split(".")[1].length + 2) + " " + nRaw
+          });
+        } else {
+          const dp = (pRaw.split(".")[1] || "").length;
+          const propStr = (Number(pRaw) / 100).toFixed(dp + 2);
+          findings.push({
+            check_type: "RATIO_PERCENT_LATTICE",
+            verdict: "DISCREPANCY",
+            exempted_by: [],
+            location: title + " :: " + label,
+            observed_facts: "Row '" + label + "' reports N=" + nRaw + ", " + pRaw + "%.",
+            mathematical_tests: "Nearest integer ratio " + pRes.kNear + "/" + nRaw + " = " + pRes.exact.toFixed(dp + 2) + "% leaves " + pRaw + "% unattainable under both rounding conventions.",
+            benign_explanations: "Candidate benign explanations include an unannotated missing-data denominator n_eff != " + nRaw + " or weighted/imputed proportion estimation.",
+            repro_cli_cmd: "python3 -m truthlens_openaudit grim " + propStr + " " + nRaw
+          });
+        }
+      }
+    }
+  }
+
+  // 4. Inline cell scan for explicit `k / N (P%)` cells anywhere in the 2D table
+  const knPctRe = /^(\d+)\s*\/\s*(\d+)\s*\(\s*(\d+(?:\.\d+)?)\s*%\s*\)$/;
+  for (let r = 0; r < rows.length; r++) {
+    for (let c = 0; c < rows[r].length; c++) {
+      const cell = String(rows[r][c] || "").trim();
+      const km = cell.match(knPctRe);
+      if (!km) continue;
+      const kV = parseInt(km[1], 10), nV = parseInt(km[2], 10), pStr = km[3];
+      if (nV <= 0 || kV > nV) continue;
+      const pTok = parseDecimalToken(pStr, { nonNegative: true, maxAbs: 100 });
+      if (!pTok.ok || pTok.mBig === null) continue;
+      const exactPct = (100 * kV) / nV;
+      const d = pTok.decimals;
+      const scale = Math.pow(10, d);
+      const huPct = Math.floor(exactPct * scale + 0.5 + 1e-12) / scale;
+      // Check two-stage 2-dec -> 1-dec as well
+      const step2 = Math.round(exactPct * 100) / 100;
+      const step1Up = d === 1 ? (Math.floor(step2 * 10 + 0.5 + 1e-12) / 10) : huPct;
+      const diff = Math.abs(exactPct - pTok.val);
+      if (diff <= pTok.hw + 1e-9) {
+        findings.push({
+          check_type: "EXPLICIT_RATIO_CELL",
+          verdict: "CONSISTENT",
+          exempted_by: [],
+          location: title + " R" + (r + 1) + "C" + (c + 1),
+          observed_facts: "Cell reports '" + cell + "'.",
+          mathematical_tests: kV + "/" + nV + " = " + exactPct.toFixed(d + 2) + "% rounds to " + pStr + "%.",
+          benign_explanations: "Numerator, denominator, and percentage are arithmetically consistent.",
+          repro_cli_cmd: "python3 -m truthlens_openaudit clinical-verify --help"
+        });
+      } else if (d === 1 && Math.abs(step1Up - pTok.val) < 1e-9) {
+        findings.push({
+          check_type: "EXPLICIT_RATIO_CELL",
+          verdict: "BENIGN_EXEMPT",
+          exempted_by: ["B1_DUAL_ROUNDING_OR_TWO_STEP"],
+          location: title + " R" + (r + 1) + "C" + (c + 1),
+          observed_facts: "Cell reports '" + cell + "'.",
+          mathematical_tests: kV + "/" + nV + " = " + exactPct.toFixed(4) + "% -> " + step2.toFixed(2) + "% -> " + step1Up.toFixed(1) + "% under two-stage decimal ROUND_HALF_UP.",
+          benign_explanations: "Benign two-step intermediate rounding pipeline.",
+          repro_cli_cmd: "python3 -m truthlens_openaudit clinical-verify --help"
+        });
+      } else {
+        findings.push({
+          check_type: "EXPLICIT_RATIO_CELL",
+          verdict: "DISCREPANCY",
+          exempted_by: [],
+          location: title + " R" + (r + 1) + "C" + (c + 1),
+          observed_facts: "Cell reports '" + cell + "'.",
+          mathematical_tests: "Exact ratio " + kV + "/" + nV + " = " + exactPct.toFixed(d + 2) + "% does not round to printed " + pStr + "% under single- or two-step rounding.",
+          benign_explanations: "Consistent with updating count k or denominator N during revision without refreshing the formatted percentage string.",
+          repro_cli_cmd: "python3 -m truthlens_openaudit clinical-verify --help"
+        });
+      }
+    }
+  }
+
+  // 5. 2D Plot Jitter Horizontal Offset Pre-Screen (`B5_PLOT_JITTER_OR_SIMULATION`)
+  if (rows.length >= 13 && hdr.length >= 2) {
+    const colNums = hdr.map((_, cIdx) => {
+      const vals = [];
+      for (let r = 1; r < rows.length; r++) {
+        const s = String(rows[r][cIdx] || "").trim();
+        if (/^[+-]?\d+\.\d+$/.test(s)) vals.push(Number(s));
+      }
+      return vals;
+    });
+    const hasContinuousMeasCol = colNums.some((vals, idx) => {
+      if (vals.length < 10) return false;
+      const hName = hdrLow[idx];
+      if (/(?:^|_|\s)x(?:$|_|\s)|jitter/.test(hName)) return false;
+      return vals.some(v => Math.abs(v - Math.round(v)) > 0.26 || v > 15);
+    });
+    if (hasContinuousMeasCol) {
+      for (let c = 0; c < hdr.length; c++) {
+        const hName = hdrLow[c];
+        const vals = colNums[c];
+        if (vals.length < 12) continue;
+        const strictXHeader = /^(?:group\d*[_-\s]*x|plot[_-\s]*x|jitter[_-\s]*x|cat[_-\s]*x|x[_-\s]*jitter)$/i.test(hName);
+        if (!strictXHeader) continue;
+        const allNearIntCenters = vals.every(v => {
+          const ctr = Math.round(v);
+          return ctr >= 1 && ctr <= 12 && Math.abs(v - ctr) > 1e-6 && Math.abs(v - ctr) <= 0.25;
+        });
+        if (allNearIntCenters) {
+          findings.push({
+            check_type: "PLOT_JITTER_AXIS_GUARD",
+            verdict: "BENIGN_EXEMPT",
+            exempted_by: ["B5_PLOT_JITTER_OR_SIMULATION"],
+            location: title + " :: Column '" + hdr[c] + "'",
+            observed_facts: "Column '" + hdr[c] + "' (" + vals.length + " values) contains symmetric <= 0.25 micro-offsets around integer category centers alongside an orthogonal continuous measurement column.",
+            mathematical_tests: "Orthogonal 2D Plot Jitter geometry guard classified horizontal stripplot/geom_jitter display offsets as BENIGN_PLOT_JITTER_EXEMPT.",
+            benign_explanations: "Plotting tools (ggplot2::geom_jitter, seaborn.stripplot, GraphPad Prism) routinely add small seeded horizontal offsets to categorical x-coordinates to prevent point overlap.",
+            repro_cli_cmd: "python3 -m truthlens_openaudit rng-verify ./table.csv"
+          });
+        }
+      }
+    }
+  }
+
+  return findings;
+}
+
+/* Top-Level Document Dispatcher (Runs in WebWorker or Node.js) */
+async function auditDocumentBytesOrTextAsync(input) {
+  const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
+  const fileName = String(input.fileName || "pasted_manuscript.txt").trim();
+  const lowerName = fileName.toLowerCase();
+  let bytes;
+  if (input.bytes instanceof Uint8Array) {
+    bytes = input.bytes;
+  } else if (input.bytes instanceof ArrayBuffer) {
+    bytes = new Uint8Array(input.bytes);
+  } else {
+    bytes = new TextEncoder().encode(String(input.text || ""));
+  }
+
+  const sha256 = await oaSha256HexAsync(bytes);
+  let parsed;
+  const isZipMagic = bytes.byteLength >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;
+
+  if (lowerName.endsWith(".xlsx") || isZipMagic) {
+    parsed = await parseXlsxBytesAsync(bytes);
+  } else {
+    let rawText;
+    if (lowerName.endsWith(".gz") && bytes.byteLength >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b) {
+      const ungz = await oaDecompressStreamBounded(bytes, "gzip", OA_MAX_ENTRY_UNCOMPRESSED_BYTES);
+      rawText = new TextDecoder("utf-8").decode(ungz);
+    } else {
+      rawText = input.text != null ? String(input.text) : new TextDecoder("utf-8").decode(bytes);
+    }
+    const trimmed = rawText.trim();
+    if (lowerName.endsWith(".csv")) {
+      parsed = parseCsvOrTsvText(rawText, ",");
+    } else if (lowerName.endsWith(".tsv")) {
+      parsed = parseCsvOrTsvText(rawText, "\t");
+    } else if (lowerName.endsWith(".xml") || lowerName.endsWith(".jats") || lowerName.endsWith(".html") || lowerName.endsWith(".htm") || /^<(?:!DOCTYPE|\?xml|article|html|table-wrap|table)\b/i.test(trimmed)) {
+      parsed = parseJatsOrHtmlText(rawText);
+    } else if (!trimmed.includes("|") && trimmed.split(/\r?\n/).length >= 2 && ((trimmed.split(/\r?\n/)[0].match(/,/g) || []).length >= 2 || (trimmed.split(/\r?\n/)[0].match(/\t/g) || []).length >= 2) && !/\b(?:F|t|chi2)\s*\(\s*\d/.test(trimmed.split(/\r?\n/)[0])) {
+      parsed = parseCsvOrTsvText(rawText, null);
+    } else {
+      parsed = parsePlainOrMarkdownText(rawText);
+    }
+  }
+
+  const findings = [];
+  for (const cf of (parsed.containerFindings || [])) findings.push(cf);
+  for (const sf of oaScanInlineStatTriplets(parsed.prose || "")) findings.push(sf);
+  for (const tbl of (parsed.tables || [])) {
+    for (const tf of oaAuditTable2D(tbl)) findings.push(tf);
+  }
+
+  const counts = { DISCREPANCY: 0, BENIGN_EXEMPT: 0, CONSISTENT: 0 };
+  for (const f of findings) {
+    if (f.verdict === "DISCREPANCY") counts.DISCREPANCY++;
+    else if (f.verdict === "BENIGN_EXEMPT") counts.BENIGN_EXEMPT++;
+    else counts.CONSISTENT++;
+  }
+
+  const elapsedMs = Number(((typeof performance !== "undefined" ? performance.now() : Date.now()) - t0).toFixed(2));
+  return {
+    schema: "truthlens-openaudit-local-dropzone-report/v4.0",
+    air_gapped_zero_upload: true,
+    csp_connect_src: "none",
+    egress_bytes: 0,
+    file_name: fileName,
+    detected_format: parsed.format,
+    artifact_sha256: sha256,
+    byte_length: bytes.byteLength,
+    tables_parsed: (parsed.tables || []).length,
+    scanned_cells: parsed.scannedCells || 0,
+    elapsed_ms: elapsedMs,
+    verdict_counts: counts,
+    findings
+  };
+}
+
+function buildNeutralMarkdownChecklist(rep) {
+  const lines = [
+    "# OpenAudit Pre-Submission Deterministic Self-Check Checklist",
+    "",
+    "- **Execution Mode**: `100% Local Browser Memory · 0 Bytes Uploaded · CSP connect-src 'none'`",
+    "- **Artifact Name**: `" + rep.file_name + "` (`" + rep.detected_format + "`, `" + rep.byte_length + "` bytes)",
+    "- **Local SHA-256 Digest**: `" + rep.artifact_sha256 + "`",
+    "- **Tables Parsed / Cells Scanned**: `" + rep.tables_parsed + "` table(s) / `" + rep.scanned_cells + "` cell(s) in `" + rep.elapsed_ms + " ms`",
+    "- **Summary Counts**: `DISCREPANCY = " + rep.verdict_counts.DISCREPANCY + "` | `BENIGN_EXEMPT = " + rep.verdict_counts.BENIGN_EXEMPT + "` | `CONSISTENT = " + rep.verdict_counts.CONSISTENT + "`",
+    "- **Epistemic Scope**: Reports objective arithmetic, rounding-interval, and container-structure observations only (ROUND_HALF_UP / ROUND_HALF_EVEN; N-1 / N). Contains zero intent inference.",
+    ""
+  ];
+  if (rep.findings.length === 0) {
+    lines.push("## Verification Items", "", "- No structured statistical triplets, discrete GRIM/GRIMMER tables, SEM constructs, or OOXML formula errors detected in this input.");
+    return lines.join("\n") + "\n";
+  }
+  lines.push("## Itemized Three-Part Verification Checklist", "");
+  rep.findings.forEach((f, idx) => {
+    lines.push("### " + (idx + 1) + ". [" + f.verdict + "] " + f.check_type + " — `" + f.location + "`");
+    if (f.exempted_by && f.exempted_by.length) {
+      lines.push("- **Benign Convention Guard**: `" + f.exempted_by.join(", ") + "`");
+    }
+    lines.push("- **1. Observed Facts**: " + f.observed_facts);
+    lines.push("- **2. Closed-Interval Mathematical Check**: " + f.mathematical_tests);
+    lines.push("- **3. Candidate Benign Technical Explanations**: " + f.benign_explanations);
+    if (f.repro_cli_cmd) {
+      lines.push("- **Offline CLI Reproduction (`< 0.1s` stdlib)**: `" + f.repro_cli_cmd + "`");
+    }
+    lines.push("");
+  });
+  return lines.join("\n");
+}
+
+globalThis.OpenAuditDropzoneEngine = {
+  oaSha256HexAsync,
+  parseXlsxBytesAsync,
+  parseCsvOrTsvText,
+  parseJatsOrHtmlText,
+  parsePlainOrMarkdownText,
+  oaScanInlineStatTriplets,
+  oaAuditTable2D,
+  auditDocumentBytesOrTextAsync,
+  buildNeutralMarkdownChecklist
+};
+
+/* ============================================================================
+ * BROWSER UI CONTROLLER + ISOLATED BLOB WEBWORKER + OFFLINE DUAL-EPOCH VIEWER
+ * ============================================================================ */
+if (typeof document !== "undefined" && !globalThis.__OA_HEADLESS_TEST__) {
+  (function initBrowserDropzoneUI() {
+    let lastReport = null;
+    let localLoadedShardRecords = [];
+    let auditWorker = null;
+    let workerReqSeq = 0;
+    const workerPending = new Map();
+
+    // Embedded offline anchor records so Frozen Snapshot lookup works 100% air-gapped under connect-src 'none'
+    const EMBEDDED_FROZEN_ANCHORS = [
+      {
+        id: "CASE-01",
+        public_id: "10.1038/s41586-026-10661-x",
+        wave: "WAVE-01",
+        verdict: "TWO_SIDED",
+        observed_en: "Across 10 supplementary .xlsx workbooks (56,471 numeric cells), 3/3 cryo-EM structural entries match 100% and 4/5 Boltzmann V50 shifts are <0.8%, while 40/61 cross-sheet differences exhibit interior +1-digit insertions.",
+        math_en: "Pure-stdlib Levenberg-Marquardt refitting confirms core V50 stability while isolating 40/61 interior +1-digit differences (0/107,208 in 15-paper OA controls).",
+        benign_en: "Core biophysical V50 conclusions remain robust; differences are compatible with manual multi-sheet consolidation.",
+        repro_cli_cmd: "python3 benchmarks/reproduce_flagship_cases.py"
+      },
+      {
+        id: "SHOW-02",
+        public_id: "10.1038/s41598-025-95948-1",
+        pmcid: "PMC11968998",
+        wave: "OAC-005 (PUBPEER LIVE)",
+        verdict: "DISCREPANCY",
+        observed_en: "Figure 4 reports F(19, 52) = 0.57, p < 0.01, partial eta^2 = 0.176.",
+        math_en: "50-digit closed-interval F(19, 52) over [0.565, 0.575] yields p in [0.9072, 0.9139] (point 0.9106 > 0.05), while partial eta^2 = 0.1724 corroborates F ~ 0.58.",
+        benign_en: "Consistent with pasting an adjacent significant contrast's p < 0.01 threshold onto a non-significant omnibus row.",
+        repro_cli_cmd: "python3 -m truthlens_openaudit stat-verify --type F --df1 19 --df2 52 --stat 0.57 --op '<' --p 0.01"
+      },
+      {
+        id: "SHOW-05",
+        public_id: "NCT05620823",
+        wave: "OAC-005",
+        verdict: "DISCREPANCY",
+        observed_en: "Week 42 responder table lists Analyzed N = 57, 78.0%, exact 95% CI [65.3%, 87.7%], directly beneath Week 36 (N = 59, 78.0% [65.3%, 87.7%]).",
+        math_en: "At N = 57, 44/57 = 77.19% and 45/57 = 78.95% (no integer solution); joint Clopper-Pearson 95% CI inversion uniquely recovers 46/59 = 77.97% [65.27%, 87.71%].",
+        benign_en: "Consistent with registry row copy-paste carryover after updating Week 42 denominator 59 -> 57.",
+        repro_cli_cmd: "python3 -m truthlens_openaudit clinical-verify --help"
+      },
+      {
+        id: "SHOW-27",
+        public_id: "10.1186/s12912-026-05372-7",
+        pmcid: "PMC13779660",
+        wave: "OAC-012 (PUBPEER LIVE)",
+        verdict: "DISCREPANCY",
+        observed_en: "Table 8 reports Knowledge CFA loadings (0.78, 0.53, 0.79, 0.56; k = 4) with CR = 0.79, AVE = 0.50.",
+        math_en: "50-digit dual-rounding inversion bounds Knowledge CR in [0.7601, 0.7699] and AVE in [0.4501, 0.4634] (< 0.50 threshold).",
+        benign_en: "Compatible with unprinted correlated error covariances cov(e_i, e_j) != 0 or pre-respecification table carryover.",
+        repro_cli_cmd: "python3 -m truthlens_openaudit sem-verify --loadings 0.78,0.53,0.79,0.56 --cr 0.79 --ave 0.50"
+      }
+    ];
+
+    function ensureWebWorker() {
+      if (auditWorker) return auditWorker;
+      try {
+        const coreSrc = document.getElementById("openaudit-core-engine").textContent;
+        const workerBootstrap = coreSrc + "\n" +
+          "self.onmessage = async (ev) => {\n" +
+          "  const { id, fileName, bytes, text } = ev.data;\n" +
+          "  try {\n" +
+          "    const rep = await self.OpenAuditDropzoneEngine.auditDocumentBytesOrTextAsync({ fileName, bytes, text });\n" +
+          "    self.postMessage({ id, ok: true, rep });\n" +
+          "  } catch (err) {\n" +
+          "    self.postMessage({ id, ok: false, error: String(err && err.message ? err.message : err) });\n" +
+          "  }\n" +
+          "};\n";
+        const blobUrl = URL.createObjectURL(new Blob([workerBootstrap], { type: "application/javascript" }));
+        auditWorker = new Worker(blobUrl);
+        auditWorker.onmessage = (ev) => {
+          const msg = ev.data || {};
+          const waiter = workerPending.get(msg.id);
+          if (!waiter) return;
+          workerPending.delete(msg.id);
+          if (msg.ok) waiter.resolve(msg.rep);
+          else waiter.reject(new Error(msg.error || "WebWorker verification error"));
+        };
+        auditWorker.onerror = (ev) => {
+          const errMsg = (ev && ev.message) ? ev.message : "WebWorker runtime trap";
+          for (const [, waiter] of workerPending.entries()) {
+            waiter.reject(new Error(errMsg));
+          }
+          workerPending.clear();
+          const st = document.getElementById("dz-status");
+          if (st) st.textContent = "Local worker safety notice: " + errMsg;
+        };
+        document.getElementById("worker-badge").textContent = "Engine: Isolated Blob WebWorker + BigInt (Active)";
+      } catch (_) {
+        auditWorker = null;
+        document.getElementById("worker-badge").textContent = "Engine: Local In-Tab BigInt Sandbox (Fallback)";
+      }
+      return auditWorker;
+    }
+
+    function runAuditInWorkerOrLocal(payload) {
+      const wk = ensureWebWorker();
+      if (!wk) return auditDocumentBytesOrTextAsync(payload);
+      return new Promise((resolve, reject) => {
+        const id = ++workerReqSeq;
+        workerPending.set(id, { resolve, reject });
+        if (payload.bytes instanceof Uint8Array) {
+          const copy = payload.bytes.slice();
+          wk.postMessage({ id, fileName: payload.fileName, bytes: copy.buffer }, [copy.buffer]);
+        } else {
+          wk.postMessage({ id, fileName: payload.fileName, text: payload.text || "" });
+        }
+      });
+    }
+
+    function setEl(parent, tag, cls, text) {
+      const el = document.createElement(tag);
+      if (cls) el.className = cls;
+      if (text != null) el.textContent = text;
+      parent.appendChild(el);
+      return el;
+    }
+
+    function renderReport(rep) {
+      lastReport = rep;
+      const st = document.getElementById("dz-status");
+      const box = document.getElementById("dz-findings");
+      const btnMd = document.getElementById("btn-export-md");
+      const btnJs = document.getElementById("btn-export-json");
+      box.textContent = "";
+
+      st.textContent =
+        "AUDITED IN LOCAL RAM | file=" + rep.file_name +
+        " | format=" + rep.detected_format +
+        " | sha256=" + rep.artifact_sha256.slice(0, 16) + "..." +
+        " | tables=" + rep.tables_parsed +
+        " | cells=" + rep.scanned_cells +
+        " | DISCREPANCY=" + rep.verdict_counts.DISCREPANCY +
+        " | BENIGN_EXEMPT=" + rep.verdict_counts.BENIGN_EXEMPT +
+        " | CONSISTENT=" + rep.verdict_counts.CONSISTENT +
+        " | latency=" + rep.elapsed_ms + " ms | uploaded=0 B";
+
+      btnMd.classList.remove("hidden");
+      btnJs.classList.remove("hidden");
+
+      if (rep.findings.length === 0) {
+        setEl(box, "div", "tp-box mono", "0 structured items flagged or matched. Paste statistical triplets or drop an .xlsx / .csv / JATS XML table.");
+        return;
+      }
+
+      const order = { DISCREPANCY: 0, BENIGN_EXEMPT: 1, CONSISTENT: 2 };
+      const sorted = rep.findings.slice().sort((a, b) => (order[a.verdict] ?? 3) - (order[b.verdict] ?? 3));
+
+      for (const f of sorted) {
+        const item = setEl(box, "div", "finding-item", null);
+        const top = setEl(item, "div", null, null);
+        const chipCls = f.verdict === "DISCREPANCY" ? "tag-chip tag-disc" : (f.verdict === "BENIGN_EXEMPT" ? "tag-chip tag-ex" : "tag-chip tag-ok");
+        setEl(top, "span", chipCls, f.verdict);
+        setEl(top, "span", "mono", f.check_type + " · " + f.location + (f.exempted_by && f.exempted_by.length ? (" [" + f.exempted_by.join(", ") + "]") : ""));
+
+        const tp = setEl(item, "div", "three-part mono", null);
+        setEl(tp, "div", "tp-box", "1. Observed Facts: " + f.observed_facts);
+        setEl(tp, "div", f.verdict === "DISCREPANCY" ? "tp-box err" : "tp-box ok", "2. 50-Digit Closed-Interval Math: " + f.mathematical_tests);
+        setEl(tp, "div", "tp-box warn", "3. Candidate Benign Explanations: " + f.benign_explanations);
+        if (f.repro_cli_cmd) {
+          setEl(tp, "div", "tp-box", "Offline CLI (<0.1s stdlib): " + f.repro_cli_cmd);
+        }
+      }
+    }
+
+    async function handleFileObject(file) {
+      if (!file) return;
+      const st = document.getElementById("dz-status");
+      st.textContent = "Parsing '" + file.name + "' (" + file.size.toLocaleString() + " bytes) locally in browser RAM...";
+      try {
+        const ab = await file.arrayBuffer();
+        const rep = await runAuditInWorkerOrLocal({ fileName: file.name, bytes: new Uint8Array(ab) });
+        renderReport(rep);
+      } catch (err) {
+        st.textContent = "Local parse safety notice: " + (err && err.message ? err.message : String(err));
+      }
+    }
+
+    function triggerBlobDownload(filename, mime, contentStr) {
+      const blob = new Blob([contentStr], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    const dzBox = document.getElementById("dropzone-box");
+    dzBox.addEventListener("dragover", (ev) => { ev.preventDefault(); dzBox.classList.add("dragover"); });
+    dzBox.addEventListener("dragleave", () => dzBox.classList.remove("dragover"));
+    dzBox.addEventListener("drop", (ev) => {
+      ev.preventDefault();
+      dzBox.classList.remove("dragover");
+      const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+      if (f) handleFileObject(f);
+    });
+
+    document.getElementById("file-input").addEventListener("change", (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      if (f) handleFileObject(f);
+    });
+
+    document.getElementById("btn-run-paste").addEventListener("click", async () => {
+      const st = document.getElementById("dz-status");
+      const txt = document.getElementById("paste-input").value;
+      if (!txt.trim()) {
+        st.textContent = "Paste manuscript prose or a CSV/Markdown/JATS table above first.";
+        return;
+      }
+      try {
+        const rep = await runAuditInWorkerOrLocal({ fileName: "pasted_manuscript.md", text: txt });
+        renderReport(rep);
+      } catch (err) {
+        st.textContent = "Local parse safety notice: " + (err && err.message ? err.message : String(err));
+      }
+    });
+
+    const BUILTIN_DEMO_SAMPLE = [
+      "Results Self-Check Sample (100% Local Browser Memory):",
+      "",
+      "1. Omnibus RM-ANOVA claimed significant effect: F(1, 17) = 0.78, p = 0.04 (recomputes to p = 0.390 > 0.05).",
+      "",
+      "2. Benjamini-Hochberg FDR adjusted comparison: All post-hoc tests were BH-FDR adjusted; t(28) = 2.50, p = 0.049.",
+      "",
+      "3. Clean control test: F(4, 40) = 0.7839, p = 0.5424.",
+      "",
+      "| Group | N | Mean | SD |",
+      "|---|---|---|---|",
+      "| Arm_Clean_Scale | 10 | 3.40 | 1.07 |",
+      "| Arm_PopSD_Exempt | 2 | 3.0 | 2.0 |",
+      "| Arm_GRIM_Mismatch | 12 | 3.45 | 0.91 |",
+      "| Median (IQR) Pain | 12 | 3.45 | 0.80 |"
+    ].join("\n");
+
+    document.getElementById("btn-load-demo").addEventListener("click", async () => {
+      const st = document.getElementById("dz-status");
+      try {
+        document.getElementById("paste-input").value = BUILTIN_DEMO_SAMPLE;
+        const rep = await runAuditInWorkerOrLocal({ fileName: "demo_selfcheck.md", text: BUILTIN_DEMO_SAMPLE });
+        renderReport(rep);
+      } catch (err) {
+        st.textContent = "Local parse safety notice: " + (err && err.message ? err.message : String(err));
+      }
+    });
+
+    document.getElementById("btn-export-md").addEventListener("click", () => {
+      if (!lastReport) return;
+      const md = buildNeutralMarkdownChecklist(lastReport);
+      triggerBlobDownload(lastReport.file_name.replace(/[^A-Za-z0-9._-]+/g, "_") + ".openaudit_checklist.md", "text/markdown;charset=utf-8", md);
+    });
+
+    document.getElementById("btn-export-json").addEventListener("click", () => {
+      if (!lastReport) return;
+      triggerBlobDownload(lastReport.file_name.replace(/[^A-Za-z0-9._-]+/g, "_") + ".openaudit_receipt.json", "application/json;charset=utf-8", JSON.stringify(lastReport, null, 2) + "\n");
+    });
+
+    document.getElementById("btn-csp-selftest").addEventListener("click", async () => {
+      const st = document.getElementById("dz-status");
+      let cspEventFired = false;
+      const onViolation = (ev) => {
+        if (ev && String(ev.violatedDirective || "").startsWith("connect-src")) cspEventFired = true;
+      };
+      document.addEventListener("securitypolicyviolation", onViolation, { once: true });
+      try {
+        await fetch("https://example.invalid/openaudit-csp-probe");
+        st.textContent = "WARNING: Outbound fetch was not blocked!";
+      } catch (_) {
+        st.textContent = cspEventFired
+          ? "CSP SELF-TEST PASS: Browser kernel fired securitypolicyviolation (connect-src 'none') and blocked fetch() (0 bytes transmitted)."
+          : "CSP SELF-TEST PASS: Outbound fetch() blocked under connect-src 'none' / air-gapped network (0 bytes transmitted).";
+      } finally {
+        document.removeEventListener("securitypolicyviolation", onViolation);
+      }
+    });
+
+    /* Dual-Epoch Switcher & Local Offline Shard Reader */
+    let currentEpoch = "frozen";
+    function normalizeRecordId(raw) {
+      let s = String(raw || "").trim();
+      if (/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)/i.test(s) || s.startsWith("10.")) {
+        return "doi:" + s.replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)/i, "").trim().toLowerCase();
+      }
+      let low = s.toLowerCase();
+      if (low.startsWith("nct:")) s = s.slice(4).trim();
+      if (/^nct\d{8}$/i.test(s)) return "nct:" + s.toUpperCase();
+      if (low.startsWith("pmc:")) s = s.slice(4).trim();
+      if (/^pmc\d+$/i.test(s)) return "pmc:" + s.toUpperCase();
+      const ax = s.match(/^(?:arxiv:\s*)?(\d{4}\.\d{4,5}(?:v\d+)?)$/i);
+      if (ax) return "arxiv:" + ax[1].toLowerCase();
+      return low;
+    }
+
+    function setEpoch(epoch) {
+      currentEpoch = epoch === "v4" ? "v4" : "frozen";
+      document.getElementById("btn-epoch-frozen").classList.toggle("active", currentEpoch === "frozen");
+      document.getElementById("btn-epoch-v4").classList.toggle("active", currentEpoch === "v4");
+      const frozenPanel = document.getElementById("frozen-summary-panel");
+      const body = document.getElementById("result-body");
+      if (currentEpoch === "frozen") {
+        frozenPanel.classList.remove("hidden");
+        document.getElementById("epoch-badge").textContent = "PEER-REVIEW FROZEN SNAPSHOT · 10,613 RECORDS · ZENODO 10.5281/ZENODO.25324274";
+        document.getElementById("epoch-title").textContent = "TruthLens OpenAudit · Manuscript Frozen Baseline (10,613 Public Records)";
+        document.getElementById("st-records").textContent = "10,613";
+        document.getElementById("st-cells").textContent = "14,390,211+";
+        document.getElementById("st-buckets").textContent = "906 Anchor / 13 TSA";
+        document.getElementById("st-waves").textContent = "13 RFC 3161";
+        body.textContent = "Locked to 10,613-record Manuscript Frozen Snapshot (Zenodo 10.5281/zenodo.25324274 · 906-record baseline 10.5281/zenodo.24943547).";
+      } else {
+        frozenPanel.classList.add("hidden");
+        document.getElementById("epoch-badge").textContent = "OBSERVATORY V4.0 · LIVE CORPUS 100,000 · 4,096-SHARD DUAL-MODE (.JSON / .JSON.GZ) · RFC 6962 MERKLE";
+        document.getElementById("epoch-title").textContent = "TruthLens OpenAudit · Observatory v4.0 Live Sharded Corpus (100,000 Public Records)";
+        document.getElementById("st-records").textContent = localLoadedShardRecords.length ? localLoadedShardRecords.length.toLocaleString() + " (Local Shard)" : "100,000";
+        document.getElementById("st-cells").textContent = "22,374,447";
+        document.getElementById("st-buckets").textContent = "4,096 Shards";
+        document.getElementById("st-waves").textContent = "10+1 RFC 3161";
+        body.textContent = "Air-gapped CSP connect-src 'none' active (Super-Root SHA-256 d1f8ed30ab245f77... · DigiCert TSA 0x2BE2DB5C0F3280ECE55B5AB1054329BD). Load any local Observatory v4.0 shard (.json or .json.gz) to inspect records offline.";
+      }
+    }
+
+    document.getElementById("btn-epoch-frozen").addEventListener("click", () => setEpoch("frozen"));
+    document.getElementById("btn-epoch-v4").addEventListener("click", () => setEpoch("v4"));
+
+    document.getElementById("shard-file-input").addEventListener("change", async (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      const body = document.getElementById("result-body");
+      try {
+        let bytes = new Uint8Array(await f.arrayBuffer());
+        if (f.name.toLowerCase().endsWith(".gz") || (bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b)) {
+          bytes = await oaDecompressStreamBounded(bytes, "gzip", OA_MAX_ENTRY_UNCOMPRESSED_BYTES);
+        }
+        const doc = JSON.parse(new TextDecoder("utf-8").decode(bytes));
+        const recs = doc.records || doc.entries || (Array.isArray(doc) ? doc : []);
+        localLoadedShardRecords = recs;
+        body.textContent = "Loaded " + recs.length.toLocaleString() + " records from local file '" + f.name + "' into browser memory (0 network bytes).";
+      } catch (err) {
+        body.textContent = "Local shard parse error: " + (err && err.message ? err.message : String(err));
+      }
+    });
+
+    document.getElementById("query-form").addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const t0 = performance.now();
+      const qRaw = document.getElementById("query-input").value.trim();
+      const qLow = qRaw.toLowerCase();
+      const norm = normalizeRecordId(qRaw);
+      const body = document.getElementById("result-body");
+      body.textContent = "";
+
+      const pool = localLoadedShardRecords.concat(EMBEDDED_FROZEN_ANCHORS);
+      const hit = pool.find(r => {
+        const rid = r.record_id ? normalizeRecordId(r.record_id) : "";
+        const pid = r.public_id ? normalizeRecordId(r.public_id) : "";
+        const pmc = r.pmcid ? normalizeRecordId(r.pmcid) : "";
+        return String(r.id || "").toLowerCase() === qLow || rid === norm || pid === norm || pmc === norm;
+      });
+
+      const ms = (performance.now() - t0).toFixed(2);
+      if (!hit) {
+        setEl(body, "div", "mono", "NOT_IN_OFFLINE_CACHE | id=" + norm + " | latency=" + ms + " ms | Load a local v4 shard (.json/.json.gz) or use the Dropzone above.");
+        return;
+      }
+      const note = hit.epistemic_three_part_note || {
+        observed_facts: hit.observed_en || "",
+        mathematical_tests: hit.math_en || "",
+        benign_explanations: hit.benign_en || ""
+      };
+      setEl(body, "div", "mono", "FOUND | id=" + (hit.record_id || hit.public_id || hit.id) + " | verdict=" + hit.verdict + " | wave=" + (hit.wave_id || hit.wave || "LOCAL") + " | latency=" + ms + " ms");
+      const grid = setEl(body, "div", "three-part mono", null);
+      setEl(grid, "div", "tp-box", "1. Observed Facts: " + note.observed_facts);
+      setEl(grid, "div", "tp-box ok", "2. Closed-Interval Math: " + note.mathematical_tests);
+      setEl(grid, "div", "tp-box warn", "3. Benign Explanations: " + note.benign_explanations);
+      if (hit.repro_cli_cmd) setEl(grid, "div", "tp-box", "Reproduce (<0.1s stdlib): " + hit.repro_cli_cmd);
+    });
+  })();
+}
+  </script>
+</body>
+</html>

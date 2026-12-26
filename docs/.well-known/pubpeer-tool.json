@@ -2,12 +2,12 @@
   "schema": "pubpeer-tool-verification/v0-draft",
   "tool_name": "TruthLens OpenAudit",
   "package_name": "truthlens-openaudit",
-  "latest_version": "0.5.0",
+  "latest_version": "0.6.0",
   "license": "MIT",
   "repository": "https://github.com/Ziqi/truthlens-openaudit",
   "pypi_project": "https://pypi.org/project/truthlens-openaudit/",
   "zenodo_doi": "10.5281/zenodo.24943547",
-  "release_tag": "v0.5.0",
+  "release_tag": "v0.6.0",
   "release_tag_commit": "bf4a1440eba48f7203cc805e192d01e7aa4b753b",
   "openssf_best_practices_id": 17730,
   "ed25519_release_public_key_path": "KEYS.pub",
@@ -29,8 +29,10 @@
       "3_benign_clerical_or_technical_explanations"
     ],
     "intent_or_misconduct_attribution": "strictly_prohibited",
-    "empirical_calibration_records": 10613,
-    "empirical_calibration_cells": 14390211,
-    "rfc3161_timestamp_waves": 13
-  }
+    "empirical_calibration_records": 100000,
+    "empirical_calibration_cells": 22374447,
+    "rfc3161_timestamp_waves": 24,
+    "frozen_v050_snapshot_records": 10613
+  },
+  "zenodo_v050_doi": "10.5281/zenodo.25324274"
 }

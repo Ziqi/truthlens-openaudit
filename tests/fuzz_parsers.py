@@ -18,6 +18,7 @@ import pathlib
 import random
 import sys
 import zipfile
+import zlib
 import xml.etree.ElementTree as ET
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -91,6 +92,17 @@ def _seed_corpus() -> list[bytes]:
         b"t(24) = 2.20, p = 0.038; F(2, 45) = 4.12, p = .023",
         b"%PDF-1.7\n1 0 obj << >>\nstream\nq 50 50 m 50 150 l S 50 50 m 180 50 l S 46 50 m 50 50 l S 46 150 m 50 150 l S BT 1 0 0 1 25 50 Tm (0) Tj 1 0 0 1 25 150 Tm (100) Tj ET Q\nendstream\nendobj\n%%EOF\n",
         b"| Model | MMLU | GSM8K |\n|---|---|---|\n| **M1** | 78.4 | 82.0 |\n",
+        (
+            b"%PDF-1.5\n10 0 obj << /Filter /FlateDecode >>\nstream\n"
+            + zlib.compress(b"q /Fm0 Do Q")
+            + b"\nendstream\nendobj\n20 0 obj << /Subtype /Form /Filter /FlateDecode >>\nstream\n"
+            + zlib.compress(b"10 10 m 80 90 l S")
+            + b"\nendstream\nendobj\n30 0 obj << /Type /ObjStm /N 2 /First 10 /Filter /FlateDecode >>\nstream\n"
+            + zlib.compress(b"3 0 5 45  << /Type /Page /Contents 10 0 R /Resources 5 0 R >><< /XObject << /Fm0 20 0 R >> >>")
+            + b"\nendstream\nendobj\n31 0 obj << /Type /XRef /Size 6 /W [1 2 1] /DecodeParms << /Predictor 12 /Columns 4 >> /Filter /FlateDecode >>\nstream\n"
+            + zlib.compress(b"\x02\x00\x00\x00\x00\x02\x02\x00\x1e\x00\x02\x00\x00\x00\x00")
+            + b"\nendstream\nendobj\n%%EOF\n"
+        ),
         b'{"protocolSection":{"identificationModule":{"nctId":"NCT0001"}},"resultsSection":{"baselineCharacteristicsModule":{"groups":[{"id":"BG0","title":"ArmA"}],"denoms":[{"units":"Participants","counts":[{"groupId":"BG0","value":"20"}]}],"measures":[{"title":"Sex: Female, Male","paramType":"COUNT_OF_PARTICIPANTS","unitOfMeasure":"Participants","classes":[{"categories":[{"title":"Female","measurements":[{"groupId":"BG0","value":"11"}]},{"title":"Male","measurements":[{"groupId":"BG0","value":"9"}]}]}]}]}}}',
     ]
 

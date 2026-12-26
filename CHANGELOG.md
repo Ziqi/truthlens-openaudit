@@ -6,6 +6,16 @@ SPDX-License-Identifier: MIT
 
 All notable changes to `truthlens-openaudit` are documented in this file.
 
+## [0.6.0] - 2026-12-26
+
+### Added
+- **Unified Lab Pre-Submission Safety Belt (`truthlens_openaudit/preflight.py`, `openaudit preflight`, MCP `run_preflight`)**:
+  - One-command offline directory and multi-file verifier across `.xlsx`, `.csv`, `.tsv`, `JATS .xml/.jats`, `.html`, `.md`, `.tex`, and `.txt`, chaining 8-stream PRNG placeholder screening, hardened OOXML formula/cache/error-token & ECMA-376 checks, closed-interval `t/F/chi2/Q/r/z -> p` verification (with `B6` upward p-value monotonicity), `GRIM/GRIMMER`, `Clopper-Pearson 95% CI`, and `50-digit SEM CR/AVE`.
+  - Ships with `.pre-commit-hooks.yaml` (`id: openaudit-preflight`), GitHub Actions composite `action.yml` (`mode: preflight`, zero shell-interpolated inputs), 3-line Jupyter assertion helper, SHA-256 Markdown/JSON receipts, and declarative MultiQC Custom Content (`--multiqc-json *_mqc.json`) with zero GPL dependencies.
+- **Observatory `v4.0` (`100,000` Public Records, 4,096 Static Shards & Zero-Upload Browser Dropzone)**:
+  - Added `truthlens_openaudit/observatory_v4.py` (`openaudit observatory-shard build|query|verify-wave`, MCP `query_observatory_v4`) implementing 4,096-bucket `SHA-256[:3]` static sharding, Kirsch-Mitzenmacher Bloom filters, `AnchoredNumericTuple v1` UTF-8 byte-offset contracts, `B1..B7` domain auto-exemption guards, and RFC 6962 Certificate-Transparency Merkle trees across **`100,000` deduplicated public records** (`22,374,447` cells, `10` wave `RFC 3161` proofs + Super-Root `d1f8ed30ab245f77...`, DigiCert TSA `0x2BE2DB5C0F3280ECE55B5AB1054329BD`), while preserving the locked `10,613`-record `v0.5.0` snapshot (`10.5281/zenodo.25324274`) and `906`-record `v0.4.1` baseline (`10.5281/zenodo.24943547`).
+  - Added `docs/observatory_v4.html`: pure-browser Zero-Upload Pre-Submission Dropzone (`DecompressionStream` OOXML `.xlsx` + `JATS` + `WebWorker` `BigInt` 50-digit engine under kernel-enforced `CSP connect-src 'none'`, verified by `40` cross-container Python/Node.js Golden parity vectors; `92` cumulative JS/Python parity vectors).
+
 ## [0.5.0] - 2026-12-14
 
 ### Added

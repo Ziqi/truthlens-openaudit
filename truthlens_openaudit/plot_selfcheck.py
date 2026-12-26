@@ -36,24 +36,51 @@ PLOT_STATUS_INCONCLUSIVE_NO_PLOT = "INCONCLUSIVE_NO_ELIGIBLE_BAR_DOT_PANEL"
 MAX_PDF_STREAM_DECOMP_BYTES = 32 * 1024 * 1024
 MAX_PDF_CUMULATIVE_DECOMP_BYTES = 64 * 1024 * 1024
 MAX_PDF_STREAMS = 4_096
+MAX_OBJSTM_STREAMS = 1_024
+MAX_OBJSTM_OBJECTS_PER_STREAM = 8_192
+MAX_OBJSTM_TOTAL_OBJECTS = 65_536
+MAX_XREF_ENTRIES = 262_144
 MAX_FORM_XOBJECT_DEPTH = 8
 MAX_FORM_XOBJECT_EXPANSIONS = 512
+MAX_TOTAL_FORM_XOBJECT_EXPANSIONS = 16_384
 MAX_SCENE_PRIMITIVES = 100_000
 MAX_BG_FILTER_RECTS = 2_000
 
-_PDF_ROTATE_RE = re.compile(rb"/Rotate\s+(-?\d+)")
+_PDF_ROTATE_RE = re.compile(rb"/Rotate\s+(-?\d{1,9})\b")
 _PDF_STREAM_KW_RE = re.compile(rb"stream(?:\r\n|\n)")
-_PDF_OBJ_HEADER_RE = re.compile(rb"(\d+)\s+(\d+)\s+obj\b")
+_PDF_OBJ_HEADER_RE = re.compile(rb"\b(\d{1,10})\s+(\d{1,6})\s+obj\b")
 _PDF_END_OBJ_RE = re.compile(rb"\bendobj\b")
-_PDF_SUBTYPE_IGNORE_RE = re.compile(rb"/Subtype\s*/(?:XML|Type1C|CIDFontType0C)\b")
+_PDF_DIRECT_LEN_RE = re.compile(rb"/Length\s+(\d{1,12})\b(?!\s+\d+\s+R\b)")
+_PDF_SUBTYPE_IGNORE_RE = re.compile(rb"/Subtype\s*/(?:XML|Type1C|CIDFontType0C|OpenType)\b")
 _PDF_SUBTYPE_IMAGE_RE = re.compile(rb"/Subtype\s*/Image\b")
 _PDF_SUBTYPE_FORM_RE = re.compile(rb"/Subtype\s*/Form\b")
-_PDF_TYPE_IGNORE_RE = re.compile(rb"/Type\s*/(?:Metadata|XRef|ObjStm)\b")
+_PDF_TYPE_METADATA_RE = re.compile(rb"/Type\s*/Metadata\b")
+_PDF_TYPE_OBJSTM_RE = re.compile(rb"/Type\s*/ObjStm\b")
+_PDF_TYPE_XREF_RE = re.compile(rb"/Type\s*/XRef\b")
+_PDF_TYPE_PAGE_RE = re.compile(rb"/Type\s*/Page\b(?![A-Za-z])")
+_PDF_OBJSTM_N_RE = re.compile(rb"/N\s+(\d{1,10})\b")
+_PDF_OBJSTM_FIRST_RE = re.compile(rb"/First\s+(\d{1,12})\b")
+_PDF_XREF_W_RE = re.compile(rb"/W\s*\[\s*(\d{1,4})\s+(\d{1,4})\s+(\d{1,4})\s*\]")
+_PDF_XREF_INDEX_RE = re.compile(rb"/Index\s*\[\s*([0-9\s]+?)\s*\]")
+_PDF_XREF_SIZE_RE = re.compile(rb"/Size\s+(\d{1,10})\b")
+_PDF_DECODEPARMS_RE = re.compile(rb"/DecodeParms\s*<<(.*?)>>", re.DOTALL)
+_PDF_PREDICTOR_RE = re.compile(rb"/Predictor\s+(\d{1,4})\b")
+_PDF_COLUMNS_RE = re.compile(rb"/Columns\s+(\d{1,10})\b")
+_PDF_COLORS_RE = re.compile(rb"/Colors\s+(\d{1,6})\b")
+_PDF_BPC_RE = re.compile(rb"/BitsPerComponent\s+(\d{1,4})\b")
 _PDF_MATRIX_RE = re.compile(rb"/Matrix\s*\[\s*([^\]]+)\]")
+_PDF_MATRIX_REF_RE = re.compile(rb"/Matrix\s+(\d{1,10})\s+(\d{1,6})\s+R\b")
 _PDF_BBOX_RE = re.compile(rb"/BBox\s*\[\s*([^\]]+)\]")
-_PDF_RES_REF_RE = re.compile(rb"/Resources\s+(\d+)\s+(\d+)\s+R\b")
+_PDF_BBOX_REF_RE = re.compile(rb"/BBox\s+(\d{1,10})\s+(\d{1,6})\s+R\b")
+_PDF_RES_REF_RE = re.compile(rb"/Resources\s+(\d{1,10})\s+(\d{1,6})\s+R\b")
+_PDF_PARENT_REF_RE = re.compile(rb"/Parent\s+(\d{1,10})\s+(\d{1,6})\s+R\b")
 _PDF_XOBJECT_DICT_RE = re.compile(rb"/XObject\s*<<(.*?)>>", re.DOTALL)
-_PDF_NAME_REF_RE = re.compile(rb"/([A-Za-z0-9_.-]+)\s+(\d+)\s+(\d+)\s+R\b")
+_PDF_XOBJECT_REF_RE = re.compile(rb"/XObject\s+(\d{1,10})\s+(\d{1,6})\s+R\b")
+_PDF_CONTENTS_ARR_RE = re.compile(rb"/Contents\s*\[([^\]]+)\]", re.DOTALL)
+_PDF_CONTENTS_REF_RE = re.compile(rb"/Contents\s+(\d{1,10})\s+(\d{1,6})\s+R\b")
+_PDF_OBJ_REF_RE = re.compile(rb"\b(\d{1,10})\s+(\d{1,6})\s+R\b")
+_PDF_NAME_REF_RE = re.compile(rb"/([A-Za-z0-9_.-]+)\s+(\d{1,10})\s+(\d{1,6})\s+R\b")
+_PDF_COMMENT_RE = re.compile(rb"%[^\r\n]*")
 
 _SCENE_TOKEN_RE = re.compile(
     r"\((?:\\.|[^\\()])*\)"
@@ -259,50 +286,288 @@ def _filter_background_canvas_rects(
     return kept
 
 
+def _apply_pdf_stream_predictor(raw: bytes, hdr: bytes) -> bytes:
+    """Undo ISO 32000-1 §7.4.4.4 `/DecodeParms` TIFF (`2`) or PNG (`10..15`) scanline predictors."""
+    m_dp = _PDF_DECODEPARMS_RE.search(hdr)
+    if m_dp is None:
+        return raw
+    dp = m_dp.group(1)
+    m_pred = _PDF_PREDICTOR_RE.search(dp)
+    if m_pred is None:
+        return raw
+    predictor = int(m_pred.group(1))
+    if predictor <= 1:
+        return raw
+
+    m_col = _PDF_COLUMNS_RE.search(dp)
+    columns = int(m_col.group(1)) if m_col else 1
+    m_clr = _PDF_COLORS_RE.search(dp)
+    colors = int(m_clr.group(1)) if m_clr else 1
+    m_bpc = _PDF_BPC_RE.search(dp)
+    bpc = int(m_bpc.group(1)) if m_bpc else 8
+    if not (1 <= columns <= 65536 and 1 <= colors <= 16 and bpc in (1, 2, 4, 8, 16)):
+        return raw
+
+    bpp = max(1, (colors * bpc + 7) // 8)
+    row_len = (columns * colors * bpc + 7) // 8
+    if row_len <= 0:
+        return raw
+
+    if predictor == 2:
+        if bpc != 8 or len(raw) < row_len:
+            return raw
+        out = bytearray(raw)
+        n_rows = len(out) // row_len
+        for r in range(n_rows):
+            base = r * row_len
+            for i in range(bpp, row_len):
+                out[base + i] = (out[base + i] + out[base + i - bpp]) & 0xFF
+        return bytes(out)
+
+    if 10 <= predictor <= 15:
+        stride = 1 + row_len
+        if len(raw) < stride:
+            return raw
+        n_rows = len(raw) // stride
+        out_rows = bytearray(n_rows * row_len)
+        prev = bytearray(row_len)
+        for r in range(n_rows):
+            src_off = r * stride
+            ftype = raw[src_off]
+            cur = bytearray(raw[src_off + 1 : src_off + stride])
+            if ftype == 1:  # PNG Sub
+                for i in range(bpp, row_len):
+                    cur[i] = (cur[i] + cur[i - bpp]) & 0xFF
+            elif ftype == 2:  # PNG Up
+                for i in range(row_len):
+                    cur[i] = (cur[i] + prev[i]) & 0xFF
+            elif ftype == 3:  # PNG Average
+                for i in range(row_len):
+                    a = cur[i - bpp] if i >= bpp else 0
+                    cur[i] = (cur[i] + ((a + prev[i]) >> 1)) & 0xFF
+            elif ftype == 4:  # PNG Paeth
+                for i in range(row_len):
+                    a = cur[i - bpp] if i >= bpp else 0
+                    b = prev[i]
+                    c = prev[i - bpp] if i >= bpp else 0
+                    p = a + b - c
+                    pa = abs(p - a)
+                    pb = abs(p - b)
+                    pc = abs(p - c)
+                    pr = a if (pa <= pb and pa <= pc) else (b if pb <= pc else c)
+                    cur[i] = (cur[i] + pr) & 0xFF
+            dst_off = r * row_len
+            out_rows[dst_off : dst_off + row_len] = cur
+            prev = cur
+        return bytes(out_rows)
+
+    return raw
+
+
+def _decode_pdf_stream_payload(
+    hdr: bytes,
+    body: bytes,
+    *,
+    single_stream_limit: int,
+    remaining_budget: int,
+) -> bytes | None:
+    """Decompress a single `/FlateDecode` or uncompressed PDF stream safely without corrupting `0x0a`/`0x0d` Adler-32."""
+    if b"/FlateDecode" in hdr:
+        if b"/ASCII85Decode" in hdr or b"/LZWDecode" in hdr or b"/DCTDecode" in hdr:
+            return None
+        if remaining_budget <= 0:
+            raise SourceSecurityError("Cumulative PDF stream decompression exceeded 64 MiB safety cap")
+        cap = min(single_stream_limit, remaining_budget)
+        try:
+            dec = _decompress_pdf_flate_limited(body, cap)
+        except zlib.error:
+            stripped = body.strip(b"\r\n")
+            if stripped == body:
+                return None
+            try:
+                dec = _decompress_pdf_flate_limited(stripped, cap)
+            except zlib.error:
+                return None
+        return _apply_pdf_stream_predictor(dec, hdr)
+
+    if b"/Filter" not in hdr:
+        if len(body) > single_stream_limit:
+            raise SourceSecurityError(f"Uncompressed PDF stream exceeds {single_stream_limit} byte cap")
+        if len(body) > remaining_budget:
+            raise SourceSecurityError("Cumulative PDF stream size exceeded 64 MiB safety cap")
+        return body
+
+    return None
+
+
+def parse_pdf_xref_stream_entries(hdr: bytes, decoded: bytes) -> dict[int, tuple[int, int, int]]:
+    """Decode ISO 32000-1 §7.5.8 `/Type /XRef` cross-reference stream entries `obj_num -> (type, field2, field3)`."""
+    m_w = _PDF_XREF_W_RE.search(hdr)
+    if m_w is None:
+        return {}
+    w1, w2, w3 = int(m_w.group(1)), int(m_w.group(2)), int(m_w.group(3))
+    entry_size = w1 + w2 + w3
+    if entry_size <= 0 or w1 > 8 or w2 > 8 or w3 > 8:
+        return {}
+
+    m_size = _PDF_XREF_SIZE_RE.search(hdr)
+    total_size = int(m_size.group(1)) if m_size else (len(decoded) // entry_size)
+    m_idx = _PDF_XREF_INDEX_RE.search(hdr)
+    subsections: list[tuple[int, int]] = []
+    if m_idx is not None:
+        raw_idx_toks = m_idx.group(1).split()
+        if any((not t.isdigit()) or len(t) > 12 for t in raw_idx_toks):
+            return {}
+        idx_parts = [int(t) for t in raw_idx_toks]
+        if len(idx_parts) >= 2 and len(idx_parts) % 2 == 0:
+            for i in range(0, len(idx_parts), 2):
+                subsections.append((idx_parts[i], idx_parts[i + 1]))
+    if not subsections:
+        subsections = [(0, max(0, total_size))]
+
+    if sum(cnt for _, cnt in subsections) > MAX_XREF_ENTRIES:
+        raise SourceSecurityError(f"PDF XRef stream entry count exceeds {MAX_XREF_ENTRIES} safety cap")
+
+    entries: dict[int, tuple[int, int, int]] = {}
+    cursor = 0
+    n_len = len(decoded)
+    for start_obj, count in subsections:
+        for k in range(count):
+            if cursor + entry_size > n_len:
+                return entries
+            etype = int.from_bytes(decoded[cursor : cursor + w1], "big") if w1 > 0 else 1
+            f2 = int.from_bytes(decoded[cursor + w1 : cursor + w1 + w2], "big") if w2 > 0 else 0
+            f3 = int.from_bytes(decoded[cursor + w1 + w2 : cursor + entry_size], "big") if w3 > 0 else 0
+            if etype in (0, 1, 2):
+                entries[start_obj + k] = (etype, f2, f3)
+            cursor += entry_size
+    return entries
+
+
+def unpack_pdf_object_stream_bytes(hdr: bytes, decoded: bytes) -> list[tuple[int, int, bytes]]:
+    """Unpack ISO 32000-1 §7.5.7 `/Type /ObjStm` compressed objects into `[(obj_num, index_in_stm, obj_bytes), ...]`."""
+    m_n = _PDF_OBJSTM_N_RE.search(hdr)
+    m_first = _PDF_OBJSTM_FIRST_RE.search(hdr)
+    if m_n is None or m_first is None:
+        return []
+    n_objs = int(m_n.group(1))
+    first_off = int(m_first.group(1))
+    if n_objs <= 0 or first_off < 0 or first_off > len(decoded):
+        return []
+    if n_objs > MAX_OBJSTM_OBJECTS_PER_STREAM:
+        raise SourceSecurityError(
+            f"PDF /ObjStm object count ({n_objs}) exceeds {MAX_OBJSTM_OBJECTS_PER_STREAM} per-stream safety cap"
+        )
+
+    prolog = _PDF_COMMENT_RE.sub(b" ", decoded[:first_off])
+    toks = prolog.split()
+    if len(toks) < 2 * n_objs:
+        return []
+
+    indexed_pairs: list[tuple[int, int, int]] = []  # (rel_offset, index_in_stm, obj_num)
+    payload_len = len(decoded) - first_off
+    for idx_i in range(n_objs):
+        t_onum, t_roff = toks[2 * idx_i], toks[2 * idx_i + 1]
+        if len(t_onum) > 12 or len(t_roff) > 12:
+            return []
+        try:
+            onum = int(t_onum)
+            roff = int(t_roff)
+        except ValueError:
+            return []
+        if onum <= 0 or roff < 0 or roff > payload_len:
+            return []
+        indexed_pairs.append((roff, idx_i, onum))
+
+    if not indexed_pairs:
+        return []
+    indexed_pairs.sort(key=lambda item: (item[0], item[1]))
+
+    unpacked: list[tuple[int, int, bytes]] = []
+    n_valid = len(indexed_pairs)
+    for k, (roff, idx_i, onum) in enumerate(indexed_pairs):
+        abs_start = first_off + roff
+        abs_end = (first_off + indexed_pairs[k + 1][0]) if (k + 1 < n_valid) else len(decoded)
+        if abs_end >= abs_start:
+            unpacked.append((onum, idx_i, decoded[abs_start:abs_end]))
+    unpacked.sort(key=lambda item: item[1])
+    return unpacked
+
+
 def parse_pdf_vector_scene(
     pdf_bytes: bytes,
     *,
     single_stream_limit: int = MAX_PDF_STREAM_DECOMP_BYTES,
     decompose_stroked_frames: bool = True,
 ) -> dict[str, Any]:
-    """Parse PDF content streams with `W/W*` rectangular clipping and recursive `/Form` `Do` expansion (`<= 8`)."""
+    """Parse PDF content streams (incl. PDF 1.5+ `/ObjStm` & `/XRef`), `W/W*` clips, and recursive `/Form` `Do` (`<= 8`)."""
     if len(pdf_bytes) > MAX_UPLOAD_FILE_BYTES:
         raise SourceSecurityError("PDF exceeds 32 MiB single-file limit")
     if not pdf_bytes.startswith(b"%PDF-"):
         raise SourceSecurityError("Input is not a valid %PDF- document")
 
-    # 1. Locate all stream..endstream spans sequentially without regex cross-object backtracking
-    raw_streams: list[tuple[int, int, int, int, bytes]] = []  # (kw_pos, data_start, data_end, end_pos, body)
+    # 1. Locate all stream..endstream spans sequentially, honoring direct `/Length` to avoid binary `endstream` / `0x0d` traps
+    stream_records: list[tuple[tuple[int, int] | None, bytes, int, int, bytes]] = []
     pos = 0
+    prev_boundary = 0
     n_bytes = len(pdf_bytes)
     while pos < n_bytes:
         m_kw = _PDF_STREAM_KW_RE.search(pdf_bytes, pos)
         if m_kw is None:
             break
         kw_pos = m_kw.start()
-        # Ensure 'stream' is not the suffix of 'endstream'
         if kw_pos >= 3 and pdf_bytes[kw_pos - 3 : kw_pos] == b"end":
             pos = m_kw.end()
             continue
         data_start = m_kw.end()
-        end_idx = pdf_bytes.find(b"endstream", data_start)
+
+        prefix_slice = pdf_bytes[max(prev_boundary, kw_pos - 65536) : kw_pos]
+        obj_matches = list(_PDF_OBJ_HEADER_RE.finditer(prefix_slice))
+        if obj_matches:
+            last_om = obj_matches[-1]
+            s_oid: tuple[int, int] | None = (int(last_om.group(1)), int(last_om.group(2)))
+            s_hdr = prefix_slice[last_om.end() :]
+        else:
+            s_oid = None
+            s_hdr = prefix_slice
+
+        end_idx = -1
+        data_end = -1
+        m_len = _PDF_DIRECT_LEN_RE.search(s_hdr)
+        if m_len is not None:
+            decl_len = int(m_len.group(1))
+            cand = data_start + decl_len
+            if 0 <= decl_len <= n_bytes and cand <= n_bytes:
+                tail = pdf_bytes[cand : cand + 16]
+                for pfx in (b"endstream", b"\nendstream", b"\r\nendstream", b"\rendstream"):
+                    if tail.startswith(pfx):
+                        data_end = cand
+                        end_idx = cand + len(pfx) - 9
+                        break
+
         if end_idx == -1:
-            break
-        if len(raw_streams) + 1 > MAX_PDF_STREAMS:
-            raise SourceSecurityError(f"PDF stream count exceeds {MAX_PDF_STREAMS} limit")
-        data_end = end_idx
-        if data_end > data_start and pdf_bytes[data_end - 1 : data_end] == b"\n":
-            data_end -= 1
-            if data_end > data_start and pdf_bytes[data_end - 1 : data_end] == b"\r":
+            end_idx = pdf_bytes.find(b"endstream", data_start)
+            if end_idx == -1:
+                break
+            data_end = end_idx
+            if data_end > data_start and pdf_bytes[data_end - 1 : data_end] == b"\n":
                 data_end -= 1
-        raw_streams.append((kw_pos, data_start, data_end, end_idx + 9, pdf_bytes[data_start:data_end]))
+                if data_end > data_start and pdf_bytes[data_end - 1 : data_end] == b"\r":
+                    data_end -= 1
+            elif data_end > data_start and pdf_bytes[data_end - 1 : data_end] == b"\r":
+                data_end -= 1
+
+        if len(stream_records) + 1 > MAX_PDF_STREAMS:
+            raise SourceSecurityError(f"PDF stream count exceeds {MAX_PDF_STREAMS} limit")
+        stream_records.append((s_oid, s_hdr, data_start, data_end, pdf_bytes[data_start:data_end]))
+        prev_boundary = end_idx + 9
         pos = end_idx + 9
 
     # Build a header-only view with binary stream payloads blanked out for safe metadata/XObject indexing
-    if raw_streams:
+    if stream_records:
         chunks: list[bytes] = []
         last_i = 0
-        for _, ds, de, _, _ in raw_streams:
+        for _, _, ds, de, _ in stream_records:
             chunks.append(pdf_bytes[last_i:ds])
             chunks.append(b" ")
             last_i = de
@@ -314,100 +579,213 @@ def parse_pdf_vector_scene(
     m_rot = _PDF_ROTATE_RE.search(header_only_pdf[:131072])
     rotate_deg = int(m_rot.group(1)) if m_rot else 0
 
-    # 2. Index indirect object headers (`<num> <gen> obj ... endobj`) for `/XObject` & `/Resources`
+    # 2. Index top-level indirect object headers, then decode PDF 1.5+ `/Type /XRef` & `/Type /ObjStm` streams
     obj_headers: dict[tuple[int, int], bytes] = {}
-    obj_xobjects: dict[tuple[int, int], dict[str, tuple[int, int]]] = {}
-    obj_res_ptr: dict[tuple[int, int], tuple[int, int]] = {}
-    global_xobjects: dict[str, tuple[int, int]] = {}
-
     for m_obj in _PDF_OBJ_HEADER_RE.finditer(header_only_pdf):
         o_num, o_gen = int(m_obj.group(1)), int(m_obj.group(2))
         m_end = _PDF_END_OBJ_RE.search(header_only_pdf, m_obj.end())
-        o_body = header_only_pdf[m_obj.end() : (m_end.start() if m_end else min(len(header_only_pdf), m_obj.end() + 4096))]
+        o_body = header_only_pdf[m_obj.end() : (m_end.start() if m_end else min(len(header_only_pdf), m_obj.end() + 65536))]
         obj_headers[(o_num, o_gen)] = o_body
-        x_map = _extract_xobject_refs(o_body)
+
+    total_decomp_bytes = 0
+    xref_streams_parsed = 0
+    xref_entries: dict[int, tuple[int, int, int]] = {}
+    objstm_streams_unpacked = 0
+    objstm_objects_unpacked = 0
+
+    for _s_oid, s_hdr, _, _, s_body in stream_records:
+        if _PDF_TYPE_XREF_RE.search(s_hdr):
+            rem = MAX_PDF_CUMULATIVE_DECOMP_BYTES - total_decomp_bytes
+            dec_xref = _decode_pdf_stream_payload(
+                s_hdr, s_body, single_stream_limit=single_stream_limit, remaining_budget=rem
+            )
+            if dec_xref is not None:
+                total_decomp_bytes += len(dec_xref)
+                xref_streams_parsed += 1
+                xref_entries.update(parse_pdf_xref_stream_entries(s_hdr, dec_xref))
+
+    for s_oid, s_hdr, _, _, s_body in stream_records:
+        if _PDF_TYPE_OBJSTM_RE.search(s_hdr):
+            if s_oid is not None and s_oid[0] in xref_entries and xref_entries[s_oid[0]][0] == 0:
+                continue
+            if objstm_streams_unpacked + 1 > MAX_OBJSTM_STREAMS:
+                raise SourceSecurityError(f"PDF /ObjStm count exceeds {MAX_OBJSTM_STREAMS} safety cap")
+            rem = MAX_PDF_CUMULATIVE_DECOMP_BYTES - total_decomp_bytes
+            dec_ostm = _decode_pdf_stream_payload(
+                s_hdr, s_body, single_stream_limit=single_stream_limit, remaining_budget=rem
+            )
+            if dec_ostm is None:
+                continue
+            total_decomp_bytes += len(dec_ostm)
+            objstm_streams_unpacked += 1
+            for u_num, u_idx, u_body in unpack_pdf_object_stream_bytes(s_hdr, dec_ostm):
+                if objstm_objects_unpacked + 1 > MAX_OBJSTM_TOTAL_OBJECTS:
+                    raise SourceSecurityError(
+                        f"Cumulative unpacked PDF /ObjStm objects exceed {MAX_OBJSTM_TOTAL_OBJECTS} safety cap"
+                    )
+                xr = xref_entries.get(u_num)
+                if xr is not None:
+                    if xr[0] == 0:
+                        continue
+                    if xr[0] == 1 and (u_num, xr[2]) in obj_headers:
+                        continue
+                    if xr[0] == 2 and ((s_oid is not None and xr[1] != s_oid[0]) or xr[2] != u_idx):
+                        continue
+                obj_headers[(u_num, 0)] = u_body
+                objstm_objects_unpacked += 1
+
+    if rotate_deg == 0 and objstm_objects_unpacked > 0:
+        for o_body in obj_headers.values():
+            m_pr = _PDF_ROTATE_RE.search(o_body)
+            if m_pr:
+                rotate_deg = int(m_pr.group(1))
+                break
+
+    # 2b. Resolve inline & indirect `/XObject`, `/Resources`, `/Parent` inheritance, and `/Page -> /Contents` bindings
+    obj_xobjects: dict[tuple[int, int], dict[str, tuple[int, int]]] = {}
+    obj_res_ptr: dict[tuple[int, int], tuple[int, int]] = {}
+    obj_parent_ptr: dict[tuple[int, int], tuple[int, int]] = {}
+    global_xobjects: dict[str, tuple[int, int]] = {}
+
+    def _resolve_xobject_map_from_blob(blob: bytes) -> dict[str, tuple[int, int]]:
+        x_map = _extract_xobject_refs(blob)
+        for m_xr in _PDF_XOBJECT_REF_RE.finditer(blob):
+            xdict_oid = (int(m_xr.group(1)), int(m_xr.group(2)))
+            xdict_body = obj_headers.get(xdict_oid)
+            if xdict_body is not None:
+                for m_ref in _PDF_NAME_REF_RE.finditer(xdict_body):
+                    name = "/" + m_ref.group(1).decode("latin-1", errors="ignore")
+                    x_map[name] = (int(m_ref.group(2)), int(m_ref.group(3)))
+        return x_map
+
+    for oid_k, o_body in obj_headers.items():
+        if oid_k[0] in xref_entries and xref_entries[oid_k[0]][0] == 0:
+            continue
+        x_map = _resolve_xobject_map_from_blob(o_body)
         if x_map:
-            obj_xobjects[(o_num, o_gen)] = x_map
+            obj_xobjects[oid_k] = x_map
             for k_name, target_ref in x_map.items():
                 global_xobjects.setdefault(k_name, target_ref)
         m_rp = _PDF_RES_REF_RE.search(o_body)
         if m_rp:
-            obj_res_ptr[(o_num, o_gen)] = (int(m_rp.group(1)), int(m_rp.group(2)))
+            obj_res_ptr[oid_k] = (int(m_rp.group(1)), int(m_rp.group(2)))
+        m_pp = _PDF_PARENT_REF_RE.search(o_body)
+        if m_pp:
+            obj_parent_ptr[oid_k] = (int(m_pp.group(1)), int(m_pp.group(2)))
 
-    # Resolve indirect `/Resources N G R` pointers (e.g. Page -> Resources object -> /XObject dict)
-    for oid, rptr in obj_res_ptr.items():
+    # Resolve indirect `/Resources N G R` pointers
+    for oid_k, rptr in obj_res_ptr.items():
         if rptr in obj_xobjects:
             merged = dict(obj_xobjects[rptr])
-            merged.update(obj_xobjects.get(oid, {}))
-            obj_xobjects[oid] = merged
+            merged.update(obj_xobjects.get(oid_k, {}))
+            obj_xobjects[oid_k] = merged
+
+    # Propagate inherited `/Pages -> /Page` `/Resources` down `/Parent` chains (cycle-guarded `<= 8` hops)
+    for oid_k in list(obj_parent_ptr):
+        chain_anc: list[tuple[int, int]] = []
+        cur_p = obj_parent_ptr.get(oid_k)
+        seen_p = {oid_k}
+        while cur_p is not None and cur_p not in seen_p and len(chain_anc) < 8:
+            seen_p.add(cur_p)
+            chain_anc.append(cur_p)
+            cur_p = obj_parent_ptr.get(cur_p)
+        inh_map: dict[str, tuple[int, int]] = {}
+        for anc in reversed(chain_anc):
+            if anc in obj_xobjects:
+                inh_map.update(obj_xobjects[anc])
+        if inh_map:
+            inh_map.update(obj_xobjects.get(oid_k, {}))
+            obj_xobjects[oid_k] = inh_map
+
+    # Bind each `/Type /Page` object's `/Contents` stream(s) to that page's resolved `/XObject` map
+    stream_oids = {rec[0] for rec in stream_records if rec[0] is not None}
+    content_stream_xobjects: dict[tuple[int, int], dict[str, tuple[int, int]]] = {}
+    for oid_k, o_body in obj_headers.items():
+        if oid_k[0] in xref_entries and xref_entries[oid_k[0]][0] == 0:
+            continue
+        if not _PDF_TYPE_PAGE_RE.search(o_body):
+            continue
+        page_xmap = obj_xobjects.get(oid_k)
+        if not page_xmap:
+            continue
+        c_refs: list[tuple[int, int]] = []
+        m_carr = _PDF_CONTENTS_ARR_RE.search(o_body)
+        if m_carr is not None:
+            for m_cr in _PDF_OBJ_REF_RE.finditer(m_carr.group(1)):
+                c_refs.append((int(m_cr.group(1)), int(m_cr.group(2))))
+        else:
+            m_csingle = _PDF_CONTENTS_REF_RE.search(o_body)
+            if m_csingle is not None:
+                c_cand = (int(m_csingle.group(1)), int(m_csingle.group(2)))
+                if c_cand not in stream_oids and c_cand in obj_headers:
+                    for m_cr in _PDF_OBJ_REF_RE.finditer(obj_headers[c_cand]):
+                        c_refs.append((int(m_cr.group(1)), int(m_cr.group(2))))
+                else:
+                    c_refs.append(c_cand)
+        for c_oid in c_refs:
+            merged_cx = dict(content_stream_xobjects.get(c_oid, {}))
+            merged_cx.update(page_xmap)
+            content_stream_xobjects[c_oid] = merged_cx
 
     # 3. Classify & decompress streams into Page streams, Form XObjects, and Image XObjects
     image_xobjects: set[tuple[int, int]] = set()
     form_xobjects: dict[tuple[int, int], dict[str, Any]] = {}
     page_streams: list[tuple[tuple[int, int] | None, bytes, dict[str, tuple[int, int]]]] = []
-    total_decomp_bytes = 0
     streams_parsed = 0
 
-    prev_boundary = 0
-    for kw_pos, _, _, end_pos, body in raw_streams:
-        prefix_slice = pdf_bytes[max(prev_boundary, kw_pos - 4096) : kw_pos]
-        prev_boundary = end_pos
-        obj_matches = list(_PDF_OBJ_HEADER_RE.finditer(prefix_slice))
-        if obj_matches:
-            last_om = obj_matches[-1]
-            oid: tuple[int, int] | None = (int(last_om.group(1)), int(last_om.group(2)))
-            hdr = prefix_slice[last_om.end() :]
-        else:
-            oid = None
-            hdr = prefix_slice
+    def _resolve_array_floats(hdr_blob: bytes, inline_re: re.Pattern[bytes], ref_re: re.Pattern[bytes], n_vals: int) -> tuple[float, ...] | None:
+        m_in = inline_re.search(hdr_blob)
+        if m_in is not None:
+            return _parse_float_tuple(m_in.group(1), n_vals)
+        m_rf = ref_re.search(hdr_blob)
+        if m_rf is not None:
+            arr_body = obj_headers.get((int(m_rf.group(1)), int(m_rf.group(2))))
+            if arr_body is not None:
+                m_br = re.search(rb"\[\s*([^\]]+)\]", arr_body)
+                if m_br is not None:
+                    return _parse_float_tuple(m_br.group(1), n_vals)
+        return None
 
+    for oid, hdr, _, _, body in stream_records:
+        if oid is not None and oid[0] in xref_entries and xref_entries[oid[0]][0] == 0:
+            continue
         if _PDF_SUBTYPE_IMAGE_RE.search(hdr):
             if oid is not None:
                 image_xobjects.add(oid)
             continue
         if (
             _PDF_SUBTYPE_IGNORE_RE.search(hdr)
-            or _PDF_TYPE_IGNORE_RE.search(hdr)
+            or _PDF_TYPE_METADATA_RE.search(hdr)
+            or _PDF_TYPE_XREF_RE.search(hdr)
+            or _PDF_TYPE_OBJSTM_RE.search(hdr)
             or b"/Length1" in hdr
             or b"/Length2" in hdr
         ):
             continue
 
-        if b"/FlateDecode" in hdr:
-            if b"/ASCII85Decode" in hdr or b"/LZWDecode" in hdr or b"/DCTDecode" in hdr:
-                continue
-            rem = MAX_PDF_CUMULATIVE_DECOMP_BYTES - total_decomp_bytes
-            if rem <= 0:
-                raise SourceSecurityError("Cumulative PDF stream decompression exceeded 64 MiB safety cap")
-            try:
-                content = _decompress_pdf_flate_limited(body.strip(b"\r\n"), min(single_stream_limit, rem))
-            except zlib.error:
-                continue
-            total_decomp_bytes += len(content)
-        elif b"/Filter" not in hdr:
-            if len(body) > single_stream_limit:
-                raise SourceSecurityError(f"Uncompressed PDF stream exceeds {single_stream_limit} byte cap")
-            total_decomp_bytes += len(body)
-            if total_decomp_bytes > MAX_PDF_CUMULATIVE_DECOMP_BYTES:
-                raise SourceSecurityError("Cumulative PDF stream size exceeded 64 MiB safety cap")
-            content = body
-        else:
+        rem = MAX_PDF_CUMULATIVE_DECOMP_BYTES - total_decomp_bytes
+        content = _decode_pdf_stream_payload(
+            hdr, body, single_stream_limit=single_stream_limit, remaining_budget=rem
+        )
+        if content is None:
             continue
-
+        total_decomp_bytes += len(content)
         streams_parsed += 1
+
         local_xmap = dict(global_xobjects)
+        if oid is not None and oid in content_stream_xobjects:
+            local_xmap.update(content_stream_xobjects[oid])
         if oid is not None and oid in obj_xobjects:
             local_xmap.update(obj_xobjects[oid])
-        local_xmap.update(_extract_xobject_refs(hdr))
+        local_xmap.update(_resolve_xobject_map_from_blob(hdr))
 
         if _PDF_SUBTYPE_FORM_RE.search(hdr) and oid is not None:
-            m_mat = _PDF_MATRIX_RE.search(hdr)
-            mat = _parse_float_tuple(m_mat.group(1), 6) if m_mat else None
-            m_bb = _PDF_BBOX_RE.search(hdr)
-            bbox = _parse_float_tuple(m_bb.group(1), 4) if m_bb else None
+            mat = _resolve_array_floats(hdr, _PDF_MATRIX_RE, _PDF_MATRIX_REF_RE, 6)
+            bbox = _resolve_array_floats(hdr, _PDF_BBOX_RE, _PDF_BBOX_REF_RE, 4)
             form_xobjects[oid] = {
                 "obj_id": oid,
                 "content": content,
+                "tokens": None,
                 "matrix": mat if mat is not None else (1.0, 0.0, 0.0, 1.0, 0.0, 0.0),
                 "bbox": bbox,
                 "xobjects": local_xmap,
@@ -431,6 +809,7 @@ def parse_pdf_vector_scene(
         "xobject_cycle_detected": False,
         "xobject_depth_exceeded": False,
         "form_xobjects_expanded": 0,
+        "page_form_xobjects_expanded": 0,
         "max_xobject_depth": 0,
     }
 
@@ -490,9 +869,13 @@ def parse_pdf_vector_scene(
         xmap: dict[str, tuple[int, int]],
         depth: int,
         active_chain: frozenset[tuple[int, int]],
+        pre_tokens: list[str] | None = None,
     ) -> None:
-        txt = stream_bytes.decode("latin-1", errors="ignore")
-        tokens = _SCENE_TOKEN_RE.findall(txt)
+        if pre_tokens is not None:
+            tokens = pre_tokens
+        else:
+            txt = stream_bytes.decode("latin-1", errors="ignore")
+            tokens = _SCENE_TOKEN_RE.findall(txt)
 
         ctm = initial_ctm
         active_clip = initial_clip
@@ -616,7 +999,10 @@ def parse_pdf_vector_scene(
                     state["xobject_depth_exceeded"] = True
                     state["has_unresolvable_xobject"] = True
                     continue
-                if state["form_xobjects_expanded"] >= MAX_FORM_XOBJECT_EXPANSIONS:
+                if (
+                    state["page_form_xobjects_expanded"] >= MAX_FORM_XOBJECT_EXPANSIONS
+                    or state["form_xobjects_expanded"] >= MAX_TOTAL_FORM_XOBJECT_EXPANSIONS
+                ):
                     state["xobject_depth_exceeded"] = True
                     state["has_unresolvable_xobject"] = True
                     continue
@@ -638,7 +1024,10 @@ def parse_pdf_vector_scene(
                         clip_regions.append(q_fc)
 
                 state["form_xobjects_expanded"] += 1
+                state["page_form_xobjects_expanded"] += 1
                 state["max_xobject_depth"] = max(state["max_xobject_depth"], depth + 1)
+                if fobj["tokens"] is None:
+                    fobj["tokens"] = _SCENE_TOKEN_RE.findall(fobj["content"].decode("latin-1", errors="ignore"))
                 _run_stream(
                     fobj["content"],
                     child_ctm,
@@ -646,6 +1035,7 @@ def parse_pdf_vector_scene(
                     fobj["xobjects"],
                     depth + 1,
                     active_chain | {target_oid},
+                    fobj["tokens"],
                 )
             elif tok in ("W", "W*"):
                 state["has_clipping"] = True
@@ -765,12 +1155,17 @@ def parse_pdf_vector_scene(
                 num_stack.clear()
 
     for page_oid, p_content, p_xmap in page_streams:
+        state["page_form_xobjects_expanded"] = 0
         init_chain = frozenset({page_oid}) if page_oid is not None else frozenset()
         _run_stream(p_content, (1.0, 0.0, 0.0, 1.0, 0.0, 0.0), None, p_xmap, 0, init_chain)
 
     filtered_rects = _filter_background_canvas_rects(tagged_rects)
     return {
         "streams_parsed": streams_parsed,
+        "objstm_streams_unpacked": objstm_streams_unpacked,
+        "objstm_objects_unpacked": objstm_objects_unpacked,
+        "xref_streams_parsed": xref_streams_parsed,
+        "xref_entries_decoded": len(xref_entries),
         "rotate_deg": rotate_deg,
         "has_clipping": state["has_clipping"],
         "has_nested_xobject": state["has_nested_xobject"],

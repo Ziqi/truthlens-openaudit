@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
+# SPDX-License-Identifier: MIT
+- id: openaudit-preflight
+  name: OpenAudit Pre-Submission Deterministic Preflight
+  description: >-
+    Offline zero-dependency pre-submission check for undeclared PRNG placeholder series,
+    OOXML spreadsheet formula/cache errors, statistical p-value triplets, GRIM/GRIMMER, and SEM CR/AVE.
+  entry: openaudit preflight
+  language: python
+  types_or: [file]
+  files: \.(xlsx|csv|tsv|xml|jats|html|htm|md|tex)$
+  require_serial: false

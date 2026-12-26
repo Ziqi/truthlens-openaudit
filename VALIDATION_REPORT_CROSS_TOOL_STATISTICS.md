@@ -3,16 +3,16 @@ SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
 SPDX-License-Identifier: MIT
 -->
 
-# Cross-Tool & Mathematical Specification Validation Summary (`truthlens-openaudit v0.5.0`)
+# Cross-Tool & Mathematical Specification Validation Summary (`truthlens-openaudit v0.6.0`)
 
 > [!IMPORTANT]
 > **Scope & Non-Endorsement Notice**: Open-source engineering and mathematical verification summary documenting reproducible execution of `scripts/verify_cross_tool_openaudit.py` (**1,525 deterministic verification vectors** across `GRIM`, `GRIMMER`, zero-recursion `CLOSURE-SPRITE`, `DEBIT`, `TIDES`, closed-interval `stat-verify` & `verify_two_group_summary` test-statistic $\leftrightarrow p$ checks, 50-digit `sem-verify` `SEM CR/AVE` closed-interval & $O(k \log k)$ joint water-filling checks, 8-stream `rng-verify` PRNG & 2D `Plot Jitter` geometric exemptions, 64-point affine dihedral `curve-reuse` fingerprinting, streaming `OOXML` & compound-formula parsing, GraphPad Prism `.pzfx`/`.prism` residual audit, PDF vector `plot-selfcheck` & multi-panel `plot-reconcile` (`W/W*` + nested `Form XObject`) geometry, `.abf`/`.fcs` binary trace headers, `ClinicalTrials.gov` v2 & Clopper–Pearson `clinical-verify`, cross-table `table-reconcile`, 5-class benign scientific reuse suppression, and `T0` structural snapshots + Merkle `watch-ledger` + strict ASN.1 DER `RFC 3161` checks, including optional differential checks against isolated QA installations of `scipy` and `openpyxl` via `--require-external`). **This document is an open-source technical verification record, NOT a claim of laboratory accreditation, regulatory certification, or endorsement by OpenSSF, DigiCert, Zenodo, or external grantmakers.**
 
 ---
 
-## 1. Technical Scope & Architectural Invariants (`v0.5.0`)
+## 1. Technical Scope & Architectural Invariants (`v0.6.0`)
 
-`truthlens-openaudit` (`v0.5.0`) is a zero-dependency Python >= 3.10 standard-library framework comprising fifteen deterministic auditing modules (`19` CLI subcommands & `19` read-only MCP tools):
+`truthlens-openaudit` (`v0.6.0`) is a zero-dependency Python >= 3.10 standard-library framework comprising seventeen deterministic auditing modules (`21` CLI subcommands & `21` read-only MCP tools):
 
 1. **Zero-Truncation & Zero-Recursion Integer-Granularity Summary Statistics (`truthlens_openaudit/grim.py`)**:
    - **GRIM** (Brown & Heathers, 2017): Exact rational numerator pre-image `[S_min, S_max]` across 7 elementary rounding modes (`half_up`, `half_even`, `half_down`, `trunc`, `anti_trunc`, `floor`, `ceiling`), enforcing strict informativeness ($N \cdot k < 10^d$, emitting `GRIM_UNINFORMATIVE` / `UNINFORMATIVE_GRANULARITY`).

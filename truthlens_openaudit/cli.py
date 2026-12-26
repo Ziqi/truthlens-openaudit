@@ -1,11 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
 # SPDX-License-Identifier: MIT
-"""Zero-dependency stdlib CLI for TruthLens OpenAudit (`openaudit` v0.5.0, 19 subcommands)."""
+"""Zero-dependency stdlib CLI for TruthLens OpenAudit (`openaudit` v0.6.0, 21 subcommands)."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Sequence
@@ -50,6 +51,18 @@ from truthlens_openaudit.sem_verify import (
     verify_sem_text,
 )
 from truthlens_openaudit.watch_ledger import init_watch_ledger, verify_watch_ledger
+from truthlens_openaudit.observatory_v4 import (
+    DEFAULT_WAVE_SIZE,
+    build_observatory_v4_shards,
+    query_observatory_v4_shard,
+    verify_observatory_v4_wave,
+)
+from truthlens_openaudit.preflight import (
+    DEFAULT_MAX_FILES,
+    render_preflight_compact,
+    render_preflight_markdown,
+    run_preflight,
+)
 
 _ROUNDING_CHOICES = (
     "either",
@@ -316,7 +329,90 @@ def _build_parser() -> argparse.ArgumentParser:
     p_crv.add_argument("--min-quad-residual", type=float, default=DEFAULT_MIN_QUAD_RESIDUAL, help="Minimum non-quadratic complexity RMSE (default 0.028)")
     p_crv.add_argument("--no-reflections", action="store_true", help="Disable horizontal/vertical reflection matching")
 
-    # Add optional --json ergonomics flag across all structured subcommands (default output is JSON; on lint it selects JSON format)
+    # 20. openaudit observatory-shard
+    p_obs = sub.add_parser(
+        "observatory-shard",
+        help="Observatory v4.0 4,096-bucket static `.json.gz` shard engine & RFC 6962 Merkle wave verifier",
+    )
+    obs_sub = p_obs.add_subparsers(dest="obs_action")
+    obs_build = obs_sub.add_parser("build", help="Build 4,096-bucket static shards + <150KB Bloom manifest from JSON/JSONL")
+    obs_build.add_argument("input_records", type=Path, help="Input JSON array or JSONL file of zero-copyright records")
+    obs_build.add_argument("out_dir", type=Path, help="Output directory for manifest.json, shards/, and waves/")
+    obs_build.add_argument("--wave-size", type=int, default=DEFAULT_WAVE_SIZE, help="Records per RFC 6962 wave (default 10000)")
+    obs_build.add_argument(
+        "--bloom-mode",
+        choices=("auto", "inline", "partitioned_16"),
+        default="auto",
+        help="Bloom filter layout mode (default auto: inline <=100k, partitioned_16 >100k)",
+    )
+    obs_build.add_argument(
+        "--shard-format",
+        choices=("json.gz", "json", "both"),
+        default="json.gz",
+        help="Shard output format: raw 'json' for orphan gh-pages CDN, 'json.gz' for offline CLI/.oapack, or 'both'",
+    )
+
+    obs_query = obs_sub.add_parser("query", help="Query a single DOI/NCT/PMC/arXiv ID in <50 ms against static shards")
+    obs_query.add_argument("repo_dir", type=Path, help="Observatory v4.0 output directory containing manifest.json")
+    obs_query.add_argument("record_id", help="Target DOI, NCT ID, PMCID, arXiv ID, or record identifier")
+    obs_query.add_argument("--no-verify-merkle", action="store_true", help="Skip RFC 6962 Merkle inclusion verification")
+    obs_query.add_argument("--prefer-raw-json", action="store_true", help="Prefer uncompressed .json shards when present")
+
+    obs_vwave = obs_sub.add_parser("verify-wave", help="Verify an RFC 6962 Merkle wave descriptor and RFC 3161 DER TSQ")
+    obs_vwave.add_argument("repo_dir", type=Path, help="Observatory v4.0 output directory containing manifest.json")
+    obs_vwave.add_argument("wave_id", help="Wave identifier (e.g. WAVE-V4-0001)")
+
+    # 21. openaudit preflight
+    p_pref = sub.add_parser(
+        "preflight",
+        help="One-command offline lab pre-submission check (PRNG placeholders, .xlsx formulas/errors, stat triplets, GRIM, SEM)",
+    )
+    p_pref.add_argument(
+        "targets",
+        nargs="+",
+        type=Path,
+        help="One or more local files or experiment/manuscript directories to audit",
+    )
+    p_pref.add_argument(
+        "--context",
+        default="",
+        help="Optional experiment context note (e.g. disclosed Monte Carlo simulation seed)",
+    )
+    p_pref.add_argument(
+        "--max-files",
+        type=int,
+        default=DEFAULT_MAX_FILES,
+        help="Maximum regular files to scan per invocation (default 500)",
+    )
+    p_pref.add_argument(
+        "--report-md",
+        "--md-out",
+        dest="report_md",
+        type=Path,
+        default=None,
+        help="Write neutral Markdown Pre-Submission Self-Check Receipt to explicit destination FILE",
+    )
+    p_pref.add_argument(
+        "--json-out",
+        dest="json_out",
+        type=Path,
+        default=None,
+        help="Write structured JSON Pre-Submission Self-Check Receipt to explicit destination FILE",
+    )
+    p_pref.add_argument(
+        "--multiqc-json",
+        dest="multiqc_json",
+        type=Path,
+        default=None,
+        help="Optional output path for MultiQC Custom Content table (*_mqc.json, zero GPL dependencies)",
+    )
+    p_pref.add_argument(
+        "--compact",
+        action="store_true",
+        help="Emit concise single-line terminal summary (auto-enabled when PRE_COMMIT=1)",
+    )
+
+    # Add optional --json ergonomics flag across all structured subcommands (default output is JSON; on lint/preflight it selects JSON stdout)
     for sub_p in (
         p_lint,
         p_grim,
@@ -337,6 +433,10 @@ def _build_parser() -> argparse.ArgumentParser:
         p_rng,
         p_sem,
         p_crv,
+        obs_build,
+        obs_query,
+        obs_vwave,
+        p_pref,
     ):
         sub_p.add_argument("--json", dest="as_json", action="store_true", help="Emit JSON output (default on verifier commands)")
 
@@ -631,6 +731,63 @@ def _run_command(ap: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         )
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0
+
+    if args.command == "observatory-shard":
+        if args.obs_action == "build":
+            raw_txt = args.input_records.read_text(encoding="utf-8").strip()
+            if raw_txt.startswith("["):
+                rec_iter = json.loads(raw_txt)
+            elif raw_txt.startswith("{") and "\n" not in raw_txt:
+                doc_in = json.loads(raw_txt)
+                rec_iter = doc_in.get("records") or doc_in.get("entries") or [doc_in]
+            else:
+                rec_iter = [json.loads(line) for line in raw_txt.splitlines() if line.strip()]
+            res = build_observatory_v4_shards(
+                rec_iter,
+                args.out_dir,
+                wave_size=args.wave_size,
+                bloom_mode=args.bloom_mode,
+                shard_format=args.shard_format,
+            )
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            return 0
+        if args.obs_action == "query":
+            res = query_observatory_v4_shard(
+                args.repo_dir,
+                args.record_id,
+                verify_merkle=not args.no_verify_merkle,
+                prefer_raw_json=args.prefer_raw_json,
+            )
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            return 0
+        if args.obs_action == "verify-wave":
+            res = verify_observatory_v4_wave(args.repo_dir, args.wave_id)
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            return 0
+        p_err = {
+            "status": "INPUT_ERROR",
+            "error": "Specify 'openaudit observatory-shard build', 'query', or 'verify-wave'",
+        }
+        print(json.dumps(p_err, ensure_ascii=False, indent=2))
+        return 2
+
+    if args.command == "preflight":
+        receipt = run_preflight(
+            args.targets,
+            context_text=args.context,
+            max_files=args.max_files,
+            report_md_path=args.report_md,
+            json_out_path=args.json_out,
+            multiqc_json_path=args.multiqc_json,
+        )
+        use_compact = bool(args.compact or os.environ.get("PRE_COMMIT") == "1")
+        if getattr(args, "as_json", False):
+            print(json.dumps(receipt, ensure_ascii=False, indent=2))
+        elif use_compact:
+            print(render_preflight_compact(receipt), end="")
+        else:
+            print(render_preflight_markdown(receipt), end="")
+        return int(receipt["exit_code"])
 
     ap.print_help()
     return 1

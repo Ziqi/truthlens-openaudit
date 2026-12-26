@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: MIT
 header:
   schema-version: '2.0.0'
-  last-updated: '2026-12-14'
-  last-reviewed: '2026-12-14'
+  last-updated: '2026-12-26'
+  last-reviewed: '2026-12-26'
   url: https://github.com/Ziqi/truthlens-openaudit/blob/main/SECURITY-INSIGHTS.yml
   comment: >
     Machine-readable OpenSSF Security Insights (v2.0.0) and OSPS baseline
@@ -11,11 +11,11 @@ header:
 
 project:
   name: truthlens-openaudit
-  homepage: https://matrixstone.xcore.bot/#truthlens-openaudit
+  homepage: https://ziqi.github.io/truthlens-openaudit/
   roadmap: https://github.com/Ziqi/truthlens-openaudit/blob/main/SECURITY_ASSURANCE_CASE.md
   administrators:
     - name: Ziqi Xiao
-      affiliation: MatrixStone Labs — TruthLens OpenAudit Initiative
+      affiliation: TruthLens OpenAudit Initiative
       email: 2196305+Ziqi@users.noreply.github.com
       social: https://github.com/Ziqi
       primary: true
@@ -65,7 +65,7 @@ repository:
   no-third-party-packages: true
   core-team:
     - name: Ziqi Xiao
-      affiliation: MatrixStone Labs — TruthLens OpenAudit Initiative
+      affiliation: TruthLens OpenAudit Initiative
       email: 2196305+Ziqi@users.noreply.github.com
       social: https://github.com/Ziqi
       primary: true
@@ -85,10 +85,10 @@ repository:
       url: https://github.com/Ziqi/truthlens-openaudit/blob/main/LICENSE
       expression: MIT
     distribution-points:
-      - uri: pkg:pypi/truthlens-openaudit@0.5.0
+      - uri: pkg:pypi/truthlens-openaudit@0.6.0
         comment: >
           Official PyPI Trusted Publisher distribution with PEP 740 digital
-          provenance attestations (https://pypi.org/project/truthlens-openaudit/0.5.0/).
+          provenance attestations (https://pypi.org/project/truthlens-openaudit/0.6.0/).
       - uri: https://github.com/Ziqi/truthlens-openaudit/releases
         comment: >
           Official GitHub Releases with reproducible openaudit.pyz, wheel, sdist,

@@ -2,9 +2,24 @@
 SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
 SPDX-License-Identifier: MIT
 -->
-# `truthlens-openaudit` (`v0.5.0`) — CLI, MCP & Mathematical Reference
+# `truthlens-openaudit` (`v0.6.0`) — CLI, MCP & Mathematical Reference
 
 Complete subcommand, Model Context Protocol (`MCP`), domain-ceiling, and ecosystem comparison reference for [`truthlens-openaudit`](../README.md) (`Python >= 3.10` standard library only, `dependencies = []`).
+
+## 0. One-Command Lab Pre-Submission Safety Belt (`openaudit preflight`, `v0.6.0`)
+
+Scan a single file, staged `pre-commit` files, or an entire manuscript/supplement directory offline (`0` bytes uploaded):
+
+```bash
+openaudit preflight ./manuscript_dir \
+  --report-md ./PREFLIGHT_RECEIPT.md \
+  --json-out ./preflight_receipt.json \
+  --multiqc-json ./openaudit_preflight_mqc.json
+```
+
+- **Chained Verifiers**: (1) 8-stream PRNG placeholder screening (`rng-verify`) with automatic exemptions for orthogonal 2D `Plot Jitter` and disclosed simulations; (2) OOXML `.xlsx` formula-cache desync, summary-row arithmetic, `#DIV/0! / #REF! / #NAME?` tokens, and ECMA-376 bounds; (3) inline `t / F / chi2 / Q / r / z -> p` (with `B6` upward monotonicity guard), `GRIM / GRIMMER`, `Clopper-Pearson 95% CI`, and `50-digit SEM CR/AVE`.
+- **Exit Codes**: `0` (`PREFLIGHT_PASS`), `1` (`PREFLIGHT_DISCREPANCY_FOUND`), `2` (`INPUT_ERROR` — symlink/XXE/ZIP-bomb/overwrite block), `3` (`ENGINE_LIMIT` — file/byte cap exceeded).
+- **Integrations**: Git `pre-commit` (`.pre-commit-hooks.yaml`, `id: openaudit-preflight`), GitHub Actions (`uses: Ziqi/truthlens-openaudit@v0.6.0`), 3-line Jupyter assertion (`from truthlens_openaudit import run_preflight`), MultiQC Custom Content (`--multiqc-json *_mqc.json`, zero GPL coupling), and 4,096-shard static ledger (`openaudit observatory-shard build|query|verify-wave`).
 
 ## 1. Explicit Domain Ceilings & Structured Abstention
 
@@ -12,7 +27,7 @@ Complete subcommand, Model Context Protocol (`MCP`), domain-ceiling, and ecosyst
 - **Discrete & Continuous Ceilings:** `GRIM / GRIMMER / SPRITE` supports `N <= 100,000` (`k <= 1,000`); exhaustive `CLOSURE` set enumeration covers support width `W <= 15` and `N <= 5,000` (`<= 50,000` histograms); $O(1)$ `DEBIT` and `TIDES` support `N <= 100,000,000`. Exceeding search budgets or domain ceilings returns `INCONCLUSIVE_DOMAIN_TOO_WIDE`, `INCONCLUSIVE_BUDGET_LIMITED`, or structured `ENGINE_LIMIT` (exit code `3`, zero raw tracebacks).
 - **Zero-Copyright & Epistemic Scope:** Reports arithmetic and structural inconsistencies only. Every diagnostic emits `(1) Observed Facts -> (2) Multi-Rounding / Dual-Denominator Closed-Interval Tests -> (3) Benign Technical Explanations`. Structural snapshots and watch ledgers enforce `contains_raw_cell_values = false`.
 
-## 2. Subcommand & Mathematical Capability Reference (`19` CLI Commands & `19` MCP Tools)
+## 2. Subcommand & Mathematical Capability Reference (`21` CLI Commands & `21` MCP Tools)
 
 1. **Discrete & Continuous Summary Granularity (`openaudit grim`, `debit`, `tides`)**
    - Exact rational rounding pre-images across **7 elementary rounding modes** (`half_up`, `half_even`, `half_down`, `trunc`, `anti_trunc`, `floor`, `ceiling`).
@@ -38,15 +53,15 @@ Complete subcommand, Model Context Protocol (`MCP`), domain-ceiling, and ecosyst
 10. **64-Point Affine Dihedral Vector-Curve Reuse Detector (`openaudit curve-reuse`)**
     - Extracts vector polylines across `.pdf`, `.pzfx`, `.prism`, `.xlsx`, `.csv`/`.tsv`, and `.json`, computing 64-point chord-length resampled `[0, 1]^2` affine-invariant signatures across 4 axis-aligned dihedral symmetries with quadratic-residual complexity gating and shared-baseline exemptions.
 11. **Read-Only Stdio MCP Server (`openaudit mcp` / `openaudit-mcp`)**
-    - Zero-dependency JSON-RPC 2.0 `stdio` server exposing `19` read-only tools (`check_grim_grimmer_sprite`, `check_debit`, `check_tides_bounds`, `lint_source_data`, `scan_duplicate_blocks`, `create_t0_snapshot`, `diff_t0_snapshot`, `verify_stat_triplet`, `verify_two_group_summary`, `audit_prism_project`, `check_pdf_bar_dot_geometry`, `inspect_trace_header`, `reconcile_pdf_plot_xlsx`, `watch_ledger`, `reconcile_tables`, `verify_clinical_trial_summary`, `verify_rng_sequences`, `verify_sem_construct`, `scan_curve_reuse`). Decimal values must be passed as JSON `string` literals to preserve trailing significant zeros.
+    - Zero-dependency JSON-RPC 2.0 `stdio` server exposing `21` read-only tools (`run_preflight`, `query_observatory_v4`, `check_grim_grimmer_sprite`, `check_debit`, `check_tides_bounds`, `lint_source_data`, `scan_duplicate_blocks`, `create_t0_snapshot`, `diff_t0_snapshot`, `verify_stat_triplet`, `verify_two_group_summary`, `audit_prism_project`, `check_pdf_bar_dot_geometry`, `inspect_trace_header`, `reconcile_pdf_plot_xlsx`, `watch_ledger`, `reconcile_tables`, `verify_clinical_trial_summary`, `verify_rng_sequences`, `verify_sem_construct`, `scan_curve_reuse`). Decimal values must be passed as JSON `string` literals to preserve trailing significant zeros.
 
 ## 3. Complementary Ecosystem Matrix
 
-| Capability | `truthlens-openaudit` (`v0.5.0`) | `scrutiny` (R) | `rsprite2` (R) | `unsum` / `CLOSURE` (R+Rust) | `strait` / `TIDES` (R) | `statcheck` (R) |
+| Capability | `truthlens-openaudit` (`v0.6.0`) | `scrutiny` (R) | `rsprite2` (R) | `unsum` / `CLOSURE` (R+Rust) | `strait` / `TIDES` (R) | `statcheck` (R) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Runtime & Dependencies** | **Python $\ge 3.10$ stdlib (`0` deps)** | R + CRAN deps | R + CRAN deps | R + compiled Rust | R + CRAN deps | R + CRAN deps |
 | **`GRIM` (`7` modes, $Nk < 10^d$) & Exact `GRIMMER` ($N \in \{1..4\}$ Diophantine)** | **Yes (`N-1` vs `N`)** | Yes | — | — | — | — |
 | **Bounded Reconstruction & Exhaustive Set Envelope (`CLOSURE` + `horns`)** | **Yes (0-recursion simplex)** | — | Heuristic SPRITE | Exhaustive `CLOSURE` + `horns` | — | — |
 | **Binary `DEBIT` & Finite-$N$ Continuous `TIDES` Bounds** | **Yes ($O(1)$ `debit` & `tides`)** | `DEBIT` | — | — | `TIDES` | — |
 | **Closed-Interval $(t,F,\chi^2,Q,r,z) \leftrightarrow p$, $\eta_p^2$, Two-Group & `SEM CR/AVE`** | **Yes (`df` $\le 10^8$, $O(k \log k)$ SEM)** | — | — | — | — | Inline APA text |
-| **8-Stream PRNG + 2D `Plot Jitter` Guard, Vector `Curve-Reuse` & Containers (`MCP`)** | **Yes (`19` CLI + `19` MCP tools)** | — | — | — | — | PDF/HTML text |
+| **8-Stream PRNG + 2D `Plot Jitter` Guard, Vector `Curve-Reuse` & Containers (`MCP`)** | **Yes (`21` CLI + `21` MCP tools)** | — | — | — | — | PDF/HTML text |

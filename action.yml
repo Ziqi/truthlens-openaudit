@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Ziqi Xiao (@Ziqi)
 # SPDX-License-Identifier: MIT
-name: 'TruthLens OpenAudit Preflight Linter'
-description: 'Offline, zero-dependency Python pre-submission linter for scientific Source Data (.xlsx/.csv/.pzfx/.prism) & GRIM/SPRITE.'
+name: 'TruthLens OpenAudit Scientific Data Preflight'
+description: 'Offline, zero-dependency scientific data preflight for PRNG, OOXML formulas, p-values, GRIM/SPRITE & SEM.'
 author: 'Ziqi Xiao (@Ziqi)'
 branding:
   icon: 'shield'
@@ -9,71 +9,111 @@ branding:
 
 inputs:
   target:
-    description: 'Local file or directory containing Source Data (.xlsx/.csv/.tsv/.json)'
-    required: true
+    description: 'Local file or directory containing manuscript & Source Data (.xlsx/.csv/.tsv/.xml/.html/.md/.tex)'
+    required: false
     default: '.'
+  mode:
+    description: 'Execution mode: preflight (unified v0.6.0 safety belt, default) or lint (legacy v0.4.1 linter)'
+    required: false
+    default: 'preflight'
+  context:
+    description: 'Optional experiment context note (e.g. disclosed Monte Carlo simulation seed)'
+    required: false
+    default: ''
   post-correction-check:
-    description: 'Enable zero-tolerance post-correction/erratum formula & cache desync gate'
+    description: 'Enable zero-tolerance post-correction/erratum formula & cache desync gate (lint mode)'
     required: false
     default: 'true'
   mask-author:
-    description: 'Mask personal creator/lastModifiedBy names in OOXML metadata'
+    description: 'Mask personal creator/lastModifiedBy names in OOXML metadata (lint mode)'
     required: false
     default: 'true'
   lang:
-    description: 'Report language (en or zh)'
+    description: 'Report language for lint mode (en or zh)'
     required: false
     default: 'en'
   fail-on-blocked:
-    description: 'Exit non-zero when Tier-1 post-correction blockers are detected'
+    description: 'Exit non-zero when high-certainty discrepancies or formula blockers are detected'
     required: false
     default: 'true'
 
 outputs:
   verdict:
-    description: 'Post-correction gate verdict (READY_FOR_PUBLICATION or BLOCKED_CORRECTION_ISSUES_FOUND)'
+    description: 'Gate verdict (PREFLIGHT_PASS / PREFLIGHT_DISCREPANCY_FOUND or READY_FOR_PUBLICATION / BLOCKED_CORRECTION_ISSUES_FOUND)'
     value: ${{ steps.openaudit.outputs.verdict }}
   report-json:
-    description: 'Path to generated deterministic JSON report'
+    description: 'Path to generated deterministic JSON receipt'
     value: ${{ steps.openaudit.outputs.report_json }}
+  report-md:
+    description: 'Path to generated neutral Markdown Pre-Submission Self-Check Receipt'
+    value: ${{ steps.openaudit.outputs.report_md }}
+  multiqc-json:
+    description: 'Path to generated MultiQC Custom Content table (*_mqc.json)'
+    value: ${{ steps.openaudit.outputs.multiqc_json }}
 
 runs:
   using: 'composite'
   steps:
-    - name: Run offline TruthLens OpenAudit preflight check
+    - name: Run offline TruthLens OpenAudit pre-submission check (0 bytes uploaded)
       id: openaudit
       shell: bash
       env:
         INPUT_TARGET: ${{ inputs.target }}
+        INPUT_MODE: ${{ inputs.mode }}
+        INPUT_CONTEXT: ${{ inputs.context }}
         INPUT_POST_CHECK: ${{ inputs.post-correction-check }}
         INPUT_MASK_AUTHOR: ${{ inputs.mask-author }}
         INPUT_LANG: ${{ inputs.lang }}
         INPUT_FAIL_BLOCKED: ${{ inputs.fail-on-blocked }}
       run: |
         set -euo pipefail
-        OUT_DIR="${RUNNER_TEMP:-/tmp}/openaudit-preflight"
-        mkdir -p "$OUT_DIR"
+        BASE_TMP="${RUNNER_TEMP:-/tmp}"
+        mkdir -p "$BASE_TMP"
+        OUT_DIR="$(mktemp -d "${BASE_TMP%/}/openaudit-preflight.XXXXXX")"
         JSON_PATH="$OUT_DIR/openaudit_report.json"
         MD_PATH="$OUT_DIR/openaudit_report.md"
+        MQC_PATH=""
 
-        ARGS=("lint" "$INPUT_TARGET" "--lang" "$INPUT_LANG" "--json-out" "$JSON_PATH" "--md-out" "$MD_PATH")
-        if [ "$INPUT_POST_CHECK" = "true" ]; then
-          ARGS+=("--post-correction-check")
-        fi
-        if [ "$INPUT_MASK_AUTHOR" = "true" ]; then
-          ARGS+=("--mask-author")
+        if [ "$INPUT_MODE" = "lint" ]; then
+          ARGS=("lint" "$INPUT_TARGET" "--lang" "$INPUT_LANG" "--json-out" "$JSON_PATH" "--md-out" "$MD_PATH")
+          if [ "$INPUT_POST_CHECK" = "true" ]; then
+            ARGS+=("--post-correction-check")
+          fi
+          if [ "$INPUT_MASK_AUTHOR" = "true" ]; then
+            ARGS+=("--mask-author")
+          fi
+          PYTHONPATH="${GITHUB_ACTION_PATH}:${PYTHONPATH:-}" python3 -m truthlens_openaudit "${ARGS[@]}"
+          VERDICT="$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print((d.get("post_correction_check") or {}).get("verdict","READY_FOR_PUBLICATION"))' "$JSON_PATH")"
+          RC=0
+          if [ "$VERDICT" = "BLOCKED_CORRECTION_ISSUES_FOUND" ]; then
+            RC=1
+          fi
+        else
+          MQC_PATH="$OUT_DIR/openaudit_preflight_mqc.json"
+          ARGS=("preflight" "$INPUT_TARGET" "--report-md" "$MD_PATH" "--json-out" "$JSON_PATH" "--multiqc-json" "$MQC_PATH")
+          if [ -n "$INPUT_CONTEXT" ]; then
+            ARGS+=("--context" "$INPUT_CONTEXT")
+          fi
+          set +e
+          PYTHONPATH="${GITHUB_ACTION_PATH}:${PYTHONPATH:-}" python3 -m truthlens_openaudit "${ARGS[@]}"
+          RC=$?
+          set -e
+          if [ "$RC" -ge 2 ]; then
+            exit "$RC"
+          fi
+          VERDICT="$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get("status","PREFLIGHT_PASS"))' "$JSON_PATH")"
         fi
 
-        PYTHONPATH="${GITHUB_ACTION_PATH}:${PYTHONPATH:-}" python3 -m truthlens_openaudit "${ARGS[@]}"
         if [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ -f "$MD_PATH" ]; then
           cat "$MD_PATH" >> "$GITHUB_STEP_SUMMARY"
         fi
 
-        VERDICT="$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print((d.get("post_correction_check") or {}).get("verdict","READY_FOR_PUBLICATION"))' "$JSON_PATH")"
         echo "verdict=$VERDICT" >> "$GITHUB_OUTPUT"
         echo "report_json=$JSON_PATH" >> "$GITHUB_OUTPUT"
+        echo "report_md=$MD_PATH" >> "$GITHUB_OUTPUT"
+        echo "multiqc_json=$MQC_PATH" >> "$GITHUB_OUTPUT"
 
-        if [ "$INPUT_FAIL_BLOCKED" = "true" ] && [ "$VERDICT" = "BLOCKED_CORRECTION_ISSUES_FOUND" ]; then
-          echo "::error::TruthLens OpenAudit detected Tier-1 post-correction arithmetic or formula blockers."
+        if [ "$INPUT_FAIL_BLOCKED" = "true" ] && [ "$RC" -ne 0 ]; then
+          echo "::error::TruthLens OpenAudit preflight flagged high-certainty discrepancies requiring pre-submission review."
           exit 1
         fi

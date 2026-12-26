@@ -31,13 +31,17 @@ MAX_UPLOAD_FILE_BYTES = 32 * 1024 * 1024        # 32 MiB per file
 MAX_ZIP_UNCOMPRESSED_BYTES = 64 * 1024 * 1024   # 64 MiB cumulative actual decompressed bytes
 MAX_ZIP_ENTRIES = 2_000                         # max archive members
 MAX_ZIP_COMPRESSION_RATIO = 100.0               # max live uncompressed/compressed ratio (for >4 KiB)
+MAX_EXCEL_COL_INDEX = 16_384                    # ECMA-376 SpreadsheetML max column XFD (1..16384)
+MAX_EXCEL_ROW_INDEX = 1_048_576                 # ECMA-376 SpreadsheetML max row (1..1048576)
+MAX_WORKBOOK_PARSED_CELLS = 2_000_000           # max materialized cell nodes per workbook
+MAX_OOXML_SHEET_ID = 10_000                     # max workbook sheetId to prevent gap-list DoS
 _STREAM_CHUNK_BYTES = 65_536                    # 64 KiB streaming read chunk
 _XML_FORBIDDEN_DECL_STR_RE = re.compile(r"<!(?:DOCTYPE|ENTITY)\b", flags=re.IGNORECASE)
 _XML_WIDE_ENCODING_ATTR_RE = re.compile(
     r"""(<\?xml\b[^>]*\bencoding\s*=\s*)(["'])(?:utf-?(?:16|32)[a-z0-9_-]*)\2""",
     flags=re.IGNORECASE,
 )
-_CELL_REF_RE = re.compile(r"^([A-Z]+)(\d+)$")
+_CELL_REF_RE = re.compile(r"^([A-Za-z]+)(\d+)$")
 
 EXCEL_ERROR_TOKENS: frozenset[str] = frozenset(
     {"#DIV/0!", "#REF!", "#VALUE!", "#NAME?", "#N/A", "#NUM!", "#NULL!"}
@@ -500,6 +504,7 @@ def parse_xlsx_bytes(
         total_num = 0
         total_form = 0
         total_err = 0
+        total_parsed_cells = 0
 
         for sh in wb.findall(".//m:sheet", _OOXML_NS):
             sname = sh.attrib.get("name", "Sheet")
@@ -507,6 +512,10 @@ def parse_xlsx_bytes(
                 sid = int(sh.attrib.get("sheetId", "0") or 0)
             except ValueError:
                 sid = 0
+            if sid < 0 or sid > MAX_OOXML_SHEET_ID:
+                raise SourceSecurityError(
+                    f"OOXML sheetId ({sid}) exceeds safety bound (0..{MAX_OOXML_SHEET_ID})"
+                )
             sheet_ids.append(sid)
             state = sh.attrib.get("state", "visible")
             rid = sh.attrib.get(_REL_ATTR, "")
@@ -519,6 +528,13 @@ def parse_xlsx_bytes(
                 continue
 
             sroot = safe_parse_xml_bytes(_safe_zip_read(zf, target, budget=stream_budget), member_name=target)
+            for row_el in sroot.findall(".//m:row", _OOXML_NS):
+                r_attr = row_el.attrib.get("r", "").strip()
+                if r_attr:
+                    if not r_attr.isdigit() or len(r_attr) > 7 or not (1 <= int(r_attr) <= MAX_EXCEL_ROW_INDEX):
+                        raise SourceSecurityError(
+                            f"OOXML row index {r_attr!r} in {target} exceeds ECMA-376 bound (1..{MAX_EXCEL_ROW_INDEX})"
+                        )
             cells: dict[tuple[int, int], dict[str, Any]] = {}
             max_r, max_c = 0, 0
             f_count, num_count, err_count = 0, 0, 0
@@ -527,8 +543,24 @@ def parse_xlsx_bytes(
                 ref = c.attrib.get("r", "")
                 m = _CELL_REF_RE.match(ref)
                 if not m:
+                    if ref:
+                        raise SourceSecurityError(f"Malformed OOXML cell coordinate {ref!r} in {target}")
                     continue
-                ci, ri = col_to_idx(m.group(1)), int(m.group(2))
+                col_letters, row_digits = m.group(1), m.group(2)
+                if len(col_letters) > 3 or len(row_digits) > 7:
+                    raise SourceSecurityError(
+                        f"OOXML cell coordinate {ref!r} exceeds ECMA-376 XFD1048576 bounds"
+                    )
+                ci, ri = col_to_idx(col_letters), int(row_digits)
+                if not (1 <= ci <= MAX_EXCEL_COL_INDEX) or not (1 <= ri <= MAX_EXCEL_ROW_INDEX):
+                    raise SourceSecurityError(
+                        f"OOXML cell coordinate {ref!r} exceeds ECMA-376 XFD1048576 bounds"
+                    )
+                total_parsed_cells += 1
+                if total_parsed_cells > MAX_WORKBOOK_PARSED_CELLS:
+                    raise SourceSecurityError(
+                        f"Workbook cell count exceeds {MAX_WORKBOOK_PARSED_CELLS} safety cap"
+                    )
                 max_r = max(max_r, ri)
                 max_c = max(max_c, ci)
                 t = c.attrib.get("t", "")
