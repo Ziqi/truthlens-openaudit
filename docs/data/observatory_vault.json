@@ -177,13 +177,13 @@
       "id": "SHOW-01",
       "wave": "OAC-005",
       "domain": "biomed_stat",
-      "domain_badge": "NATURE PORTFOLIO · ANOVA",
+      "domain_badge": "NATURE PORTFOLIO · LIVE ON PUBPEER",
       "source_title_en": "Nature Communications (2024) · Figure 1e Two-Way Repeated-Measures ANOVA Triplets",
       "source_title_zh": "Nature Communications (2024) · 图 1e 双因素重复测量方差分析三元组",
       "public_id": "PMC11126597 (10.1038/s41467-024-48331-z)",
       "public_url": "https://doi.org/10.1038/s41467-024-48331-z",
       "pubpeer_url": "https://pubpeer.com/publications/52DD24225C25DECBE529AF1C46799D",
-      "status_tag": "PUBPEER IN MODERATION",
+      "status_tag": "PUBPEER LIVE",
       "observed_en": "Figure 1e reports two consecutive significant RM-ANOVA effects: F(1, 17) = 3.57, p = 0.001 and F(1, 17) = 0.78, p = 0.04.",
       "observed_zh": "图 1e 连续报告两项显著（p < 0.05）方差分析结果：F(1, 17) = 3.57, p = 0.001 与 F(1, 17) = 0.78, p = 0.04。",
       "math_en": "50-digit closed-interval F(1, 17) evaluation over [3.565, 3.575] yields p in [0.0758, 0.0762] (point 0.0760, 76x printed 0.001); over [0.775, 0.785] yields p in [0.3880, 0.3910] (point 0.3895, crossing alpha = 0.05 in both tests).",
@@ -209,12 +209,12 @@
       "tags": [
         "#p值跨0.05反转",
         "#方差分析F检验",
-        "#PubPeer在审"
+        "#PubPeer已公开"
       ],
       "tags_en": [
         "#alpha-0.05-flip",
         "#RM-ANOVA",
-        "#PubPeer-pending"
+        "#PubPeer-LIVE"
       ],
       "headline_zh": "图 1e 两项实验被标为“显著有效 (p<0.05)”，按原文检验值重算均未过显著线",
       "headline_en": "Two Fig. 1e Effects Reported as Significant (p < 0.05) Recompute to Non-Significant (p = 0.076 & 0.390)",
@@ -307,13 +307,13 @@
       "id": "SHOW-03",
       "wave": "OAC-005",
       "domain": "biomed_stat",
-      "domain_badge": "NEUROSCIENCE · ANOVA",
+      "domain_badge": "FRONTIERS · LIVE ON PUBPEER",
       "source_title_en": "Frontiers in Neuroscience (2023) · Three-Way Interaction Boundary Check",
       "source_title_zh": "Frontiers in Neuroscience (2023) · 三因素交互作用显著性边界核验",
       "public_id": "PMC10461095 (10.3389/fnins.2023.1228062)",
       "public_url": "https://doi.org/10.3389/fnins.2023.1228062",
       "pubpeer_url": "https://pubpeer.com/publications/FD04C17076DCD170005103DAC1EEB2",
-      "status_tag": "PUBPEER IN MODERATION",
+      "status_tag": "PUBPEER LIVE",
       "observed_en": "Reports three-way interaction F(2, 216) = 2.25, p = 0.05, partial eta^2 = 0.02.",
       "observed_zh": "报告三因素交互项 F(2, 216) = 2.25, p = 0.05, partial eta^2 = 0.02。",
       "math_en": "Closed-interval F(2, 216) evaluation over [2.245, 2.255] yields p in [0.1073, 0.1084] (point 0.1079), while 2*2.25/(2*2.25+216) = 0.0204 matches printed eta_p^2 = 0.02 (and Greenhouse-Geisser epsilon <= 1 only increases p).",
@@ -339,12 +339,16 @@
       "tags": [
         "#p值跨0.05反转",
         "#效应量代数锚定",
-        "#球形度单调上界"
+        "#球形度单调上界",
+        "#PubPeer已公开",
+        "#出版商官方回应"
       ],
       "tags_en": [
         "#alpha-0.05-flip",
         "#partial-eta2-lock",
-        "#sphericity-bound"
+        "#sphericity-bound",
+        "#PubPeer-LIVE",
+        "#Publisher-Replied"
       ],
       "headline_zh": "三因素交互作用印出 p=0.05 踩线显著，精确重算实为 p=0.108 未达标",
       "headline_en": "Three-Way Interaction Printed at Borderline p = 0.05 Recomputes to Non-Significant p = 0.108",
@@ -675,13 +679,13 @@
       "id": "SHOW-09",
       "wave": "OAC-007",
       "domain": "biomed_stat",
-      "domain_badge": "OAC-007 · TRIPLE ANOVA/Z",
+      "domain_badge": "FRONTIERS · LIVE ON PUBPEER",
       "source_title_en": "Frontiers in Neuroscience (2025) · Triple alpha = 0.05 Crossing Across Tables 2, 3, and 4 with Exact 3-Decimal Eta^2 Lock",
       "source_title_zh": "Frontiers in Neuroscience (2025) · 表 2/3/4 三处跨越 0.05 阈值且三位小数效应量自洽",
       "public_id": "PMC12714972 (10.3389/fnins.2025.1729495)",
       "public_url": "https://doi.org/10.3389/fnins.2025.1729495",
-      "pubpeer_url": "",
-      "status_tag": "PUBPEER BATCH-2 READY",
+      "pubpeer_url": "https://pubpeer.com/publications/CA19EBE59544676D2444A99E4D364F",
+      "status_tag": "PUBPEER LIVE",
       "observed_en": "Table 3 prints F(1, 17) = 2.953, p = 0.012, partial eta^2 = 0.148; Table 4 prints F(1, 17) = 3.988, p = 0.042, partial eta^2 = 0.190; Table 2 prints Wilcoxon Z = -1.90, p = 0.048.",
       "observed_zh": "表 3 印出 F(1, 17) = 2.953, p = 0.012, partial eta^2 = 0.148；表 4 印出 F(1, 17) = 3.988, p = 0.042, partial eta^2 = 0.190；表 2 印出 Wilcoxon Z = -1.90, p = 0.048。",
       "math_en": "Recomputed closed intervals all cross alpha = 0.05: F(1,17)=2.953 -> p in [0.10385, 0.10390] (while 2.953/19.953 = 0.1480 matches printed 0.148); F(1,17)=3.988 -> p in [0.06208, 0.06211] (while 3.988/20.988 = 0.1900 matches printed 0.190); asymptotic two-sided |Z|=1.90 -> p in [0.05678, 0.05809].",
@@ -707,12 +711,16 @@
       "tags": [
         "#p值跨0.05反转",
         "#三位小数效应量锚定",
-        "#OAC-007样本外"
+        "#OAC-007样本外",
+        "#PubPeer已公开",
+        "#出版商官方回应"
       ],
       "tags_en": [
         "#alpha-0.05-flip",
         "#3dec-eta2-lock",
-        "#OAC-007"
+        "#OAC-007",
+        "#PubPeer-LIVE",
+        "#Publisher-Replied"
       ],
       "headline_zh": "2025 论文跨三张表连续标为“显著 (p<0.05)”，重算三项真实 p 值全部高于 0.05",
       "headline_en": "Three Tests Across Tables 2–4 Marked Significant (p < 0.05) All Recompute Above the 0.05 Cutoff",
@@ -746,13 +754,13 @@
       "id": "SHOW-10",
       "wave": "OAC-007",
       "domain": "biomed_stat",
-      "domain_badge": "NATURE PORTFOLIO · OAC-007",
+      "domain_badge": "NATURE PORTFOLIO · LIVE ON PUBPEER",
       "source_title_en": "Translational Psychiatry (2025) · Figure 5A Treatment Main-Effect ANOVA & Asymptotic Chi-Square Floor",
       "source_title_zh": "Translational Psychiatry (2025) · 图 5A 主效应 F(1,7)=3.51 与渐近卡方下界核验",
       "public_id": "PMC11914586 (10.1038/s41398-025-03271-0)",
       "public_url": "https://doi.org/10.1038/s41398-025-03271-0",
-      "pubpeer_url": "",
-      "status_tag": "PUBPEER BATCH-2 READY",
+      "pubpeer_url": "https://pubpeer.com/publications/7D1AD2A6877343AB8C5ADA725A8024",
+      "status_tag": "PUBPEER LIVE",
       "observed_en": "Figure 5A legend reports consistent interaction F(4, 28) = 2.02, P = 0.119 (recomputes to 0.1189) alongside treatment main effect F(1, 7) = 3.51, P = 0.011.",
       "observed_zh": "图 5A 图注同一段内交互项 F(4, 28) = 2.02, P = 0.119 精确自洽（复算 0.1189），而主效应印为 F(1, 7) = 3.51, P = 0.011。",
       "math_en": "Over F in [3.505, 3.515], F(1, 7) upper-tail p lies in [0.10294, 0.10335] (point 0.10315, ~9.4x printed 0.011); even as df2 -> infinity, the chi^2(1) asymptotic lower bound is p = 0.0610 > 0.05.",
@@ -778,12 +786,14 @@
       "tags": [
         "#p值跨0.05反转",
         "#渐近卡方下界证明",
-        "#同段内对照自洽"
+        "#同段内对照自洽",
+        "#PubPeer已公开"
       ],
       "tags_en": [
         "#alpha-0.05-flip",
         "#chi2-asymptotic-floor",
-        "#OAC-007"
+        "#OAC-007",
+        "#PubPeer-LIVE"
       ],
       "headline_zh": "同一段图注一正一误：交互项算术分毫不差，紧邻的主效应印 P=0.011 重算实为 0.103",
       "headline_en": "Within One Figure Legend: Interaction P-Value Is Exact, While Main-Effect P = 0.011 Recomputes to 0.103",
@@ -817,7 +827,7 @@
       "public_id": "PMC12722742 (10.1038/s42003-025-09208-z)",
       "public_url": "https://doi.org/10.1038/s42003-025-09208-z",
       "pubpeer_url": "",
-      "status_tag": "PUBPEER BATCH-2 READY",
+      "status_tag": "PROTECTIVE AUDIT",
       "observed_en": "Supplementary Fig. S2l-S2n prose states 'no significant change was observed in the control group expressing EGFP alone', yet prints F(1, 12) = 0.002, P = 0.009.",
       "observed_zh": "正文明确陈述单独表达 EGFP 的阴性对照组未观察到显著变化，但括号内印出 F(1, 12) = 0.002, P = 0.009。",
       "math_en": "Closed-interval evaluation of F(1, 12) over [0.0015, 0.0025] yields p in [0.9609, 0.9697] (point 0.9651, ~107x printed 0.009).",
@@ -1126,13 +1136,13 @@
       "id": "SHOW-16",
       "wave": "OAC-008",
       "domain": "biomed_stat",
-      "domain_badge": "OAC-008 · BIDIRECTIONAL FLIP",
+      "domain_badge": "FRONTIERS · LIVE ON PUBPEER",
       "source_title_en": "Frontiers in Nutrition (2026) · Bidirectional alpha = 0.05 Significance Swap Within One RM-ANOVA Study",
       "source_title_zh": "Frontiers in Nutrition (2026) · 同篇论文内“显著变不显著”与“不显著实为显著”双向错位",
       "public_id": "PMC13230036 (10.3389/fnut.2026.1766546)",
       "public_url": "https://doi.org/10.3389/fnut.2026.1766546",
-      "pubpeer_url": "",
-      "status_tag": "OAC-008 NEW SHOWCASE",
+      "pubpeer_url": "https://pubpeer.com/publications/9B343F6F42B26E58BFF67B29A680DF",
+      "status_tag": "PUBPEER LIVE",
       "observed_en": "Section 3.1 claims a significant main effect of test set for mean power: F(3, 28) = 2.89, P = 0.047, eta_p^2 = 0.21; Section 3.3 claims 'no significant interaction' for RPE while printing F(5, 24) = 3.09, P = 0.02.",
       "observed_zh": "3.1 节宣称平均功率存在显著主效应并印出 F(3, 28) = 2.89, P = 0.047, eta_p^2 = 0.21；3.3 节宣称主观疲劳度无显著交互作用却印出 F(5, 24) = 3.09, P = 0.02。",
       "math_en": "Over F in [2.885, 2.895], F(3, 28) yields p in [0.0527, 0.0533] (point 0.0530 > 0.05, crossing alpha = 0.05; algebraic eta_p^2 = 0.2364). Conversely, over F in [3.085, 3.095], F(5, 24) yields p in [0.0270, 0.0273] (point 0.0272 < 0.05, contradicting the non-significant prose).",
@@ -1158,12 +1168,16 @@
       "tags": [
         "#同文双向显著性反转",
         "#OAC-008样本外",
-        "#SPSS跨表摘录"
+        "#SPSS跨表摘录",
+        "#PubPeer已公开",
+        "#出版商官方回应"
       ],
       "tags_en": [
         "#bidirectional-flip",
         "#OAC-008",
-        "#RM-ANOVA"
+        "#RM-ANOVA",
+        "#PubPeer-LIVE",
+        "#Publisher-Replied"
       ],
       "headline_zh": "2026 论文同篇双向不符：标“显著”的重算不显著（p=0.053），标“不显著”的反而显著（p=0.027）",
       "headline_en": "Bidirectional Significance Mismatch in One 2026 Paper: Claimed-Significant Is p=0.053; Claimed-Nonsignificant Is p=0.027",
@@ -1748,13 +1762,13 @@
       "id": "SHOW-26",
       "wave": "OAC-009",
       "domain": "biomed_stat",
-      "domain_badge": "PSYCHIATRY · ANCOVA DF1",
+      "domain_badge": "FRONTIERS · LIVE ON PUBPEER",
       "source_title_en": "Frontiers in Psychiatry (2026) · Paired IQ-Adjusted ANCOVA F(2, 57) Mismatches Locking onto SPSS Corrected Model df1 = 3",
       "source_title_zh": "Frontiers in Psychiatry (2026) · 两项智商校正 ANCOVA F(2, 57) 跨越 0.05 阈值并同步锁定 SPSS 总模型 df1 = 3",
       "public_id": "PMC13696399 (10.3389/fpsyt.2026.1918377)",
       "public_url": "https://doi.org/10.3389/fpsyt.2026.1918377",
-      "pubpeer_url": "",
-      "status_tag": "METHODOLOGICAL TRIAGE",
+      "pubpeer_url": "https://pubpeer.com/publications/14C9E431A227EEA326B55D810D364B",
+      "status_tag": "PUBPEER LIVE",
       "observed_en": "Two consecutive 3-group IQ-adjusted ANCOVAs report F(2, 57) = 2.91, p = 0.042 (negative symptoms) and F(2, 57) = 4.84, p = 0.005 (disorganized bizarre thinking).",
       "observed_zh": "连续两项经智商协变量校正的三组 ANCOVA 报告 F(2, 57) = 2.91, p = 0.042（阴性症状总分）与 F(2, 57) = 4.84, p = 0.005（思维紊乱）。",
       "math_en": "Under printed F(2, 57), F = 2.91 yields p in [0.0623, 0.0629] (point 0.0626, crossing alpha = 0.05) and F = 4.84 yields p = 0.0114. Evaluating under omnibus model df1 = 3 (2 group df + 1 IQ df) yields p = 0.0422 and p = 0.0045, matching both printed p-values to 3 decimals.",
@@ -1780,12 +1794,16 @@
       "tags": [
         "#ANCOVA自由度错列",
         "#p值跨0.05反转",
-        "#SPSS总模型行反解"
+        "#SPSS总模型行反解",
+        "#PubPeer已公开",
+        "#出版商官方回应"
       ],
       "tags_en": [
         "#ANCOVA-df1-mismatch",
         "#alpha-0.05-flip",
-        "#SPSS-Corrected-Model"
+        "#SPSS-Corrected-Model",
+        "#PubPeer-LIVE",
+        "#Publisher-Replied"
       ],
       "headline_zh": "两项智商协变量校正 ANCOVA 报 F(2,57) 显著（p=0.042），重算 p=0.0626 未达标：双双吻合 SPSS 总模型行自由度 df1=3",
       "headline_en": "Paired IQ-Adjusted ANCOVAs Report F(2, 57), p = 0.042 (Recomputes to NS 0.0626) — Both Lock onto SPSS Model df1 = 3",
@@ -1808,6 +1826,140 @@
         }
       ],
       "tsa_serial": "DigiCert RFC 3161 serial 0x73E78E9F58CC15755F85C8FADF79A856"
+    },
+    {
+      "id": "SHOW-27",
+      "wave": "OAC-012",
+      "domain": "biomed_stat",
+      "domain_badge": "SPRINGER NATURE / BMC · LIVE ON PUBPEER",
+      "orig_en": "Development and validation of a Malay questionnaire on nurses' knowledge, attitudes, and practices in fall prevention in a teaching hospital in Kelantan: a cross-sectional study",
+      "orig_zh": "马来西亚教学医院护士防跌倒知信行（KAP）量表的开发与验证性因子分析横断面研究",
+      "source_title_en": "BMC Nursing (2026) · Table 8 CFA Standardized Loadings vs. CR & AVE Joint-Attainability Check (PubPeer Live)",
+      "source_title_zh": "BMC Nursing (2026) · 表 8 验证性因子分析载荷与 CR / AVE 联合闭区间核验（PubPeer 已公开）",
+      "public_id": "PMC13779660 (10.1186/s12912-026-05372-7)",
+      "public_url": "https://doi.org/10.1186/s12912-026-05372-7",
+      "pubpeer_url": "https://pubpeer.com/publications/8D8F4B852E1B10447E772D75EA1730",
+      "status_tag": "PUBPEER LIVE",
+      "observed_en": "Table 8 reports standardized CFA factor loadings alongside composite reliability (CR) and average variance extracted (AVE) across three constructs: Knowledge (k = 4; loadings 0.78, 0.53, 0.79, 0.56) prints CR = 0.79, AVE = 0.50; Attitude (k = 6; loadings 0.80, 0.84, 0.92, 0.89, 0.84, 0.87) prints CR = 0.92, AVE = 0.65; Preventive Measures (k = 10) prints CR = 0.95, AVE = 0.67.",
+      "observed_zh": "表 8 汇报三个潜变量构念的标准化因子载荷与信效度指标：Knowledge（k = 4，载荷 0.78, 0.53, 0.79, 0.56）印出 CR = 0.79, AVE = 0.50；Attitude（k = 6，载荷 0.80, 0.84, 0.92, 0.89, 0.84, 0.87）印出 CR = 0.92, AVE = 0.65；Preventive Measures（k = 10）印出 CR = 0.95, AVE = 0.67。",
+      "math_en": "50-digit Decimal pre-image inversion under ROUND_HALF_UP and ROUND_HALF_EVEN yields Knowledge CR in [0.7601, 0.7699] (point 0.7650) and AVE in [0.4501, 0.4634] (point 0.4568 < 0.50 Fornell-Larcker convergent-validity threshold); Attitude yields CR in [0.9425, 0.9472] and AVE in [0.7325, 0.7497]; Preventive Measures yields point CR = 0.9753, AVE = 0.7997.",
+      "math_zh": "50 位十进制双舍入原像反演给出 Knowledge 可达闭区间为 CR in [0.7601, 0.7699]（点值 0.7650）、AVE in [0.4501, 0.4634]（点值 0.4568，低于 Fornell-Larcker 0.50 收敛效度阈值）；Attitude 可达区间为 CR in [0.9425, 0.9472]、AVE in [0.7325, 0.7497]；Preventive Measures 点值为 CR = 0.9753, AVE = 0.7997。",
+      "benign_en": "Consistent with unprinted correlated error covariances cov(e_i, e_j) != 0 introduced via post-hoc Modification Indices, Raykov rho estimation, or summary CR/AVE cells retained from an earlier pre-respecification model run.",
+      "benign_zh": "与修正指数调整后引入未逐对列出的残差协方差 cov(e_i, e_j) != 0、采用 Raykov rho 估计式，或汇总行保留了模型重设前旧版运行结果这一候选良性解释相容。",
+      "cli_cmd": "openaudit sem-verify --loadings 0.78,0.53,0.79,0.56 --cr 0.79 --ave 0.50",
+      "preset": null,
+      "is_featured": true,
+      "dossier_id": "SHOW-27",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "BMC Nursing",
+      "year": 2026,
+      "tags": [
+        "#SEM信效度闭区间",
+        "#AVE低于0.50阈值",
+        "#PubPeer已公开"
+      ],
+      "tags_en": [
+        "#SEM-CR-AVE-bounds",
+        "#Fornell-Larcker-0.50",
+        "#PubPeer-LIVE"
+      ],
+      "headline_zh": "量表表 8 印出 Knowledge 收敛效度 AVE=0.50 刚好达标，按所印因子载荷闭区间重算实为 0.457（<0.50）",
+      "headline_en": "Table 8 Knowledge AVE Printed at 0.50 Cutoff Recomputes to [0.4501, 0.4634] (Point 0.4568 < 0.50) From Printed CFA Loadings",
+      "lay_zh": "白话概述：在问卷量表效度检验中，平均方差萃取值（AVE）通常需达到 0.50 才视为通过收敛效度门槛。该文表 8 为核心维度 Knowledge 印出 CR=0.79、AVE=0.50 踩线达标，但直接代入同表公布的 4 道题标准化因子载荷（0.78, 0.53, 0.79, 0.56）重算，即使放宽一切四舍五入边界，AVE 最大值仅为 0.4634（点值 0.4568），其余两个维度的 CR/AVE 亦与所印载荷不闭合；可能与模型残差相关项未列出或跨版本结果混填相容。",
+      "lay_en": "Plain summary: Questionnaire validation studies typically require Average Variance Extracted (AVE) >= 0.50 for convergent validity. Table 8 prints Knowledge CR = 0.79 and AVE = 0.50 right on the threshold, yet recomputing from the 4 printed factor loadings (0.78, 0.53, 0.79, 0.56) bounds AVE within [0.4501, 0.4634] (point 0.4568 < 0.50), consistent with unprinted error covariances or pre-respecification table carryover.",
+      "plain_zh": "表8三组CFA构念CR/AVE均落于载荷闭区间外；Knowledge印AVE=0.50，重算[0.4501, 0.4634]低于0.50门槛。",
+      "plain_en": "All 3 Table 8 CFA constructs fall outside closed-interval loading bounds; Knowledge prints AVE=0.50 vs. attainable [0.4501, 0.4634] (<0.50 cutoff).",
+      "evidence_rows": [
+        {
+          "loc": "Table 8 Knowledge (k=4)",
+          "printed": "CR = 0.79, AVE = 0.50",
+          "recomputed": "CR [0.7601, 0.7699], AVE [0.4501, 0.4634]",
+          "delta": "AVE < 0.50 效度门槛"
+        },
+        {
+          "loc": "Table 8 Attitude (k=6)",
+          "printed": "CR = 0.92, AVE = 0.65",
+          "recomputed": "CR [0.9425, 0.9472], AVE [0.7325, 0.7497]",
+          "delta": "SEM_DISCREPANCY"
+        },
+        {
+          "loc": "Table 8 Preventive (k=10)",
+          "printed": "CR = 0.95, AVE = 0.67",
+          "recomputed": "Point CR = 0.9753, AVE = 0.7997",
+          "delta": "SEM_DISCREPANCY"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 Merkle Root a983a48a... (OAC-012)"
+    },
+    {
+      "id": "SHOW-28",
+      "wave": "OAC-012",
+      "domain": "biomed_stat",
+      "domain_badge": "FRONTIERS · LIVE ON PUBPEER",
+      "orig_en": "Selective autophagy inhibition alleviates oxidative stress-associated neurodegeneration in an AD+CCH model",
+      "orig_zh": "选择性自噬抑制减轻阿尔茨海默病合并慢性脑低灌注（AD+CCH）模型氧化应激相关神经退行性变",
+      "source_title_en": "Frontiers in Aging Neuroscience (2026) · Group × Age Interaction F(4, 40) = 0.3824 Significance Reversal (PubPeer Live)",
+      "source_title_zh": "Frontiers in Aging Neuroscience (2026) · 组别×年龄交互作用 F(4, 40) = 0.3824 显著性反转核验（PubPeer 已公开）",
+      "public_id": "PMC13662021 (10.3389/fnagi.2026.1870441)",
+      "public_url": "https://doi.org/10.3389/fnagi.2026.1870441",
+      "pubpeer_url": "https://pubpeer.com/publications/5261A8F207EB67B63154E61568A45B",
+      "status_tag": "PUBPEER LIVE",
+      "observed_en": "For rearing activity, the Results text claims 'with a significant group × age interaction [F(4, 40) = 0.3824, p = 0.0199]', whereas the adjacent behavioral measure in the same section correctly reports 'with no significant interaction [F(4, 40) = 0.7839, p = 0.5424]'.",
+      "observed_zh": "正文在直立探索行为（rearing activity）段落宣称存在显著的组别×年龄交互作用并印出 F(4, 40) = 0.3824, p = 0.0199；而同一节紧邻指标则自洽报告无显著交互作用 F(4, 40) = 0.7839, p = 0.5424。",
+      "math_en": "50-digit closed-interval F(4, 40) evaluation over [0.38235, 0.38245] yields upper-tail p in [0.81985, 0.81992] (point 0.81988, ~41.2x printed 0.0199 and well above alpha = 0.05), while adjacent F(4, 40) = 0.7839 recomputes to p = 0.54241 (exact 4-decimal match).",
+      "math_zh": "F(4, 40) 在双舍入闭区间 [0.38235, 0.38245] 上右尾概率为 [0.81985, 0.81992]（点值 0.81988，约为所印 0.0199 的 41.2 倍，远高于 0.05 显著线）；同节紧邻对照 F(4, 40) = 0.7839 复算为 p = 0.54241，四位小数精确闭合。",
+      "benign_en": "Consistent with transcribing a post-hoc pairwise contrast p-value (e.g., AD vs. WT adjusted p = 0.0252 or another simple effect) into the omnibus group × age interaction bracket, or a typographical slip in the printed F-ratio.",
+      "benign_zh": "与汇总实验统计表时将事后成对比较 p 值误填入组别×年龄总交互项括号，或所印 F 统计量本身在誊抄中发生数字错位这一候选良性解释相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 4 --df2 40 --stat 0.3824 --p 0.0199",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "4",
+        "df2": "40",
+        "stat": "0.3824",
+        "p": "0.0199",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-28",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "Frontiers in Aging Neuroscience",
+      "year": 2026,
+      "tags": [
+        "#p值跨0.05反转",
+        "#同节内对照精确闭合",
+        "#PubPeer已公开",
+        "#出版商官方回应"
+      ],
+      "tags_en": [
+        "#alpha-0.05-flip",
+        "#within-section-control",
+        "#PubPeer-LIVE",
+        "#Publisher-Replied"
+      ],
+      "headline_zh": "正文宣称组别×年龄交互作用“显著 (p=0.0199)”，按 F(4,40)=0.3824 重算 p 值为 0.820（不显著）",
+      "headline_en": "Claimed Significant Group × Age Interaction (p = 0.0199) Recomputes to Non-Significant p = 0.820 From F(4, 40) = 0.3824",
+      "lay_zh": "白话概述：方差分析中 F 值小于 1 代表组间交互效应小于随机误差。该文同节另一项指标印出 F(4, 40)=0.7839, p=0.5424（精确吻合且正确标为不显著），但在直立探索行为处却将更小的 F(4, 40)=0.3824 宣称为“显著交互作用 (p=0.0199)”，精确重算 p 值实为 0.8199（远未过 0.05 显著线）；已获 Frontiers 官方研究诚信团队在 PubPeer 公开响应跟进。",
+      "lay_en": "Plain summary: An ANOVA F-ratio below 1 indicates interaction variance smaller than error variance. While an adjacent test in the same section accurately prints F(4, 40) = 0.7839, p = 0.5424 ('no significant interaction'), rearing activity claims a 'significant group × age interaction' at an even smaller F(4, 40) = 0.3824 with p = 0.0199—recomputing to p = 0.8199 (> 0.05).",
+      "plain_zh": "印出显著交互项F(4,40)=0.3824, p=0.0199；重算p=0.8199（>0.05），同节对照F=0.7839, p=0.5424精确自洽。",
+      "plain_en": "Claims significant interaction F(4,40)=0.3824, p=0.0199; closed-interval p is [0.81985, 0.81992] (>0.05), while adjacent F(4,40)=0.7839, p=0.5424 matches to 4 decimals.",
+      "evidence_rows": [
+        {
+          "loc": "Rearing Group × Age Interaction",
+          "printed": "F(4, 40) = 0.3824, p = 0.0199",
+          "recomputed": "p in [0.81985, 0.81992] (pt 0.81988)",
+          "delta": "41.2x · 跨过 0.05 阈值"
+        },
+        {
+          "loc": "Adjacent Section Control Test",
+          "printed": "F(4, 40) = 0.7839, p = 0.5424",
+          "recomputed": "p = 0.54241 (4-decimal exact match)",
+          "delta": "PASS (同文内基准自洽)"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 Merkle Root a983a48a... (OAC-012)"
     },
     {
       "id": "CLEAN-01",
@@ -2690,13 +2842,13 @@
       "id": "SHOW-01",
       "wave": "OAC-005",
       "domain": "biomed_stat",
-      "domain_badge": "NATURE PORTFOLIO · ANOVA",
+      "domain_badge": "NATURE PORTFOLIO · LIVE ON PUBPEER",
       "source_title_en": "Nature Communications (2024) · Figure 1e Two-Way Repeated-Measures ANOVA Triplets",
       "source_title_zh": "Nature Communications (2024) · 图 1e 双因素重复测量方差分析三元组",
       "public_id": "PMC11126597 (10.1038/s41467-024-48331-z)",
       "public_url": "https://doi.org/10.1038/s41467-024-48331-z",
       "pubpeer_url": "https://pubpeer.com/publications/52DD24225C25DECBE529AF1C46799D",
-      "status_tag": "PUBPEER IN MODERATION",
+      "status_tag": "PUBPEER LIVE",
       "observed_en": "Figure 1e reports two consecutive significant RM-ANOVA effects: F(1, 17) = 3.57, p = 0.001 and F(1, 17) = 0.78, p = 0.04.",
       "observed_zh": "图 1e 连续报告两项显著（p < 0.05）方差分析结果：F(1, 17) = 3.57, p = 0.001 与 F(1, 17) = 0.78, p = 0.04。",
       "math_en": "50-digit closed-interval F(1, 17) evaluation over [3.565, 3.575] yields p in [0.0758, 0.0762] (point 0.0760, 76x printed 0.001); over [0.775, 0.785] yields p in [0.3880, 0.3910] (point 0.3895, crossing alpha = 0.05 in both tests).",
@@ -2722,12 +2874,12 @@
       "tags": [
         "#p值跨0.05反转",
         "#方差分析F检验",
-        "#PubPeer在审"
+        "#PubPeer已公开"
       ],
       "tags_en": [
         "#alpha-0.05-flip",
         "#RM-ANOVA",
-        "#PubPeer-pending"
+        "#PubPeer-LIVE"
       ],
       "headline_zh": "图 1e 两项实验被标为“显著有效 (p<0.05)”，按原文检验值重算均未过显著线",
       "headline_en": "Two Fig. 1e Effects Reported as Significant (p < 0.05) Recompute to Non-Significant (p = 0.076 & 0.390)",
@@ -2820,13 +2972,13 @@
       "id": "SHOW-03",
       "wave": "OAC-005",
       "domain": "biomed_stat",
-      "domain_badge": "NEUROSCIENCE · ANOVA",
+      "domain_badge": "FRONTIERS · LIVE ON PUBPEER",
       "source_title_en": "Frontiers in Neuroscience (2023) · Three-Way Interaction Boundary Check",
       "source_title_zh": "Frontiers in Neuroscience (2023) · 三因素交互作用显著性边界核验",
       "public_id": "PMC10461095 (10.3389/fnins.2023.1228062)",
       "public_url": "https://doi.org/10.3389/fnins.2023.1228062",
       "pubpeer_url": "https://pubpeer.com/publications/FD04C17076DCD170005103DAC1EEB2",
-      "status_tag": "PUBPEER IN MODERATION",
+      "status_tag": "PUBPEER LIVE",
       "observed_en": "Reports three-way interaction F(2, 216) = 2.25, p = 0.05, partial eta^2 = 0.02.",
       "observed_zh": "报告三因素交互项 F(2, 216) = 2.25, p = 0.05, partial eta^2 = 0.02。",
       "math_en": "Closed-interval F(2, 216) evaluation over [2.245, 2.255] yields p in [0.1073, 0.1084] (point 0.1079), while 2*2.25/(2*2.25+216) = 0.0204 matches printed eta_p^2 = 0.02 (and Greenhouse-Geisser epsilon <= 1 only increases p).",
@@ -2852,12 +3004,16 @@
       "tags": [
         "#p值跨0.05反转",
         "#效应量代数锚定",
-        "#球形度单调上界"
+        "#球形度单调上界",
+        "#PubPeer已公开",
+        "#出版商官方回应"
       ],
       "tags_en": [
         "#alpha-0.05-flip",
         "#partial-eta2-lock",
-        "#sphericity-bound"
+        "#sphericity-bound",
+        "#PubPeer-LIVE",
+        "#Publisher-Replied"
       ],
       "headline_zh": "三因素交互作用印出 p=0.05 踩线显著，精确重算实为 p=0.108 未达标",
       "headline_en": "Three-Way Interaction Printed at Borderline p = 0.05 Recomputes to Non-Significant p = 0.108",
@@ -3188,13 +3344,13 @@
       "id": "SHOW-09",
       "wave": "OAC-007",
       "domain": "biomed_stat",
-      "domain_badge": "OAC-007 · TRIPLE ANOVA/Z",
+      "domain_badge": "FRONTIERS · LIVE ON PUBPEER",
       "source_title_en": "Frontiers in Neuroscience (2025) · Triple alpha = 0.05 Crossing Across Tables 2, 3, and 4 with Exact 3-Decimal Eta^2 Lock",
       "source_title_zh": "Frontiers in Neuroscience (2025) · 表 2/3/4 三处跨越 0.05 阈值且三位小数效应量自洽",
       "public_id": "PMC12714972 (10.3389/fnins.2025.1729495)",
       "public_url": "https://doi.org/10.3389/fnins.2025.1729495",
-      "pubpeer_url": "",
-      "status_tag": "PUBPEER BATCH-2 READY",
+      "pubpeer_url": "https://pubpeer.com/publications/CA19EBE59544676D2444A99E4D364F",
+      "status_tag": "PUBPEER LIVE",
       "observed_en": "Table 3 prints F(1, 17) = 2.953, p = 0.012, partial eta^2 = 0.148; Table 4 prints F(1, 17) = 3.988, p = 0.042, partial eta^2 = 0.190; Table 2 prints Wilcoxon Z = -1.90, p = 0.048.",
       "observed_zh": "表 3 印出 F(1, 17) = 2.953, p = 0.012, partial eta^2 = 0.148；表 4 印出 F(1, 17) = 3.988, p = 0.042, partial eta^2 = 0.190；表 2 印出 Wilcoxon Z = -1.90, p = 0.048。",
       "math_en": "Recomputed closed intervals all cross alpha = 0.05: F(1,17)=2.953 -> p in [0.10385, 0.10390] (while 2.953/19.953 = 0.1480 matches printed 0.148); F(1,17)=3.988 -> p in [0.06208, 0.06211] (while 3.988/20.988 = 0.1900 matches printed 0.190); asymptotic two-sided |Z|=1.90 -> p in [0.05678, 0.05809].",
@@ -3220,12 +3376,16 @@
       "tags": [
         "#p值跨0.05反转",
         "#三位小数效应量锚定",
-        "#OAC-007样本外"
+        "#OAC-007样本外",
+        "#PubPeer已公开",
+        "#出版商官方回应"
       ],
       "tags_en": [
         "#alpha-0.05-flip",
         "#3dec-eta2-lock",
-        "#OAC-007"
+        "#OAC-007",
+        "#PubPeer-LIVE",
+        "#Publisher-Replied"
       ],
       "headline_zh": "2025 论文跨三张表连续标为“显著 (p<0.05)”，重算三项真实 p 值全部高于 0.05",
       "headline_en": "Three Tests Across Tables 2–4 Marked Significant (p < 0.05) All Recompute Above the 0.05 Cutoff",
@@ -3259,13 +3419,13 @@
       "id": "SHOW-10",
       "wave": "OAC-007",
       "domain": "biomed_stat",
-      "domain_badge": "NATURE PORTFOLIO · OAC-007",
+      "domain_badge": "NATURE PORTFOLIO · LIVE ON PUBPEER",
       "source_title_en": "Translational Psychiatry (2025) · Figure 5A Treatment Main-Effect ANOVA & Asymptotic Chi-Square Floor",
       "source_title_zh": "Translational Psychiatry (2025) · 图 5A 主效应 F(1,7)=3.51 与渐近卡方下界核验",
       "public_id": "PMC11914586 (10.1038/s41398-025-03271-0)",
       "public_url": "https://doi.org/10.1038/s41398-025-03271-0",
-      "pubpeer_url": "",
-      "status_tag": "PUBPEER BATCH-2 READY",
+      "pubpeer_url": "https://pubpeer.com/publications/7D1AD2A6877343AB8C5ADA725A8024",
+      "status_tag": "PUBPEER LIVE",
       "observed_en": "Figure 5A legend reports consistent interaction F(4, 28) = 2.02, P = 0.119 (recomputes to 0.1189) alongside treatment main effect F(1, 7) = 3.51, P = 0.011.",
       "observed_zh": "图 5A 图注同一段内交互项 F(4, 28) = 2.02, P = 0.119 精确自洽（复算 0.1189），而主效应印为 F(1, 7) = 3.51, P = 0.011。",
       "math_en": "Over F in [3.505, 3.515], F(1, 7) upper-tail p lies in [0.10294, 0.10335] (point 0.10315, ~9.4x printed 0.011); even as df2 -> infinity, the chi^2(1) asymptotic lower bound is p = 0.0610 > 0.05.",
@@ -3291,12 +3451,14 @@
       "tags": [
         "#p值跨0.05反转",
         "#渐近卡方下界证明",
-        "#同段内对照自洽"
+        "#同段内对照自洽",
+        "#PubPeer已公开"
       ],
       "tags_en": [
         "#alpha-0.05-flip",
         "#chi2-asymptotic-floor",
-        "#OAC-007"
+        "#OAC-007",
+        "#PubPeer-LIVE"
       ],
       "headline_zh": "同一段图注一正一误：交互项算术分毫不差，紧邻的主效应印 P=0.011 重算实为 0.103",
       "headline_en": "Within One Figure Legend: Interaction P-Value Is Exact, While Main-Effect P = 0.011 Recomputes to 0.103",
@@ -3330,7 +3492,7 @@
       "public_id": "PMC12722742 (10.1038/s42003-025-09208-z)",
       "public_url": "https://doi.org/10.1038/s42003-025-09208-z",
       "pubpeer_url": "",
-      "status_tag": "PUBPEER BATCH-2 READY",
+      "status_tag": "PROTECTIVE AUDIT",
       "observed_en": "Supplementary Fig. S2l-S2n prose states 'no significant change was observed in the control group expressing EGFP alone', yet prints F(1, 12) = 0.002, P = 0.009.",
       "observed_zh": "正文明确陈述单独表达 EGFP 的阴性对照组未观察到显著变化，但括号内印出 F(1, 12) = 0.002, P = 0.009。",
       "math_en": "Closed-interval evaluation of F(1, 12) over [0.0015, 0.0025] yields p in [0.9609, 0.9697] (point 0.9651, ~107x printed 0.009).",
@@ -3639,13 +3801,13 @@
       "id": "SHOW-16",
       "wave": "OAC-008",
       "domain": "biomed_stat",
-      "domain_badge": "OAC-008 · BIDIRECTIONAL FLIP",
+      "domain_badge": "FRONTIERS · LIVE ON PUBPEER",
       "source_title_en": "Frontiers in Nutrition (2026) · Bidirectional alpha = 0.05 Significance Swap Within One RM-ANOVA Study",
       "source_title_zh": "Frontiers in Nutrition (2026) · 同篇论文内“显著变不显著”与“不显著实为显著”双向错位",
       "public_id": "PMC13230036 (10.3389/fnut.2026.1766546)",
       "public_url": "https://doi.org/10.3389/fnut.2026.1766546",
-      "pubpeer_url": "",
-      "status_tag": "OAC-008 NEW SHOWCASE",
+      "pubpeer_url": "https://pubpeer.com/publications/9B343F6F42B26E58BFF67B29A680DF",
+      "status_tag": "PUBPEER LIVE",
       "observed_en": "Section 3.1 claims a significant main effect of test set for mean power: F(3, 28) = 2.89, P = 0.047, eta_p^2 = 0.21; Section 3.3 claims 'no significant interaction' for RPE while printing F(5, 24) = 3.09, P = 0.02.",
       "observed_zh": "3.1 节宣称平均功率存在显著主效应并印出 F(3, 28) = 2.89, P = 0.047, eta_p^2 = 0.21；3.3 节宣称主观疲劳度无显著交互作用却印出 F(5, 24) = 3.09, P = 0.02。",
       "math_en": "Over F in [2.885, 2.895], F(3, 28) yields p in [0.0527, 0.0533] (point 0.0530 > 0.05, crossing alpha = 0.05; algebraic eta_p^2 = 0.2364). Conversely, over F in [3.085, 3.095], F(5, 24) yields p in [0.0270, 0.0273] (point 0.0272 < 0.05, contradicting the non-significant prose).",
@@ -3671,12 +3833,16 @@
       "tags": [
         "#同文双向显著性反转",
         "#OAC-008样本外",
-        "#SPSS跨表摘录"
+        "#SPSS跨表摘录",
+        "#PubPeer已公开",
+        "#出版商官方回应"
       ],
       "tags_en": [
         "#bidirectional-flip",
         "#OAC-008",
-        "#RM-ANOVA"
+        "#RM-ANOVA",
+        "#PubPeer-LIVE",
+        "#Publisher-Replied"
       ],
       "headline_zh": "2026 论文同篇双向不符：标“显著”的重算不显著（p=0.053），标“不显著”的反而显著（p=0.027）",
       "headline_en": "Bidirectional Significance Mismatch in One 2026 Paper: Claimed-Significant Is p=0.053; Claimed-Nonsignificant Is p=0.027",
@@ -4261,13 +4427,13 @@
       "id": "SHOW-26",
       "wave": "OAC-009",
       "domain": "biomed_stat",
-      "domain_badge": "PSYCHIATRY · ANCOVA DF1",
+      "domain_badge": "FRONTIERS · LIVE ON PUBPEER",
       "source_title_en": "Frontiers in Psychiatry (2026) · Paired IQ-Adjusted ANCOVA F(2, 57) Mismatches Locking onto SPSS Corrected Model df1 = 3",
       "source_title_zh": "Frontiers in Psychiatry (2026) · 两项智商校正 ANCOVA F(2, 57) 跨越 0.05 阈值并同步锁定 SPSS 总模型 df1 = 3",
       "public_id": "PMC13696399 (10.3389/fpsyt.2026.1918377)",
       "public_url": "https://doi.org/10.3389/fpsyt.2026.1918377",
-      "pubpeer_url": "",
-      "status_tag": "METHODOLOGICAL TRIAGE",
+      "pubpeer_url": "https://pubpeer.com/publications/14C9E431A227EEA326B55D810D364B",
+      "status_tag": "PUBPEER LIVE",
       "observed_en": "Two consecutive 3-group IQ-adjusted ANCOVAs report F(2, 57) = 2.91, p = 0.042 (negative symptoms) and F(2, 57) = 4.84, p = 0.005 (disorganized bizarre thinking).",
       "observed_zh": "连续两项经智商协变量校正的三组 ANCOVA 报告 F(2, 57) = 2.91, p = 0.042（阴性症状总分）与 F(2, 57) = 4.84, p = 0.005（思维紊乱）。",
       "math_en": "Under printed F(2, 57), F = 2.91 yields p in [0.0623, 0.0629] (point 0.0626, crossing alpha = 0.05) and F = 4.84 yields p = 0.0114. Evaluating under omnibus model df1 = 3 (2 group df + 1 IQ df) yields p = 0.0422 and p = 0.0045, matching both printed p-values to 3 decimals.",
@@ -4293,12 +4459,16 @@
       "tags": [
         "#ANCOVA自由度错列",
         "#p值跨0.05反转",
-        "#SPSS总模型行反解"
+        "#SPSS总模型行反解",
+        "#PubPeer已公开",
+        "#出版商官方回应"
       ],
       "tags_en": [
         "#ANCOVA-df1-mismatch",
         "#alpha-0.05-flip",
-        "#SPSS-Corrected-Model"
+        "#SPSS-Corrected-Model",
+        "#PubPeer-LIVE",
+        "#Publisher-Replied"
       ],
       "headline_zh": "两项智商协变量校正 ANCOVA 报 F(2,57) 显著（p=0.042），重算 p=0.0626 未达标：双双吻合 SPSS 总模型行自由度 df1=3",
       "headline_en": "Paired IQ-Adjusted ANCOVAs Report F(2, 57), p = 0.042 (Recomputes to NS 0.0626) — Both Lock onto SPSS Model df1 = 3",
@@ -4321,6 +4491,140 @@
         }
       ],
       "tsa_serial": "DigiCert RFC 3161 serial 0x73E78E9F58CC15755F85C8FADF79A856"
+    },
+    {
+      "id": "SHOW-27",
+      "wave": "OAC-012",
+      "domain": "biomed_stat",
+      "domain_badge": "SPRINGER NATURE / BMC · LIVE ON PUBPEER",
+      "orig_en": "Development and validation of a Malay questionnaire on nurses' knowledge, attitudes, and practices in fall prevention in a teaching hospital in Kelantan: a cross-sectional study",
+      "orig_zh": "马来西亚教学医院护士防跌倒知信行（KAP）量表的开发与验证性因子分析横断面研究",
+      "source_title_en": "BMC Nursing (2026) · Table 8 CFA Standardized Loadings vs. CR & AVE Joint-Attainability Check (PubPeer Live)",
+      "source_title_zh": "BMC Nursing (2026) · 表 8 验证性因子分析载荷与 CR / AVE 联合闭区间核验（PubPeer 已公开）",
+      "public_id": "PMC13779660 (10.1186/s12912-026-05372-7)",
+      "public_url": "https://doi.org/10.1186/s12912-026-05372-7",
+      "pubpeer_url": "https://pubpeer.com/publications/8D8F4B852E1B10447E772D75EA1730",
+      "status_tag": "PUBPEER LIVE",
+      "observed_en": "Table 8 reports standardized CFA factor loadings alongside composite reliability (CR) and average variance extracted (AVE) across three constructs: Knowledge (k = 4; loadings 0.78, 0.53, 0.79, 0.56) prints CR = 0.79, AVE = 0.50; Attitude (k = 6; loadings 0.80, 0.84, 0.92, 0.89, 0.84, 0.87) prints CR = 0.92, AVE = 0.65; Preventive Measures (k = 10) prints CR = 0.95, AVE = 0.67.",
+      "observed_zh": "表 8 汇报三个潜变量构念的标准化因子载荷与信效度指标：Knowledge（k = 4，载荷 0.78, 0.53, 0.79, 0.56）印出 CR = 0.79, AVE = 0.50；Attitude（k = 6，载荷 0.80, 0.84, 0.92, 0.89, 0.84, 0.87）印出 CR = 0.92, AVE = 0.65；Preventive Measures（k = 10）印出 CR = 0.95, AVE = 0.67。",
+      "math_en": "50-digit Decimal pre-image inversion under ROUND_HALF_UP and ROUND_HALF_EVEN yields Knowledge CR in [0.7601, 0.7699] (point 0.7650) and AVE in [0.4501, 0.4634] (point 0.4568 < 0.50 Fornell-Larcker convergent-validity threshold); Attitude yields CR in [0.9425, 0.9472] and AVE in [0.7325, 0.7497]; Preventive Measures yields point CR = 0.9753, AVE = 0.7997.",
+      "math_zh": "50 位十进制双舍入原像反演给出 Knowledge 可达闭区间为 CR in [0.7601, 0.7699]（点值 0.7650）、AVE in [0.4501, 0.4634]（点值 0.4568，低于 Fornell-Larcker 0.50 收敛效度阈值）；Attitude 可达区间为 CR in [0.9425, 0.9472]、AVE in [0.7325, 0.7497]；Preventive Measures 点值为 CR = 0.9753, AVE = 0.7997。",
+      "benign_en": "Consistent with unprinted correlated error covariances cov(e_i, e_j) != 0 introduced via post-hoc Modification Indices, Raykov rho estimation, or summary CR/AVE cells retained from an earlier pre-respecification model run.",
+      "benign_zh": "与修正指数调整后引入未逐对列出的残差协方差 cov(e_i, e_j) != 0、采用 Raykov rho 估计式，或汇总行保留了模型重设前旧版运行结果这一候选良性解释相容。",
+      "cli_cmd": "openaudit sem-verify --loadings 0.78,0.53,0.79,0.56 --cr 0.79 --ave 0.50",
+      "preset": null,
+      "is_featured": true,
+      "dossier_id": "SHOW-27",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "BMC Nursing",
+      "year": 2026,
+      "tags": [
+        "#SEM信效度闭区间",
+        "#AVE低于0.50阈值",
+        "#PubPeer已公开"
+      ],
+      "tags_en": [
+        "#SEM-CR-AVE-bounds",
+        "#Fornell-Larcker-0.50",
+        "#PubPeer-LIVE"
+      ],
+      "headline_zh": "量表表 8 印出 Knowledge 收敛效度 AVE=0.50 刚好达标，按所印因子载荷闭区间重算实为 0.457（<0.50）",
+      "headline_en": "Table 8 Knowledge AVE Printed at 0.50 Cutoff Recomputes to [0.4501, 0.4634] (Point 0.4568 < 0.50) From Printed CFA Loadings",
+      "lay_zh": "白话概述：在问卷量表效度检验中，平均方差萃取值（AVE）通常需达到 0.50 才视为通过收敛效度门槛。该文表 8 为核心维度 Knowledge 印出 CR=0.79、AVE=0.50 踩线达标，但直接代入同表公布的 4 道题标准化因子载荷（0.78, 0.53, 0.79, 0.56）重算，即使放宽一切四舍五入边界，AVE 最大值仅为 0.4634（点值 0.4568），其余两个维度的 CR/AVE 亦与所印载荷不闭合；可能与模型残差相关项未列出或跨版本结果混填相容。",
+      "lay_en": "Plain summary: Questionnaire validation studies typically require Average Variance Extracted (AVE) >= 0.50 for convergent validity. Table 8 prints Knowledge CR = 0.79 and AVE = 0.50 right on the threshold, yet recomputing from the 4 printed factor loadings (0.78, 0.53, 0.79, 0.56) bounds AVE within [0.4501, 0.4634] (point 0.4568 < 0.50), consistent with unprinted error covariances or pre-respecification table carryover.",
+      "plain_zh": "表8三组CFA构念CR/AVE均落于载荷闭区间外；Knowledge印AVE=0.50，重算[0.4501, 0.4634]低于0.50门槛。",
+      "plain_en": "All 3 Table 8 CFA constructs fall outside closed-interval loading bounds; Knowledge prints AVE=0.50 vs. attainable [0.4501, 0.4634] (<0.50 cutoff).",
+      "evidence_rows": [
+        {
+          "loc": "Table 8 Knowledge (k=4)",
+          "printed": "CR = 0.79, AVE = 0.50",
+          "recomputed": "CR [0.7601, 0.7699], AVE [0.4501, 0.4634]",
+          "delta": "AVE < 0.50 效度门槛"
+        },
+        {
+          "loc": "Table 8 Attitude (k=6)",
+          "printed": "CR = 0.92, AVE = 0.65",
+          "recomputed": "CR [0.9425, 0.9472], AVE [0.7325, 0.7497]",
+          "delta": "SEM_DISCREPANCY"
+        },
+        {
+          "loc": "Table 8 Preventive (k=10)",
+          "printed": "CR = 0.95, AVE = 0.67",
+          "recomputed": "Point CR = 0.9753, AVE = 0.7997",
+          "delta": "SEM_DISCREPANCY"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 Merkle Root a983a48a... (OAC-012)"
+    },
+    {
+      "id": "SHOW-28",
+      "wave": "OAC-012",
+      "domain": "biomed_stat",
+      "domain_badge": "FRONTIERS · LIVE ON PUBPEER",
+      "orig_en": "Selective autophagy inhibition alleviates oxidative stress-associated neurodegeneration in an AD+CCH model",
+      "orig_zh": "选择性自噬抑制减轻阿尔茨海默病合并慢性脑低灌注（AD+CCH）模型氧化应激相关神经退行性变",
+      "source_title_en": "Frontiers in Aging Neuroscience (2026) · Group × Age Interaction F(4, 40) = 0.3824 Significance Reversal (PubPeer Live)",
+      "source_title_zh": "Frontiers in Aging Neuroscience (2026) · 组别×年龄交互作用 F(4, 40) = 0.3824 显著性反转核验（PubPeer 已公开）",
+      "public_id": "PMC13662021 (10.3389/fnagi.2026.1870441)",
+      "public_url": "https://doi.org/10.3389/fnagi.2026.1870441",
+      "pubpeer_url": "https://pubpeer.com/publications/5261A8F207EB67B63154E61568A45B",
+      "status_tag": "PUBPEER LIVE",
+      "observed_en": "For rearing activity, the Results text claims 'with a significant group × age interaction [F(4, 40) = 0.3824, p = 0.0199]', whereas the adjacent behavioral measure in the same section correctly reports 'with no significant interaction [F(4, 40) = 0.7839, p = 0.5424]'.",
+      "observed_zh": "正文在直立探索行为（rearing activity）段落宣称存在显著的组别×年龄交互作用并印出 F(4, 40) = 0.3824, p = 0.0199；而同一节紧邻指标则自洽报告无显著交互作用 F(4, 40) = 0.7839, p = 0.5424。",
+      "math_en": "50-digit closed-interval F(4, 40) evaluation over [0.38235, 0.38245] yields upper-tail p in [0.81985, 0.81992] (point 0.81988, ~41.2x printed 0.0199 and well above alpha = 0.05), while adjacent F(4, 40) = 0.7839 recomputes to p = 0.54241 (exact 4-decimal match).",
+      "math_zh": "F(4, 40) 在双舍入闭区间 [0.38235, 0.38245] 上右尾概率为 [0.81985, 0.81992]（点值 0.81988，约为所印 0.0199 的 41.2 倍，远高于 0.05 显著线）；同节紧邻对照 F(4, 40) = 0.7839 复算为 p = 0.54241，四位小数精确闭合。",
+      "benign_en": "Consistent with transcribing a post-hoc pairwise contrast p-value (e.g., AD vs. WT adjusted p = 0.0252 or another simple effect) into the omnibus group × age interaction bracket, or a typographical slip in the printed F-ratio.",
+      "benign_zh": "与汇总实验统计表时将事后成对比较 p 值误填入组别×年龄总交互项括号，或所印 F 统计量本身在誊抄中发生数字错位这一候选良性解释相容。",
+      "cli_cmd": "openaudit stat-verify --type F --df1 4 --df2 40 --stat 0.3824 --p 0.0199",
+      "preset": {
+        "tab": "stat",
+        "type": "F",
+        "df1": "4",
+        "df2": "40",
+        "stat": "0.3824",
+        "p": "0.0199",
+        "eta": ""
+      },
+      "is_featured": true,
+      "dossier_id": "SHOW-28",
+      "verdict": "DISCREPANCY",
+      "category": "anova_stat",
+      "venue": "Frontiers in Aging Neuroscience",
+      "year": 2026,
+      "tags": [
+        "#p值跨0.05反转",
+        "#同节内对照精确闭合",
+        "#PubPeer已公开",
+        "#出版商官方回应"
+      ],
+      "tags_en": [
+        "#alpha-0.05-flip",
+        "#within-section-control",
+        "#PubPeer-LIVE",
+        "#Publisher-Replied"
+      ],
+      "headline_zh": "正文宣称组别×年龄交互作用“显著 (p=0.0199)”，按 F(4,40)=0.3824 重算 p 值为 0.820（不显著）",
+      "headline_en": "Claimed Significant Group × Age Interaction (p = 0.0199) Recomputes to Non-Significant p = 0.820 From F(4, 40) = 0.3824",
+      "lay_zh": "白话概述：方差分析中 F 值小于 1 代表组间交互效应小于随机误差。该文同节另一项指标印出 F(4, 40)=0.7839, p=0.5424（精确吻合且正确标为不显著），但在直立探索行为处却将更小的 F(4, 40)=0.3824 宣称为“显著交互作用 (p=0.0199)”，精确重算 p 值实为 0.8199（远未过 0.05 显著线）；已获 Frontiers 官方研究诚信团队在 PubPeer 公开响应跟进。",
+      "lay_en": "Plain summary: An ANOVA F-ratio below 1 indicates interaction variance smaller than error variance. While an adjacent test in the same section accurately prints F(4, 40) = 0.7839, p = 0.5424 ('no significant interaction'), rearing activity claims a 'significant group × age interaction' at an even smaller F(4, 40) = 0.3824 with p = 0.0199—recomputing to p = 0.8199 (> 0.05).",
+      "plain_zh": "印出显著交互项F(4,40)=0.3824, p=0.0199；重算p=0.8199（>0.05），同节对照F=0.7839, p=0.5424精确自洽。",
+      "plain_en": "Claims significant interaction F(4,40)=0.3824, p=0.0199; closed-interval p is [0.81985, 0.81992] (>0.05), while adjacent F(4,40)=0.7839, p=0.5424 matches to 4 decimals.",
+      "evidence_rows": [
+        {
+          "loc": "Rearing Group × Age Interaction",
+          "printed": "F(4, 40) = 0.3824, p = 0.0199",
+          "recomputed": "p in [0.81985, 0.81992] (pt 0.81988)",
+          "delta": "41.2x · 跨过 0.05 阈值"
+        },
+        {
+          "loc": "Adjacent Section Control Test",
+          "printed": "F(4, 40) = 0.7839, p = 0.5424",
+          "recomputed": "p = 0.54241 (4-decimal exact match)",
+          "delta": "PASS (同文内基准自洽)"
+        }
+      ],
+      "tsa_serial": "DigiCert RFC 3161 Merkle Root a983a48a... (OAC-012)"
     }
   ],
   "audit_logs": [
