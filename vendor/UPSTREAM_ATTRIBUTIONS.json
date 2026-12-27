@@ -1,0 +1,24 @@
+{
+  "tailwindcss": {
+    "repository": "https://github.com/tailwindlabs/tailwindcss",
+    "version": "4.3.5",
+    "license": "MIT"
+  },
+  "omarchy_palettes": {
+    "repository": "https://github.com/omacom/omarchy",
+    "themes_included": [
+      "tokyo-night",
+      "catppuccin",
+      "gruvbox",
+      "kanagawa",
+      "everforest",
+      "rose-pine"
+    ],
+    "license": "MIT"
+  },
+  "compiled_bundle": {
+    "path": "docs/vendor/omarchy-tailwind.css",
+    "bytes": 30668,
+    "sha256": "e0df262b4a339be70c9b5d8ffd5e337f0eb00d52b4119f4b1f9a1ec9d095a67a"
+  }
+}

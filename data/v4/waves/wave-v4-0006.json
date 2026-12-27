@@ -1,0 +1,10 @@
+{
+  "merkle_root_sha256": "b935822d31e56e171f63c43700e8ea66fd69f1f0c00f718d5b3b12bf792a16fe",
+  "merkle_tree_spec": "RFC6962-SHA256",
+  "record_count": 10000,
+  "record_offset_start": 50000,
+  "rfc3161_tsq_der_b64": "MEMCAQEwMTANBglghkgBZQMEAgEFAAQguTWCLTHlbhcfY8Q3AOjqZv1p8fDAD3GNWzsSv3kqFv4CCH9NgKuC3a8/AQH/",
+  "rfc3161_tsq_sha256": "30a8373983391ae3c269b7ed81c72ae4ae00e9ac97ab514f985077b884ba4127",
+  "wave_id": "WAVE-V4-0006",
+  "wave_index": 6
+}
